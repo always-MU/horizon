@@ -82,10 +82,10 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .spark{animation:spark .55s ease-out forwards}@keyframes spark{from{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:-30;opacity:0}}
 .capF{animation:capF .9s ease-out forwards}@keyframes capF{0%{fill-opacity:.85}100%{fill-opacity:0}}
 .shake{animation:shake .38s linear}@keyframes shake{20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
-.seal{animation:dash 1.6s linear infinite}
+.seal{}
 .sheen{animation:sheen 9s ease-in-out infinite}@keyframes sheen{0%{transform:translateX(-60%)}100%{transform:translateX(160%)}}
 #hiP{animation:hiP 1.2s ease-in-out infinite}@keyframes hiP{50%{stroke-width:5;stroke-opacity:.6}}
-.capS{animation:twk 2.2s ease-in-out infinite}@keyframes twk{50%{opacity:.55}}
+.capS{}@keyframes twk{50%{opacity:.55}}
 #turnBan{position:fixed;left:0;right:0;top:38%;z-index:6;pointer-events:none;display:none;text-align:center}
 #turnBan.go{display:block}
 #turnBan div{display:inline-block;padding:10px 34px;font:800 32px 'Barlow Condensed',sans-serif;letter-spacing:4px;color:#fff;text-transform:uppercase;background:linear-gradient(90deg,transparent,var(--pc) 18%,var(--pc) 82%,transparent);text-shadow:0 2px 6px #000;animation:ban 1.5s cubic-bezier(.2,.8,.2,1) forwards;clip-path:inset(0 0 0 0)}
@@ -204,7 +204,8 @@ input{background:#041417;border-color:#5c4a24}
 .pc .st{display:block;font:500 12px Barlow,sans-serif;color:#cfd9d3;white-space:nowrap}
 .pc b{display:block;font:700 15px Barlow,sans-serif;line-height:1.1;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* harita zemini */
-#mapbox{background:transparent}
+#mapbox{background:transparent;overflow:hidden!important;touch-action:none}
+#map{width:100%;height:100%;margin:0!important}
 /* alt panel */
 #panel{position:relative;margin:0 8px max(8px,env(safe-area-inset-bottom));padding:22px 14px 12px;background:linear-gradient(180deg,#0c2a2ee6,#061a1ef2);border:1px solid #8a6d33;border-radius:18px;box-shadow:0 -6px 30px #0009,inset 0 0 0 4px #00000055,inset 0 0 0 5px #e8c46c26}
 #panel::before{content:'';position:absolute;left:50%;top:-17px;width:34px;height:34px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#0f3236,#061a1e);border:1px solid #8a6d33;border-radius:6px}
@@ -230,7 +231,7 @@ input{background:#041417;border-color:#5c4a24}
 #mhead p{margin:0;color:#e6ece8;font:500 16px Barlow,sans-serif;text-shadow:0 2px 6px #000}
 .sw{background:transparent!important;border:0!important;box-shadow:none!important;width:34px!important;height:40px!important;min-height:40px!important;padding:0!important;filter:drop-shadow(0 3px 4px #000)}.sw svg{width:100%;height:100%;display:block}
 .pl,.slot{grid-template-columns:34px minmax(0,1fr) auto}
-.capS{filter:drop-shadow(0 0 4px #ffd56a)}
+
 .tip rect{fill:#0a1f22;stroke:#e8c46c;stroke-width:1.3}
 .tip text{fill:#f3ead3;font:600 15px Barlow,sans-serif;text-anchor:middle;dominant-baseline:central}
 #turnBan div{font-family:var(--serif);text-transform:none;letter-spacing:1px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
@@ -412,14 +413,14 @@ const LANDC=['#8ea764','#9db36c','#b3b076','#a59d66','#7f9b5b','#a8b673','#c0b58
 const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h22v-9h-2v-2h-2v2h-2v-5h1V5h-1.5v2h-1.5V5h-1.5v2H12V5h-1.5v2H9V5H7.5v3h1v5H6v-2H4v2H2v-2H1z"/><path fill="#3a2a0e" d="M10.5 22v-3.5a1.5 1.5 0 0 1 3 0V22z"/><path stroke="#e3b85a" stroke-width="1" d="M12 5V1"/><path fill="#c0392b" d="M12 1l4 1.2L12 3.4z"/>';
 const TEXC={};
 function terrainTex(id){if(TEXC[id])return TEXC[id];try{
-  const sc=Math.min(1,Math.sqrt(420000/(W*H))),w=Math.round(W*sc),h=Math.round(H*sc);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data;
+  const sc=Math.min(1,Math.sqrt(260000/(W*H))),w=Math.round(W*sc),h=Math.round(H*sc);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data;
   let seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const R=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
   const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
   const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(a,b)=>gr[((b&63)*G)+(a&63)];return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v};
   const k=1/(46*sc),hm=new Float32Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0,f=k,amp=1;for(let o=0;o<5;o++){const n=vn(x*f+o*17,y*f+o*31);a+=(o<2?(1-Math.abs(n*2-1)):n)*amp;f*=2.1;amp*=.5}hm[y*w+x]=a}
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,dx=hm[i+1]-hm[i-1],dy=hm[i+w]-hm[i-w];let l=128+(-dx*1.1-dy*1.3)*170+(hm[i]-.9)*30;l=l<0?0:l>255?255:l;const j=i*4;D[j]=D[j+1]=D[j+2]=l;D[j+3]=255}
-  cx.putImageData(im,0,0);return TEXC[id]=cv.toDataURL('image/jpeg',.82)}catch(e){return null}}
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,dx=hm[i+1]-hm[i-1],dy=hm[i+w]-hm[i-w];let l=128+(-dx*1.1-dy*1.3)*170+(hm[i]-.9)*30;l=l<0?0:l>255?255:l;const j=i*4,v=l>128?255:0;D[j]=D[j+1]=D[j+2]=v;D[j+3]=Math.min(255,Math.abs(l-128)*(l>128?1.1:1.5))}
+  cx.putImageData(im,0,0);return TEXC[id]=cv.toDataURL('image/png')}catch(e){return null}}
 function loadMap(id){
   if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
   MAP=MD.P;W=MD.W;H=MD.H;
@@ -438,7 +439,7 @@ function loadMap(id){
 <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
-  el('path',{d:ALLD,fill:'#000','fill-opacity':.7,filter:'url(#shadow)',transform:'translate(3 12)'});
+  el('path',{d:ALLD,fill:'#000','fill-opacity':.28,transform:'translate(4 14)'});el('path',{d:ALLD,fill:'#000','fill-opacity':.3,transform:'translate(2 9)'});
   el('path',{d:ALLD,fill:'#3d3119',stroke:'#2a210f','stroke-width':1.2,transform:'translate(0 5)','fill-rule':'evenodd'});
   el('path',{d:ALLD,fill:'#5b4a28',transform:'translate(0 2.5)','fill-rule':'evenodd'});
   // deniz yolları
@@ -446,10 +447,9 @@ function loadMap(id){
     if(Math.abs(A[0]-B[0])>W/2){const[L,R]=A[0]<B[0]?[A,B]:[B,A];el('line',{x1:L[0],y1:L[1],x2:-20,y2:L[1],...o});el('line',{x1:R[0],y1:R[1],x2:W+20,y2:R[1],...o})}
     else el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],...o})});
   regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#2a2312','stroke-opacity':.7,'stroke-width':.9,'stroke-linejoin':'round'}));
-  const tex=terrainTex(id);if(tex)el('image',{href:tex,x:0,y:0,width:W,height:H,preserveAspectRatio:'none','clip-path':'url(#landClip)','pointer-events':'none',style:'mix-blend-mode:overlay',opacity:.8});
+  const tex=terrainTex(id);if(tex)el('image',{href:tex,x:0,y:0,width:W,height:H,preserveAspectRatio:'none','clip-path':'url(#landClip)','pointer-events':'none',opacity:.85});
   const ovG=el('g',{'pointer-events':'none','clip-path':'url(#landClip)'});
   el('rect',{x:0,y:0,width:W,height:H,fill:'url(#lightG)'},ovG);
-  el('rect',{x:0,y:-H*.2,width:W*.45,height:H*1.4,fill:'url(#sheenG)',class:'sheen'},ovG);
   hatchG=el('g',{},ovG);
   const kG=el('g',{'pointer-events':'none'});
   KING.forEach((k,ki)=>{const d=k.m.map(i=>MAP[i].d).join('');el('path',{d,fill:'none',stroke:'#1d170a','stroke-opacity':.85,'stroke-width':2.6,'stroke-linejoin':'round'},kG)});
@@ -702,7 +702,7 @@ function afterPlace(){if(st.reserve===0&&!(P().loot>=3)){st.phase='attack';st.se
 
 svg.addEventListener('click',e=>{
   let t=e.target.closest('.reg');
-  if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom/W;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
+  if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
   if(!t||!st||busy||st.winner!=null||!st.ready)return;
   const p=P();if(p.ai||!myTurn())return;
   const i=+t.dataset.i,mine=st.owner[i]===st.cur;
@@ -842,34 +842,47 @@ async function runAI(){
 }
 
 // ---------- Boyut ve yakınlaştırma ----------
-const box=$('mapbox');let base=1;
-function fit(first){base=Math.min(box.clientWidth,box.clientHeight*W/H);if(first){zoom=Math.min(6,Math.max(1,.9*W/base))}
-  svg.classList.toggle('names',base*zoom/W>=.75);
-  svg.style.width=Math.round(base*zoom)+'px';svg.style.height=Math.round(base*zoom*H/W)+'px';
-  svg.style.marginTop=Math.max(0,(box.clientHeight-base*zoom*H/W)/2)+'px'}
-function zoomAt(z,cx,cy){const r=box.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
-  const ux=(box.scrollLeft+cx)/(base*zoom),uy=(box.scrollTop+cy)/(base*zoom);zoom=Math.min(6,Math.max(1,z));fit();
-  box.scrollLeft=ux*base*zoom-cx;box.scrollTop=uy*base*zoom-cy}
+const box=$('mapbox');let base=1;const V={x:0,y:0};
+// kamera: SVG ekran boyutunda kalır, sadece viewBox değişir (hafıza sabit, akıcı)
+function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
+function clampV(){const w=vw(),h=vh(),p=60;
+  V.x=w>=W+2*p?(W-w)/2:Math.min(Math.max(V.x,-p),W+p-w);V.y=h>=H+2*p?(H-h)/2:Math.min(Math.max(V.y,-p),H+p-h)}
+function applyV(){clampV();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75)}
+function fit(first){const cx=V.x+vw()/2,cy=V.y+vh()/2,had=box._fit;base=Math.min(box.clientWidth/W,box.clientHeight/H)||1;
+  if(first){zoom=Math.min(6,Math.max(1,.9/base))}
+  if(first||!had){V.x=W/2-vw()/2;V.y=H/2-vh()/2;box._fit=1}else{V.x=cx-vw()/2;V.y=cy-vh()/2}applyV()}
+function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
+  const mx=V.x+cx/(base*zoom),my=V.y+cy/(base*zoom);zoom=Math.min(6,Math.max(1,z));V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);applyV()}
 addEventListener('resize',()=>fit());
-$('zin').onclick=()=>zoomAt(zoom*1.4);
-$('zout').onclick=()=>zoomAt(zoom/1.4);
-$('zfit').onclick=()=>{lastTouch=0;camTo(REG.map((_,i)=>i).filter(i=>st&&st.owner[i]===st.cur).concat(st&&owned(st.cur).length?[]:REG.map((_,i)=>i)),{force:true})};
+$('zin').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom*1.4)};
+$('zout').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom/1.4)};
+$('zfit').onclick=()=>{cancelAnimationFrame(camRaf);lastTouch=Date.now();zoom=1;fit()};
+// dokunma: tek parmak kaydırır, iki parmak yakınlaştırır
+const ptrs=new Map();let drag=null,moved=false,lastTouch=0,camRaf=0,rafQ=0;
+const queue=()=>{if(!rafQ)rafQ=requestAnimationFrame(()=>{rafQ=0;applyV()})};
+box.addEventListener('pointerdown',e=>{lastTouch=Date.now();cancelAnimationFrame(camRaf);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};else drag=null;
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()],r=box.getBoundingClientRect();pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom,cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top,vx:V.x,vy:V.y}}});
 let pin=null;
-box.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches,r=box.getBoundingClientRect();pin={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:zoom,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top}}},{passive:true});
-box.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;zoomAt(pin.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pin.d,pin.cx,pin.cy)}},{passive:false});
-box.addEventListener('touchend',e=>{if(e.touches.length<2)pin=null});
-box.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=box.getBoundingClientRect();zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
-let lastTouch=0,camRaf=0;box.addEventListener('pointerdown',()=>lastTouch=Date.now(),true);box.addEventListener('wheel',()=>lastTouch=Date.now(),{passive:true});
+box.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastTouch=Date.now();
+  if(pin&&ptrs.size>=2){const[a,b]=[...ptrs.values()],r=box.getBoundingClientRect();const z=Math.min(6,Math.max(1,pin.z*Math.hypot(a.x-b.x,a.y-b.y)/pin.d));
+    const mx=pin.vx+pin.cx/(base*pin.z),my=pin.vy+pin.cy/(base*pin.z),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;zoom=z;V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);moved=true;queue();return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=true;V.x=drag.vx-dx/(base*zoom);V.y=drag.vy-dy/(base*zoom);queue()}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pin=null;if(ptrs.size===1){const[a]=[...ptrs.values()];drag={x:a.x,y:a.y,vx:V.x,vy:V.y}}else if(!ptrs.size)drag=null};
+box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);box.addEventListener('pointerleave',up);
+box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();cancelAnimationFrame(camRaf);const r=box.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*2&&!e.shiftKey&&e.deltaMode===0&&Math.abs(e.deltaY)>=50)zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top);
+  else{V.x+=e.deltaX/(base*zoom);V.y+=e.deltaY/(base*zoom);queue()}},{passive:false});
 function camTo(ids,opt={}){if(!ids||!ids.length)return;if(!opt.force&&Date.now()-lastTouch<2500)return;
   const xs=ids.map(i=>MAP[i].c[0]),ys=ids.map(i=>MAP[i].c[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
-  const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*box.clientWidth/Math.max(1,box.clientHeight*(opt.sheet?.5:1)));
-  let z1=Math.min(6,Math.max(1,Math.min(W/span*box.clientWidth/base,(opt.z||.95)*W/base)));if(opt.keep)z1=Math.max(zoom,z1);
-  const fy=opt.sheet?.3:.5,z0=zoom,mt=()=>parseFloat(svg.style.marginTop)||0;
-  const sx0=box.scrollLeft,sy0=box.scrollTop,k1=base*z1/W;cancelAnimationFrame(camRaf);
-  const tx=cx*k1-box.clientWidth/2,ty=cy*k1-box.clientHeight*fy;
+  const bw=box.clientWidth,bh=box.clientHeight*(opt.sheet?.5:1);
+  const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*bw/Math.max(1,bh));
+  let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.keep)z1=Math.max(zoom,z1);
+  const fy=opt.sheet?.3:.5,z0=zoom,x0=V.x+vw()/2,y0=V.y+vh()*fy;cancelAnimationFrame(camRaf);
   const dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st?.fast?0:420,t0=performance.now();
-  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;fit();
-    box.scrollLeft=sx0+(tx-sx0)*e;box.scrollTop=sy0+(ty+mt()-sy0)*e;if(t<1)camRaf=requestAnimationFrame(step)};camRaf=requestAnimationFrame(step)}
+  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;
+    const px=x0+(cx-x0)*e,py=y0+(cy-y0)*e;V.x=px-vw()/2;V.y=py-vh()*fy;applyV();if(t<1)camRaf=requestAnimationFrame(step)};camRaf=requestAnimationFrame(step)}
 function focusOn(i){camTo([i],{force:true})}
 
 // hot reload / açılış
@@ -1067,5 +1080,5 @@ $('bGuest').onclick=()=>{$('login').classList.remove('show');$('login').style.di
 if(window.claude?.hot?.data?.st){splashState=2;$('splash').style.display='none';$('login').style.display='none'}
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!rl&&!window.__hz?.st){rl=1;location.reload()}})}</script></body>
 </html>

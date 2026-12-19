@@ -213,7 +213,7 @@ function afterPlace(){if(st.reserve===0&&!(P().loot>=3)){st.phase='attack';st.se
 
 svg.addEventListener('click',e=>{
   let t=e.target.closest('.reg');
-  if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom/W;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
+  if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
   if(!t||!st||busy||st.winner!=null||!st.ready)return;
   const p=P();if(p.ai||!myTurn())return;
   const i=+t.dataset.i,mine=st.owner[i]===st.cur;
@@ -353,34 +353,47 @@ async function runAI(){
 }
 
 // ---------- Boyut ve yakınlaştırma ----------
-const box=$('mapbox');let base=1;
-function fit(first){base=Math.min(box.clientWidth,box.clientHeight*W/H);if(first){zoom=Math.min(6,Math.max(1,.9*W/base))}
-  svg.classList.toggle('names',base*zoom/W>=.75);
-  svg.style.width=Math.round(base*zoom)+'px';svg.style.height=Math.round(base*zoom*H/W)+'px';
-  svg.style.marginTop=Math.max(0,(box.clientHeight-base*zoom*H/W)/2)+'px'}
-function zoomAt(z,cx,cy){const r=box.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
-  const ux=(box.scrollLeft+cx)/(base*zoom),uy=(box.scrollTop+cy)/(base*zoom);zoom=Math.min(6,Math.max(1,z));fit();
-  box.scrollLeft=ux*base*zoom-cx;box.scrollTop=uy*base*zoom-cy}
+const box=$('mapbox');let base=1;const V={x:0,y:0};
+// kamera: SVG ekran boyutunda kalır, sadece viewBox değişir (hafıza sabit, akıcı)
+function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
+function clampV(){const w=vw(),h=vh(),p=60;
+  V.x=w>=W+2*p?(W-w)/2:Math.min(Math.max(V.x,-p),W+p-w);V.y=h>=H+2*p?(H-h)/2:Math.min(Math.max(V.y,-p),H+p-h)}
+function applyV(){clampV();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75)}
+function fit(first){const cx=V.x+vw()/2,cy=V.y+vh()/2,had=box._fit;base=Math.min(box.clientWidth/W,box.clientHeight/H)||1;
+  if(first){zoom=Math.min(6,Math.max(1,.9/base))}
+  if(first||!had){V.x=W/2-vw()/2;V.y=H/2-vh()/2;box._fit=1}else{V.x=cx-vw()/2;V.y=cy-vh()/2}applyV()}
+function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
+  const mx=V.x+cx/(base*zoom),my=V.y+cy/(base*zoom);zoom=Math.min(6,Math.max(1,z));V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);applyV()}
 addEventListener('resize',()=>fit());
-$('zin').onclick=()=>zoomAt(zoom*1.4);
-$('zout').onclick=()=>zoomAt(zoom/1.4);
-$('zfit').onclick=()=>{lastTouch=0;camTo(REG.map((_,i)=>i).filter(i=>st&&st.owner[i]===st.cur).concat(st&&owned(st.cur).length?[]:REG.map((_,i)=>i)),{force:true})};
+$('zin').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom*1.4)};
+$('zout').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom/1.4)};
+$('zfit').onclick=()=>{cancelAnimationFrame(camRaf);lastTouch=Date.now();zoom=1;fit()};
+// dokunma: tek parmak kaydırır, iki parmak yakınlaştırır
+const ptrs=new Map();let drag=null,moved=false,lastTouch=0,camRaf=0,rafQ=0;
+const queue=()=>{if(!rafQ)rafQ=requestAnimationFrame(()=>{rafQ=0;applyV()})};
+box.addEventListener('pointerdown',e=>{lastTouch=Date.now();cancelAnimationFrame(camRaf);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};else drag=null;
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()],r=box.getBoundingClientRect();pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom,cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top,vx:V.x,vy:V.y}}});
 let pin=null;
-box.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches,r=box.getBoundingClientRect();pin={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:zoom,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top}}},{passive:true});
-box.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;zoomAt(pin.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pin.d,pin.cx,pin.cy)}},{passive:false});
-box.addEventListener('touchend',e=>{if(e.touches.length<2)pin=null});
-box.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=box.getBoundingClientRect();zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
-let lastTouch=0,camRaf=0;box.addEventListener('pointerdown',()=>lastTouch=Date.now(),true);box.addEventListener('wheel',()=>lastTouch=Date.now(),{passive:true});
+box.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastTouch=Date.now();
+  if(pin&&ptrs.size>=2){const[a,b]=[...ptrs.values()],r=box.getBoundingClientRect();const z=Math.min(6,Math.max(1,pin.z*Math.hypot(a.x-b.x,a.y-b.y)/pin.d));
+    const mx=pin.vx+pin.cx/(base*pin.z),my=pin.vy+pin.cy/(base*pin.z),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;zoom=z;V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);moved=true;queue();return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=true;V.x=drag.vx-dx/(base*zoom);V.y=drag.vy-dy/(base*zoom);queue()}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pin=null;if(ptrs.size===1){const[a]=[...ptrs.values()];drag={x:a.x,y:a.y,vx:V.x,vy:V.y}}else if(!ptrs.size)drag=null};
+box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);box.addEventListener('pointerleave',up);
+box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();cancelAnimationFrame(camRaf);const r=box.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*2&&!e.shiftKey&&e.deltaMode===0&&Math.abs(e.deltaY)>=50)zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top);
+  else{V.x+=e.deltaX/(base*zoom);V.y+=e.deltaY/(base*zoom);queue()}},{passive:false});
 function camTo(ids,opt={}){if(!ids||!ids.length)return;if(!opt.force&&Date.now()-lastTouch<2500)return;
   const xs=ids.map(i=>MAP[i].c[0]),ys=ids.map(i=>MAP[i].c[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
-  const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*box.clientWidth/Math.max(1,box.clientHeight*(opt.sheet?.5:1)));
-  let z1=Math.min(6,Math.max(1,Math.min(W/span*box.clientWidth/base,(opt.z||.95)*W/base)));if(opt.keep)z1=Math.max(zoom,z1);
-  const fy=opt.sheet?.3:.5,z0=zoom,mt=()=>parseFloat(svg.style.marginTop)||0;
-  const sx0=box.scrollLeft,sy0=box.scrollTop,k1=base*z1/W;cancelAnimationFrame(camRaf);
-  const tx=cx*k1-box.clientWidth/2,ty=cy*k1-box.clientHeight*fy;
+  const bw=box.clientWidth,bh=box.clientHeight*(opt.sheet?.5:1);
+  const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*bw/Math.max(1,bh));
+  let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.keep)z1=Math.max(zoom,z1);
+  const fy=opt.sheet?.3:.5,z0=zoom,x0=V.x+vw()/2,y0=V.y+vh()*fy;cancelAnimationFrame(camRaf);
   const dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st?.fast?0:420,t0=performance.now();
-  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;fit();
-    box.scrollLeft=sx0+(tx-sx0)*e;box.scrollTop=sy0+(ty+mt()-sy0)*e;if(t<1)camRaf=requestAnimationFrame(step)};camRaf=requestAnimationFrame(step)}
+  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;
+    const px=x0+(cx-x0)*e,py=y0+(cy-y0)*e;V.x=px-vw()/2;V.y=py-vh()*fy;applyV();if(t<1)camRaf=requestAnimationFrame(step)};camRaf=requestAnimationFrame(step)}
 function focusOn(i){camTo([i],{force:true})}
 
 // hot reload / açılış
