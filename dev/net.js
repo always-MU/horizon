@@ -74,7 +74,7 @@ function enterRoom(code){
     room=sn.data();if(room.slots&&!Array.isArray(room.slots))room.slots=Object.values(room.slots);NET.host=room.host===NET.id;onRoom()},
     e=>{clearTimeout(lt);toast('Bağlantı hatası: '+e.code,3000)});
 }
-function leaveSubs(){roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
+function leaveSubs(){clearTimeout(pushT);roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
 function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{localStorage.removeItem('horizon-room')}catch(e){}$('mBack').hidden=true;
   token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu')}
 NET.leave=()=>{const was=NET.code;goMenu();if(was&&room===null){}};
@@ -87,7 +87,8 @@ function onRoom(){
     if(!r.slots.some(x=>x.id===NET.id)){toast('Bu odada yerin yok.',2500);return goMenu()}
     if(r.seq<=lastSeq)return;
     lastSeq=r.seq;const first=!st||!NET.on;
-    const prev=st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
+    const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
+    loadMap(st.map||'tr');
     if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
     if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){camTo(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color)}else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
@@ -137,9 +138,10 @@ $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=tr
   newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
   $('lStart').disabled=false};
 NET.push=()=>{if(!NET.on||!NET.code)return;clearTimeout(pushT);pushT=setTimeout(()=>{
-  const g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;
+  if(!st||!NET.on||!NET.code)return;
+  const code=NET.code,g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;
   const seq=++lastSeq;
-  writing=writing.then(()=>DB.doc('rooms/'+NET.code).update({status:'playing',g,seq,t:Date.now()})).catch(e=>toast('Gönderilemedi: '+(e.code||e),2000))},200)};
+  writing=writing.then(()=>DB.doc('rooms/'+code).update({status:'playing',g,seq,t:Date.now()})).catch(e=>toast('Gönderilemedi: '+(e.code||e),2000))},200)};
 // ---------- Geri tuşu koruması ----------
 function backAsk(){
   const inGame=st&&$('setup').style.display==='none';

@@ -17,8 +17,20 @@ function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.lo
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 // ---------- Armalar ----------
-const CRESTE=['🦁','🐺','🦅','🐻','🐉','🐆'];
-function crest(col){const ci=Math.max(0,COLORS.findIndex(c=>c[0]===col));return`<svg class="crest" viewBox="0 0 34 40"><defs><linearGradient id="cg${ci}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="${col}"/><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="url(#cg${ci})" stroke="#e8c46c" stroke-width="2.2"/><path d="M6.5 7h21v11c0 8-5 12.5-10.5 15.5C11.5 30.5 6.5 26 6.5 18z" fill="none" stroke="#ffe7a8" stroke-opacity=".35" stroke-width=".8"/><text x="17" y="21" text-anchor="middle" dominant-baseline="central" font-size="15">${CRESTE[ci]}</text></svg>`}
+const statIcon=d=>`<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const mapIcon=statIcon('M2 4l5-2 6 2 5-2v14l-5 2-6-2-5 2zM7 2v14M13 4v14');
+const swordIcon=statIcon('M2 2l4 1 10 11-2 2L3 6zM12 17l5-5M15 15l3 3M12 7l3-4 3-1-1 4-4 4M3 12l5 5M2 18l6-6');
+const diceIcon=statIcon('M2 5q0-3 3-3h10q3 0 3 3v10q0 3-3 3H5q-3 0-3-3zM5 6h2M13 6h2M9 10h2M5 14h2M13 14h2');
+// Sabit altın armalar, platforma göre değişen emoji yerine
+const CRESTE=[
+ 'M17 8l4 2 5 1-1 5 2 4-4-1 2 5-4-1-4 6-4-6-4 1 2-5-4 1 2-4-1-5 5-1z M11 14l4 3v-2z M23 14l-4 3v-2z M14 19l3 3 3-3z',
+ 'M7 8l7 5 3-2 3 2 7-5-2 10 2 3-5 1-5 7-5-7-5-1 2-3z M10 15l5 5-1-4z M24 15l-5 5 1-4z M15 23l2 3 2-3z',
+ 'M16 16l-1-4 4-2 3 2-3 1v3l9-6-2 6-6 3 6-1-3 4-5-1 3 6-4-2-4 2 3-6-5 1-3-4 6 1-6-3-2-6z',
+ 'M17 8l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z',
+ 'M17 8l9 10-9 11-9-11z M17 13l-4 5 4 6 4-6z',
+ 'M7 12l6 5 4-8 4 8 6-5-4 12H11z M11 25h12v2H11z'
+];
+function crest(col){const ci=Math.max(0,COLORS.findIndex(c=>c[0]===col));return`<svg class="crest" viewBox="0 0 34 40"><defs><linearGradient id="cg${ci}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="${col}"/><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="url(#cg${ci})" stroke="#e8c46c" stroke-width="2.2"/><path d="M6.5 7h21v11c0 8-5 12.5-10.5 15.5C11.5 30.5 6.5 26 6.5 18z" fill="none" stroke="#ffe7a8" stroke-opacity=".35" stroke-width=".8"/><path d="${CRESTE[ci]}" fill="#ffe4a2" fill-rule="evenodd" stroke="#3c230e" stroke-width=".55" stroke-linejoin="round"/></svg>`}
 const CASTLE_BIG=`<svg viewBox="0 0 64 64"><path d="M8 6h48v22c0 16-12 26-24 32C20 54 8 44 8 28z" fill="#c9973f" stroke="#ffe3a0" stroke-width="2"/><path d="M8 6h48v22c0 16-12 26-24 32C20 54 8 44 8 28z" fill="url(#gC)" opacity=".6"/><g transform="translate(18 14) scale(1.15)">${CASTLE.replace(/#e3b85a/g,'#5a3f12').replace('#3a2a0e','#f3d488')}</g></svg>`;
 // ---------- Kurulum ekranı ----------
 let setupN=3,setupMode='full',setupDiff='normal',setupMap='tr',setupDeal='draft';
@@ -57,7 +69,7 @@ function newGame(cfg){
     st.phase='reinforce';st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];
     log('İller rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡')}
   else log('Harekât başladı! Herkes sırayla başkentini seçiyor ⭐');
-  token++;fit(true);if(st.phase==='capital'){zoom=1;fit()}setupTurn();
+  token++;cancelAnimationFrame(camRaf);fit(true);setupTurn();
 }
 // ---------- Hazırlık: başkent, il seçimi, konuşlanma ----------
 const freeAll=()=>REG.map((_,i)=>i).filter(i=>st.owner[i]===-1);
@@ -112,7 +124,7 @@ function showPass(){
 function resume(){
   try{st=JSON.parse(localStorage.getItem('horizon1'))}catch(e){st=null}
   if(!st){$('setup').style.display='block';return}
-  token++;fit(true);render();
+  loadMap(st.map||'tr');token++;fit(true);render();
   if(!st.ready)showPass();else if(P().ai)runAI();
 }
 function nextPlayer(){
@@ -161,26 +173,37 @@ function connected(s){const seen=new Set([s]),q=[s];while(q.length){const x=q.po
 function render(){
   if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
   const p=P(),tg=new Set(targets());
-  REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};regEl[i].setAttribute('fill',st.owner[i]<0?LANDC[i%LANDC.length]:pl.color);badges[i].G.style.display=st.owner[i]<0?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
+  const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
+  if(hint.textContent!==copy)hint.textContent=copy;
+  REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};const fill=st.owner[i]<0?LANDC[i%LANDC.length]:pl.color;
+    if(regEl[i].getAttribute('fill')!==fill)regEl[i].setAttribute('fill',fill);
+    badges[i].G.style.display=st.owner[i]<0?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
     badges[i].c.setAttribute('stroke',pl.color);const nv=String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
-  hatchG.innerHTML=st.owner.some(o=>o<0)?`<path d="${st.owner.map((o,i)=>o<0?MAP[i].d:'').join('')}" fill="url(#hatch)"/>`:'';
-  if(hs!=null){const[x,y]=MAP[hs].c;const T=nameT.querySelector('text');T.textContent=REG[hs][0];const tw=Math.max(56,REG[hs][0].length*8.6+22);const r=nameT.querySelector('rect');r.setAttribute('width',tw);r.setAttribute('x',-tw/2);nameT.setAttribute('transform',`translate(${x} ${y-(st.owner[hs]<0?30:44)})`);nameT.style.display='';svg.appendChild(nameT)}else nameT.style.display='none';
+  svg.classList.toggle('capital',st.phase==='capital');
+  positionSelection(hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
   const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
-  $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.pre==null&&st.winner==null);
-  $('players').innerHTML=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${crest(q.color)}<div><b>${esc(q.name)}</b><span class="st">🗺 ${owned(i).length} &nbsp;⚔ ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
+  $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
+  const cards=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${crest(q.color)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
+  const strip=$('players');
+  if(strip.dataset.cards!==cards){
+    strip.innerHTML=cards;strip.dataset.cards=cards;
+    const card=strip.children[st.cur];
+    if(card.offsetLeft<strip.scrollLeft||card.offsetLeft+card.offsetWidth>strip.scrollLeft+strip.clientWidth)
+      strip.scrollLeft=card.offsetLeft-(strip.clientWidth-card.offsetWidth)/2;
+  }
   const msg=$('msg'),acts=$('acts');
   if(st.winner!=null){msg.innerHTML=`👑 <b>${esc(st.players[st.winner].name)}</b> kazandı!`;acts.innerHTML='<button class="pri" data-a="new">Yeni oyun</button>';return}
   if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'🐢 Normal hız':'⏩ Hızlandır'}</button>`:'';return}
   if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML='';return}
   let m='',a='';
-  if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>Başkentin savunmada +1 zar alır.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">🎲 Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkentini seç</big>Başkentin savunmada +1 zar alır. Diğer başkentlerden uzak olmak avantajlı.</div></div>`;a='<button data-a="auto">🎲 Benim için seç</button>'}}
-  else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir il seç.<span class="sm">Kalan boş il: ${freeAll().length}</span>`:`🗺 Komşunda boş il kalmadı: <b>istediğin boş ili</b> seçebilirsin.<span class="sm">Kalan boş il: ${freeAll().length}</span>`;a='<button data-a="auto">🎲 Benim için seç</button>'}
+  if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">'+diceIcon+' Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkent avantajı</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}}
+  else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir il seç.<span class="sm">Kalan boş il: ${freeAll().length}</span>`:`🗺 Komşunda boş il kalmadı: <b>istediğin boş ili</b> seçebilirsin.<span class="sm">Kalan boş il: ${freeAll().length}</span>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}
   else if(st.phase==='reinforce'&&st.setup){m=`🛡 <b>Başlangıç birliklerin:</b> ${st.reserve} birlik yerleştir.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):'İline dokun, her dokunuş +1.'}</span>`;
     a=`<button data-a="undo" ${st.placed.length?'':'disabled'}>↩ Geri al</button><button data-a="all" ${st.sel!=null&&st.reserve?'':'disabled'}>Kalanı buraya</button>`}
   else if(st.phase==='reinforce'){
@@ -258,15 +281,17 @@ function showRoll(r){fxLoss(bat.a,bat.d,r);
 function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'#ff6a4d')}if(r.ld){fxFloat(d,'−'+r.ld,'#ffd27a');fxBoom(d,false)}}
 function banner(t,sub,col){if(st&&st.fast)return;const b=$('turnBan'),d=b.firstChild;d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
-  if(busy)return;busy=true;const{a,d}=bat;let r;
-  do{r=roll(a,d);showRoll(r);drawBattle();render();if(blitz&&!r.conquered&&st.armies[a]>1)await sleep(st.fast?60:260)}while(blitz&&!r.conquered&&st.armies[a]>1);
-  busy=false;
-  if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);$('ovBattle').classList.remove('show');fxArrow(null);
+  if(busy||!st||!bat||st.armies[bat.d]<=0)return;
+  busy=true;const{a,d}=bat,game=st,turn=token;let r;
+  try{
+  do{r=roll(a,d);showRoll(r);drawBattle();render();if(blitz&&!r.conquered&&st.armies[a]>1){await sleep(st.fast?60:260);if(game!==st||turn!==token)return}}while(blitz&&!r.conquered&&st.armies[a]>1);
+  if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;$('ovBattle').classList.remove('show');fxArrow(null);
     const mn=r.na,mx=st.armies[a]-1;
     if(mx<=mn){if(conquer(a,d,mn))return;st.sel=st.armies[a]>1?a:null;save();render()}
     else openMove(a,d,mn,mx,'conquer');
   }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);st.sel=null}
   save();
+  }finally{busy=false}
 }
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
 $('bBack').onclick=()=>{if(busy)return;fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
@@ -355,13 +380,44 @@ async function runAI(){
 // ---------- Boyut ve yakınlaştırma ----------
 const box=$('mapbox');let base=1;const V={x:0,y:0};
 // kamera: SVG ekran boyutunda kalır, sadece viewBox değişir (hafıza sabit, akıcı)
+// Etiket ve kale, uzak görünümde de okunabilir boyutta kalır.
+function positionSelection(i){
+  const active=i!=null,capital=active&&st.phase==='capital';
+  preview.style.display=capital?'':'none';
+  nameT.style.display=active?'':'none';
+  if(!active)return;
+  const [x,y]=MAP[i].c,k=Math.max(.01,base*zoom),scale=Math.max(1,.86/k);
+  const label=REG[i][0],tw=Math.min(W/scale-4,Math.max(60,label.length*9+24));
+  const r=nameT.querySelector('rect');
+  nameT.querySelector('text').textContent=label;
+  r.setAttribute('width',tw);r.setAttribute('x',-tw/2);
+  const pad=(tw/2+2)*scale,tx=Math.max(pad,Math.min(W-pad,x));
+  const offset=capital?36:st.owner[i]<0?30:44;
+  const below=y<(offset+16)*scale;
+  const ty=below?y+offset*scale:y-offset*scale;
+  nameT.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);
+  nameT.querySelector('path').setAttribute('transform',`translate(${Math.max(8-tw/2,Math.min(tw/2-8,(x-tx)/scale))} 0) scale(1 ${below?-1:1})`);
+  if(capital)preview.setAttribute('transform',`translate(${x} ${y}) scale(${scale})`);
+}
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
 function clampV(){const w=vw(),h=vh(),p=60;
   V.x=w>=W+2*p?(W-w)/2:Math.min(Math.max(V.x,-p),W+p-w);V.y=h>=H+2*p?(H-h)/2:Math.min(Math.max(V.y,-p),H+p-h)}
-function applyV(){clampV();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75)}
-function fit(first){const cx=V.x+vw()/2,cy=V.y+vh()/2,had=box._fit;base=Math.min(box.clientWidth/W,box.clientHeight/H)||1;
-  if(first){zoom=Math.min(6,Math.max(1,.9/base))}
-  if(first||!had){V.x=W/2-vw()/2;V.y=H/2-vh()/2;box._fit=1}else{V.x=cx-vw()/2;V.y=cy-vh()/2}applyV()}
+function applyV(){clampV();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75);
+  if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
+}
+function fit(first){
+  const width=box.clientWidth,height=box.clientHeight;
+  if(!W||!width||!height)return;
+  const cx=V.x+(V.width||width)/(2*base*zoom),cy=V.y+(V.height||height)/(2*base*zoom);
+  V.width=width;V.height=height;
+  base=Math.min(width/W,height/H);
+  if(first)zoom=st?.phase==='capital'?1:Math.min(6,Math.max(1,.9/base));
+  const center=first||zoom===1;
+  V.x=(center?W/2:cx)-vw()/2;
+  V.y=(center?H/2:cy)-vh()/2;
+  applyV();
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>fit()).observe(box);
 function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
   const mx=V.x+cx/(base*zoom),my=V.y+cy/(base*zoom);zoom=Math.min(6,Math.max(1,z));V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);applyV()}
 addEventListener('resize',()=>fit());
@@ -385,14 +441,15 @@ box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault(
 box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();cancelAnimationFrame(camRaf);const r=box.getBoundingClientRect();
   if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*2&&!e.shiftKey&&e.deltaMode===0&&Math.abs(e.deltaY)>=50)zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top);
   else{V.x+=e.deltaX/(base*zoom);V.y+=e.deltaY/(base*zoom);queue()}},{passive:false});
-function camTo(ids,opt={}){if(!ids||!ids.length)return;if(!opt.force&&Date.now()-lastTouch<2500)return;
+function camTo(ids,opt={}){if(!st||!ids?.length||ids.some(i=>!MAP?.[i]))return;if(!opt.force&&Date.now()-lastTouch<2500)return;
   const xs=ids.map(i=>MAP[i].c[0]),ys=ids.map(i=>MAP[i].c[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   const bw=box.clientWidth,bh=box.clientHeight*(opt.sheet?.5:1);
   const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*bw/Math.max(1,bh));
   let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.keep)z1=Math.max(zoom,z1);
   const fy=opt.sheet?.3:.5,z0=zoom,x0=V.x+vw()/2,y0=V.y+vh()*fy;cancelAnimationFrame(camRaf);
   const dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st?.fast?0:420,t0=performance.now();
-  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;
+  const game=st;
+  const step=now=>{if(st!==game)return;const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;
     const px=x0+(cx-x0)*e,py=y0+(cy-y0)*e;V.x=px-vw()/2;V.y=py-vh()*fy;applyV();if(t<1)camRaf=requestAnimationFrame(step)};camRaf=requestAnimationFrame(step)}
 function focusOn(i){camTo([i],{force:true})}
 

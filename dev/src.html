@@ -82,10 +82,9 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .spark{animation:spark .55s ease-out forwards}@keyframes spark{from{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:-30;opacity:0}}
 .capF{animation:capF .9s ease-out forwards}@keyframes capF{0%{fill-opacity:.85}100%{fill-opacity:0}}
 .shake{animation:shake .38s linear}@keyframes shake{20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
-.seal{}
-.sheen{animation:sheen 9s ease-in-out infinite}@keyframes sheen{0%{transform:translateX(-60%)}100%{transform:translateX(160%)}}
-#hiP{animation:hiP 1.2s ease-in-out infinite}@keyframes hiP{50%{stroke-width:5;stroke-opacity:.6}}
-.capS{}@keyframes twk{50%{opacity:.55}}
+
+#hiP{animation:hiP 1.2s ease-in-out 2}@keyframes hiP{50%{stroke-width:5;stroke-opacity:.6}}
+
 #turnBan{position:fixed;left:0;right:0;top:38%;z-index:6;pointer-events:none;display:none;text-align:center}
 #turnBan.go{display:block}
 #turnBan div{display:inline-block;padding:10px 34px;font:800 32px 'Barlow Condensed',sans-serif;letter-spacing:4px;color:#fff;text-transform:uppercase;background:linear-gradient(90deg,transparent,var(--pc) 18%,var(--pc) 82%,transparent);text-shadow:0 2px 6px #000;animation:ban 1.5s cubic-bezier(.2,.8,.2,1) forwards;clip-path:inset(0 0 0 0)}
@@ -93,7 +92,7 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 @keyframes ban{0%{transform:translateX(-120%) skewX(-12deg);opacity:0}18%{transform:translateX(0) skewX(-12deg);opacity:1}24%{transform:skewX(0)}80%{transform:none;opacity:1}100%{transform:translateX(120%) skewX(12deg);opacity:0}}
 .card{animation:cardIn .45s ease-out both}.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){.sheen,.seal,#hiP,.capS,.card,.badge.pop,.shake,#turnBan div{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.seal,#hiP,.capS,.card,.badge.pop,.shake,#turnBan div{animation:none!important}}
 .reg.dim{opacity:.4}
 .tgt{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
@@ -106,7 +105,7 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .ffloat{animation:fup 1.3s ease-out forwards}@keyframes fup{to{transform:translateY(-22px);opacity:0}}
 .tline{animation:tp 1.1s ease-in-out infinite}@keyframes tp{50%{stroke-opacity:.25}}
 @media(prefers-reduced-motion:reduce){.arrow,.ffloat,.tline{animation:none}}
-#zoom{position:fixed;right:10px;top:124px;display:flex;flex-direction:column;gap:6px;z-index:5}
+#zoom{display:flex;order:2;align-self:center;margin:6px 0 28px}
 #zoom button{width:40px;min-height:40px;padding:0;font-size:20px;background:#151913e6}
 #panel{background:var(--s1);border-top:1px solid var(--line);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 #msg{font-size:14px;min-height:40px}
@@ -145,7 +144,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 #sTitle{position:absolute;font:900 clamp(40px,13vw,120px) Orbitron,sans-serif;letter-spacing:.14em;color:#fff;opacity:0;text-shadow:0 0 30px #fff6;white-space:nowrap}
 #splash.go .tap{opacity:0;pointer-events:none}
 #splash.go #sTitle{animation:slam 3.4s cubic-bezier(.6,0,.2,1) forwards}
-@keyframes slam{0%{opacity:0;transform:scale(2.6);filter:blur(24px)}60%{opacity:.35;transform:scale(1.5);filter:blur(10px)}72%{opacity:1;transform:scale(.96);filter:blur(0)}76%{transform:scale(1.04) translate(-6px,4px)}80%{transform:scale(1) translate(5px,-3px)}84%{transform:translate(-3px,2px)}88%,100%{opacity:1;transform:none;filter:none}}
+@keyframes slam{0%{opacity:0;transform:scale(1.65);filter:blur(6px)}60%{opacity:.35;transform:scale(1.5);filter:blur(10px)}72%{opacity:1;transform:scale(.96);filter:blur(0)}76%{transform:scale(1.04) translate(-6px,4px)}80%{transform:scale(1) translate(5px,-3px)}84%{transform:translate(-3px,2px)}88%,100%{opacity:1;transform:none;filter:none}}
 #sFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #splash.go #sFlash{animation:flash 3.4s linear forwards}
 @keyframes flash{0%,71%{opacity:0}72.5%{opacity:.85}80%,100%{opacity:0}}
@@ -204,8 +203,9 @@ input{background:#041417;border-color:#5c4a24}
 .pc .st{display:block;font:500 12px Barlow,sans-serif;color:#cfd9d3;white-space:nowrap}
 .pc b{display:block;font:700 15px Barlow,sans-serif;line-height:1.1;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* harita zemini */
-#mapbox{background:transparent;overflow:hidden!important;touch-action:none}
-#map{width:100%;height:100%;margin:0!important}
+#mapbox{background:transparent;order:1;min-height:0;overflow:hidden;touch-action:none}
+#map{width:100%;height:100%;margin:0}
+#panel{order:3}
 /* alt panel */
 #panel{position:relative;margin:0 8px max(8px,env(safe-area-inset-bottom));padding:22px 14px 12px;background:linear-gradient(180deg,#0c2a2ee6,#061a1ef2);border:1px solid #8a6d33;border-radius:18px;box-shadow:0 -6px 30px #0009,inset 0 0 0 4px #00000055,inset 0 0 0 5px #e8c46c26}
 #panel::before{content:'';position:absolute;left:50%;top:-17px;width:34px;height:34px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#0f3236,#061a1e);border:1px solid #8a6d33;border-radius:6px}
@@ -217,12 +217,12 @@ input{background:#041417;border-color:#5c4a24}
 #msg b{color:var(--goldL)}
 #acts button{min-height:50px;font-size:17px}
 /* yakınlaştırma */
-#zoom{position:absolute;left:50%;top:-66px;right:auto;transform:translateX(-50%);flex-direction:row;align-items:center;gap:0;z-index:4}
+#zoom{align-items:center}
 #zoom button{width:42px;min-height:42px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#15393d,#06191d);border:1px solid #b8913f;font-size:20px;color:var(--goldL);box-shadow:0 3px 10px #000a}
 #zoom #zfit{width:50px;min-height:50px;font-size:24px}
 #zoom i{width:16px;height:1px;background:#b8913f}
 /* harita üstü başlık */
-#mhead{position:fixed;left:0;right:0;top:152px;text-align:center;pointer-events:none;z-index:3;display:none}
+#mhead{padding-top:clamp(6px,3vh,32px);text-align:center;pointer-events:none;z-index:3;display:none}
 #mhead.on{display:block;animation:fin .5s ease-out}
 #mhead h3{margin:0;font:700 clamp(28px,8vw,40px) var(--serif);color:#f4ead0;text-shadow:0 3px 10px #000}
 #mhead .orn{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0;color:var(--gold)}
@@ -231,11 +231,44 @@ input{background:#041417;border-color:#5c4a24}
 #mhead p{margin:0;color:#e6ece8;font:500 16px Barlow,sans-serif;text-shadow:0 2px 6px #000}
 .sw{background:transparent!important;border:0!important;box-shadow:none!important;width:34px!important;height:40px!important;min-height:40px!important;padding:0!important;filter:drop-shadow(0 3px 4px #000)}.sw svg{width:100%;height:100%;display:block}
 .pl,.slot{grid-template-columns:34px minmax(0,1fr) auto}
-
+.capS{stroke-linejoin:round}
 .tip rect{fill:#0a1f22;stroke:#e8c46c;stroke-width:1.3}
 .tip text{fill:#f3ead3;font:600 15px Barlow,sans-serif;text-anchor:middle;dominant-baseline:central}
 #turnBan div{font-family:var(--serif);text-transform:none;letter-spacing:1px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
 .pnames text{font-family:Barlow,sans-serif}
+
+#mapbox{contain:layout paint}
+#app #mapbox{background:radial-gradient(ellipse at center,#21878a2b,transparent 70%)}
+#app .crest{filter:drop-shadow(0 2px 2px #0007)}
+#app #players .pc.cur{background:linear-gradient(145deg,#302d1d,#0c2326 70%)}
+#app #acts .pri{box-shadow:inset 0 0 0 3px #79500e44,inset 0 1px 3px #fff6d7,0 0 14px #e9b74938}
+#map.capital:not(.names) .klab{display:none}
+#map.capital #hiP{fill:url(#capitalGold);fill-opacity:.9;stroke:#ffeb92;stroke-width:5}
+#app #who,#who>div,.pc>div{min-width:0}
+#who small,.pc b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#players,#top,#panel,#zoom{flex-shrink:0}
+#players{position:relative}
+#map.capital #hiP{stroke-linejoin:round}
+#map .tip text{font-weight:700}
+#app .pc .st{color:#e5d3a8}
+#app .pc .st svg,#acts button svg{vertical-align:-.16em;pointer-events:none}
+#players .pc{flex:1 0 max(94px,calc((100% - 16px)/3));min-width:0;gap:5px;padding:5px}
+#acts button{padding-inline:6px;font-size:clamp(14px,4vw,17px)}
+@media(max-height:740px){
+ #mhead{padding:2px 0}#mhead h3{font-size:24px}#mhead .orn{display:none}
+ #msg .pv svg{width:42px;height:42px}#panel{padding:16px 10px 9px}
+ #zoom{margin:2px 0 23px}#zoom #zfit{width:44px;min-height:44px}
+ #acts button{min-height:44px}#players .crest{width:27px;height:32px}
+}
+@media(max-height:635px){#mhead.on{display:none}}
+@media(orientation:landscape) and (max-height:540px){
+ #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,38%);grid-template-rows:auto 1fr auto auto}
+ #mapbox{grid-area:1/1/5/2;min-width:0}
+ #top{grid-area:1/2}#players{grid-area:2/2;align-self:start;max-width:100%}
+ #zoom{grid-area:3/2;justify-self:center}#panel{grid-area:4/2;max-height:44dvh;overflow:auto;padding-top:8px}
+ #panel::before,#panel::after{display:none}#msg .pv svg{display:none}
+ #acts button{flex-basis:95px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -253,13 +286,14 @@ input{background:#041417;border-color:#5c4a24}
 <div id="app">
   <div id="top" class="camo">
     <div id="who"><svg class="castle" viewBox="0 0 48 42"><defs><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#d7a849"/><stop offset="1" stop-color="#8d6526"/></linearGradient></defs><path fill="url(#gC)" stroke="#5a3f12" stroke-width=".8" d="M2 40c6-4 12-5 22-5s16 1 22 5zM6 36V22h3v-3h3v3h3v-3h3v3h2V12h2V9h2v3h2V9h2v3h2v10h2v-3h3v3h3v-3h3v3h3v14zM24 3v6M24 3l6 2-6 2"/><path fill="#3a2a0e" d="M21 36v-6a3 3 0 0 1 6 0v6zM12 27h3v4h-3zM33 27h3v4h-3zM22 16h4v5h-4z"/></svg><span class="sep"></span><span class="dot" id="whoDot" hidden></span><div><span id="whoName">—</span><small id="whoPhase">—</small></div></div>
-    <button id="bLog" aria-label="Harekât günlüğü">📜</button>
+    <button id="bLog" aria-label="Harekât günlüğü"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f6d58c" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h14a2 2 0 0 1 2 2v3h-4M6 3a2 2 0 0 0-2 2v11h10v2a2 2 0 0 0 4 0V5a2 2 0 0 1 2-2M4 16H2v2a2 2 0 0 0 2 2h12M7 8h8M7 12h6"/></svg></button>
     <button id="bMenu" aria-label="Menü">☰</button>
   </div>
   <div id="players"></div>
   <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
-  <div id="mhead"><h3>Başkentini seç</h3><div class="orn"><i></i>♜<i></i></div><p>Haritada boş bir ile dokun.</p></div>
-  <div id="panel"><div id="zoom"><button id="zout" aria-label="Uzaklaştır">−</button><i></i><button id="zfit" aria-label="Tüm haritayı göster">⌖</button><i></i><button id="zin" aria-label="Yakınlaştır">+</button></div><div id="msg"></div><div id="acts"></div></div>
+  <div id="mhead"><h3>Başkentini seç</h3><div class="orn"><i></i>♜<i></i></div><p>Haritada boş bir bölgeye dokun.</p></div>
+  <div id="zoom"><button id="zout" aria-label="Uzaklaştır">−</button><i></i><button id="zfit" aria-label="Tüm haritayı göster">⌖</button><i></i><button id="zin" aria-label="Yakınlaştır">+</button></div>
+  <div id="panel"><div id="msg" aria-live="polite"></div><div id="acts"></div></div>
 </div>
 
 <div id="setup" class="camo">
@@ -381,60 +415,95 @@ input{background:#041417;border-color:#5c4a24}
 {
 // ---------- Haritalar ----------
 const MAPS=/*MAPDATA*/;
-let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,hatchG,tgtG,hiPath,fxG,nameT,MD;
+let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,nameT,MD;
 const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
 const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-const LANDC=['#8ea764','#9db36c','#b3b076','#a59d66','#7f9b5b','#a8b673','#c0b582','#93a15f'];
+const LANDC=['#a7ad72','#acc082','#c7b783','#a8a16e','#92a66c','#bbc487','#d5c392','#99ad77'];
+const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
+ <path fill="#725122" stroke="#ffe6a4" stroke-width=".7" d="M-14 7L0 3 14 7 14 9 0 12-14 9Z"/>
+ <path fill="url(#gC)" stroke="#51310c" stroke-width=".8" d="M-10 7V-4h20V7L0 9Z"/>
+ <path fill="url(#gC)" stroke="#553212" stroke-width=".85" d="M-4 7V-7H-5V-11H-3V-9H-1V-11H1V-9H3V-11H5V-7H4V7Z"/>
+ <path stroke="#fae9a4" d="M0-10V-17"/><path fill="#bc3519" d="M0-17L8-15 0-13Z"/>
+ <path fill="#43230d" d="M-2 9V4a2 2 0 0 1 4 0v5Z M-1-5h2v4h-2z"/>
+ ${[-9,9].map(x=>`<g transform="translate(${x} 0)"><path fill="url(#gC)" stroke="#492810" stroke-width=".7" d="M-3 7V-2H-4V-6H-2V-4H0V-6H2V-4H4V-2H3V7Z"/><path fill="#47290b" d="M-1 0h2v3h-2z"/></g>`).join('')}`;
 const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h22v-9h-2v-2h-2v2h-2v-5h1V5h-1.5v2h-1.5V5h-1.5v2H12V5h-1.5v2H9V5H7.5v3h1v5H6v-2H4v2H2v-2H1z"/><path fill="#3a2a0e" d="M10.5 22v-3.5a1.5 1.5 0 0 1 3 0V22z"/><path stroke="#e3b85a" stroke-width="1" d="M12 5V1"/><path fill="#c0392b" d="M12 1l4 1.2L12 3.4z"/>';
-const TEXC={};
-function terrainTex(id){if(TEXC[id])return TEXC[id];try{
-  const sc=Math.min(1,Math.sqrt(260000/(W*H))),w=Math.round(W*sc),h=Math.round(H*sc);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data;
+// Tek harita dokusu. Araziyi bir kere kırp, yakınlaştırmada SVG maskesi hesaplama.
+let terrainURL=null;
+async function terrainTex(id,layer){
+  // Yalnızca yeni harita yüklenirken çalışır. Çizimler arasında girişe zaman bırak.
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
+  try{
+  await pause();
+  if(!layer.parentNode)return;
+  const sc=Math.min(1,Math.sqrt(260000/(W*H))),w=Math.round(W*sc),h=Math.round(H*sc);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data;
   let seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const R=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
   const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
   const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(a,b)=>gr[((b&63)*G)+(a&63)];return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v};
-  const k=1/(46*sc),hm=new Float32Array(w*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0,f=k,amp=1;for(let o=0;o<5;o++){const n=vn(x*f+o*17,y*f+o*31);a+=(o<2?(1-Math.abs(n*2-1)):n)*amp;f*=2.1;amp*=.5}hm[y*w+x]=a}
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,dx=hm[i+1]-hm[i-1],dy=hm[i+w]-hm[i-w];let l=128+(-dx*1.1-dy*1.3)*170+(hm[i]-.9)*30;l=l<0?0:l>255?255:l;const j=i*4,v=l>128?255:0;D[j]=D[j+1]=D[j+2]=v;D[j+3]=Math.min(255,Math.abs(l-128)*(l>128?1.1:1.5))}
-  cx.putImageData(im,0,0);return TEXC[id]=cv.toDataURL('image/png')}catch(e){return null}}
+  // Kuzeybatıdan aydınlatılmış sırtlar ve yumuşak ovalar
+  const hm=new Float32Array(w*h),step=1/(sc*72);
+  let last=performance.now();
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const u=x*step,v=y*step;
+      const slope=vn(u*.48+11,v*.48+6);
+      const a=u+.44*vn(u*2,v*2)+.1*vn(u*7,v*7),b=v+.42*vn(u*2+4,v*2+8);
+      const ridge=1-Math.abs(2*vn(a,b)-1),detail=1-Math.abs(2*vn(a*3,b*3)-1);
+      hm[y*w+x]=(ridge*ridge+.33*detail+.09*vn(a*9,b*9))*(.22+1.4*slope*slope);
+    }
+    if(y%16===0&&performance.now()-last>8){
+      await pause();
+      if(!layer.parentNode)return;
+      last=performance.now();
+    }
+  }
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const i=y*w+x,dx=hm[i+1]-hm[i-1],dy=hm[i+w]-hm[i-w];
+    const light=(-dx-dy)*sc*740+(hm[i]-.36)*44+(R()-.5)*20;
+    const j=i*4;
+    D[j]=light>0?255:25;D[j+1]=light>0?243:37;D[j+2]=light>0?196:33;
+    D[j+3]=Math.min(139,Math.abs(light));
+  }
+  cx.putImageData(im,0,0);
+  cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
+  cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  cv.toBlob(blob=>{
+    if(!blob||!layer.parentNode)return;
+    terrainURL=URL.createObjectURL(blob);
+    layer.setAttribute('href',terrainURL);
+  },'image/png');
+  }catch(e){console.warn('Arazi dokusu yüklenemedi',e)}
+}
 function loadMap(id){
   if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
   MAP=MD.P;W=MD.W;H=MD.H;
   KING=MD.K;KOF=MAP.map((m,i)=>KING.findIndex(k=>k.m.includes(i)));
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
   ADJA=MAP.map(m=>m.a.slice());
+  if(terrainURL){URL.revokeObjectURL(terrainURL);terrainURL=null}
   svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const ALLD=MAP.map(m=>m.d).join('');
   el('defs',{}).innerHTML=`
-<radialGradient id="seaG" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#16262c"/><stop offset="1" stop-color="#090f12"/></radialGradient>
-<pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#9fc6d0" stroke-opacity=".05"/></pattern>
-<linearGradient id="lightG" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#ffffff" stroke-opacity=".06" stroke-width="2"/></pattern>
-<clipPath id="landClip"><path d="${ALLD}" clip-rule="evenodd"/></clipPath>
-<filter id="shadow" x="-5%" y="-5%" width="110%" height="115%"><feGaussianBlur stdDeviation="7"/></filter>
-<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="capitalGold"><stop stop-color="#fff1a2"/><stop offset=".55" stop-color="#ffbf32"/><stop offset="1" stop-color="#cb6917"/></radialGradient>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
-  el('path',{d:ALLD,fill:'#000','fill-opacity':.28,transform:'translate(4 14)'});el('path',{d:ALLD,fill:'#000','fill-opacity':.3,transform:'translate(2 9)'});
-  el('path',{d:ALLD,fill:'#3d3119',stroke:'#2a210f','stroke-width':1.2,transform:'translate(0 5)','fill-rule':'evenodd'});
-  el('path',{d:ALLD,fill:'#5b4a28',transform:'translate(0 2.5)','fill-rule':'evenodd'});
+  el('path',{d:ALLD,fill:'#000','fill-opacity':.28,transform:'translate(4 14)','pointer-events':'none'});
+  el('path',{d:ALLD,fill:'#453721',stroke:'#151f19','stroke-width':2,transform:'translate(0 6)','fill-rule':'evenodd','pointer-events':'none'});
+  el('path',{d:ALLD,fill:'#8e7140',stroke:'#ffe4a0','stroke-width':3,transform:'translate(0 2)','fill-rule':'evenodd','pointer-events':'none'});
   // deniz yolları
   MD.sea.forEach(([a,b])=>{const A=MAP[a].o||MAP[a].c,B=MAP[b].o||MAP[b].c,o={stroke:'#cfe3ea','stroke-width':2.5,'stroke-dasharray':'5 5','stroke-opacity':.7,class:'seal'};
     if(Math.abs(A[0]-B[0])>W/2){const[L,R]=A[0]<B[0]?[A,B]:[B,A];el('line',{x1:L[0],y1:L[1],x2:-20,y2:L[1],...o});el('line',{x1:R[0],y1:R[1],x2:W+20,y2:R[1],...o})}
     else el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],...o})});
   regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#2a2312','stroke-opacity':.7,'stroke-width':.9,'stroke-linejoin':'round'}));
-  const tex=terrainTex(id);if(tex)el('image',{href:tex,x:0,y:0,width:W,height:H,preserveAspectRatio:'none','clip-path':'url(#landClip)','pointer-events':'none',opacity:.85});
-  const ovG=el('g',{'pointer-events':'none','clip-path':'url(#landClip)'});
-  el('rect',{x:0,y:0,width:W,height:H,fill:'url(#lightG)'},ovG);
-  hatchG=el('g',{},ovG);
-  const kG=el('g',{'pointer-events':'none'});
-  KING.forEach((k,ki)=>{const d=k.m.map(i=>MAP[i].d).join('');el('path',{d,fill:'none',stroke:'#1d170a','stroke-opacity':.85,'stroke-width':2.6,'stroke-linejoin':'round'},kG)});
-  KING.forEach((k,ki)=>{const d=k.m.map(i=>MAP[i].d).join('');el('path',{d,fill:'none',stroke:'#f0cf7a','stroke-opacity':.28,'stroke-width':.8,'stroke-linejoin':'round'},kG)});
-  el('path',{d:ALLD,fill:'none',stroke:'#f7e3a8','stroke-opacity':.45,'stroke-width':1.1,'pointer-events':'none'});
+  const layer=el('image',{x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});
+  terrainTex(id,layer);
+  el('path',{d:ALLD,fill:'none',stroke:'#24281c','stroke-width':2.2,'stroke-linejoin':'round','pointer-events':'none'});
+  el('path',{d:ALLD,fill:'none',stroke:'#ffe6a2','stroke-opacity':.68,'stroke-width':1.2,transform:'translate(0 1.6)','pointer-events':'none'});
   KING.forEach(k=>{const t=el('text',{x:k.l[0],y:k.l[1],class:'lab klab','text-anchor':k.la||'middle','dominant-baseline':'middle',fill:'#f3dfa4','fill-opacity':.85,'font-family':'Libre Baskerville,Georgia,serif','font-weight':700,'font-size':17,'letter-spacing':1.5,'paint-order':'stroke',stroke:'#06191d','stroke-width':5,'pointer-events':'none'});t.textContent=`${k.ad} +${k.bonus}`});
   tgtG=el('g',{'pointer-events':'none'});
-  hiPath=el('path',{id:'hiP',d:'',fill:'#ffd56a','fill-opacity':.35,'fill-rule':'evenodd',stroke:'#ffe08a','stroke-width':3,'pointer-events':'none',filter:'url(#glow)'});
+  hiPath=el('path',{id:'hiP',d:'',fill:'#ffd56a','fill-opacity':.35,'fill-rule':'evenodd',stroke:'#ffe08a','stroke-width':3,'pointer-events':'none'});
   fxG=el('g',{'pointer-events':'none'});
   const lineG=el('g',{'pointer-events':'none'});
   MAP.forEach(m=>{if(m.o){el('line',{x1:m.o[0],y1:m.o[1],x2:m.c[0],y2:m.c[1],stroke:'#f2f4ee','stroke-opacity':.7,'stroke-width':1.2},lineG);el('circle',{cx:m.o[0],cy:m.o[1],r:2.2,fill:'#f2f4ee'},lineG)}});
@@ -447,7 +516,9 @@ function loadMap(id){
     const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=CASTLE;
     return{G,c,t,s:sT}});
   nameT=el('g',{class:'tip','pointer-events':'none',style:'display:none'});el('rect',{rx:6,height:28,y:-14},nameT);el('path',{d:'M-6 14L0 21L6 14',fill:'#0a1f22',stroke:'#e8c46c','stroke-width':1.3},nameT);el('text',{x:0,y:0},nameT);
-  try{fit(true)}catch(e){}
+  preview=el('g',{'pointer-events':'none',style:'display:none'});
+  preview.innerHTML=CITADEL;
+  fit(true);
 }
 // efektler: saldırı oku ve uçan yazılar
 function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
@@ -463,7 +534,6 @@ function fxBoom(i,big,col){const[x,y]=MAP[i].c;const g=el('g',{'pointer-events':
 function fxCapture(i,col){const g=el('g',{'pointer-events':'none'},fxG.parentNode);el('path',{d:MAP[i].d,fill:'#fff','fill-rule':'evenodd',class:'capF'},g);fxBoom(i,true,col);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.classList.remove('shake');void svg.getBBox;requestAnimationFrame(()=>svg.classList.add('shake'))}setTimeout(()=>g.remove(),950)}
 function fxFloat(i,txt,col){const[x,y]=MAP[i].c;const t=el('text',{x:x+16,y:y-6,class:'ffloat',fill:col,'font-size':17,'font-weight':800,'paint-order':'stroke',stroke:'#000','stroke-width':3.5,'font-family':'Barlow,sans-serif'},svg);t.textContent=txt;setTimeout(()=>t.remove(),1300)}
-loadMap('tr');
 /*ENGINE*/
 document.querySelectorAll('#login .em,#logoImg,.pem').forEach(i=>i.src=$('favi').href);
 // ---------- Açılış sahnesi ve ses ----------
@@ -488,7 +558,8 @@ function sfx(){
 }
 let splashState=0;
 function endSplash(){if(splashState===2)return;splashState=2;const sp=$('splash');sp.classList.add('go','out');setTimeout(()=>{sp.style.display='none'},520);if(window.__hzSigned)$('login').style.display='none';else $('login').classList.add('show')}
-function playSplash(){if(splashState)return;splashState=1;$('splash').classList.add('go');sfx();
+function playSplash(){if(splashState)return;splashState=1;$('splash').classList.add('go');
+  try{sfx()}catch(e){console.warn('Açılış sesi oynatılamadı',e)}
   if(AC&&AC.state==='suspended'){const un=()=>{AC.resume();removeEventListener('pointerdown',un,true)};addEventListener('pointerdown',un,true)}
   setTimeout(()=>{if(splashState!==1)return;$('splash').classList.add('out');setTimeout(endSplash,500)},3550)}
 $('splash').onclick=()=>{if(splashState===1)endSplash()};
