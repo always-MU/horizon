@@ -87,7 +87,8 @@ function onRoom(){
     if(!r.slots.some(x=>x.id===NET.id)){toast('Bu odada yerin yok.',2500);return goMenu()}
     if(r.seq<=lastSeq)return;
     lastSeq=r.seq;const first=!st||!NET.on;
-    st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
+    const prev=st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
+    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){camTo(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0)fxFloat(i,'🏳','#fff');else if(st.armies[i]<prev.armies[i])fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn())toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
