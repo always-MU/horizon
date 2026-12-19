@@ -1,7 +1,7 @@
 <script>
 // HORIZON çevrimiçi katman: Firebase Realtime Database (REST + canlı akış)
 window.HZFBP=(async()=>{
-  const BASE='https://cift-nagme-default-rtdb.europe-west1.firebasedatabase.app/horizon';
+  const BASE='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app';
   const loc=p=>{const s=p.split('/');const id=s.pop();return BASE+'/'+s.join('~')+'/'+id};
   const cloc=p=>BASE+'/'+p.split('/').join('~');
   const req=async(m,u,b)=>{const r=await fetch(u+'.json',{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',message:'HTTP '+r.status};return r.json()};
