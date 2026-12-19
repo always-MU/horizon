@@ -1,0 +1,23 @@
+<script>
+// HORIZON çevrimiçi katman: Firebase Realtime Database (REST + canlı akış)
+window.HZFBP=(async()=>{
+  const BASE='https://cift-nagme-default-rtdb.europe-west1.firebasedatabase.app/horizon';
+  const loc=p=>{const s=p.split('/');const id=s.pop();return BASE+'/'+s.join('~')+'/'+id};
+  const cloc=p=>BASE+'/'+p.split('/').join('~');
+  const req=async(m,u,b)=>{const r=await fetch(u+'.json',{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',message:'HTTP '+r.status};return r.json()};
+  const snap=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:d,metadata:{fromCache:false,hasPendingWrites:false}});
+  const setAt=(o,path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length)return v;o=o&&typeof o==='object'?{...o}:{};let c=o;for(let i=0;i<k.length-1;i++){c[k[i]]=c[k[i]]&&typeof c[k[i]]==='object'?{...c[k[i]]}:{};c=c[k[i]]}if(v===null)delete c[k[k.length-1]];else c[k[k.length-1]]=v;return o};
+  function stream(u,cb){let data=null,es=null,closed=false,poll=null;
+    const start=()=>{try{es=new EventSource(u+'.json');
+      es.addEventListener('put',e=>{const m=JSON.parse(e.data);data=setAt(data,m.path,m.data);cb(data)});
+      es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)data=setAt(data,(m.path+'/'+k).replace(/\/+/g,'/'),m.data[k]);cb(data)});
+      es.addEventListener('cancel',()=>fallback());es.onerror=()=>{if(es.readyState===2)fallback()}}catch(e){fallback()}};
+    const fallback=()=>{if(closed||poll)return;es&&es.close();let last='@';const t=async()=>{if(closed)return;try{const d=await req('GET',u);const j=JSON.stringify(d);if(j!==last){last=j;data=d;cb(d)}}catch(e){}poll=setTimeout(t,1200)};t()};
+    start();return()=>{closed=true;es&&es.close();clearTimeout(poll)}}
+  const dref=p=>{const u=loc(p),id=p.split('/').pop();return{path:p,id,
+    get:async()=>snap(id,await req('GET',u)),set:d=>req('PUT',u,d),update:d=>req('PATCH',u,d),delete:()=>req('DELETE',u),
+    onSnapshot:(n,e)=>stream(u,d=>n(snap(id,d)))}};
+  const cref=p=>({path:p,doc:id=>dref(p+'/'+id),onSnapshot:(n,e)=>stream(cloc(p),d=>{const docs=Object.entries(d||{}).map(([k,v])=>snap(k,v));n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})})});
+  return{db:{doc:dref,collection:cref},onAuth:f=>f(null),signIn:async()=>{throw{code:'google-yakinda'}},signedIn:true,rtdb:true};
+})();
+</script>

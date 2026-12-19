@@ -1,0 +1,10 @@
+const fs=require('fs');
+let s=fs.readFileSync('/home/user/horizon/src.html','utf8');
+s=s.replace('/*MAPDATA*/',fs.readFileSync('/home/user/build/tr-map.json','utf8'));
+s=s.replace('/*ENGINE*/',fs.readFileSync('/home/user/build/engine.js','utf8')+'\n'+fs.readFileSync('/home/user/build/net.js','utf8'));
+const icon=fs.existsSync('/home/user/build/icon.b64')?fs.readFileSync('/home/user/build/icon.b64','utf8').trim():'data:image/svg+xml,'+encodeURIComponent(fs.readFileSync('/home/user/build/icon.svg','utf8'));
+s=s.split('/*ICON*/').join(icon);
+fs.writeFileSync('/home/user/horizon/index.html',s.replace('<!--WEBFB-->',''));
+const cfg=fs.existsSync('/home/user/build/fbconfig.json')?fs.readFileSync('/home/user/build/fbconfig.json','utf8'):'{}';
+fs.mkdirSync('/home/user/web',{recursive:true});
+fs.writeFileSync('/home/user/web/index.html',s.replace('<!--WEBFB-->',fs.readFileSync('/home/user/build/webfb.html','utf8').replace('/*FBCONFIG*/',cfg)).replace('</body>','<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body>').replace('<link rel="icon"','<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d0f0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon"'));console.log('ok',s.length);

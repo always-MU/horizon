@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HORIZON</title>
+<meta name="claude:search" content="HORIZON is a turn-based territory conquest strategy game on a map of Turkey's 81 provinces, grouped into seven geographic regions that give bonus troops. Players pick colours and capitals, then take turns claiming neighbouring provinces. Two to six players, online rooms with a join code and a lobby, humans passing one phone, or computer opponents at three difficulty levels, deploy troops, roll dice to attack neighbouring provinces and move forces. Dark tactical military look with coloured provinces, military bases and medals. A board-game style war strategy game in Turkish.">
+<link rel="icon" id="favi" href="/*ICON*/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0f0c;--sea:#0b0d0a;--s1:#151913;--s2:#1c2119;--line:#2a3125;--ink:#e9ece4;--dim:#8f978a;--acc:#a7bc6e;--accd:#11150b;--gold:#d8c48a;--bad:#d0533e;--r:12px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:600 16px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.3px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 16px;cursor:pointer;transition:background .15s,transform .08s}
+button:hover{background:#232a1f}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:var(--accd);border-color:var(--acc)}
+button.pri:hover{background:#b6ca7c}
+button.red{background:transparent;color:#ec8b78;border-color:#5a2a22}
+button:disabled{opacity:.4;pointer-events:none}
+h1,h2{line-height:1.1;margin:0}
+h2{font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.4px;color:var(--dim)}
+#app{height:100dvh;display:flex;flex-direction:column}
+.camo{background-color:var(--bg)}
+#setup{position:fixed;inset:0;overflow:auto;z-index:20;padding:20px 16px 40px;background:radial-gradient(90% 50% at 50% 0%,#1b2216 0%,var(--bg) 70%)}
+#setup .wrap{max-width:480px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:14px;margin:4px 0 8px}
+.logo img{width:60px;height:60px;border-radius:14px;border:1px solid var(--line);object-fit:cover;background:#000}
+.logo h1{font:900 30px Orbitron,sans-serif;letter-spacing:4px}
+.logo small{display:block;font:500 13px Barlow,sans-serif;color:var(--dim);margin-top:2px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.card h2{margin-bottom:10px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{background:transparent;border:0;min-height:38px;padding:0 8px;flex:1;font-size:15px;white-space:nowrap}
+.seg button.on{background:var(--acc);color:var(--accd)}
+.sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:2px solid #ffffff40}
+.pl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}
+.dot{width:14px;height:14px;border-radius:4px}
+input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+.pl button{min-width:118px;font-size:15px}
+.pl .sw,.slot .sw{min-width:0}
+.rules{color:var(--dim);font-size:14px;margin:0;padding-left:18px;display:grid;gap:6px}
+.rules b{color:var(--ink);font-weight:600}
+.diffnote{color:var(--dim);font-size:13px;margin-top:8px}
+.big2{min-height:52px;font-size:18px}
+.slot{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.lamp{width:12px;height:12px;border-radius:50%;background:#d0533e;box-shadow:0 0 0 3px #d0533e33}
+.lamp.on{background:#5fd068;box-shadow:0 0 0 3px #5fd06833,0 0 10px #5fd06888}
+.lamp.bot{background:#5d6458;box-shadow:none}
+.slot .tg{min-width:112px;min-height:38px;font-size:15px}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--s1);border-bottom:1px solid var(--line);padding-top:max(8px,env(safe-area-inset-top))}
+#who{display:flex;align-items:center;gap:10px;flex:1;font:600 17px 'Barlow Condensed',sans-serif}
+#who small{display:block;color:var(--dim);font:500 13px Barlow,sans-serif}
+#top button{min-height:40px;width:44px;padding:0;font-size:17px}
+#players{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.pc{flex:none;display:flex;align-items:center;gap:6px;font:500 12px Barlow,sans-serif;padding:3px 9px 3px 6px;border-radius:7px;background:var(--s1);border:1px solid var(--line)}
+.pc.cur{border-color:var(--acc)}
+.pc.dead{opacity:.35;text-decoration:line-through}
+.pc i{width:10px;height:10px;border-radius:3px;display:block}
+#mapbox{flex:1;overflow:auto;position:relative;background:var(--sea);touch-action:pan-x pan-y;scrollbar-width:thin}
+#map{display:block;margin:auto}
+.reg{cursor:pointer;transition:fill .25s,opacity .2s}
+.reg.dim{opacity:.4}
+.tgt{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.tgt{animation:none}.reg{transition:none}}
+.badge text{font:700 13px Barlow,sans-serif;text-anchor:middle;dominant-baseline:central}
+.badge,.lab{pointer-events:none}
+#zoom{position:fixed;right:10px;top:124px;display:flex;flex-direction:column;gap:6px;z-index:5}
+#zoom button{width:40px;min-height:40px;padding:0;font-size:20px;background:#151913e6}
+#panel{background:var(--s1);border-top:1px solid var(--line);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#msg{font-size:14px;min-height:40px}
+#msg .sm{color:var(--dim);font-size:13px;display:block}
+#acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#acts button{flex:1 1 120px}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:480px;background:var(--s1);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+.center{align-items:center}.center .sheet{border-radius:16px;margin:16px;text-align:center}
+.sheet h2{font:600 20px 'Barlow Condensed',sans-serif;color:var(--ink);margin-bottom:8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.side b{display:block;font-size:14px;font-weight:600}
+.side .n{font:700 30px 'Barlow Condensed',sans-serif}
+.dice{display:flex;gap:6px;justify-content:center;min-height:42px;margin-top:6px}
+.die{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font:700 19px Barlow,sans-serif;color:#111;background:#eceee6}
+.die.l{opacity:.3;text-decoration:line-through}
+.die.att{background:#f3c9bf}.die.def{background:#c9d8f0}
+.die.roll{animation:roll .35s ease-out}
+@keyframes roll{0%{transform:rotate(-200deg) scale(.4)}100%{transform:none}}
+.res{min-height:22px;margin:10px 0;font-weight:600;text-align:center;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1 1 110px}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;border:0;background:none}
+.big{font:700 40px 'Barlow Condensed',sans-serif;color:var(--ink);text-align:center}
+#toast{position:fixed;left:50%;top:112px;transform:translateX(-50%);background:#1c2119f5;border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500;font-size:14px;z-index:40;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
+#logbox{max-height:50vh;overflow:auto;font-size:13px;text-align:left;color:var(--dim)}
+#logbox div{padding:4px 0;border-bottom:1px solid #ffffff0d}
+#splash{position:fixed;inset:0;background:#000;z-index:60;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+#splash{background:radial-gradient(60% 40% at 50% 45%,#1a2115 0%,#000 75%)}
+#splash .tap{display:flex;flex-direction:column;align-items:center;gap:22px;transition:opacity .4s}
+.pem{width:min(190px,48vw);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #2a3125,0 0 60px #a7bc6e33;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 1px #3a4530,0 0 90px #a7bc6e55;transform:scale(1.02)}}
+.pbtn{font:600 18px 'Barlow Condensed',sans-serif;letter-spacing:1px;color:#11150b;background:#a7bc6e;padding:12px 34px;border-radius:999px;box-shadow:0 8px 30px #a7bc6e40}
+.phint{font:500 13px Barlow,sans-serif;color:#8f978a}
+@media(prefers-reduced-motion:reduce){.pem{animation:none}}
+#sTitle{position:absolute;font:900 clamp(40px,13vw,120px) Orbitron,sans-serif;letter-spacing:.14em;color:#fff;opacity:0;text-shadow:0 0 30px #fff6;white-space:nowrap}
+#splash.go .tap{opacity:0;pointer-events:none}
+#splash.go #sTitle{animation:slam 3.4s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes slam{0%{opacity:0;transform:scale(2.6);filter:blur(24px)}60%{opacity:.35;transform:scale(1.5);filter:blur(10px)}72%{opacity:1;transform:scale(.96);filter:blur(0)}76%{transform:scale(1.04) translate(-6px,4px)}80%{transform:scale(1) translate(5px,-3px)}84%{transform:translate(-3px,2px)}88%,100%{opacity:1;transform:none;filter:none}}
+#sFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#splash.go #sFlash{animation:flash 3.4s linear forwards}
+@keyframes flash{0%,71%{opacity:0}72.5%{opacity:.85}80%,100%{opacity:0}}
+#splash.out{animation:cut .5s steps(1) forwards}
+@keyframes cut{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+#login{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(80% 50% at 50% 30%,#1b2216 0%,var(--bg) 75%)}
+#login.show{display:flex;animation:fin .6s ease-out}
+@keyframes fin{from{opacity:0}}
+#login .em{width:min(150px,40vw);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);box-shadow:0 16px 50px #000;object-fit:cover}
+#login h1{font:900 clamp(30px,9vw,44px) Orbitron,sans-serif;letter-spacing:.16em}
+#login .tag{color:var(--dim);font-size:14px;margin-top:-10px}
+#login .bx{width:min(340px,100%);display:grid;gap:10px;margin-top:8px}
+#login .g{background:#fff;color:#1f1f1f;border-color:#fff;font:500 16px Barlow,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
+#login small{color:var(--dim);font-size:12px}
+@media(prefers-reduced-motion:reduce){#splash.go #sTitle,#splash.go #sFlash{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="splash" aria-label="HORIZON açılış"><div id="sTitle">HORIZON</div><div id="sFlash"></div></div>
+<div id="login" class="camo">
+  <img class="em" src="" alt="HORIZON asker amblemi">
+  <h1>HORIZON</h1>
+  <div class="tag">81 il · 7 bölge · tek komuta</div>
+  <div class="bx">
+    <button class="g" id="bGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button>
+    <button id="bGuest">🎖 Misafir komutan olarak gir</button>
+    <small id="gNote">Google girişi telefon uygulaması (APK) sürümünde açılacak.</small>
+  </div>
+</div>
+<div id="app">
+  <div id="top" class="camo">
+    <div id="who"><span class="dot" id="whoDot"></span><div><span id="whoName">—</span><small id="whoPhase">—</small></div></div>
+    <button id="bLog" aria-label="Harekât günlüğü">📜</button>
+    <button id="bMenu" aria-label="Menü">☰</button>
+  </div>
+  <div id="players"></div>
+  <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div>
+  <div id="panel"><div id="msg"></div><div id="acts"></div></div>
+</div>
+
+<div id="setup" class="camo">
+  <div class="wrap">
+    <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>81 il · 7 bölge · tek komuta</small></div></div>
+    <div id="vMenu">
+      <div class="card" style="display:grid;gap:10px">
+        <button class="pri big2" id="mOnline">🌐 Oda kur (online)</button>
+        <button class="big2" id="mJoin">🔑 Kodla odaya katıl</button>
+        <button class="big2" id="mLocal">📱 Bu telefonda oyna</button>
+        <button class="big2" id="mBack" hidden>↩ Odaya geri dön</button>
+        <small id="netNote" style="color:var(--dim)"></small>
+      </div>
+    </div>
+    <div id="vHost" hidden>
+      <div class="card">
+        <h2>1 · Harita</h2>
+        <div class="seg"><button class="on">🇹🇷 Türkiye · 81 il</button></div>
+        <div class="diffnote">Yeni haritalar yakında 🗺</div>
+      </div>
+      <div class="card">
+        <h2>2 · Kaç kişi?</h2>
+        <div class="seg" id="hN"></div>
+        <div id="hSlots"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Zorluk ve zafer</h2>
+        <div class="seg" id="hDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
+        <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Tüm Türkiye</button><button data-v="quick">⚡ Hızlı (50 il)</button></div>
+      </div>
+      <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">🏠 Odayı kur</button></div>
+    </div>
+    <div id="vJoin" hidden>
+      <div class="card">
+        <h2>Odaya katıl</h2>
+        <div class="pl" style="grid-template-columns:1fr"><input id="jCode" maxlength="5" placeholder="Oda kodu (örn. K7M2X)" autocapitalize="characters" aria-label="Oda kodu" style="text-transform:uppercase;font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:6px;text-align:center"></div>
+        <div class="pl" style="grid-template-columns:1fr"><input id="jName" maxlength="14" placeholder="Adın" aria-label="Adın"></div>
+      </div>
+      <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="jGo">🔑 Katıl</button></div>
+    </div>
+    <div id="vLobby" hidden>
+      <div class="card" style="text-align:center">
+        <h2>Oda kodu</h2>
+        <div class="big" id="lCode" style="letter-spacing:6px;user-select:text;-webkit-user-select:text">-----</div>
+        <button id="lCopy">📋 Kodu kopyala</button>
+        <div class="diffnote" id="lInfo"></div>
+      </div>
+      <div class="card"><h2>Komutanlar</h2><div id="lSlots"></div></div>
+      <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button class="pri" id="lStart" hidden>⚔ Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
+    </div>
+    <div id="vLocal" hidden>
+    <div class="card" id="contCard" hidden><button class="pri" id="bCont" style="width:100%">▶ Kaldığın yerden devam et</button></div>
+    <div class="card">
+      <h2>Kaç komutan?</h2>
+      <div class="seg" id="segN"></div>
+      <div id="plist"></div>
+    </div>
+    <div class="card">
+      <h2>Zorluk</h2>
+      <div class="seg" id="segDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
+      <div class="diffnote" id="diffNote"></div>
+      <h2 style="margin-top:14px">Zafer şartı</h2>
+      <div class="seg" id="segMode"><button data-v="full" class="on">👑 Tüm Türkiye</button><button data-v="quick">⚡ Hızlı (50 il)</button></div>
+    </div>
+    <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="bStart" style="font-size:18px">⚔ Harekâtı başlat</button></div>
+    </div>
+    <div class="card">
+      <h2>Kurallar</h2>
+      <ul class="rules">
+        <li><b>Takviye:</b> Her tur il sayının üçte biri kadar birlik alırsın (en az 3). Bir coğrafi bölgenin tamamı sendeyse ek bonus.</li>
+        <li><b>Saldırı:</b> En az 2 birlikli ilinden komşu düşman iline saldır. Saldıran en çok 3, savunan en çok 2 zar atar. Büyük zarlar eşleşir, beraberlikte savunan kazanır.</li>
+        <li><b>⭐ Başlangıç:</b> İller dağıtılmaz. Herkes sırayla bir başkent seçer, sonra sırayla sınırına komşu boş illeri alarak yayılır. Komşunda boş il kalmazsa istediğin boş ili alırsın. Sonra herkes başlangıç birliklerini yerleştirir.</li>
+        <li><b>🛡 Askerî üsler ve başkentler:</b> Üs olan ili savunanın en yüksek zarına +1 eklenir.</li>
+        <li><b>⚓ Deniz hattı:</b> İstanbul ile Yalova arasında deniz yoluyla saldırı yapılabilir.</li>
+        <li><b>🎖 Madalya:</b> Bir turda en az bir il alırsan 1 madalya. 3 madalya = 5 ekstra birlik. Bir rakibi yok edersen madalyaları senin olur.</li>
+        <li><b>Kaydırma:</b> Tur sonunda bir kez, kendi illerinle bağlı iki il arasında birlik taşıyabilirsin.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ovBattle"><div class="sheet">
+  <h2 id="bTitle">Çatışma</h2>
+  <div class="vs">
+    <div class="side"><b id="bAName"></b><div class="n" id="bAN"></div><div class="dice" id="bAD"></div></div>
+    <div style="font:600 14px Barlow;color:var(--dim)">vs</div>
+    <div class="side"><b id="bDName"></b><div class="n" id="bDN"></div><div class="dice" id="bDD"></div></div>
+  </div>
+  <div class="res" id="bRes"></div>
+  <div class="btns"><button id="bBack">↩ Geri çekil</button><button id="bRoll" class="red">🎲 Zar at</button><button id="bBlitz" class="pri">⚡ Sonuna kadar</button></div>
+</div></div>
+
+<div class="ov" id="ovMove"><div class="sheet">
+  <h2 id="mTitle">Birlik taşı</h2>
+  <div id="mSub" style="color:var(--dim)"></div>
+  <div class="big" id="mN">1</div>
+  <input type="range" id="mR" min="1" max="1" value="1" aria-label="Taşınacak birlik">
+  <div class="btns"><button id="mMin">En az</button><button id="mMax">Hepsi</button><button id="mOk" class="pri">✔ Taşı</button></div>
+  <div class="btns" style="margin-top:8px"><button id="mCancel">Vazgeç</button></div>
+</div></div>
+
+<div class="ov center" id="ovInfo"><div class="sheet">
+  <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
+  <div class="btns" id="iBtns"></div>
+</div></div>
+
+<div id="toast"></div>
+
+<!--WEBFB-->
+<script>
+{
+// ---------- Harita: Türkiye 81 il ----------
+const MAP=/*MAPDATA*/;
+const W=1625,H=665;
+const KING=[
+  {ad:'Marmara',bonus:5,il:'Edirne,Kırklareli,Tekirdağ,İstanbul,Kocaeli,Sakarya,Yalova,Bursa,Bilecik,Balıkesir,Çanakkale'},
+  {ad:'Ege',bonus:4,il:'İzmir,Manisa,Aydın,Denizli,Muğla,Uşak,Kütahya,Afyon'},
+  {ad:'Akdeniz',bonus:4,il:'Antalya,Isparta,Burdur,Mersin,Adana,Hatay,Osmaniye,Kahramanmaraş'},
+  {ad:'İç Anadolu',bonus:6,il:'Ankara,Konya,Eskişehir,Kayseri,Sivas,Yozgat,Kırıkkale,Kırşehir,Nevşehir,Niğde,Aksaray,Karaman,Çankırı'},
+  {ad:'Karadeniz',bonus:7,il:'Zonguldak,Bartın,Karabük,Bolu,Düzce,Kastamonu,Sinop,Samsun,Çorum,Amasya,Tokat,Ordu,Giresun,Trabzon,Rize,Artvin,Gümüşhane,Bayburt'},
+  {ad:'Doğu Anadolu',bonus:6,il:'Erzurum,Erzincan,Kars,Ardahan,Iğdır,Ağrı,Van,Muş,Bitlis,Bingöl,Tunceli,Elazığ,Malatya,Hakkari'},
+  {ad:'Güneydoğu',bonus:4,il:'Gaziantep,Kilis,Şanlıurfa,Adıyaman,Diyarbakır,Mardin,Batman,Siirt,Şırnak'}
+];
+const BASES=['İstanbul','Ankara','Çanakkale','İzmir','Erzurum','Diyarbakır','Kars','Van'];
+const RI=n=>MAP.findIndex(m=>m.n===n);
+const KOF=MAP.map(m=>KING.findIndex(k=>k.il.split(',').includes(m.n)));
+const REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],BASES.includes(m.n)?1:0]);
+const ADJ=MAP.map(m=>new Set(m.a));
+const link=(a,b)=>{ADJ[RI(a)].add(RI(b));ADJ[RI(b)].add(RI(a))};
+link('Kocaeli','Yalova');link('İstanbul','Yalova');
+const ADJA=ADJ.map(s=>[...s]);
+const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
+const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
+
+// ---------- SVG ----------
+const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+el('defs',{}).innerHTML='<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".045"/></pattern>';
+el('rect',{x:0,y:0,width:W,height:H,fill:'url(#grid)'});
+// deniz hattı
+{const a=MAP[RI('İstanbul')].c,b=MAP[RI('Yalova')].c;el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#cfe3ea','stroke-width':2.5,'stroke-dasharray':'5 5','stroke-opacity':.8})}
+const regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:'#556',stroke:'#0b0d0a','stroke-width':.8,'stroke-linejoin':'round'}));
+// bölge sınırları: bölge ana hatları üstte kalın çizgi
+const kG=el('g',{'pointer-events':'none'});
+KING.forEach((k,ki)=>el('path',{d:MAP.filter((m,i)=>KOF[i]===ki).map(m=>m.d).join(''),fill:'none',stroke:'#0b0d0a','stroke-width':2.2,'stroke-linejoin':'round'},kG));
+// bölge etiketleri
+const KLP=[[330,40,'start'],[20,470,'start'],[560,652,'middle'],[760,470,'middle'],[900,26,'middle'],[1520,40,'middle'],[1150,650,'middle']];
+KING.forEach((k,i)=>{const t=el('text',{x:KLP[i][0],y:KLP[i][1],class:'lab','text-anchor':KLP[i][2],fill:'#8f978a','font-family':'Barlow Condensed,sans-serif','font-weight':600,'font-size':20,'letter-spacing':1.5,'paint-order':'stroke',stroke:'#0b0d0a','stroke-width':5});t.textContent=`${k.ad} +${k.bonus}`});
+const hiPath=el('path',{d:'',fill:'none',stroke:'#fff','stroke-width':3.5,'pointer-events':'none'});
+const badges=MAP.map((m,i)=>{const [x,y]=m.c;const G=el('g',{class:'badge'});
+  const c=el('circle',{cx:x,cy:y,r:12,fill:'#0b1013',stroke:'#fff','stroke-width':2.4},G);
+  const t=el('text',{x,y:y+.5,fill:'#fff'},G);
+  if(REG[i][4])el('path',{d:`M${x+9} ${y-19}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
+  const sT=el('text',{x:x-14,y:y-13,'font-size':17,fill:'#ffd45a',stroke:'#0b0d0a','stroke-width':3,'paint-order':'stroke'},G);
+  return{G,c,t,s:sT}});
+const nameT=el('text',{x:0,y:0,class:'lab','text-anchor':'middle',fill:'#fff','font-weight':800,'font-size':16,'paint-order':'stroke',stroke:'#000','stroke-width':4});
+
+/*ENGINE*/
+document.querySelectorAll('#login .em,#logoImg,.pem').forEach(i=>i.src=$('favi').href);
+// ---------- Açılış sahnesi ve ses ----------
+let AC=null;
+function sfx(){
+  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const t0=AC.currentTime+.05,out=AC.createDynamicsCompressor();out.connect(AC.destination);
+  const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5+(Math.random()*2-1)*.15}
+  const noise=(t,dur,f1,f2,g1,type='lowpass')=>{const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*2);s.stop(t+dur+.05)};
+  const thump=(t,f1,f2,dur,g1)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(g1,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)};
+  // boğuk savaş uğultusu: kısıktan yükselen
+  const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(90,t0);f.frequency.exponentialRampToValueAtTime(900,t0+2.4);
+  const g=AC.createGain();g.gain.setValueAtTime(.001,t0);g.gain.exponentialRampToValueAtTime(.55,t0+2.4);g.gain.setValueAtTime(.55,t0+2.42);g.gain.exponentialRampToValueAtTime(.0001,t0+2.5);
+  s.connect(f);f.connect(g);g.connect(out);s.start(t0);s.stop(t0+2.6);
+  // uzak patlamalar ve çatışma
+  for(let i=0;i<9;i++){const t=t0+.3+Math.random()*2;const k=(t-t0)/2.4;thump(t,70+Math.random()*30,32,.5,.12+.35*k);noise(t,.35,400+800*k,60,.08+.3*k)}
+  for(let i=0;i<26;i++){const t=t0+.6+Math.random()*1.8;const k=(t-t0)/2.4;noise(t,.05,2500,900,.03+.12*k,'bandpass')}
+  // isim ekrana vurur
+  const hit=t0+2.45;thump(hit,120,28,1.6,1);noise(hit,1.4,3000,80,.9);thump(hit,55,30,2,.8);
+  // bam: ekran kapanır
+  const bam=t0+3.55;thump(bam,90,25,.9,1);noise(bam,.6,1800,60,.7);
+}
+let splashState=0;
+function endSplash(){if(splashState===2)return;splashState=2;const sp=$('splash');sp.classList.add('go','out');setTimeout(()=>{sp.style.display='none'},520);if(window.__hzSigned)$('login').style.display='none';else $('login').classList.add('show')}
+function playSplash(){if(splashState)return;splashState=1;$('splash').classList.add('go');sfx();
+  if(AC&&AC.state==='suspended'){const un=()=>{AC.resume();removeEventListener('pointerdown',un,true)};addEventListener('pointerdown',un,true)}
+  setTimeout(()=>{if(splashState!==1)return;$('splash').classList.add('out');setTimeout(endSplash,500)},3550)}
+$('splash').onclick=()=>{if(splashState===1)endSplash()};
+setTimeout(playSplash,250);
+$('bGoogle').onclick=()=>window.HZFBP?window.HZFBP.then(f=>f.signIn()).catch(e=>e.code==='google-yakinda'?info('🔒 Google girişi','Google girişini bağlamak için Firebase ayarı gerekiyor, birkaç adımda ekleyeceğiz 🔧<br><br>Şimdilik <b>Misafir komutan</b> olarak gir. Online odalar misafirle de çalışıyor 👍',[['Misafir olarak gir','pri',()=>$('bGuest').click()]]):toast('Giriş olmadı: '+(e.code||e.message||e),3000)):info('🔒 Google girişi','Google ile giriş, telefona kuracağımız <b>HORIZON uygulamasında (APK)</b> çalışacak. Bu önizleme sayfasında Google kapısı kilitli 🔐<br><br>Şimdilik <b>Misafir komutan</b> olarak gir.',[['Misafir olarak gir','pri',()=>$('bGuest').click()]]);
+$('bGuest').onclick=()=>{$('login').classList.remove('show');$('login').style.display='none'};
+if(window.claude?.hot?.data?.st){splashState=2;$('splash').style.display='none';$('login').style.display='none'}
+}
+</script>
+</body>
+</html>
