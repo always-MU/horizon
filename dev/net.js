@@ -22,7 +22,7 @@ const needDB=()=>{if(WEB&&DB&&!FB.signedIn){toast('🔒 Online için önce Googl
   if(!DB){toast('🔴 Online bağlantı yok. Bu sayfaya claude.ai hesabınla girip tekrar dene.',3000);return false}return true};
 
 // oda kurma ekranı
-let hN=4,hDiff='normal',hMode='full';const hKind=['host','friend','bot','bot','bot','bot'],hCol=[0,1,2,3,4,5];
+let hN=4,hDiff='normal',hMode='full',hMap='tr',hDeal='draft';const hKind=['host','friend','bot','bot','bot','bot'],hCol=[0,1,2,3,4,5];
 function drawHost(){
   $('hN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===hN?'on':''}">${n}</button>`).join('');
   $('hSlots').innerHTML=Array.from({length:hN},(_,i)=>i===0?
@@ -32,7 +32,7 @@ function drawHost(){
 $('hN').onclick=e=>{const n=+e.target.dataset.n;if(n){keepName();hN=n;const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}drawHost()}};
 $('hSlots').onclick=e=>{const hc=e.target.dataset.hc;if(hc!==undefined){keepName();hCol[hc]=nextColor(hCol[hc],hCol.slice(0,hN).filter((_,j)=>j!=hc));drawHost();return}
   const k=e.target.dataset.k;if(k){keepName();hKind[k]=hKind[k]==='friend'?'bot':'friend';drawHost()}};
-segPick('hDiff',v=>hDiff=v);segPick('hMode',v=>hMode=v);
+segPick('hDiff',v=>hDiff=v);segPick('hMode',v=>hMode=v);segPick('hDeal',v=>hDeal=v);mapGrid('hMap','tr',v=>hMap=v);
 function keepName(){const v=$('hName')?.value.trim();if(v!=null)myName=v}
 $('mOnline').onclick=()=>{if(!needDB())return;drawHost();showView('vHost')};
 $('mJoin').onclick=()=>{if(!needDB())return;$('jName').value=myName;showView('vJoin')};
@@ -43,7 +43,7 @@ $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını
   try{let code;for(let k=0;k<5;k++){code=Array.from({length:5},()=>ALPH[rnd(ALPH.length)]).join('');const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}
     const bots=DEFNAMES.slice(1);let bi=0;
     const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0]}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
-    await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:'tr81',n:hN,diff:hDiff,mode:hMode,status:'lobby',slots,seq:0,g:null,t:Date.now()});
+    await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:hMap,deal:hDeal,n:hN,diff:hDiff,mode:hMode,status:'lobby',slots,seq:0,g:null,t:Date.now()});
     enterRoom(code);
   }catch(e){toast('Oda kurulamadı: '+(e.code||e.message||e),3000)}
   $('hCreate').disabled=false};
@@ -88,7 +88,8 @@ function onRoom(){
     if(r.seq<=lastSeq)return;
     lastSeq=r.seq;const first=!st||!NET.on;
     const prev=st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
-    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){camTo(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0)fxFloat(i,'🏳','#fff');else if(st.armies[i]<prev.armies[i])fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
+    if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
+    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){camTo(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color)}else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn())toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
@@ -109,7 +110,7 @@ function assign(list){assigning=assigning.then(async()=>{
   if(ch)await DB.doc('rooms/'+NET.code).update({slots}).catch(()=>{})})}
 function drawLobby(){
   const r=room;
-  $('lInfo').textContent=`🇹🇷 Türkiye · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='quick'?'Hızlı (50 il)':'Tüm Türkiye'}`;
+  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='quick'?'Hızlı':'Tamamı'} · ${r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'}`;
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
     const label=x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`;
     const can=me||(NET.host&&x.k==='bot');return `<div class="slot"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir"></button><span>${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
@@ -133,7 +134,7 @@ $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=tr
   const players=r.slots.map(x=>x.k==='friend'&&!x.id?{name:spare[bi++]||'Bot',ai:true,c:x.c}:{name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c});
   NET.on=true;lastSeq=0;plUnsub&&plUnsub();plUnsub=null;
   room={...r,status:'playing'};
-  newGame({players,mode:r.mode,diff:r.diff,online:true});
+  newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
   $('lStart').disabled=false};
 NET.push=()=>{if(!NET.on||!NET.code)return;clearTimeout(pushT);pushT=setTimeout(()=>{
   const g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;

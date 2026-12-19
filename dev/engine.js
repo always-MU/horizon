@@ -10,14 +10,14 @@ const P=()=>st.players[st.cur];
 const owned=p=>st.owner.reduce((a,o,i)=>(o===p&&a.push(i),a),[]);
 const kingdomsOf=p=>KING.map((k,ki)=>REG.every((g,i)=>g[1]!==ki||st.owner[i]===p)?ki:-1).filter(k=>k>=0);
 const income=p=>{const b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
-const QUICK=50;
+const quickN=()=>Math.ceil(REG.length*.62);
 
 function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&!st.winner)localStorage.setItem('horizon1',JSON.stringify(st));else localStorage.removeItem('horizon1')}catch(e){}}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 // ---------- Kurulum ekranı ----------
-let setupN=3,setupMode='full',setupDiff='normal';
+let setupN=3,setupMode='full',setupDiff='normal',setupMap='tr',setupDeal='draft';
 const setupP=DEFNAMES.map((n,i)=>({name:n,ai:i>0,c:i}));
 const nextColor=(cur,used)=>{for(let k=1;k<=COLORS.length;k++){const c=(cur+k)%COLORS.length;if(!used.includes(c))return c}return cur};
 function drawSetup(){
@@ -30,20 +30,29 @@ $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames(
 const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;[...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));f(v)};
 const DN={easy:'🙂 Kolay: bilgisayar dağınık oynar, risk almaz, sık sık duraksar.',normal:'😐 Normal: bilgisayar mantıklı saldırır, bölge bonuslarını hedefler.',hard:'😈 Zor: bilgisayar birliklerini tek cephede toplar, lideri avlar ve %25 fazla takviye alır.'};
 const setDiff=v=>{setupDiff=v;$('diffNote').textContent=DN[v]};setDiff('normal');
-segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);
+segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);segPick('segDeal',v=>setupDeal=v);
+const UNIT={tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge'};
+function mapGrid(id,cur,cb){const g=$(id);g.innerHTML=Object.values(MAPS).map(m=>`<button class="mapc ${m.id===cur?'on':''}" data-m="${m.id}"><svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/></svg><b>${m.fl} ${m.ad}</b><small>${m.P.length} ${UNIT[m.id]} · ${m.K.length} bölge</small></button>`).join('');
+  g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;[...g.children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.m)}}
+mapGrid('segMap','tr',v=>setupMap=v);
 function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.value.trim();if(v)p.name=v})}
 $('bStart').onclick=()=>{readNames();newGame()};
 $('bCont').onclick=()=>{$('setup').style.display='none';resume()};
 
 function newGame(cfg){
-  cfg=cfg||{players:setupP.slice(0,setupN).map(p=>({name:p.name,ai:p.ai,c:p.c})),mode:setupMode,diff:setupDiff};
+  cfg=cfg||{players:setupP.slice(0,setupN).map(p=>({name:p.name,ai:p.ai,c:p.c})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
   if(!cfg.online)NET.on=false;
   const n=cfg.players.length,players=cfg.players.map((p,i)=>({name:p.name||COLORS[p.c??i][1],color:COLORS[p.c??i][0],ai:p.ai,uid:p.uid||null,alive:true,loot:0}));
+  loadMap(cfg.map||'tr');
   const owner=REG.map(()=>-1),armies=REG.map(()=>0);
-  const total={2:56,3:42,4:34,5:28,6:25}[n];
-  st={players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,log:[],winner:null,ready:false};
-  log('Harekât başladı! Herkes sırayla başkentini seçiyor ⭐');
+  const N=REG.length,total=Math.max(Math.ceil(N/n)+6,Math.round({2:56,3:42,4:34,5:28,6:25}[n]*N/81));
+  st={players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false};
   $('setup').style.display='none';
+  if(cfg.deal==='random'){const ids=shuffle(REG.map((_,i)=>i));ids.forEach((r,k)=>{owner[r]=k%n;armies[r]=1});
+    st.caps=players.map((_,p)=>{const o=owned(p);let b=o[0],bs=-1;o.forEach(i=>{const s2=ADJA[i].filter(j=>owner[j]===p).length+Math.random();if(s2>bs){bs=s2;b=i}});return b});
+    st.phase='reinforce';st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];
+    log('İller rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡')}
+  else log('Harekât başladı! Herkes sırayla başkentini seçiyor ⭐');
   token++;fit(true);setupTurn();
 }
 // ---------- Hazırlık: başkent, il seçimi, konuşlanma ----------
@@ -83,6 +92,7 @@ function beginTurn(){
   const p=P();
   st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;
   const ks=kingdomsOf(st.cur);
+  banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,p.color);
   log(`${p.name} turuna başladı: +${st.reserve} birlik${ks.length?' ('+ks.map(k=>KING[k].ad).join(', ')+' bonusu)':''}.`);
   const humans=st.players.filter(q=>!q.ai&&q.alive).length;
   st.ready=NET.on||!(humans>1&&!p.ai);
@@ -108,9 +118,9 @@ function nextPlayer(){
 }
 function checkWin(){
   const alive=st.players.filter(p=>p.alive);
-  const q=st.mode==='quick'&&owned(st.cur).length>=QUICK;
-  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} Türkiye'nin tek komutanı oldu!`);save();render();
-    info(`👑 ${esc(P().name)} kazandı!`,q?`${QUICK} ile ulaştı. ${st.turn}. turda zafer!`:`Bütün Türkiye artık onun. ${st.turn}. turda zafer!`,[['Yeni oyun','pri',toSetup]]);return true}
+  const q=st.mode==='quick'&&owned(st.cur).length>=quickN();
+  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();
+    info(`👑 ${esc(P().name)} kazandı!`,q?`${quickN()} bölgeye ulaştı. ${st.turn}. turda zafer!`:`Bütün ${MD.ad} artık onun. ${st.turn}. turda zafer!`,[['Yeni oyun','pri',toSetup]]);return true}
   return false;
 }
 function toSetup(){const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
@@ -145,12 +155,12 @@ function targets(){
 }
 function connected(s){const seen=new Set([s]),q=[s];while(q.length){const x=q.pop();ADJA[x].forEach(j=>{if(!seen.has(j)&&st.owner[j]===st.owner[s]){seen.add(j);q.push(j)}})}return[...seen]}
 function render(){
-  if(!st)return;
+  if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
   const p=P(),tg=new Set(targets());
   REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#2c3328'};regEl[i].setAttribute('fill',pl.color);badges[i].G.style.display=st.owner[i]<0?'none':'';badges[i].s.textContent=(st.caps||[]).includes(i)?'★':'';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    badges[i].c.setAttribute('stroke',pl.color);badges[i].t.textContent=st.armies[i]});
+    badges[i].c.setAttribute('stroke',pl.color);const nv=String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
   hiPath.setAttribute('d',st.sel!=null?MAP[st.sel].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   hatchG.innerHTML=st.owner.some(o=>o<0)?`<path d="${st.owner.map((o,i)=>o<0?MAP[i].d:'').join('')}" fill="url(#hatch)"/>`:'';
@@ -238,12 +248,13 @@ function showRoll(r){fxLoss(bat.a,bat.d,r);
   $('bDD').innerHTML=r.D.map((v,i)=>dieHTML(v,'def',r.win[i]==='a',i===0&&r.fort)).join('');
   $('bRes').textContent=(r.ld?`💥 Savunan ${r.ld} kaybetti. `:'')+(r.la?`🩸 Saldıran ${r.la} kaybetti.`:'');
 }
-function fxLoss(a,d,r){if(r.la)fxFloat(a,'−'+r.la,'#ff8a73');if(r.ld)fxFloat(d,'−'+r.ld,'#ffd27a')}
+function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'#ff6a4d')}if(r.ld){fxFloat(d,'−'+r.ld,'#ffd27a');fxBoom(d,false)}}
+function banner(t,sub,col){if(st&&st.fast)return;const b=$('turnBan'),d=b.firstChild;d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
   if(busy)return;busy=true;const{a,d}=bat;let r;
   do{r=roll(a,d);showRoll(r);drawBattle();render();if(blitz&&!r.conquered&&st.armies[a]>1)await sleep(st.fast?60:260)}while(blitz&&!r.conquered&&st.armies[a]>1);
   busy=false;
-  if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');await sleep(500);$('ovBattle').classList.remove('show');fxArrow(null);
+  if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);$('ovBattle').classList.remove('show');fxArrow(null);
     const mn=r.na,mx=st.armies[a]-1;
     if(mx<=mn){if(conquer(a,d,mn))return;st.sel=st.armies[a]>1?a:null;save();render()}
     else openMove(a,d,mn,mx,'conquer');
@@ -318,7 +329,7 @@ async function runAI(){
       const rest=st.armies[a]-1,stillFront=enemyAdj(a).length>0;
       let mvN=stillFront?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
       if(conquer(a,t,mvN))return;
-      fxFloat(t,'🏳 Alındı','#fff');toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
+      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,P().color);toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
     }else log(`${P().name}, ${REG[t][0]} saldırısında püskürtüldü.`);
     fxArrow(null);st.sel=null;render();save();await wait(380);
   }
@@ -369,5 +380,5 @@ function checkSave(){let has=false;try{has=!!localStorage.getItem('horizon1')}ca
 window.claude?.hot?.snapshot?.(()=>st?{st}:{});
 const start=d=>{drawSetup();checkSave();if(d&&d.st){st=d.st;$('setup').style.display='none';token++;fit(true);render();if(!st.ready)showPass();else if(P().ai)runAI()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__hz={get NET(){return NET},get st(){return st},ADJA,REG,newGame,setN:n=>{setupN=n},setP:(i,ai)=>{setupP[i].ai=ai}};
+window.__hz={get NET(){return NET},get st(){return st},get ADJA(){return ADJA},get REG(){return REG},newGame,setN:n=>{setupN=n},setP:(i,ai)=>{setupP[i].ai=ai}};
 

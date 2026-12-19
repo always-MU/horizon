@@ -1,0 +1,23 @@
+const fs=require('fs');
+const tr=JSON.parse(fs.readFileSync('/home/user/build/tr-map.json'));
+const KING=[
+  {ad:'Marmara',bonus:5,il:'Edirne,Kırklareli,Tekirdağ,İstanbul,Kocaeli,Sakarya,Yalova,Bursa,Bilecik,Balıkesir,Çanakkale'},
+  {ad:'Ege',bonus:4,il:'İzmir,Manisa,Aydın,Denizli,Muğla,Uşak,Kütahya,Afyon'},
+  {ad:'Akdeniz',bonus:4,il:'Antalya,Isparta,Burdur,Mersin,Adana,Hatay,Osmaniye,Kahramanmaraş'},
+  {ad:'İç Anadolu',bonus:6,il:'Ankara,Konya,Eskişehir,Kayseri,Sivas,Yozgat,Kırıkkale,Kırşehir,Nevşehir,Niğde,Aksaray,Karaman,Çankırı'},
+  {ad:'Karadeniz',bonus:7,il:'Zonguldak,Bartın,Karabük,Bolu,Düzce,Kastamonu,Sinop,Samsun,Çorum,Amasya,Tokat,Ordu,Giresun,Trabzon,Rize,Artvin,Gümüşhane,Bayburt'},
+  {ad:'Doğu Anadolu',bonus:6,il:'Erzurum,Erzincan,Kars,Ardahan,Iğdır,Ağrı,Van,Muş,Bitlis,Bingöl,Tunceli,Elazığ,Malatya,Hakkari'},
+  {ad:'Güneydoğu',bonus:4,il:'Gaziantep,Kilis,Şanlıurfa,Adıyaman,Diyarbakır,Mardin,Batman,Siirt,Şırnak'}];
+const KLP=[[330,40,'start'],[20,470,'start'],[560,652,'middle'],[760,470,'middle'],[900,26,'middle'],[1520,40,'middle'],[1150,650,'middle']];
+const RI=n=>{const i=tr.findIndex(m=>m.n===n);if(i<0)throw n;return i};
+const add=(a,b)=>{const i=RI(a),j=RI(b);if(!tr[i].a.includes(j))tr[i].a.push(j);if(!tr[j].a.includes(i))tr[j].a.push(i)};
+add('Kocaeli','Yalova');add('İstanbul','Yalova');
+const TRM={id:'tr',W:1625,H:665,P:tr,K:KING.map((k,i)=>({ad:k.ad,bonus:k.bonus,m:k.il.split(',').map(RI),l:KLP[i].slice(0,2),la:KLP[i][2]})),
+ bases:['İstanbul','Ankara','Çanakkale','İzmir','Erzurum','Diyarbakır','Kars','Van'].map(RI),sea:[[RI('İstanbul'),RI('Yalova')]]};
+const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"]};
+const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd'])M[id]=require('./'+id+'.js');
+for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[id];m.P.forEach(p=>{p.c=p.c.map(v=>+(+v).toFixed(1))})}
+const order=['tr','us','ru','cn','eu','wd'];
+const out=Object.fromEntries(order.map(k=>[k,M[k]]));
+fs.writeFileSync('/home/user/build/maps.json',JSON.stringify(out));
+for(const k of order)console.log(k,JSON.stringify(M[k]).length);

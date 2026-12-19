@@ -36,6 +36,16 @@ h2{font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.4px;color:var(--d
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg button{background:transparent;border:0;min-height:38px;padding:0 8px;flex:1;font-size:15px;white-space:nowrap}
 .seg button.on{background:var(--acc);color:var(--accd)}
+#hDeal button,#segDeal button,#hMode button,#segMode button{white-space:normal;line-height:1.15;padding:6px}
+.mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mapc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;min-height:0;background:linear-gradient(180deg,#151b16,#0d110e);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.mapc svg{width:100%;height:54px;pointer-events:none}
+.mapc svg path{fill:#3b4634;stroke:#0a0d0b;stroke-width:.4%}
+.mapc b{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.5px;pointer-events:none}
+.mapc small{color:var(--dim);font-size:11px;pointer-events:none}
+.mapc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 6px 18px rgba(167,188,110,.25);transform:translateY(-2px)}
+.mapc.on svg path{fill:var(--acc);animation:mapGlow 2.4s ease-in-out infinite}
+@keyframes mapGlow{50%{fill:#c9dc8f}}
 .sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:2px solid #ffffff40}
 .pl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}
 .dot{width:14px;height:14px;border-radius:4px}
@@ -63,7 +73,27 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .pc i{width:10px;height:10px;border-radius:3px;display:block}
 #mapbox{flex:1;overflow:auto;position:relative;background:#090f12;touch-action:pan-x pan-y;scrollbar-width:thin}
 #map{display:block;margin:auto}
-.reg{cursor:pointer;transition:fill .25s,opacity .2s}
+.reg{cursor:pointer;transition:fill .55s ease,opacity .25s}
+.badge circle{transition:stroke .5s}
+.badge.pop{animation:bpop .45s cubic-bezier(.3,1.8,.5,1)}@keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.badge{transform-box:fill-box;transform-origin:center}
+.boomR{transform-box:fill-box;transform-origin:center;animation:boomR .7s ease-out forwards}@keyframes boomR{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
+.boomF{transform-box:fill-box;transform-origin:center;animation:boomF .45s ease-out forwards}@keyframes boomF{from{transform:scale(.2);opacity:1}to{transform:scale(1.1);opacity:0}}
+.spark{animation:spark .55s ease-out forwards}@keyframes spark{from{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:-30;opacity:0}}
+.capF{animation:capF .9s ease-out forwards}@keyframes capF{0%{fill-opacity:.85}100%{fill-opacity:0}}
+.shake{animation:shake .38s linear}@keyframes shake{20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+.seal{animation:dash 1.6s linear infinite}
+.sheen{animation:sheen 9s ease-in-out infinite}@keyframes sheen{0%{transform:translateX(-60%)}100%{transform:translateX(160%)}}
+#hiP{animation:hiP 1.2s ease-in-out infinite}@keyframes hiP{50%{stroke-width:5;stroke-opacity:.6}}
+.capS{animation:twk 2.2s ease-in-out infinite}@keyframes twk{50%{opacity:.55}}
+#turnBan{position:fixed;left:0;right:0;top:38%;z-index:6;pointer-events:none;display:none;text-align:center}
+#turnBan.go{display:block}
+#turnBan div{display:inline-block;padding:10px 34px;font:800 32px 'Barlow Condensed',sans-serif;letter-spacing:4px;color:#fff;text-transform:uppercase;background:linear-gradient(90deg,transparent,var(--pc) 18%,var(--pc) 82%,transparent);text-shadow:0 2px 6px #000;animation:ban 1.5s cubic-bezier(.2,.8,.2,1) forwards;clip-path:inset(0 0 0 0)}
+#turnBan small{display:block;font:600 13px Barlow,sans-serif;letter-spacing:2px;opacity:.9}
+@keyframes ban{0%{transform:translateX(-120%) skewX(-12deg);opacity:0}18%{transform:translateX(0) skewX(-12deg);opacity:1}24%{transform:skewX(0)}80%{transform:none;opacity:1}100%{transform:translateX(120%) skewX(12deg);opacity:0}}
+.card{animation:cardIn .45s ease-out both}.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.sheen,.seal,#hiP,.capS,.card,.badge.pop,.shake,#turnBan div{animation:none!important}}
 .reg.dim{opacity:.4}
 .tgt{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
@@ -138,7 +168,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 <div id="login" class="camo">
   <img class="em" src="" alt="HORIZON asker amblemi">
   <h1>HORIZON</h1>
-  <div class="tag">81 il · 7 bölge · tek komuta</div>
+  <div class="tag">6 harita · 2–6 komutan</div>
   <div class="bx">
     <button class="g" id="bGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button>
     <button id="bGuest">🎖 Misafir komutan olarak gir</button>
@@ -159,7 +189,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 
 <div id="setup" class="camo">
   <div class="wrap">
-    <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>81 il · 7 bölge · tek komuta</small></div></div>
+    <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>6 harita · 2–6 komutan</small></div></div>
     <div id="vMenu">
       <div class="card" style="display:grid;gap:10px">
         <button class="pri big2" id="mOnline">🌐 Oda kur (online)</button>
@@ -172,8 +202,9 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
     <div id="vHost" hidden>
       <div class="card">
         <h2>1 · Harita</h2>
-        <div class="seg"><button class="on">🇹🇷 Türkiye · 81 il</button></div>
-        <div class="diffnote">Yeni haritalar yakında 🗺</div>
+        <div class="mapgrid" id="hMap"></div>
+        <h2 style="margin-top:14px">Dağıtım</h2>
+        <div class="seg" id="hDeal"><button data-v="draft" class="on">⭐ Başkent seç ve yayıl</button><button data-v="random">🎲 Rastgele dağıt</button></div>
       </div>
       <div class="card">
         <h2>2 · Kaç kişi?</h2>
@@ -183,7 +214,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
       <div class="card">
         <h2>3 · Zorluk ve zafer</h2>
         <div class="seg" id="hDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
-        <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Tüm Türkiye</button><button data-v="quick">⚡ Hızlı (50 il)</button></div>
+        <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button></div>
       </div>
       <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">🏠 Odayı kur</button></div>
     </div>
@@ -208,6 +239,12 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
     <div id="vLocal" hidden>
     <div class="card" id="contCard" hidden><button class="pri" id="bCont" style="width:100%">▶ Kaldığın yerden devam et</button></div>
     <div class="card">
+      <h2>Harita</h2>
+      <div class="mapgrid" id="segMap"></div>
+      <h2 style="margin-top:14px">Dağıtım</h2>
+      <div class="seg" id="segDeal"><button data-v="draft" class="on">⭐ Başkent seç ve yayıl</button><button data-v="random">🎲 Rastgele dağıt</button></div>
+    </div>
+    <div class="card">
       <h2>Kaç komutan?</h2>
       <div class="seg" id="segN"></div>
       <div id="plist"></div>
@@ -217,7 +254,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
       <div class="seg" id="segDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
       <div class="diffnote" id="diffNote"></div>
       <h2 style="margin-top:14px">Zafer şartı</h2>
-      <div class="seg" id="segMode"><button data-v="full" class="on">👑 Tüm Türkiye</button><button data-v="quick">⚡ Hızlı (50 il)</button></div>
+      <div class="seg" id="segMode"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button></div>
     </div>
     <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="bStart" style="font-size:18px">⚔ Harekâtı başlat</button></div>
     </div>
@@ -262,86 +299,85 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 </div></div>
 
 <div id="toast"></div>
+<div id="turnBan"><div></div></div>
 
 <!--WEBFB-->
 <script>
 {
-// ---------- Harita: Türkiye 81 il ----------
-const MAP=/*MAPDATA*/;
-const W=1625,H=665;
-const KING=[
-  {ad:'Marmara',bonus:5,il:'Edirne,Kırklareli,Tekirdağ,İstanbul,Kocaeli,Sakarya,Yalova,Bursa,Bilecik,Balıkesir,Çanakkale'},
-  {ad:'Ege',bonus:4,il:'İzmir,Manisa,Aydın,Denizli,Muğla,Uşak,Kütahya,Afyon'},
-  {ad:'Akdeniz',bonus:4,il:'Antalya,Isparta,Burdur,Mersin,Adana,Hatay,Osmaniye,Kahramanmaraş'},
-  {ad:'İç Anadolu',bonus:6,il:'Ankara,Konya,Eskişehir,Kayseri,Sivas,Yozgat,Kırıkkale,Kırşehir,Nevşehir,Niğde,Aksaray,Karaman,Çankırı'},
-  {ad:'Karadeniz',bonus:7,il:'Zonguldak,Bartın,Karabük,Bolu,Düzce,Kastamonu,Sinop,Samsun,Çorum,Amasya,Tokat,Ordu,Giresun,Trabzon,Rize,Artvin,Gümüşhane,Bayburt'},
-  {ad:'Doğu Anadolu',bonus:6,il:'Erzurum,Erzincan,Kars,Ardahan,Iğdır,Ağrı,Van,Muş,Bitlis,Bingöl,Tunceli,Elazığ,Malatya,Hakkari'},
-  {ad:'Güneydoğu',bonus:4,il:'Gaziantep,Kilis,Şanlıurfa,Adıyaman,Diyarbakır,Mardin,Batman,Siirt,Şırnak'}
-];
-const BASES=['İstanbul','Ankara','Çanakkale','İzmir','Erzurum','Diyarbakır','Kars','Van'];
-const RI=n=>MAP.findIndex(m=>m.n===n);
-const KOF=MAP.map(m=>KING.findIndex(k=>k.il.split(',').includes(m.n)));
-const REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],BASES.includes(m.n)?1:0]);
-const ADJ=MAP.map(m=>new Set(m.a));
-const link=(a,b)=>{ADJ[RI(a)].add(RI(b));ADJ[RI(b)].add(RI(a))};
-link('Kocaeli','Yalova');link('İstanbul','Yalova');
-const ADJA=ADJ.map(s=>[...s]);
+// ---------- Haritalar ----------
+const MAPS=/*MAPDATA*/;
+let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,hatchG,tgtG,hiPath,fxG,nameT,MD;
 const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
-
-// ---------- SVG ----------
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
 const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-const ALLD=MAP.map(m=>m.d).join('');
-el('defs',{}).innerHTML=`
+function loadMap(id){
+  if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
+  MAP=MD.P;W=MD.W;H=MD.H;
+  KING=MD.K;KOF=MAP.map((m,i)=>KING.findIndex(k=>k.m.includes(i)));
+  REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
+  ADJA=MAP.map(m=>m.a.slice());
+  svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ALLD=MAP.map(m=>m.d).join('');
+  el('defs',{}).innerHTML=`
 <radialGradient id="seaG" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#16262c"/><stop offset="1" stop-color="#090f12"/></radialGradient>
 <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#9fc6d0" stroke-opacity=".05"/></pattern>
 <linearGradient id="lightG" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
 <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#ffffff" stroke-opacity=".06" stroke-width="2"/></pattern>
-<clipPath id="landClip"><path d="${ALLD}"/></clipPath>
+<clipPath id="landClip"><path d="${ALLD}" clip-rule="evenodd"/></clipPath>
 <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%"><feGaussianBlur stdDeviation="7"/></filter>
 <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
-el('rect',{x:-200,y:-200,width:W+400,height:H+400,fill:'url(#seaG)'});
-el('rect',{x:-200,y:-200,width:W+400,height:H+400,fill:'url(#grid)'});
-// kıyı ışıltısı ve kara gölgesi
-el('path',{d:ALLD,fill:'none',stroke:'#7fb6c4','stroke-opacity':.12,'stroke-width':14,'stroke-linejoin':'round'});
-el('path',{d:ALLD,fill:'#000','fill-opacity':.65,filter:'url(#shadow)',transform:'translate(4 7)'});
-// deniz hattı
-{const a=MAP[RI('İstanbul')].c,b=MAP[RI('Yalova')].c;el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#cfe3ea','stroke-width':2.5,'stroke-dasharray':'5 5','stroke-opacity':.8})}
-const regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:'#556',stroke:'#0a0d0b','stroke-opacity':.55,'stroke-width':1,'stroke-linejoin':'round'}));
-// ışık ve doku katmanı (derinlik)
-const ovG=el('g',{'pointer-events':'none','clip-path':'url(#landClip)'});
-el('rect',{x:0,y:0,width:W,height:H,fill:'url(#lightG)'},ovG);
-const hatchG=el('g',{},ovG);
-// bölge sınırları: koyu + ince altın çift çizgi
-const kG=el('g',{'pointer-events':'none'});
-KING.forEach((k,ki)=>{const d=MAP.filter((m,i)=>KOF[i]===ki).map(m=>m.d).join('');el('path',{d,fill:'none',stroke:'#070908','stroke-width':3.4,'stroke-linejoin':'round'},kG)});
-KING.forEach((k,ki)=>{const d=MAP.filter((m,i)=>KOF[i]===ki).map(m=>m.d).join('');el('path',{d,fill:'none',stroke:'#e6d39a','stroke-opacity':.35,'stroke-width':1,'stroke-linejoin':'round'},kG)});
-el('path',{d:ALLD,fill:'none',stroke:'#dfeee9','stroke-opacity':.35,'stroke-width':1.2,'pointer-events':'none'});
-// bölge etiketleri
-const KLP=[[330,40,'start'],[20,470,'start'],[560,652,'middle'],[760,470,'middle'],[900,26,'middle'],[1520,40,'middle'],[1150,650,'middle']];
-KING.forEach((k,i)=>{const t=el('text',{x:KLP[i][0],y:KLP[i][1],class:'lab klab','text-anchor':KLP[i][2],fill:'#cdbf8f','fill-opacity':.75,'font-family':'Barlow Condensed,sans-serif','font-weight':600,'font-size':20,'letter-spacing':2,'paint-order':'stroke',stroke:'#090f12','stroke-width':5});t.textContent=`${k.ad} +${k.bonus}`});
-const tgtG=el('g',{'pointer-events':'none'});
-const hiPath=el('path',{d:'',fill:'none',stroke:'#fff','stroke-width':3,'pointer-events':'none',filter:'url(#glow)'});
-const fxG=el('g',{'pointer-events':'none'});
-// il adları (yakınlaşınca)
-const nameG=el('g',{class:'pnames','pointer-events':'none'});
-MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(m.r>14?24:19),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
-const badges=MAP.map((m,i)=>{const [x,y]=m.c;const G=el('g',{class:'badge'});
-  const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0c100d',stroke:'#fff','stroke-width':2.6},G);
-  const t=el('text',{x,y:y+.5,fill:'#fff'},G);
-  if(REG[i][4])el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
-  const sT=el('text',{x:x-15,y:y-14,'font-size':18,fill:'#ffd45a',stroke:'#0b0d0a','stroke-width':3,'paint-order':'stroke'},G);
-  return{G,c,t,s:sT}});
-const nameT=el('text',{x:0,y:0,class:'lab','text-anchor':'middle',fill:'#fff','font-weight':700,'font-size':17,'paint-order':'stroke',stroke:'#000','stroke-width':4,'font-family':'Barlow,sans-serif'});
+  el('rect',{x:-200,y:-200,width:W+400,height:H+400,fill:'url(#seaG)'});
+  el('rect',{x:-200,y:-200,width:W+400,height:H+400,fill:'url(#grid)'});
+  el('path',{d:ALLD,fill:'none',stroke:'#7fb6c4','stroke-opacity':.12,'stroke-width':14,'stroke-linejoin':'round'});
+  el('path',{d:ALLD,fill:'#000','fill-opacity':.65,filter:'url(#shadow)',transform:'translate(4 7)'});
+  // deniz yolları
+  MD.sea.forEach(([a,b])=>{const A=MAP[a].o||MAP[a].c,B=MAP[b].o||MAP[b].c,o={stroke:'#cfe3ea','stroke-width':2.5,'stroke-dasharray':'5 5','stroke-opacity':.7,class:'seal'};
+    if(Math.abs(A[0]-B[0])>W/2){const[L,R]=A[0]<B[0]?[A,B]:[B,A];el('line',{x1:L[0],y1:L[1],x2:-20,y2:L[1],...o});el('line',{x1:R[0],y1:R[1],x2:W+20,y2:R[1],...o})}
+    else el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],...o})});
+  regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:'#556','fill-rule':'evenodd',stroke:'#0a0d0b','stroke-opacity':.55,'stroke-width':1,'stroke-linejoin':'round'}));
+  const ovG=el('g',{'pointer-events':'none','clip-path':'url(#landClip)'});
+  el('rect',{x:0,y:0,width:W,height:H,fill:'url(#lightG)'},ovG);
+  el('rect',{x:0,y:-H*.2,width:W*.45,height:H*1.4,fill:'url(#sheenG)',class:'sheen'},ovG);
+  hatchG=el('g',{},ovG);
+  const kG=el('g',{'pointer-events':'none'});
+  KING.forEach((k,ki)=>{const d=k.m.map(i=>MAP[i].d).join('');el('path',{d,fill:'none',stroke:'#070908','stroke-width':3.4,'stroke-linejoin':'round'},kG)});
+  KING.forEach((k,ki)=>{const d=k.m.map(i=>MAP[i].d).join('');el('path',{d,fill:'none',stroke:'#e6d39a','stroke-opacity':.35,'stroke-width':1,'stroke-linejoin':'round'},kG)});
+  el('path',{d:ALLD,fill:'none',stroke:'#dfeee9','stroke-opacity':.35,'stroke-width':1.2,'pointer-events':'none'});
+  KING.forEach(k=>{const t=el('text',{x:k.l[0],y:k.l[1],class:'lab klab','text-anchor':k.la||'middle','dominant-baseline':'middle',fill:'#cdbf8f','fill-opacity':.75,'font-family':'Barlow Condensed,sans-serif','font-weight':600,'font-size':20,'letter-spacing':2,'paint-order':'stroke',stroke:'#090f12','stroke-width':5,'pointer-events':'none'});t.textContent=`${k.ad} +${k.bonus}`});
+  tgtG=el('g',{'pointer-events':'none'});
+  hiPath=el('path',{id:'hiP',d:'',fill:'none',stroke:'#fff','stroke-width':3,'pointer-events':'none',filter:'url(#glow)'});
+  fxG=el('g',{'pointer-events':'none'});
+  const lineG=el('g',{'pointer-events':'none'});
+  MAP.forEach(m=>{if(m.o){el('line',{x1:m.o[0],y1:m.o[1],x2:m.c[0],y2:m.c[1],stroke:'#f2f4ee','stroke-opacity':.7,'stroke-width':1.2},lineG);el('circle',{cx:m.o[0],cy:m.o[1],r:2.2,fill:'#f2f4ee'},lineG)}});
+  const nameG=el('g',{class:'pnames','pointer-events':'none'});
+  MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
+  badges=MAP.map((m,i)=>{const [x,y]=m.c;const G=el('g',{class:'badge'});
+    const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0c100d',stroke:'#fff','stroke-width':2.6},G);
+    const t=el('text',{x,y:y+.5,fill:'#fff'},G);
+    if(REG[i][4])el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
+    const sT=el('text',{class:'capS',x:x-15,y:y-14,'font-size':18,fill:'#ffd45a',stroke:'#0b0d0a','stroke-width':3,'paint-order':'stroke'},G);
+    return{G,c,t,s:sT}});
+  nameT=el('text',{x:0,y:0,class:'lab','text-anchor':'middle',fill:'#fff','font-weight':700,'font-size':17,'paint-order':'stroke',stroke:'#000','stroke-width':4,'font-family':'Barlow,sans-serif'});
+  try{fit(true)}catch(e){}
+}
 // efektler: saldırı oku ve uçan yazılar
 function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  if(L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-18:18)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
   const mx=(x1+x2)/2-uy*L*.18,my=(y1+y2)/2+ux*L*.18;
   el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#000','stroke-opacity':.5,'stroke-width':8,'stroke-linecap':'round'},fxG);
   el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'stroke-linecap':'round','marker-end':'url(#arrH)',class:'arrow'},fxG)}
+function fxBoom(i,big,col){const[x,y]=MAP[i].c;const g=el('g',{'pointer-events':'none'},fxG.parentNode);
+  el('circle',{cx:x,cy:y,r:big?46:26,fill:'none',stroke:col||'#ffb347','stroke-width':big?5:3,class:'boomR'},g);
+  el('circle',{cx:x,cy:y,r:big?26:15,fill:'#ffe2a8',class:'boomF'},g);
+  const n=big?10:6;for(let k=0;k<n;k++){const a=k/n*6.283+Math.random()*.5,r1=8,r2=(big?40:24)+Math.random()*10;el('line',{x1:x+Math.cos(a)*r1,y1:y+Math.sin(a)*r1,x2:x+Math.cos(a)*r2,y2:y+Math.sin(a)*r2,stroke:'#ffcf6b','stroke-width':2,'stroke-linecap':'round','stroke-dasharray':'8 30',class:'spark'},g)}
+  setTimeout(()=>g.remove(),800)}
+function fxCapture(i,col){const g=el('g',{'pointer-events':'none'},fxG.parentNode);el('path',{d:MAP[i].d,fill:'#fff','fill-rule':'evenodd',class:'capF'},g);fxBoom(i,true,col);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.classList.remove('shake');void svg.getBBox;requestAnimationFrame(()=>svg.classList.add('shake'))}setTimeout(()=>g.remove(),950)}
 function fxFloat(i,txt,col){const[x,y]=MAP[i].c;const t=el('text',{x:x+16,y:y-6,class:'ffloat',fill:col,'font-size':17,'font-weight':800,'paint-order':'stroke',stroke:'#000','stroke-width':3.5,'font-family':'Barlow,sans-serif'},svg);t.textContent=txt;setTimeout(()=>t.remove(),1300)}
+loadMap('tr');
 /*ENGINE*/
 document.querySelectorAll('#login .em,#logoImg,.pem').forEach(i=>i.src=$('favi').href);
 // ---------- Açılış sahnesi ve ses ----------
