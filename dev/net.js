@@ -26,8 +26,8 @@ let hN=4,hDiff='normal',hMode='full',hMap='tr',hDeal='draft';const hKind=['host'
 function drawHost(){
   $('hN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===hN?'on':''}">${n}</button>`).join('');
   $('hSlots').innerHTML=Array.from({length:hN},(_,i)=>i===0?
-    `<div class="slot"><button class="sw" data-hc="0" style="background:${COLORS[hCol[0]][0]}" aria-label="Rengi değiştir"></button><input id="hName" maxlength="14" placeholder="Adın" value="${esc(myName)}" aria-label="Adın" style="font:inherit;font-size:16px;color:var(--ink);background:#0b0e08;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px"><span>👑 Sen</span></div>`:
-    `<div class="slot"><button class="sw" data-hc="${i}" style="background:${COLORS[hCol[i]][0]}" aria-label="Rengi değiştir"></button><span>Oyuncu ${i+1}</span><button class="tg" data-k="${i}">${hKind[i]==='friend'?'👤 Arkadaş':'🤖 Bot'}</button></div>`).join('');
+    `<div class="slot"><button class="sw" data-hc="0" style="background:${COLORS[hCol[0]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[0]][0])}</button><input id="hName" maxlength="14" placeholder="Adın" value="${esc(myName)}" aria-label="Adın" style="font:inherit;font-size:16px;color:var(--ink);background:#0b0e08;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px"><span>👑 Sen</span></div>`:
+    `<div class="slot"><button class="sw" data-hc="${i}" style="background:${COLORS[hCol[i]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[i]][0])}</button><span>Oyuncu ${i+1}</span><button class="tg" data-k="${i}">${hKind[i]==='friend'?'👤 Arkadaş':'🤖 Bot'}</button></div>`).join('');
 }
 $('hN').onclick=e=>{const n=+e.target.dataset.n;if(n){keepName();hN=n;const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}drawHost()}};
 $('hSlots').onclick=e=>{const hc=e.target.dataset.hc;if(hc!==undefined){keepName();hCol[hc]=nextColor(hCol[hc],hCol.slice(0,hN).filter((_,j)=>j!=hc));drawHost();return}
@@ -113,7 +113,7 @@ function drawLobby(){
   const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='quick'?'Hızlı':'Tamamı'} · ${r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'}`;
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
     const label=x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`;
-    const can=me||(NET.host&&x.k==='bot');return `<div class="slot"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir"></button><span>${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
+    const can=me||(NET.host&&x.k==='bot');return `<div class="slot"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span>${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
   const waiting=r.slots.filter(x=>x.k==='friend'&&!x.id).length;
   const inRoom=r.slots.some(x=>x.id===NET.id);
   $('lStart').hidden=!NET.host;

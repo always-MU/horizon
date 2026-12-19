@@ -4,6 +4,7 @@ s=s.replace('/*MAPDATA*/',fs.readFileSync('/home/user/build/maps.json','utf8'));
 s=s.replace('/*ENGINE*/',fs.readFileSync('/home/user/build/engine.js','utf8')+'\n'+fs.readFileSync('/home/user/build/net.js','utf8'));
 const icon=fs.existsSync('/home/user/build/icon.b64')?fs.readFileSync('/home/user/build/icon.b64','utf8').trim():'data:image/svg+xml,'+encodeURIComponent(fs.readFileSync('/home/user/build/icon.svg','utf8'));
 s=s.split('/*ICON*/').join(icon);
+s=s.split('/*BG*/').join('data:image/jpeg;base64,'+fs.readFileSync('/home/user/build/bg.jpg').toString('base64'));
 fs.writeFileSync('/home/user/horizon/index.html',s.replace('<!--WEBFB-->',''));
 const cfg=fs.existsSync('/home/user/build/fbconfig.json')?fs.readFileSync('/home/user/build/fbconfig.json','utf8'):'{}';
 fs.mkdirSync('/home/user/web',{recursive:true});

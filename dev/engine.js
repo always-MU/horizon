@@ -16,13 +16,17 @@ function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&!st.winner)loc
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
+// ---------- Armalar ----------
+const CRESTE=['🦁','🐺','🦅','🐻','🐉','🐆'];
+function crest(col){const ci=Math.max(0,COLORS.findIndex(c=>c[0]===col));return`<svg class="crest" viewBox="0 0 34 40"><defs><linearGradient id="cg${ci}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="${col}"/><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="url(#cg${ci})" stroke="#e8c46c" stroke-width="2.2"/><path d="M6.5 7h21v11c0 8-5 12.5-10.5 15.5C11.5 30.5 6.5 26 6.5 18z" fill="none" stroke="#ffe7a8" stroke-opacity=".35" stroke-width=".8"/><text x="17" y="21" text-anchor="middle" dominant-baseline="central" font-size="15">${CRESTE[ci]}</text></svg>`}
+const CASTLE_BIG=`<svg viewBox="0 0 64 64"><path d="M8 6h48v22c0 16-12 26-24 32C20 54 8 44 8 28z" fill="#c9973f" stroke="#ffe3a0" stroke-width="2"/><path d="M8 6h48v22c0 16-12 26-24 32C20 54 8 44 8 28z" fill="url(#gC)" opacity=".6"/><g transform="translate(18 14) scale(1.15)">${CASTLE.replace(/#e3b85a/g,'#5a3f12').replace('#3a2a0e','#f3d488')}</g></svg>`;
 // ---------- Kurulum ekranı ----------
 let setupN=3,setupMode='full',setupDiff='normal',setupMap='tr',setupDeal='draft';
 const setupP=DEFNAMES.map((n,i)=>({name:n,ai:i>0,c:i}));
 const nextColor=(cur,used)=>{for(let k=1;k<=COLORS.length;k++){const c=(cur+k)%COLORS.length;if(!used.includes(c))return c}return cur};
 function drawSetup(){
   $('segN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===setupN?'on':''}">${n}</button>`).join('');
-  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir"></button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı"><button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
+  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı"><button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
 $('segN').onclick=e=>{const n=+e.target.dataset.n;if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup()}};
 $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
@@ -53,7 +57,7 @@ function newGame(cfg){
     st.phase='reinforce';st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];
     log('İller rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡')}
   else log('Harekât başladı! Herkes sırayla başkentini seçiyor ⭐');
-  token++;fit(true);setupTurn();
+  token++;fit(true);if(st.phase==='capital'){zoom=1;fit()}setupTurn();
 }
 // ---------- Hazırlık: başkent, il seçimi, konuşlanma ----------
 const freeAll=()=>REG.map((_,i)=>i).filter(i=>st.owner[i]===-1);
@@ -66,7 +70,7 @@ function setupTurn(){
   if(P().ai){if(!NET.on||NET.host)runAI()}
   else if(myTurn()){const o=owned(st.cur);const f=st.phase==='claim'?freeAdj(st.cur):[];if(f.length)setTimeout(()=>camTo(f.slice(0,8),{force:true}),60);else if(o.length&&st.phase==='reinforce')setTimeout(()=>focusOn(o[0]),60)}
 }
-function claim(i){const p=st.cur;st.owner[i]=p;st.armies[i]=1;
+function claim(i){st.pre=null;const p=st.cur;st.owner[i]=p;st.armies[i]=1;
   if(st.phase==='capital'){st.caps[p]=i;log(`${P().name} başkentini ${REG[i][0]} seçti ⭐`)}
   const n=st.players.length;
   if(st.phase==='capital'){if(st.caps.every(c=>c>=0)){st.phase='claim';log('Başkentler belli! Şimdi sırayla komşu illere yayılma zamanı 🗺')}st.cur=(st.cur+1)%n}
@@ -157,24 +161,25 @@ function connected(s){const seen=new Set([s]),q=[s];while(q.length){const x=q.po
 function render(){
   if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
   const p=P(),tg=new Set(targets());
-  REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#2c3328'};regEl[i].setAttribute('fill',pl.color);badges[i].G.style.display=st.owner[i]<0?'none':'';badges[i].s.textContent=(st.caps||[]).includes(i)?'★':'';
+  REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};regEl[i].setAttribute('fill',st.owner[i]<0?LANDC[i%LANDC.length]:pl.color);badges[i].G.style.display=st.owner[i]<0?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
     badges[i].c.setAttribute('stroke',pl.color);const nv=String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
-  hiPath.setAttribute('d',st.sel!=null?MAP[st.sel].d:'');
+  const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   hatchG.innerHTML=st.owner.some(o=>o<0)?`<path d="${st.owner.map((o,i)=>o<0?MAP[i].d:'').join('')}" fill="url(#hatch)"/>`:'';
-  if(st.sel!=null){const[x,y]=MAP[st.sel].c;nameT.setAttribute('x',x);nameT.setAttribute('y',y-22);nameT.textContent=REG[st.sel][0]}else nameT.textContent='';
-  $('whoDot').style.background=p.color;$('whoName').textContent=p.name+(p.ai?' 🤖':'');
-  const ph=st.setup?{capital:'⭐ Başkent seçimi',claim:'🗺 İl seçimi',reinforce:'🛡 Konuşlanma'}[st.phase]:{reinforce:'🛡 Takviye',attack:'⚔ Saldırı',fortify:'🚚 Kaydırma'}[st.phase];
-  $('whoPhase').textContent=`${st.setup?'Hazırlık':st.turn+'. tur'} · ${ph}${p.loot?` · 💰${p.loot}`:''}`;
-  $('players').innerHTML=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><i style="background:${q.color}"></i>${esc(q.name)} · ${owned(i).length}🗺 ${q.alive?st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)+'⚔':''}</div>`).join('');
+  if(hs!=null){const[x,y]=MAP[hs].c;const T=nameT.querySelector('text');T.textContent=REG[hs][0];const tw=Math.max(56,REG[hs][0].length*8.6+22);const r=nameT.querySelector('rect');r.setAttribute('width',tw);r.setAttribute('x',-tw/2);nameT.setAttribute('transform',`translate(${x} ${y-(st.owner[hs]<0?30:44)})`);nameT.style.display='';svg.appendChild(nameT)}else nameT.style.display='none';
+  $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
+  const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
+  $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
+  $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.pre==null&&st.winner==null);
+  $('players').innerHTML=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${crest(q.color)}<div><b>${esc(q.name)}</b><span class="st">🗺 ${owned(i).length} &nbsp;⚔ ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
   const msg=$('msg'),acts=$('acts');
   if(st.winner!=null){msg.innerHTML=`👑 <b>${esc(st.players[st.winner].name)}</b> kazandı!`;acts.innerHTML='<button class="pri" data-a="new">Yeni oyun</button>';return}
   if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'🐢 Normal hız':'⏩ Hızlandır'}</button>`:'';return}
   if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML='';return}
   let m='',a='';
-  if(st.phase==='capital'){m=`⭐ <b>Başkentini seç:</b> boş bir ile dokun.<span class="sm">Başkentin savunmada +1 zar alır. Diğer başkentlerden uzak olmak avantajlı.</span>`;a='<button data-a="auto">🎲 Benim için seç</button>'}
+  if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>Başkentin savunmada +1 zar alır.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">🎲 Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkentini seç</big>Başkentin savunmada +1 zar alır. Diğer başkentlerden uzak olmak avantajlı.</div></div>`;a='<button data-a="auto">🎲 Benim için seç</button>'}}
   else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir il seç.<span class="sm">Kalan boş il: ${freeAll().length}</span>`:`🗺 Komşunda boş il kalmadı: <b>istediğin boş ili</b> seçebilirsin.<span class="sm">Kalan boş il: ${freeAll().length}</span>`;a='<button data-a="auto">🎲 Benim için seç</button>'}
   else if(st.phase==='reinforce'&&st.setup){m=`🛡 <b>Başlangıç birliklerin:</b> ${st.reserve} birlik yerleştir.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):'İline dokun, her dokunuş +1.'}</span>`;
     a=`<button data-a="undo" ${st.placed.length?'':'disabled'}>↩ Geri al</button><button data-a="all" ${st.sel!=null&&st.reserve?'':'disabled'}>Kalanı buraya</button>`}
@@ -197,7 +202,8 @@ $('acts').onclick=e=>{const a=e.target.dataset.a;if(!a||!st)return;
   if(busy||P().ai||!myTurn())return;
   if(a==='loot'){P().loot-=3;st.reserve+=5;log(`${P().name} madalya bozdu: +5 birlik 🎖`);toast('🎖 +5 birlik!')}
   if(a==='undo'){const r=st.placed.pop();st.armies[r]--;st.reserve++}
-  if(a==='auto'&&(st.phase==='capital'||st.phase==='claim'))return claim(aiPick(st.cur));
+  if(a==='cap'&&st.phase==='capital'&&st.pre!=null&&st.owner[st.pre]<0){const i=st.pre;st.pre=null;return claim(i)}
+  if(a==='auto'&&(st.phase==='capital'||st.phase==='claim')){st.pre=null;return claim(aiPick(st.cur))}
   if(a==='all'&&st.sel!=null){while(st.reserve>0){st.armies[st.sel]++;st.placed.push(st.sel);st.reserve--}if(st.setup)return endDeploy();afterPlace()}
   if(a==='toFort'){st.phase='fortify';st.sel=null}
   if(a==='end'){st.sel=null;save();return nextPlayer()}
@@ -211,7 +217,8 @@ svg.addEventListener('click',e=>{
   if(!t||!st||busy||st.winner!=null||!st.ready)return;
   const p=P();if(p.ai||!myTurn())return;
   const i=+t.dataset.i,mine=st.owner[i]===st.cur;
-  if(st.phase==='capital'||st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast('Sınırına komşu bir il seçmelisin');return claim(i)}
+  if(st.phase==='capital'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);st.pre=i;render();return}
+  if(st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast('Sınırına komşu bir il seçmelisin');return claim(i)}
   if(st.phase==='reinforce'){
     if(!mine)return toast(`${REG[i][0]} senin değil`);
     if(st.reserve>0){st.armies[i]++;st.reserve--;st.placed.push(i)}
@@ -357,6 +364,7 @@ function zoomAt(z,cx,cy){const r=box.getBoundingClientRect();cx=cx??r.width/2;cy
 addEventListener('resize',()=>fit());
 $('zin').onclick=()=>zoomAt(zoom*1.4);
 $('zout').onclick=()=>zoomAt(zoom/1.4);
+$('zfit').onclick=()=>{lastTouch=0;camTo(REG.map((_,i)=>i).filter(i=>st&&st.owner[i]===st.cur).concat(st&&owned(st.cur).length?[]:REG.map((_,i)=>i)),{force:true})};
 let pin=null;
 box.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches,r=box.getBoundingClientRect();pin={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:zoom,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top}}},{passive:true});
 box.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;zoomAt(pin.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pin.d,pin.cx,pin.cy)}},{passive:false});
