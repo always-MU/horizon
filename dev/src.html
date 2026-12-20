@@ -414,14 +414,15 @@ input{background:#041417;border-color:#5c4a24}
 .cm .bb time{display:block;font:500 10px Barlow;opacity:.6;margin-top:2px;text-align:right}
 .fr button.dm{position:relative}.fr .un,.tile .un{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d44a2c;color:#fff;font:700 12px/20px Barlow;font-style:normal;border:2px solid #06191d}
 .tile{position:relative}
-/* menü: logo sahnesi tüm ekranı kaplar (assets/menu-bg.jpg), düğmeler kayalık zeminde */
-#setup[data-v=vMenu]{background:#07100f}
-#setup[data-v=vMenu]::before{content:'';position:fixed;inset:0;background:#07100f url(assets/menu-bg.jpg) center top/cover no-repeat;z-index:0;pointer-events:none;animation:bgIn .9s ease-out both}
-@keyframes bgIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-#setup[data-v=vMenu] .wrap{position:relative;z-index:1}
-#setup.bgok[data-v=vMenu] .hero{height:calc(max(100dvh,177.8vw) * .705 - 22px);margin:0}
-#setup.bgok[data-v=vMenu] .hero img{display:none}
-#setup[data-v=vMenu] .netnote{text-shadow:0 1px 3px #000}
+/* menü: logo kartı eski boyutunda ve yerinde kalır; çevresi yapay zekâyla genişletilmiş sahneyle dolar (assets/menu-bg.jpg) */
+#setup{--hs:min(62.5vw,300px);overflow-x:hidden}
+#setup.bgok[data-v=vMenu]{background:#0b0a08}
+#setup.bgok[data-v=vMenu] .hero{position:relative;height:var(--hs);margin:calc(var(--hs) * .44 - 20px) 0 10px}
+#setup.bgok[data-v=vMenu] .hero::before{content:'';position:absolute;left:50%;top:calc(var(--hs) * -.44);width:calc(var(--hs) * 1.6);height:calc(var(--hs) * 2.844);transform:translateX(-50%) scale(1);background:url(assets/menu-bg.jpg) center/100% 100% no-repeat;z-index:-1;animation:bgIn 1s ease-out both;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,#000 82%,transparent);mask-composite:intersect}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+#setup.bgok[data-v=vMenu] .hero img{border:0;box-shadow:none;border-radius:0;animation:none;width:var(--hs);opacity:0}
+#setup.bgok[data-v=vMenu] .wrap{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -500,7 +501,7 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card">
         <h2>3 · Zorluk ve zafer</h2>
         <div class="seg" id="hDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
-        <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button></div>
+        <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button><button data-v="turbo">🚀 TURBO</button></div><small class="modenote">🚀 <b>Turbo:</b> Başkent ve il seçimi yok, ordular otomatik yerleşir, takviyeler 2 kat, haritanın %55'ini alan kazanır. 10-15 dakikalık maç!</small>
       </div>
       <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">🏠 Odayı kur</button></div>
     </div>
@@ -539,7 +540,7 @@ input{background:#041417;border-color:#5c4a24}
       <div class="seg" id="segDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
       <div class="diffnote" id="diffNote"></div>
       <h2 style="margin-top:14px">Zafer şartı</h2>
-      <div class="seg" id="segMode"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button></div>
+      <div class="seg" id="segMode"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button><button data-v="turbo">🚀 TURBO</button></div><small class="modenote">🚀 <b>Turbo:</b> Başkent ve il seçimi yok, ordular otomatik yerleşir, takviyeler 2 kat, haritanın %55'ini alan kazanır. 10-15 dakikalık maç!</small>
     </div>
     <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="bStart" style="font-size:18px">⚔ Harekâtı başlat</button></div>
     </div>
