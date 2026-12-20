@@ -89,3 +89,29 @@ $('lInv').onclick=()=>openFriends(true);
 // oyuncu kartına dokun → profil
 $('players').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c||!st)return;const q=st.players[+c.dataset.pi];if(!q)return;
   if(q.ai)return toast(`🤖 ${q.name} bir bilgisayar komutanı`);showPub(q.gid,q.name,q.av)});
+// --- teslim ol ---
+function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(localStorage.getItem('horizon-rec')||'[]')}catch(e){}
+  if(gid&&rec.includes(gid))return;if(gid)rec.push(gid);try{localStorage.setItem('horizon-rec',JSON.stringify(rec.slice(-200)))}catch(e){}
+  STATS.p++;if(NET.on)STATS.op++;saveStats()}catch(e){}}
+function askSurrender(){info('🏳 Teslim ol?','Bu oyunu kaybetmiş sayılırsın. İllerin haritada sahipsiz bir ordu gibi kalır, diğerleri savaşa devam eder.',[['Vazgeç','pri',null],['🏳 Evet, teslim ol','red',surrender]])}
+function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.ai||(NET.on&&!myTurn()))return;
+  token++;closeOv();fxRoute(null);fxArrow(null);
+  q.alive=false;q.gone=true;q.surr=true;st.reserve=0;st.sel=null;log(`🏳 ${q.name} teslim oldu.`);recordLoss();HZA.S.boom();
+  const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
+  if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();
+    if(NET.on)return showWin();return info(`🏳 ${esc(q.name)} teslim oldu`,`👑 <b>${esc(P().name)}</b> kazandı!`,[['Yeni oyun','pri',toSetup]])}
+  if(!NET.on&&!st.players.some(x=>x.alive&&!x.ai)){save();return info('🏳 Teslim oldun','Bu sefer olmadı komutan 🫡 Bir dahaki sefere intikam!',[['Yeni oyun','pri',toSetup],['🍿 Botları izle','',()=>{st.fast=true;nextPlayer()}]])}
+  toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
+// --- WhatsApp davet ---
+const GAMEURL='https://always-mu.github.io/horizon/';
+function waShare(code){const t=code?`⚔ *HORIZON*'da benimle savaşa var mısın? 🎖\n\n🔑 Oda kodu: *${code}*\n👇 Dokun, direkt odaya gir:\n${GAMEURL}?oda=${code}`:`⚔ *HORIZON* oynuyorum, sen de gel! 🎖\nTürkiye, Avrupa, Dünya… 6 harita, arkadaşlarla online savaş 🗺\n\n👇 Dokun, hemen oyna:\n${GAMEURL}`;
+  const u='https://wa.me/?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}}
+$('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
+// --- davet linkiyle gelen: ?oda=KOD ---
+if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>120)return clearInterval(dl);
+  if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);
+  let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
+  if(rc===DEEP)return enterRoom(DEEP);
+  if(st&&$('setup').style.display==='none'&&!NET.on)save();
+  $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
+  if($('jName').value)$('jGo').click();else toast('✍ Adını yaz ve Katıl de',2500)},500)}

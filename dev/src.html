@@ -354,6 +354,7 @@ input{background:#041417;border-color:#5c4a24}
 .fr{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #4d3f1f;border-radius:14px;background:#0a2327}.fr .av{width:40px;height:40px;font-size:22px}.fr>div{flex:1;min-width:0}.fr b{display:block}.fr small{color:var(--dim)}
 .fr button{min-height:38px;padding:0 10px;font-size:14px}
 #players .pc{cursor:pointer}
+.wa{background:linear-gradient(180deg,#4fe07f,#25b955 55%,#128c3e)!important;color:#fff!important;border-color:#9ff3bb!important;font-weight:700;text-shadow:0 1px 1px #0006}
 </style>
 </head>
 <body>
@@ -397,6 +398,7 @@ input{background:#041417;border-color:#5c4a24}
         <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
         <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small></button>
       </div>
+      <button id="mWa" class="wa" style="width:100%;margin-top:12px">💚 Arkadaşını WhatsApp ile davet et</button>
       <small id="netNote" class="netnote"></small>
       <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
       <ul class="rules">
@@ -445,7 +447,7 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card" style="text-align:center">
         <h2>Oda kodu</h2>
         <div class="big" id="lCode" style="letter-spacing:6px;user-select:text;-webkit-user-select:text">-----</div>
-        <div class="btns"><button id="lCopy">📋 Kodu kopyala</button><button id="lInv">📨 Arkadaş davet et</button></div><button id="lChat" style="width:100%;margin-top:8px">💬 Lobi sohbeti<i id="chatN2" hidden></i></button>
+        <div class="btns"><button id="lCopy">📋 Kodu kopyala</button><button id="lInv">📨 Arkadaş davet et</button></div><button id="lWa" class="wa" style="width:100%;margin-top:8px">💚 WhatsApp ile davet et</button><button id="lChat" style="width:100%;margin-top:8px">💬 Lobi sohbeti<i id="chatN2" hidden></i></button>
         <div class="diffnote" id="lInfo"></div>
       </div>
       <div class="card"><h2>Komutanlar</h2><div id="lSlots"></div></div>

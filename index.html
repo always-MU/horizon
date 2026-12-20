@@ -354,6 +354,7 @@ input{background:#041417;border-color:#5c4a24}
 .fr{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #4d3f1f;border-radius:14px;background:#0a2327}.fr .av{width:40px;height:40px;font-size:22px}.fr>div{flex:1;min-width:0}.fr b{display:block}.fr small{color:var(--dim)}
 .fr button{min-height:38px;padding:0 10px;font-size:14px}
 #players .pc{cursor:pointer}
+.wa{background:linear-gradient(180deg,#4fe07f,#25b955 55%,#128c3e)!important;color:#fff!important;border-color:#9ff3bb!important;font-weight:700;text-shadow:0 1px 1px #0006}
 </style>
 </head>
 <body>
@@ -397,6 +398,7 @@ input{background:#041417;border-color:#5c4a24}
         <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
         <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small></button>
       </div>
+      <button id="mWa" class="wa" style="width:100%;margin-top:12px">💚 Arkadaşını WhatsApp ile davet et</button>
       <small id="netNote" class="netnote"></small>
       <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
       <ul class="rules">
@@ -445,7 +447,7 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card" style="text-align:center">
         <h2>Oda kodu</h2>
         <div class="big" id="lCode" style="letter-spacing:6px;user-select:text;-webkit-user-select:text">-----</div>
-        <div class="btns"><button id="lCopy">📋 Kodu kopyala</button><button id="lInv">📨 Arkadaş davet et</button></div><button id="lChat" style="width:100%;margin-top:8px">💬 Lobi sohbeti<i id="chatN2" hidden></i></button>
+        <div class="btns"><button id="lCopy">📋 Kodu kopyala</button><button id="lInv">📨 Arkadaş davet et</button></div><button id="lWa" class="wa" style="width:100%;margin-top:8px">💚 WhatsApp ile davet et</button><button id="lChat" style="width:100%;margin-top:8px">💬 Lobi sohbeti<i id="chatN2" hidden></i></button>
         <div class="diffnote" id="lInfo"></div>
       </div>
       <div class="card"><h2>Komutanlar</h2><div id="lSlots"></div></div>
@@ -1159,9 +1161,10 @@ $('bLog').onclick=()=>{if(!st)return;info('📜 Harekât günlüğü',`<div id="
 $('bMenu').onclick=()=>{if(!st)return;
   if(NET.on){const b=[['▶ Devam','pri',null],['⚙️ Ayarlar','',openSet]];
     if(NET.host&&!P().ai&&P().uid!==NET.id)b.push([`🤖 ${P().name} yerine bot oynasın`,'',()=>{P().ai=true;log(`${P().name} bağlantısı koptu, yerine bot geçti.`);save();render();runAI()}]);
+    if(myTurn()&&!st.setup&&P().alive&&st.winner==null)b.push(['🏳 Teslim ol','red',askSurrender]);
     b.push(['🏠 Ana menü','',netToMenu],['🚪 Odadan tamamen çık','red',()=>info('🚪 Odadan çık?','Bu oyuna bir daha dönemezsin. Yerine bot oynar.',[['Vazgeç','pri',null],['Evet, çık','red',toSetup]])]);
     return info('☰ Menü',`Oda kodu: <b>${esc(NET.code)}</b>. Ana menüye dönsen de oyun sürer, oradan geri dönebilirsin.`,b)}
-  info('☰ Menü','Oyun her hamlede otomatik kaydedilir 💾',[['▶ Devam','pri',null],['💾 Kaydet','',()=>askSave(false)],['⚙️ Ayarlar','',openSet],['🏠 Ana menü','',localToMenu],['🗑 Oyunu bitir','red',()=>info('🗑 Oyunu bitir?','Kaydetmediysen bu oyun silinir.',[['Vazgeç','pri',null],['💾 Önce kaydet','',()=>askSave(true)],['Evet, bitir','red',toSetup]])]])};
+  info('☰ Menü','Oyun her hamlede otomatik kaydedilir 💾',[['▶ Devam','pri',null],['💾 Kaydet','',()=>askSave(false)],['⚙️ Ayarlar','',openSet],['🏠 Ana menü','',localToMenu],...(!st.setup&&!P().ai&&st.winner==null?[['🏳 Teslim ol','red',askSurrender]]:[]),['🗑 Oyunu bitir','red',()=>info('🗑 Oyunu bitir?','Kaydetmediysen bu oyun silinir.',[['Vazgeç','pri',null],['💾 Önce kaydet','',()=>askSave(true)],['Evet, bitir','red',toSetup]])]])};
 
 // ---------- Bilgisayar ----------
 const kfrac=(p,k)=>{let t=0,m=0;REG.forEach((g,i)=>{if(g[1]===k){t++;if(st.owner[i]===p)m++}});return m/t};
@@ -1497,7 +1500,7 @@ function backAsk(){
   info('⚠ Ne yapmak istiyorsun?',inGame?(NET.on?'Çıksan da oyun sürer, menüden geri dönebilirsin. 2 dk hamle yapmazsan sıran geçer ⏳':'Oyunun otomatik kaydedildi 💾 Menüdeki <b>Devam et</b> ile dönebilirsin.'):'Oyundan çıkmak mı istiyorsun?',b);
 }
 // Android Chrome, dokunuş olmadan eklenen geçmiş kayıtlarını geri tuşunda atlayabiliyor: korumayı her dokunuşta tazele
-const HB=location.pathname+location.search;let hGest=false;
+const DEEP=(new URLSearchParams(location.search).get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);const HB=location.pathname;let hGest=false;
 const hDepth=()=>(history.state&&history.state.hz)||0;
 const hPush=()=>{try{history.pushState({hz:hDepth()+1},'',HB+'#oyun')}catch(e){}};
 function hzExit(){const n=hDepth();try{window.close()}catch(e){}try{history.go(-(n+1))}catch(e){}}
@@ -1707,6 +1710,32 @@ $('lInv').onclick=()=>openFriends(true);
 // oyuncu kartına dokun → profil
 $('players').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c||!st)return;const q=st.players[+c.dataset.pi];if(!q)return;
   if(q.ai)return toast(`🤖 ${q.name} bir bilgisayar komutanı`);showPub(q.gid,q.name,q.av)});
+// --- teslim ol ---
+function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(localStorage.getItem('horizon-rec')||'[]')}catch(e){}
+  if(gid&&rec.includes(gid))return;if(gid)rec.push(gid);try{localStorage.setItem('horizon-rec',JSON.stringify(rec.slice(-200)))}catch(e){}
+  STATS.p++;if(NET.on)STATS.op++;saveStats()}catch(e){}}
+function askSurrender(){info('🏳 Teslim ol?','Bu oyunu kaybetmiş sayılırsın. İllerin haritada sahipsiz bir ordu gibi kalır, diğerleri savaşa devam eder.',[['Vazgeç','pri',null],['🏳 Evet, teslim ol','red',surrender]])}
+function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.ai||(NET.on&&!myTurn()))return;
+  token++;closeOv();fxRoute(null);fxArrow(null);
+  q.alive=false;q.gone=true;q.surr=true;st.reserve=0;st.sel=null;log(`🏳 ${q.name} teslim oldu.`);recordLoss();HZA.S.boom();
+  const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
+  if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();
+    if(NET.on)return showWin();return info(`🏳 ${esc(q.name)} teslim oldu`,`👑 <b>${esc(P().name)}</b> kazandı!`,[['Yeni oyun','pri',toSetup]])}
+  if(!NET.on&&!st.players.some(x=>x.alive&&!x.ai)){save();return info('🏳 Teslim oldun','Bu sefer olmadı komutan 🫡 Bir dahaki sefere intikam!',[['Yeni oyun','pri',toSetup],['🍿 Botları izle','',()=>{st.fast=true;nextPlayer()}]])}
+  toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
+// --- WhatsApp davet ---
+const GAMEURL='https://always-mu.github.io/horizon/';
+function waShare(code){const t=code?`⚔ *HORIZON*'da benimle savaşa var mısın? 🎖\n\n🔑 Oda kodu: *${code}*\n👇 Dokun, direkt odaya gir:\n${GAMEURL}?oda=${code}`:`⚔ *HORIZON* oynuyorum, sen de gel! 🎖\nTürkiye, Avrupa, Dünya… 6 harita, arkadaşlarla online savaş 🗺\n\n👇 Dokun, hemen oyna:\n${GAMEURL}`;
+  const u='https://wa.me/?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}}
+$('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
+// --- davet linkiyle gelen: ?oda=KOD ---
+if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>120)return clearInterval(dl);
+  if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);
+  let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
+  if(rc===DEEP)return enterRoom(DEEP);
+  if(st&&$('setup').style.display==='none'&&!NET.on)save();
+  $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
+  if($('jName').value)$('jGo').click();else toast('✍ Adını yaz ve Katıl de',2500)},500)}
 
 document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);
 // ---------- Açılış sahnesi ve ses ----------

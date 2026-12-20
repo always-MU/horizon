@@ -312,9 +312,10 @@ $('bLog').onclick=()=>{if(!st)return;info('📜 Harekât günlüğü',`<div id="
 $('bMenu').onclick=()=>{if(!st)return;
   if(NET.on){const b=[['▶ Devam','pri',null],['⚙️ Ayarlar','',openSet]];
     if(NET.host&&!P().ai&&P().uid!==NET.id)b.push([`🤖 ${P().name} yerine bot oynasın`,'',()=>{P().ai=true;log(`${P().name} bağlantısı koptu, yerine bot geçti.`);save();render();runAI()}]);
+    if(myTurn()&&!st.setup&&P().alive&&st.winner==null)b.push(['🏳 Teslim ol','red',askSurrender]);
     b.push(['🏠 Ana menü','',netToMenu],['🚪 Odadan tamamen çık','red',()=>info('🚪 Odadan çık?','Bu oyuna bir daha dönemezsin. Yerine bot oynar.',[['Vazgeç','pri',null],['Evet, çık','red',toSetup]])]);
     return info('☰ Menü',`Oda kodu: <b>${esc(NET.code)}</b>. Ana menüye dönsen de oyun sürer, oradan geri dönebilirsin.`,b)}
-  info('☰ Menü','Oyun her hamlede otomatik kaydedilir 💾',[['▶ Devam','pri',null],['💾 Kaydet','',()=>askSave(false)],['⚙️ Ayarlar','',openSet],['🏠 Ana menü','',localToMenu],['🗑 Oyunu bitir','red',()=>info('🗑 Oyunu bitir?','Kaydetmediysen bu oyun silinir.',[['Vazgeç','pri',null],['💾 Önce kaydet','',()=>askSave(true)],['Evet, bitir','red',toSetup]])]])};
+  info('☰ Menü','Oyun her hamlede otomatik kaydedilir 💾',[['▶ Devam','pri',null],['💾 Kaydet','',()=>askSave(false)],['⚙️ Ayarlar','',openSet],['🏠 Ana menü','',localToMenu],...(!st.setup&&!P().ai&&st.winner==null?[['🏳 Teslim ol','red',askSurrender]]:[]),['🗑 Oyunu bitir','red',()=>info('🗑 Oyunu bitir?','Kaydetmediysen bu oyun silinir.',[['Vazgeç','pri',null],['💾 Önce kaydet','',()=>askSave(true)],['Evet, bitir','red',toSetup]])]])};
 
 // ---------- Bilgisayar ----------
 const kfrac=(p,k)=>{let t=0,m=0;REG.forEach((g,i)=>{if(g[1]===k){t++;if(st.owner[i]===p)m++}});return m/t};
