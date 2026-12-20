@@ -1,6 +1,6 @@
 // ---------- Ses: özgün müzik (WebAudio ile anlık üretilir), tuş sesleri, ayarlar ----------
 const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-set')||'{}')}catch(e){}
-  return Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true},s)})();
+  return Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s)})();
 const saveSet=()=>{try{localStorage.setItem('horizon-set',JSON.stringify(SET))}catch(e){}};
 const HZA=(()=>{
   let ac=null,master=null,musBus=null,sfxBus=null,nz=null,song=null,songG=null,timer=null,want=null;

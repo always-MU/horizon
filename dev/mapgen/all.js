@@ -19,12 +19,13 @@ const TRM={id:'tr',W:1625,H:665,P:tr,K:KING.map((k,i)=>({ad:k.ad,bonus:k.bonus,m
  const T=g.features.map((f,i)=>{if(f.properties.name!==tr[i].n)throw 'name '+i;const mp=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return{n:f.properties.name,mp:mp.map(p=>p.map(r=>r.map(pr)))}});
  placeLabels(TRM.K,T,tr);
  extras({id:'tr',land:require('./land')(),bgBox:box(-5,15,75,62),proj:pr,eps:.55},T,q=>q,TRM);}
-const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"]};
-const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd'])M[id]=require('./'+id+'.js');
+const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"],in:['Hindistan','🇮🇳',"Hindistan'ın"],jp:['Japonya','🇯🇵',"Japonya'nın"],af:['Afrika','🌍',"Afrika'nın"]};
+const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd','in','jp','af'])M[id]=require('./'+id+'.js');
 for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[id];m.P.forEach(p=>{p.c=p.c.map(v=>+(+v).toFixed(1))})}
 // bölge bonusu tek formülle: büyüklük + savunulması gereken sınır illeri
 for(const id in M){const m=M[id];m.K.forEach(k=>{const S=new Set(k.m),b=k.m.filter(i=>m.P[i].a.some(j=>!S.has(j))).length;k.bonus=Math.max(2,Math.round(k.m.length*.35+b*.2))})}
-const order=['tr','us','ru','cn','eu','wd'];
+const order=['tr','in','jp','af','us','ru','cn','eu','wd'];
+const PL={in:[2,2],jp:[3,3],af:[4,6]};for(const k in PL)M[k].pl=PL[k];
 const out=Object.fromEntries(order.map(k=>[k,M[k]]));
 if(!process.env.NOWRITE)fs.writeFileSync("/home/user/build/maps.json",JSON.stringify(out));module.exports=M;
 for(const k of order)console.log(k,JSON.stringify(M[k]).length);

@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const {PNG}=require('/home/user/build/node_modules/pngjs'),jpeg=require('/home/user/build/node_modules/jpeg-js');
 const M=require('./all.js'),TD='/home/user/tiles',OUT=path.join(__dirname,'../../relief');
 const mode=process.argv[2],only=process.argv[3];
-const BOX={tr:[-5,15,75,62],us:[-175,-5,-20,80],ru:[-40,0,240,86],cn:[30,-15,180,80],eu:[-75,-5,125,86],wd:[-180,-60,180,85]};
+const BOX={tr:[-5,15,75,62],us:[-175,-5,-20,80],ru:[-40,0,240,86],cn:[30,-15,180,80],eu:[-75,-5,125,86],wd:[-180,-60,180,85],in:[55,0,105,42],jp:[110,15,165,55],af:[-30,-45,65,45]};
 const R=Math.PI/180;
 function setup(id){const m=M[id],W=m.W,H=m.H,X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9;
   const w=Math.round(Math.min(1600,SW/1.5)),h=Math.round(w*SH/SW),ppu=w/SW;
@@ -16,7 +16,7 @@ function setup(id){const m=M[id],W=m.W,H=m.H,X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1
 const tileOf=(lon,lat,z)=>{lon=((lon+180)%360+360)%360-180;const n=2**z,x=(lon+180)/360*n,la=Math.max(-85,Math.min(85,lat))*R,y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;return[x,y]};
 function walk(S,cb){const st=S.dpp*.45;const[x0,y0,x1,y1]=S.b;
   for(let la=y0;la<=y1;la+=st){const cs=Math.max(.05,Math.cos(la*R));for(let lo=x0;lo<=x1;lo+=st/ Math.max(.35,cs)*.9){const[px,py]=S.f([lo,la]);const X=Math.floor((px-S.X0)*S.ppu),Y=Math.floor((py-S.Y0)*S.ppu);if(X<0||Y<0||X>=S.w||Y>=S.h)continue;cb(lo,la,X,Y)}}}
-const ids=only?[only]:Object.keys(M);
+const ids=only?only.split(','):Object.keys(M);
 if(mode==='list'){const need=new Set();for(const id of ids){const S=setup(id);console.error(id,'z',S.z,'w',S.w,S.h,'dpp',S.dpp.toFixed(3));walk(S,(lo,la)=>{const[x,y]=tileOf(lo,la,S.z);need.add(`${S.z}/${Math.floor(x)}/${Math.floor(y)}`)})}
   for(const t of need)if(!fs.existsSync(`${TD}/${t}.png`))console.log(t);process.exit(0)}
 // render

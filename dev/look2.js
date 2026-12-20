@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+const p=await b.newPage({viewport:{width:390,height:820},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/horizon/index.html');await p.waitForTimeout(4600);await p.click('#bGuest');await p.click('#mLocal');await p.waitForTimeout(600);
+await p.screenshot({path:'N1.png',fullPage:true});
+await p.click('#segMap [data-m=wd]');await p.click('#segDeal [data-v=random]');await p.click('#bStart');await p.waitForTimeout(1500);
+await p.screenshot({path:'N2.png'});
+await p.evaluate(()=>{const h=window.__hz,s=h.st;const i=s.owner.findIndex(o=>o===0);document.querySelector(`.reg[data-i="${i}"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+await p.click('[data-a=all]').catch(()=>{});await p.waitForTimeout(9000);
+await p.screenshot({path:'N3.png'});
+await p.evaluate(()=>{for(let i=0;i<8;i++)document.getElementById('zout').click()});await p.waitForTimeout(400);await p.screenshot({path:'N4.png'});
+console.log(JSON.stringify(errs));await b.close()})();

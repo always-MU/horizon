@@ -26,7 +26,7 @@ function build(S){
  // drop tiny parts
  T.forEach(t=>{const big=Math.max(...t.mp.map(p=>area(p[0])));t.mp=t.mp.filter(p=>area(p[0])>=Math.min(S.minRing||6,big*.99)).map(p=>[p[0],...p.slice(1).filter(h=>area(h)>4)])});
  const out=T.map(t=>{let d='';t.mp.forEach(p=>p.forEach(r=>{const s=dpRing(r,S.eps||.6);if(s.length>2)d+='M'+s.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z'}));
-  let bp=null,ba=0;t.mp.forEach(p=>{const a=area(p[0]);if(a>ba){ba=a;bp=p}});
+  if(!t.mp.length)throw new Error(S.id+" empty "+t.n);let bp=null,ba=0;t.mp.forEach(p=>{const a=area(p[0]);if(a>ba){ba=a;bp=p}});
   const xs=bp[0].map(p=>p[0]),ys=bp[0].map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const st=Math.max(.8,Math.min(x1-x0,y1-y0)/60);let bx=0,by=0,bd=-1;
   for(let x=x0;x<x1;x+=st)for(let y=y0;y<y1;y+=st)if(inside(x,y,bp[0])&&!bp.slice(1).some(h=>inside(x,y,h))){const dd=Math.min(...bp.map(r=>edist(x,y,r)));if(dd>bd){bd=dd;bx=x;by=y}}

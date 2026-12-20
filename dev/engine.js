@@ -9,7 +9,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const P=()=>st.players[st.cur];
 const owned=p=>st.owner.reduce((a,o,i)=>(o===p&&a.push(i),a),[]);
 const kingdomsOf=p=>KING.map((k,ki)=>REG.every((g,i)=>g[1]!==ki||st.owner[i]===p)?ki:-1).filter(k=>k>=0);
-const income=p=>{const b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
+const income=p=>{let b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);if(st.mode==='turbo')b*=2;return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
 const quickN=()=>Math.ceil(REG.length*.62);
 
 function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();localStorage.setItem('horizon1',JSON.stringify(st))}else localStorage.removeItem('horizon1')}catch(e){}window.hzCloudCur&&hzCloudCur()}
@@ -40,17 +40,19 @@ function drawSetup(){
   $('segN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===setupN?'on':''}">${n}</button>`).join('');
   $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı"><button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
-$('segN').onclick=e=>{const n=+e.target.dataset.n;if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup()}};
+$('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup()}};
 $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
   const i=e.target.dataset.t;if(i!==undefined){readNames();setupP[i].ai=!setupP[i].ai;drawSetup()}};
 const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;[...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));f(v)};
 const DN={easy:'🙂 Kolay: bilgisayar dağınık oynar, risk almaz, sık sık duraksar.',normal:'😐 Normal: bilgisayar mantıklı saldırır, bölge bonuslarını hedefler.',hard:'😈 Zor: bilgisayar birliklerini tek cephede toplar, lideri avlar ve %25 fazla takviye alır.'};
 const setDiff=v=>{setupDiff=v;$('diffNote').textContent=DN[v]};setDiff('normal');
 segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);segPick('segDeal',v=>setupDeal=v);
-const UNIT={tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge'};
-function mapGrid(id,cur,cb){const g=$(id);g.innerHTML=Object.values(MAPS).map(m=>`<button class="mapc ${m.id===cur?'on':''}" data-m="${m.id}"><svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/></svg><b>${m.fl} ${m.ad}</b><small>${m.P.length} ${UNIT[m.id]} · ${m.K.length} bölge</small></button>`).join('');
+const UNIT={tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
+const plTxt=m=>m.pl?(m.pl[0]===m.pl[1]?m.pl[0]+' kişilik':m.pl[0]+'-'+m.pl[1]+' kişilik'):'';
+function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m.pl[0],n)):n}
+function mapGrid(id,cur,cb){const g=$(id);g.innerHTML=Object.values(MAPS).map(m=>`<button class="mapc ${m.id===cur?'on':''}" data-m="${m.id}"><svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/></svg><b>${m.fl} ${m.ad}</b><small>${m.P.length} ${UNIT[m.id]} · ${m.K.length} bölge</small>${m.pl?`<i class="plb">👥 ${plTxt(m)}</i>`:''}</button>`).join('');
   g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;[...g.children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.m)}}
-mapGrid('segMap','tr',v=>setupMap=v);
+mapGrid('segMap','tr',v=>{setupMap=v;const n=plFit(v,setupN);if(n!==setupN){readNames();setupN=n;drawSetup();toast(`👥 ${MAPS[v].ad} ${plTxt(MAPS[v])} bir harita`,1800)}});
 function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.value.trim();if(v)p.name=v})}
 $('bStart').onclick=()=>{readNames();newGame()};
 
@@ -63,10 +65,16 @@ function newGame(cfg){
   const N=REG.length,total=Math.max(Math.ceil(N/n)+6,Math.round({2:56,3:42,4:34,5:28,6:25}[n]*N/81));
   st={gid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false};
   $('setup').style.display='none';
+  if(cfg.mode==='turbo')cfg.deal='random';
   if(cfg.deal==='random'){const ids=shuffle(REG.map((_,i)=>i));ids.forEach((r,k)=>{owner[r]=k%n;armies[r]=1});
     st.caps=players.map((_,p)=>{const o=owned(p);let b=o[0],bs=-1;o.forEach(i=>{const s2=ADJA[i].filter(j=>owner[j]===p).length+Math.random();if(s2>bs){bs=s2;b=i}});return b});
     st.phase='reinforce';st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];
-    log('İller rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡')}
+    log('İller rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡');
+    if(cfg.mode==='turbo'){// 🚀 Turbo: başlangıç birlikleri de otomatik, doğrudan savaş
+      players.forEach((_,p)=>{const o=owned(p);let left=Math.max(0,total-o.length);const front=o.filter(i=>ADJA[i].some(j=>owner[j]!==p)),pool=front.length?front:o;
+        armies[st.caps[p]]+=Math.min(left,3);left=Math.max(0,left-3);let k=0;const sh=shuffle(pool.slice());while(left>0){armies[sh[k%sh.length]]++;left--;k++}});
+      st.setup=false;st.cur=0;st.turn=1;st.reserve=0;st.log=[];log('🚀 TURBO! İller dağıtıldı, ordular yerleşti. Takviyeler 2 kat, haritanın tamamını alan kazanır ⚔');
+      token++;cancelAnimationFrame(camRaf);fit(true);beginTurn();return}}
   else log('Harekât başladı! Herkes sırayla başkentini seçiyor ⭐');
   token++;cancelAnimationFrame(camRaf);fit(true);setupTurn();
 }
@@ -154,7 +162,7 @@ function roll(a,d){
 function conquer(a,d,move){
   const loser=st.owner[d];
   st.owner[d]=st.cur;st.armies[d]=move;st.armies[a]-=move;st.won=true;
-  log(`${P().name}, ${REG[d][0]} ilini aldı!`);if(!st.fast)setTimeout(()=>HZA.S.win(),250);
+  log(`${P().name}, ${REG[d][0]} ilini aldı!`);if(NET.on&&myTurn()&&!P().ai)tauntHint();if(!st.fast)setTimeout(()=>HZA.S.win(),250);
   if(!owned(loser).length){const L=st.players[loser];L.alive=false;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
   return checkWin();
 }
@@ -170,6 +178,16 @@ function targets(){
   return[];
 }
 function connected(s){const seen=new Set([s]),q=[s];while(q.length){const x=q.pop();ADJA[x].forEach(j=>{if(!seen.has(j)&&st.owner[j]===st.owner[s]){seen.add(j);q.push(j)}})}return[...seen]}
+function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidden=true;return}
+  const mine=myTurn()&&!p.ai,w=CUR==='tr'?'il':'bölge',tr=CUR==='tr',wD=tr?'ile':'bölgeye',wA=tr?'ilini':'bölgeni',wP=tr?'iline':'bölgene',ph=st.phase;let T,S,steps='';
+  if(st.setup){T={capital:'🏰 BAŞKENT SEÇİMİ',claim:'🚩 TOPRAK SEÇİMİ',reinforce:'🛡 BİRLİK YERLEŞTİRME'}[ph];
+    S={capital:`Haritada boş bir ${wD} dokun`,claim:`Sınırına komşu boş bir ${w} seç`,reinforce:`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`}[ph]}
+  else{T={reinforce:'🛡 BİRLİK TAKVİYESİ',attack:'⚔️ SALDIRI ZAMANI',fortify:'🚚 SEVKİYAT'}[ph];
+    S=ph==='reinforce'?`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`:ph==='attack'?(st.sel==null?`Saldıracağın ${wA} seç (en az 2 birlik)`:`Saldıracağın komşu düşman ${tr?'iline':'bölgeye'} dokun`):(st.sel==null?`Birlik kaydıracağın ${wA} seç ya da turu bitir`:`Birliklerin gideceği ${tr?'ile':'bölgeye'} dokun`);
+    const O=['reinforce','attack','fortify'],k=O.indexOf(ph);steps='<div class="steps">'+['🛡 Takviye','⚔️ Saldırı','🚚 Sevkiyat'].map((t,j)=>`<span class="${j===k?'on':j<k?'done':''}">${t}</span>`).join('<i>›</i>')+'</div>'}
+  if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
+  const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
+  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new');void E.offsetWidth;E.classList.add('new');E.dataset.k=key}E.innerHTML=h;E.dataset.h=h}}
 function render(){
   if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
   const p=P(),tg=new Set(targets());
@@ -190,6 +208,7 @@ function render(){
   const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
+  phStrip(p);
   const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${pcIcon(q)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
