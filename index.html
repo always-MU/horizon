@@ -409,6 +409,19 @@ input{background:#041417;border-color:#5c4a24}
 #ovBattle .die{width:28px;height:28px;font-size:15px;border-radius:6px}
 #ovBattle .res{margin:4px 0;min-height:18px;font-size:13px}
 #ovBattle .btns{flex-wrap:nowrap;gap:6px}#ovBattle .btns button{flex:1 1 0;min-height:44px;padding:6px 4px;font-size:15px;min-width:0}
+#dmList{flex:1;overflow:auto;min-height:220px;max-height:58dvh;display:flex;flex-direction:column;gap:8px;padding:8px 2px;-webkit-user-select:text;user-select:text}
+#dmT{display:flex;align-items:center;gap:8px;font-size:20px}#dmT .av{width:34px;height:34px;font-size:18px;border-width:2px}
+.cm .bb time{display:block;font:500 10px Barlow;opacity:.6;margin-top:2px;text-align:right}
+.fr button.dm{position:relative}.fr .un,.tile .un{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d44a2c;color:#fff;font:700 12px/20px Barlow;font-style:normal;border:2px solid #06191d}
+.tile{position:relative}
+/* menü: logo sahnesi tüm ekranı kaplar (assets/menu-bg.jpg), düğmeler kayalık zeminde */
+#setup[data-v=vMenu]{background:#07100f}
+#setup[data-v=vMenu]::before{content:'';position:fixed;inset:0;background:#07100f url(assets/menu-bg.jpg) center top/cover no-repeat;z-index:0;pointer-events:none;animation:bgIn .9s ease-out both}
+@keyframes bgIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#setup[data-v=vMenu] .wrap{position:relative;z-index:1}
+#setup.bgok[data-v=vMenu] .hero{height:calc(max(100dvh,177.8vw) * .705 - 22px);margin:0}
+#setup.bgok[data-v=vMenu] .hero img{display:none}
+#setup[data-v=vMenu] .netnote{text-shadow:0 1px 3px #000}
 </style>
 </head>
 <body>
@@ -452,7 +465,7 @@ input{background:#041417;border-color:#5c4a24}
         <button class="tile t3" id="mLocal"><i>📱</i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
         <button class="tile t4" id="mSaves"><i>💾</i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
         <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
-        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small></button>
+        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small><i class="un" id="dmN" hidden></i></button>
       </div>
       <button id="mWa" class="wa" style="width:100%;margin-top:12px">💚 Arkadaşını WhatsApp ile davet et</button>
       <small id="netNote" class="netnote"></small>
@@ -579,6 +592,11 @@ input{background:#041417;border-color:#5c4a24}
   <div id="pfAcc" style="margin-top:10px"></div>
 </div></div>
 
+<div class="ov" id="ovDm"><div class="sheet chatSh">
+  <div class="chatHd"><h2 id="dmT">💬</h2><button id="dmClose" aria-label="Kapat">✕</button></div>
+  <div id="dmList" class="dmL"></div>
+  <form id="dmForm" class="chIn"><input id="dmText" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off" aria-label="Mesaj"><button class="pri" aria-label="Gönder">➤</button></form>
+</div></div>
 <div class="ov" id="ovChat"><div class="sheet chatSh">
   <div class="chatHd"><h2>💬 Sohbet</h2><button id="chClose" aria-label="Kapat">✕</button></div>
   <div id="chList"></div>
@@ -1819,16 +1837,17 @@ async function openFriends(invite){
   await loadFriends();const ids=Object.keys(FRIENDS);
   const pubs=await Promise.all(ids.map(id=>fbReq('GET','pub/'+id).catch(()=>null)));
   const canInv=NET.code&&room&&room.status==='lobby';
-  const rows=ids.map((id,k)=>{const p=pubs[k]||{};const s=p.st||{};return`<div class="fr">${avHTML(p.av)}<div><b>${esc(p.name||'Komutan')}</b><small>${s.p||0} oyun · ${s.w||0} galibiyet</small></div>${canInv?`<button class="pri" data-inv="${id}">📨 Davet</button>`:`<button data-see="${id}">👁</button>`}</div>`}).join('');
+  const rows=ids.map((id,k)=>{const p=pubs[k]||{};const s=p.st||{};return`<div class="fr">${avHTML(p.av)}<div><b>${esc(p.name||'Komutan')}</b><small>${s.p||0} oyun · ${s.w||0} galibiyet</small></div><button class="dm" data-dm="${id}">💬${DMU[id]?`<i class="un">${DMU[id]}</i>`:''}</button>${canInv?`<button class="pri" data-inv="${id}">📨 Davet</button>`:`<button data-see="${id}">👁</button>`}</div>`}).join('');
   $('iTitle').innerHTML='👥 Arkadaşlar';$('iBody').innerHTML=ids.length?`<div class="frl" id="frl">${rows}</div>`:'<div class="diffnote">Henüz arkadaşın yok 🙂<br><br>Oyunda ya da lobide bir oyuncunun kartına dokun, <b>➕ Arkadaş ekle</b> de. (O da Google ile girmiş olmalı.)</div>';
-  const L=$('frl');if(L)L.onclick=e=>{const iv=e.target.closest('[data-inv]'),se=e.target.closest('[data-see]');
+  const L=$('frl');if(L)L.onclick=e=>{const iv=e.target.closest('[data-inv]'),se=e.target.closest('[data-see]'),dm=e.target.closest('[data-dm]');if(dm){const p=pubs[ids.indexOf(dm.dataset.dm)]||{};$('ovInfo').classList.remove('show');openDm(dm.dataset.dm,p.name,p.av);return}
     if(iv){sendInvite(iv.dataset.inv);iv.disabled=true;iv.textContent='✔ Gitti'}if(se){const p=pubs[ids.indexOf(se.dataset.see)]||{};showPub(se.dataset.see,p.name,p.av)}}}
 function sendInvite(gid){fbReq('PUT',`users/${gid}/inbox/i${myGid()}`,{k:'inv',from:myGid(),name:PROF.name||myName,av:String(PROF.av||'').length<12000?PROF.av||'':'',code:NET.code,t:Date.now()}).then(()=>toast('📨 Davet gönderildi')).catch(()=>toast('Davet gitmedi'))}
 // gelen kutusu: davetler ve "seni arkadaş ekledi"
 let inboxBusy=false;
 async function checkInbox(){if(!myGid()||inboxBusy||document.hidden)return;inboxBusy=true;
   try{const box=await fbReq('GET',`users/${myGid()}/inbox`)||{};
-    for(const[id,m]of Object.entries(box)){await fbReq('DELETE',`users/${myGid()}/inbox/${id}`).catch(()=>{});if(!m||Date.now()-(m.t||0)>3600e3)continue;
+    for(const[id,m]of Object.entries(box)){await fbReq('DELETE',`users/${myGid()}/inbox/${id}`).catch(()=>{});if(!m||Date.now()-(m.t||0)>(m.k==='dm'?30*864e5:3600e3))continue;
+      if(m.k==='dm'){await gotDm(m);continue}
       if(m.k==='friend'){await loadFriends();toast(`👥 ${m.name} seni arkadaş ekledi!`,2600);if(!FRIENDS[m.from])setTimeout(()=>info(`${avHTML(m.av)} ${esc(m.name)}`,'Seni arkadaş olarak ekledi 👥 Sen de ekler misin?',[['➕ Ekle','pri',()=>addFriend(m.from,m.name)],['Sonra','',null]]),400)}
       if(m.k==='inv'&&m.code&&NET.code!==m.code){HZA.S.turn();HZA.vib([80,60,80]);
         info(`📨 ${avHTML(m.av,'lav')}${esc(m.name)}`,`Seni <b>${esc(m.code)}</b> odasına çağırıyor ⚔`,[['⚔ Katıl','pri',()=>{if(st&&!NET.on&&$('setup').style.display==='none')save();$('setup').style.display='block';showView('vJoin');$('jCode').value=m.code;$('jName').value=myName||PROF.name||'';$('jGo').click()}],['Sonra','',null]])}}
@@ -1949,7 +1968,33 @@ const mic=$('dMic');mic.addEventListener('pointerdown',e=>{e.preventDefault();tr
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mic.addEventListener(ev,()=>pttStop()));mic.oncontextmenu=e=>e.preventDefault();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pttStop()});
 
-document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);
+// --- arkadaşa oyun dışı mesaj: alıcının gelen kutusuna düşer, iki tarafta da users/{uid}/dms/{arkadaş} altında saklanır ---
+var DMU=(()=>{try{return JSON.parse(localStorage.getItem('horizon-dmu')||'{}')}catch(e){return{}}})();
+function saveDmu(){try{localStorage.setItem('horizon-dmu',JSON.stringify(DMU))}catch(e){}const n=Object.values(DMU).reduce((a,b)=>a+b,0),b=$('dmN');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
+let dmWith=null,dmMsgs=[],dmName='',dmPoll=null;
+async function gotDm(m){const id='m'+m.t+(m.r||'');await fbReq('PUT',`users/${myGid()}/dms/${m.from}/${id}`,{f:m.from,x:m.x,t:m.t}).catch(()=>{});
+  fbReq('PUT',`users/${myGid()}/dmn/${m.from}`,{name:m.name||'',t:m.t}).catch(()=>{});
+  if(dmWith===m.from&&$('ovDm').classList.contains('show')){dmMsgs.push({f:m.from,x:m.x,t:m.t});drawDm();HZA.S.pick();return}
+  DMU[m.from]=(DMU[m.from]||0)+1;saveDmu();HZA.S.turn();HZA.vib([60,40,60]);
+  toast(`💬 ${m.name||'Arkadaşın'}: ${String(m.x).slice(0,60)}`,3800);
+  if($('setup').style.display!=='none'&&!document.querySelector('.ov.show'))info(`💬 ${esc(m.name||'Arkadaşın')}`,`<div class="cm"><div class="bb">${esc(m.x)}</div></div>`,[['Cevap ver','pri',()=>openDm(m.from,m.name,m.av)],['Sonra','',null]])}
+async function openDm(gid,name,av){if(!myGid())return;dmWith=gid;dmName=name||'Komutan';$('dmT').innerHTML=avHTML(av)+`<span>${esc(dmName)}</span>`;
+  $('dmList').innerHTML='<div class="diffnote" style="margin:auto">Yükleniyor…</div>';$('ovDm').classList.add('show');
+  delete DMU[gid];saveDmu();
+  const h=await fbReq('GET',`users/${myGid()}/dms/${gid}`).catch(()=>null)||{};dmMsgs=Object.values(h).filter(Boolean).sort((a,b)=>a.t-b.t).slice(-200);drawDm();
+  clearInterval(dmPoll);dmPoll=setInterval(()=>{if($('ovDm').classList.contains('show'))checkInbox();else clearInterval(dmPoll)},4000)}
+function drawDm(){const L=$('dmList'),me=myGid(),tm=t=>{const d=new Date(t),n=new Date();return(d.toDateString()===n.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
+  L.innerHTML=dmMsgs.length?dmMsgs.map(m=>`<div class="cm ${m.f===me?'me':''}"><div class="bb">${esc(m.x)}<time>${tm(m.t)}</time></div></div>`).join(''):`<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok.<br>${esc(dmName)} oyunu açınca mesajını görür 📬</div>`;L.scrollTop=L.scrollHeight}
+let dmLast=0;
+$('dmForm').onsubmit=async e=>{e.preventDefault();const x=$('dmText').value.trim();if(!x||!dmWith||Date.now()-dmLast<400)return;dmLast=Date.now();$('dmText').value='';
+  const t=Date.now(),r=Math.random().toString(36).slice(2,6),me=myGid(),m={f:me,x,t};dmMsgs.push(m);drawDm();HZA.S.tap();
+  try{await fbReq('PUT',`users/${dmWith}/inbox/d${t}${r}`,{k:'dm',from:me,name:PROF.name||myName,x,t,r});
+    fbReq('PUT',`users/${me}/dms/${dmWith}/m${t}${r}`,m).catch(()=>{})}catch(err){toast('Mesaj gitmedi, bağlantını kontrol et',2400);m.x='⚠ '+m.x;drawDm()}};
+$('dmClose').onclick=()=>{$('ovDm').classList.remove('show');dmWith=null;clearInterval(dmPoll)};
+saveDmu();
+window.__hzT={openDm,checkInbox,setAU:v=>{AU=v}};
+
+document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);{const im=new Image();im.onload=()=>$('setup').classList.add('bgok');im.src='assets/menu-bg.jpg'}
 // ---------- Açılış sahnesi ve ses ----------
 let AC=null;
 function sfx(){

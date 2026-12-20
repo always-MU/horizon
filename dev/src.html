@@ -409,6 +409,19 @@ input{background:#041417;border-color:#5c4a24}
 #ovBattle .die{width:28px;height:28px;font-size:15px;border-radius:6px}
 #ovBattle .res{margin:4px 0;min-height:18px;font-size:13px}
 #ovBattle .btns{flex-wrap:nowrap;gap:6px}#ovBattle .btns button{flex:1 1 0;min-height:44px;padding:6px 4px;font-size:15px;min-width:0}
+#dmList{flex:1;overflow:auto;min-height:220px;max-height:58dvh;display:flex;flex-direction:column;gap:8px;padding:8px 2px;-webkit-user-select:text;user-select:text}
+#dmT{display:flex;align-items:center;gap:8px;font-size:20px}#dmT .av{width:34px;height:34px;font-size:18px;border-width:2px}
+.cm .bb time{display:block;font:500 10px Barlow;opacity:.6;margin-top:2px;text-align:right}
+.fr button.dm{position:relative}.fr .un,.tile .un{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d44a2c;color:#fff;font:700 12px/20px Barlow;font-style:normal;border:2px solid #06191d}
+.tile{position:relative}
+/* menü: logo sahnesi tüm ekranı kaplar (assets/menu-bg.jpg), düğmeler kayalık zeminde */
+#setup[data-v=vMenu]{background:#07100f}
+#setup[data-v=vMenu]::before{content:'';position:fixed;inset:0;background:#07100f url(assets/menu-bg.jpg) center top/cover no-repeat;z-index:0;pointer-events:none;animation:bgIn .9s ease-out both}
+@keyframes bgIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#setup[data-v=vMenu] .wrap{position:relative;z-index:1}
+#setup.bgok[data-v=vMenu] .hero{height:calc(max(100dvh,177.8vw) * .705 - 22px);margin:0}
+#setup.bgok[data-v=vMenu] .hero img{display:none}
+#setup[data-v=vMenu] .netnote{text-shadow:0 1px 3px #000}
 </style>
 </head>
 <body>
@@ -452,7 +465,7 @@ input{background:#041417;border-color:#5c4a24}
         <button class="tile t3" id="mLocal"><i>📱</i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
         <button class="tile t4" id="mSaves"><i>💾</i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
         <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
-        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small></button>
+        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small><i class="un" id="dmN" hidden></i></button>
       </div>
       <button id="mWa" class="wa" style="width:100%;margin-top:12px">💚 Arkadaşını WhatsApp ile davet et</button>
       <small id="netNote" class="netnote"></small>
@@ -579,6 +592,11 @@ input{background:#041417;border-color:#5c4a24}
   <div id="pfAcc" style="margin-top:10px"></div>
 </div></div>
 
+<div class="ov" id="ovDm"><div class="sheet chatSh">
+  <div class="chatHd"><h2 id="dmT">💬</h2><button id="dmClose" aria-label="Kapat">✕</button></div>
+  <div id="dmList" class="dmL"></div>
+  <form id="dmForm" class="chIn"><input id="dmText" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off" aria-label="Mesaj"><button class="pri" aria-label="Gönder">➤</button></form>
+</div></div>
 <div class="ov" id="ovChat"><div class="sheet chatSh">
   <div class="chatHd"><h2>💬 Sohbet</h2><button id="chClose" aria-label="Kapat">✕</button></div>
   <div id="chList"></div>
@@ -858,7 +876,7 @@ function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fas
   col2.animate(steps,{duration:1500,easing:'linear',fill:'forwards'});col2.querySelectorAll('.s').forEach((m,q)=>m.animate([{translate:'0 0'},{translate:'0 -2px'},{translate:'0 0'}],{duration:300,iterations:5,delay:q*90}));
   setTimeout(()=>g.remove(),1550)}
 /*ENGINE*/
-document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);
+document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);{const im=new Image();im.onload=()=>$('setup').classList.add('bgok');im.src='assets/menu-bg.jpg'}
 // ---------- Açılış sahnesi ve ses ----------
 let AC=null;
 function sfx(){
