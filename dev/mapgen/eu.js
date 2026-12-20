@@ -6,13 +6,14 @@ const clip=box(-25,33,52,72);
 const terr=Object.values(TR).map(n=>({n,src:[n],clip}));
 const S=s=>s.split(',');
 const groups=[
- {ad:'Batı Avrupa',m:S('Fransa,Belçika,Hollanda,İspanya,Portekiz')},
- {ad:'Kuzey Atlantik',m:S('Birleşik Krallık,İrlanda,İzlanda')},
+ {ad:'Batı Avrupa',m:S('Fransa,Belçika,Hollanda,İsviçre')},
+ {ad:'Britanya ve İzlanda',m:S('Birleşik Krallık,İrlanda,İzlanda')},
  {ad:'İskandinavya',m:S('Norveç,İsveç,Finlandiya,Danimarka')},
- {ad:'Orta Avrupa',m:S('Almanya,İsviçre,Avusturya,Çekya,Slovakya,Polonya,Macaristan,Slovenya')},
+ {ad:'Orta Avrupa',m:S('Almanya,Avusturya,Çekya,Slovakya,Polonya,Macaristan,Slovenya')},
+ {ad:'Güney Avrupa',m:S('İspanya,Portekiz,İtalya')},
  {ad:'Doğu Avrupa',m:S('Estonya,Letonya,Litvanya,Belarus,Ukrayna,Moldova,Rusya')},
- {ad:'Balkanlar',m:S('Hırvatistan,Bosna-Hersek,Sırbistan,Karadağ,K. Makedonya,Arnavutluk,Bulgaristan,Romanya')},
- {ad:'Akdeniz ve Kafkasya',m:S('İtalya,Yunanistan,Kıbrıs,Türkiye,Gürcistan,Ermenistan,Azerbaycan')}];
+ {ad:'Balkanlar',m:S('Hırvatistan,Bosna-Hersek,Sırbistan,Karadağ,K. Makedonya,Arnavutluk,Bulgaristan,Romanya,Yunanistan')},
+ {ad:'Anadolu ve Kafkasya',m:S('Türkiye,Kıbrıs,Gürcistan,Ermenistan,Azerbaycan')}];
 const land=require('./land')();
 module.exports=build({id:'eu',land,bgBox:box(-75,-5,125,86),W:1700,proj:albers(43,62,15,52),feat,terr,groups,
  sea:[['İzlanda','Birleşik Krallık'],['İzlanda','Norveç'],['İrlanda','Birleşik Krallık'],['Birleşik Krallık','Fransa'],['Birleşik Krallık','Hollanda'],['Danimarka','İsveç'],['Danimarka','Norveç'],['Estonya','Finlandiya'],['Kıbrıs','Türkiye'],['Kıbrıs','Yunanistan'],['İtalya','Arnavutluk'],['İspanya','İtalya'],['İsveç','Litvanya']],

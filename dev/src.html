@@ -274,7 +274,7 @@ input{background:#041417;border-color:#5c4a24}
 @keyframes gl{0%,70%,100%{opacity:0}80%{opacity:.75}90%{opacity:.25}}
 .wave{animation:wv 4s steps(8) infinite}.w1{stroke-opacity:.08}.w2{animation-delay:-1.8s;stroke-opacity:.12}
 @keyframes wv{0%,100%{stroke-opacity:.05}50%{stroke-opacity:.32}}
-.rtint{display:none}#map.regs .rtint{display:inline}
+.rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
 #zoom #zreg{margin-right:10px;font-size:17px}#map.regs~*{}
 #zreg.on{background:radial-gradient(circle at 50% 35%,#fbe3a0,#c9973f);color:#2b1c03}
 @media(prefers-reduced-motion:reduce){.wave,.glints path{animation:none}}
@@ -751,7 +751,7 @@ function loadMap(id){
   el('path',{d:ALLD,fill:'none',stroke:'#24281c','stroke-width':2.2,'stroke-linejoin':'round','pointer-events':'none'});
   el('path',{d:ALLD,fill:'none',stroke:'#ffe6a2','stroke-opacity':.68,'stroke-width':1.2,transform:'translate(0 1.6)','pointer-events':'none'});
   const RCOL=['#e8574a','#4f8fe0','#57b86a','#e0b13e','#a46fd8','#e68a3a','#3fc0b4','#d9609b','#9fb84a'];
-  const tintG=el('g',{class:'rtint','pointer-events':'none'});KING.forEach((k,ki)=>k.o&&el('path',{d:k.o,fill:RCOL[ki%RCOL.length],'fill-opacity':.5,stroke:RCOL[ki%RCOL.length],'stroke-width':5},tintG));
+  const tintG=el('g',{class:'rtint','pointer-events':'none'});KING.forEach((k,ki)=>k.o&&el('path',{d:k.o,fill:RCOL[ki%RCOL.length],'fill-opacity':.62,stroke:'#1a1408','stroke-width':4},tintG));
   const kG=el('g',{'pointer-events':'none'});
   KING.forEach(k=>k.o&&el('path',{d:k.o,fill:'none',stroke:'#0d1410','stroke-opacity':.85,'stroke-width':5.2,'stroke-linejoin':'round'},kG));
   KING.forEach(k=>k.o&&el('path',{d:k.o,fill:'none',stroke:'#f6d67a','stroke-width':2.2,'stroke-linejoin':'round'},kG));

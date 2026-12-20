@@ -10,15 +10,15 @@ const terr=[
  T('Meksika','Mexico'),
  T('Orta Amerika','Guatemala,Belize,Honduras,El Salvador,Nicaragua,Costa Rica,Panama,Cuba,Jamaica,Haiti,Dominican Republic,The Bahamas,Puerto Rico'),
  T('Kolombiya-Venezuela','Colombia,Venezuela,Ecuador,Guyana,Suriname,French Guiana,Trinidad and Tobago'),
- T('Brezilya','Brazil'),T('And Dağları','Peru,Bolivia,Chile'),T('Güney Koni','Argentina,Uruguay,Paraguay,Falkland Islands'),
+ T('Brezilya','Brazil'),T('Peru-Bolivya-Şili','Peru,Bolivia,Chile'),T('Arjantin-Uruguay','Argentina,Uruguay,Paraguay,Falkland Islands'),
  T('Britanya','United Kingdom,Ireland,Iceland'),T('İskandinavya','Norway,Sweden,Finland,Denmark'),
  T('Batı Avrupa','France,Belgium,Netherlands,Luxembourg,Switzerland'),T('İberya','Spain,Portugal'),
  T('Orta Avrupa','Germany,Poland,Czech Republic,Slovakia,Austria,Hungary'),T('İtalya','Italy'),
  T('Balkanlar','Slovenia,Croatia,Bosnia and Herzegovina,Republic of Serbia,Montenegro,Kosovo,Macedonia,Albania,Greece,Bulgaria,Romania,Moldova'),
  T('Doğu Avrupa','Ukraine,Belarus,Lithuania,Latvia,Estonia'),
- T('Batı Rusya','Russia',box(19,40,60,82)),T('Sibirya','Russia',box(60,40,105,82)),T('Uzak Doğu','Russia',box(105,40,180,82)),
+ T('Batı Rusya','Russia',box(19,40,60,82)),T('Sibirya','Russia',box(60,40,105,82)),T('Rus Uzak Doğusu','Russia',box(105,40,180,82)),
  T('Türkiye ve Kafkasya','Turkey,Cyprus,Northern Cyprus,Georgia,Armenia,Azerbaijan'),
- T('Levant ve Irak','Syria,Lebanon,Israel,West Bank,Jordan,Iraq'),
+ T('Suriye-Irak','Syria,Lebanon,Israel,West Bank,Jordan,Iraq'),
  T('Arabistan','Saudi Arabia,Yemen,Oman,United Arab Emirates,Qatar,Kuwait'),T('İran','Iran'),
  T('Kuzey Afrika','Morocco,Western Sahara,Algeria,Tunisia,Libya'),T('Mısır ve Sudan','Egypt,Sudan,South Sudan'),
  T('Batı Afrika','Mauritania,Mali,Niger,Senegal,Gambia,Guinea Bissau,Guinea,Sierra Leone,Liberia,Ivory Coast,Burkina Faso,Ghana,Togo,Benin,Nigeria'),
@@ -36,14 +36,14 @@ const terr=[
  T('Yeni Zelanda','New Zealand,Fiji,New Caledonia,Vanuatu')];
 const groups=[
  {ad:'Kuzey Amerika',m:S('Alaska,Batı Kanada,Doğu Kanada,Grönland,ABD Batı,ABD Orta,ABD Doğu,Meksika,Orta Amerika')},
- {ad:'Güney Amerika',m:S('Kolombiya-Venezuela,Brezilya,And Dağları,Güney Koni')},
+ {ad:'Güney Amerika',m:S('Kolombiya-Venezuela,Brezilya,Peru-Bolivya-Şili,Arjantin-Uruguay')},
  {ad:'Avrupa',m:S('Britanya,İskandinavya,Batı Avrupa,İberya,Orta Avrupa,İtalya,Balkanlar,Doğu Avrupa,Batı Rusya')},
- {ad:'Orta Doğu',m:S('Türkiye ve Kafkasya,Levant ve Irak,Arabistan,İran')},
+ {ad:'Orta Doğu',m:S('Türkiye ve Kafkasya,Suriye-Irak,Arabistan,İran')},
  {ad:'Afrika',m:S('Kuzey Afrika,Mısır ve Sudan,Batı Afrika,Orta Afrika,Doğu Afrika,Güney Afrika,Madagaskar')},
- {ad:'Asya',m:S('Sibirya,Uzak Doğu,Orta Asya,Afganistan-Pakistan,Hindistan,Moğolistan,Batı Çin,Doğu Çin,Kore,Japonya,Güneydoğu Asya')},
+ {ad:'Asya',m:S('Sibirya,Rus Uzak Doğusu,Orta Asya,Afganistan-Pakistan,Hindistan,Moğolistan,Batı Çin,Doğu Çin,Kore,Japonya,Güneydoğu Asya')},
  {ad:'Okyanusya',m:S('Endonezya,Batı Avustralya,Doğu Avustralya,Yeni Zelanda')}];
 const land=require('./land')();
 module.exports=build({id:'wd',land,bgBox:box(-180,-60,180,85),W:2400,proj:natEarth,feat,terr,groups,
- sea:[['Alaska','Uzak Doğu'],['Grönland','Doğu Kanada'],['Grönland','Britanya'],['Britanya','Batı Avrupa'],['Britanya','İskandinavya'],['İberya','Kuzey Afrika'],['İtalya','Kuzey Afrika'],['Brezilya','Batı Afrika'],['Madagaskar','Güney Afrika'],['Madagaskar','Doğu Afrika'],['Japonya','Kore'],['Japonya','Uzak Doğu'],['Endonezya','Güneydoğu Asya'],['Endonezya','Batı Avustralya'],['Endonezya','Doğu Avustralya'],['Yeni Zelanda','Doğu Avustralya'],['Arabistan','Doğu Afrika'],['Orta Amerika','Kolombiya-Venezuela'],['Batı Kanada','Doğu Kanada']],
+ sea:[['Alaska','Rus Uzak Doğusu'],['Grönland','Doğu Kanada'],['Grönland','Britanya'],['Britanya','Batı Avrupa'],['Britanya','İskandinavya'],['İberya','Kuzey Afrika'],['İtalya','Kuzey Afrika'],['Brezilya','Batı Afrika'],['Madagaskar','Güney Afrika'],['Madagaskar','Doğu Afrika'],['Japonya','Kore'],['Japonya','Rus Uzak Doğusu'],['Endonezya','Güneydoğu Asya'],['Endonezya','Batı Avustralya'],['Endonezya','Doğu Avustralya'],['Yeni Zelanda','Doğu Avustralya'],['Arabistan','Doğu Afrika'],['Orta Amerika','Kolombiya-Venezuela'],['Batı Kanada','Doğu Kanada']],
  unlink:[],bases:['ABD Doğu','Batı Avrupa','Batı Rusya','Doğu Çin','Hindistan','Brezilya','Mısır ve Sudan','Türkiye ve Kafkasya'],tol:1.2,minRing:10,minSep:27,
  groupBonus:null});

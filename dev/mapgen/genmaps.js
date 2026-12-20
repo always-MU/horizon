@@ -53,7 +53,7 @@ function build(S){
  if(new Set(all).size!==all.length)throw new Error(S.id+' dup group');
  K.forEach(g=>{const ex=g.m.filter(i=>out[i].a.some(j=>!g.m.includes(j))).length;g.bonus=g.b??Math.max(2,Math.round(g.m.length*.38+ex*.3));});
  // group label points: inside group, far from badges
- K.forEach(g=>{let best=null,bs=-1;const step=12;g.m.forEach(i=>{const mp=T[i].mp;mp.forEach(p=>{const xs=p[0].map(q=>q[0]),ys=p[0].map(q=>q[1]);for(let x=Math.min(...xs);x<Math.max(...xs);x+=step)for(let y=Math.min(...ys);y<Math.max(...ys);y+=step)if(inside(x,y,p[0])){const dB=Math.min(...out.map(o=>Math.hypot((o.c[0]-x)/2.2,o.c[1]-y)));const s=Math.min(dB,40)+Math.min(edist(x,y,p[0]),20)*.5;if(s>bs){bs=s;best=[Math.round(x),Math.round(y)]}}})});g.l=best});
+ placeLabels(K,T,out);
  out.forEach(o=>{delete o._a});
  const bases=(S.bases||[]).map(idx);
  // checks
@@ -66,6 +66,7 @@ function build(S){
  extras(S,T,p=>[(p[0]-minx)*k+pad,(p[1]-miny)*k+pad],R);
  return R;
 }
+function placeLabels(K,T,out){K.forEach(g=>{let best=null,bs=-1e9;const gcx=g.m.reduce((a,i)=>a+out[i].c[0],0)/g.m.length,gcy=g.m.reduce((a,i)=>a+out[i].c[1],0)/g.m.length;const step=12;g.m.forEach(i=>{const mp=T[i].mp;mp.forEach(p=>{const xs=p[0].map(q=>q[0]),ys=p[0].map(q=>q[1]);for(let x=Math.min(...xs);x<Math.max(...xs);x+=step)for(let y=Math.min(...ys);y<Math.max(...ys);y+=step)if(inside(x,y,p[0])){const dB=Math.min(...out.map(o=>Math.hypot((o.c[0]-x)/2.2,o.c[1]-y)));const s=Math.min(dB,40)+Math.min(edist(x,y,p[0]),20)*.5-Math.hypot(x-gcx,y-gcy)*.12;if(s>bs){bs=s;best=[Math.round(x),Math.round(y)]}}})});g.l=best;g.la="middle"})}
 const dRing=(r,e)=>{const s=dpRing(r,e);return s.length>2?'M'+s.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z':''};
 function extras(S,T,tf,R){const W=R.W,H=R.H;Object.defineProperty(R,"_fwd",{value:q=>tf((S.bgProj||S.proj)(S.bgNorm?S.bgNorm(q):q)),enumerable:false});Object.defineProperty(R,"_box",{value:S.bgBox,enumerable:false});
  // bölge dış hatları
@@ -91,4 +92,4 @@ function extras(S,T,tf,R){const W=R.W,H=R.H;Object.defineProperty(R,"_fwd",{valu
   let ok=true;for(let k=1;k<L/7;k++){const f=k*7/L;if(!wet(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)){ok=false;break}}if(ok&&!lanes.some(l=>Math.hypot(l[0]-a[0],l[1]-a[1])<60))lanes.push([...a,...b].map(v=>Math.round(v)))}
  R.ships=lanes;console.error(`  ${R.id}: bg ${(R.bg||'').length}B, lanes ${lanes.length}, outlines ${R.K.map(g=>g.o.length).join('/')}`);
 }
-module.exports={build,extras,area,dRing,pc,albers,natEarth,box,geomMP,G};
+module.exports={placeLabels,build,extras,area,dRing,pc,albers,natEarth,box,geomMP,G};
