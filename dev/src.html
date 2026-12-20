@@ -277,6 +277,52 @@ input{background:#041417;border-color:#5c4a24}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 .route{animation:rdash .55s linear infinite}@keyframes rdash{to{stroke-dashoffset:-20}}
 @media(prefers-reduced-motion:reduce){.route{animation:none}}
+
+/* ---- Menü: kare karolar, devam şeridi, katlanır kurallar ---- */
+#setup[data-v=vMenu] .logo{display:none}
+.hero{display:grid;place-items:center;margin:2px 0 14px}
+.resume[hidden]{display:none}
+.hero img{width:min(58vw,250px,30vh);aspect-ratio:1;border-radius:26px;object-fit:cover;border:2px solid #e8c46c;box-shadow:0 0 0 4px #00000099,0 0 0 5px #8a6d33,0 18px 40px #000c;animation:heroIn .8s ease-out both}
+@keyframes heroIn{from{opacity:0;transform:scale(.92) translateY(10px)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tile{aspect-ratio:1;min-height:0;padding:6px 4px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;overflow:hidden;border:1px solid #f3d27f;
+  background:linear-gradient(155deg,var(--a) 0%,var(--b) 55%,var(--c) 100%);box-shadow:inset 0 1px 0 #ffffff40,inset 0 -3px 0 #00000055,0 6px 16px #000b;animation:cardIn .45s ease-out both}
+.tile::after{content:'';position:absolute;inset:4px;border-radius:16px;border:1px solid #ffe7a855;pointer-events:none}
+.tile::before{content:'';position:absolute;left:-30%;top:-60%;width:160%;height:90%;background:linear-gradient(180deg,#ffffff30,#ffffff00);transform:rotate(-12deg);pointer-events:none}
+.tile:hover{background:linear-gradient(155deg,var(--a) 0%,var(--b) 55%,var(--c) 100%);filter:brightness(1.1)}
+.tile:active{transform:scale(.95)}
+.tile i{font-style:normal;font-size:clamp(24px,8vw,34px);line-height:1;filter:drop-shadow(0 2px 2px #0009)}
+.tile b{font:700 clamp(12px,3.6vw,15px)/1.1 var(--serif,serif);color:#fff6d8;text-shadow:0 1px 2px #000;text-align:center}
+.tile small{font:600 11px Barlow,sans-serif;color:#ffffffb0;text-shadow:0 1px 1px #000}
+.t1{--a:#2f8a7d;--b:#11535a;--c:#06272c}.t2{--a:#d9a54a;--b:#8f5f1f;--c:#3b250a}.t3{--a:#3f7fb8;--b:#1c4775;--c:#0a1f38}
+.t4{--a:#a8523f;--b:#6b2219;--c:#2e0c08}.t5{--a:#6f7b86;--b:#38434d;--c:#141a20}.t6{--a:#5e9a4c;--b:#2b5a23;--c:#0f260b}
+.tiles .tile:nth-child(2){animation-delay:.05s}.tiles .tile:nth-child(3){animation-delay:.1s}.tiles .tile:nth-child(4){animation-delay:.15s}.tiles .tile:nth-child(5){animation-delay:.2s}.tiles .tile:nth-child(6){animation-delay:.25s}
+.resume{width:100%;min-height:64px;margin-top:10px;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px;border-radius:18px;
+  background:linear-gradient(180deg,#fbe3a0 0%,#e7bd61 45%,#b98a35 100%);color:#2b1c03;border:1px solid #ffeab0;box-shadow:inset 0 1px 0 #fff8,inset 0 -3px 0 #8a6424,0 6px 18px #000a}
+.resume:hover{background:linear-gradient(180deg,#fff0bf 0%,#f0c86c 45%,#c59640 100%)}
+.resume.on{background:linear-gradient(180deg,#ff9a7a 0%,#d44a2c 50%,#8c2412 100%);color:#fff;border-color:#ffc2a8;box-shadow:inset 0 1px 0 #fff6,inset 0 -3px 0 #5e1608,0 6px 18px #000a;animation:pulseR 1.8s ease-in-out infinite}
+@keyframes pulseR{50%{box-shadow:inset 0 1px 0 #fff6,inset 0 -3px 0 #5e1608,0 0 0 4px #ff8a6a55,0 6px 18px #000a}}
+.resume .ri{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#00000030;font-size:20px;flex:none}
+.resume b{display:block;font:700 19px/1.1 var(--serif,serif)}.resume small{display:block;font:600 13px Barlow,sans-serif;opacity:.85}
+.resume>span:nth-child(2){flex:1}.resume .ra{font-size:30px;opacity:.7}
+.netnote{display:block;color:var(--dim);text-align:center;margin:10px 4px 0;font-size:12.5px}
+.rulesd{padding:0}.rulesd summary{list-style:none;cursor:pointer;padding:15px 16px;font:700 17px var(--serif,serif);color:var(--goldL,#f6d58c);display:flex;align-items:center;gap:8px}
+.rulesd summary::-webkit-details-marker{display:none}
+.rulesd summary span{margin-left:auto;font:600 12px Barlow,sans-serif;color:var(--dim)}
+.rulesd summary::after{content:'▾';font-size:18px;transition:transform .2s}.rulesd[open] summary::after{transform:rotate(180deg)}
+.rulesd[open] summary span{display:none}
+.rulesd .rules{padding:0 16px 16px 34px}
+.svi{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.svgo{flex:1;text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:6px 12px;border-radius:14px}
+.svgo b{font:700 16px var(--serif,serif);color:#fff2c4}.svgo small{color:var(--dim);font:500 12.5px Barlow,sans-serif}
+.svdel{width:52px;padding:0;border-radius:14px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;text-align:left}
+.setrow.vol{padding-top:0;border-bottom:1px solid #ffffff14;padding-bottom:12px}
+.setrow.vol input{flex:1;padding:0;min-height:30px;border:0;background:none;accent-color:#e7bd61}
+.setrow.vol b{width:44px;text-align:right;color:var(--goldL,#f6d58c);font:700 15px Barlow}
+.setrow .tg{min-width:84px;min-height:38px;border-radius:20px}
+.setrow .tg.on{background:linear-gradient(180deg,#fbe3a0,#e3b85a 55%,#b98a35);color:#2b1c03}
+.svn{font:600 18px Barlow;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
@@ -308,13 +354,33 @@ input{background:#041417;border-color:#5c4a24}
   <div class="wrap">
     <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>6 harita · 2–6 komutan</small></div></div>
     <div id="vMenu">
-      <div class="card" style="display:grid;gap:10px">
-        <button class="pri big2" id="mOnline">🌐 Oda kur (online)</button>
-        <button class="big2" id="mJoin">🔑 Kodla odaya katıl</button>
-        <button class="big2" id="mLocal">📱 Bu telefonda oyna</button>
-        <button class="big2" id="mBack" hidden>↩ Odaya geri dön</button>
-        <small id="netNote" style="color:var(--dim)"></small>
+      <div class="hero"><img id="heroImg" alt="HORIZON"></div>
+      <button class="resume on" id="mBack" hidden><span class="ri">⚔</span><span><b>Online oyununa dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button>
+      <button class="resume" id="mCont" hidden><span class="ri">▶</span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button>
+      <div class="tiles">
+        <button class="tile t1" id="mOnline"><i>🌐</i><b>Oda kur</b><small>Online</small></button>
+        <button class="tile t2" id="mJoin"><i>🔑</i><b>Odaya katıl</b><small>Kodla</small></button>
+        <button class="tile t3" id="mLocal"><i>📱</i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
+        <button class="tile t4" id="mSaves"><i>💾</i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
+        <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
+        <button class="tile t6" id="mAcc"><i>👤</i><b>Hesap</b><small id="mAccSub">Misafir</small></button>
       </div>
+      <small id="netNote" class="netnote"></small>
+      <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
+      <ul class="rules">
+        <li><b>Takviye:</b> Her tur il sayının üçte biri kadar birlik alırsın (en az 3). Bir coğrafi bölgenin tamamı sendeyse ek bonus.</li>
+        <li><b>Saldırı:</b> En az 2 birlikli ilinden komşu düşman iline saldır. Saldıran en çok 3, savunan en çok 2 zar atar. Büyük zarlar eşleşir, beraberlikte savunan kazanır.</li>
+        <li><b>⭐ Başlangıç:</b> İller dağıtılmaz. Herkes sırayla bir başkent seçer, sonra sırayla sınırına komşu boş illeri alarak yayılır. Komşunda boş il kalmazsa istediğin boş ili alırsın. Sonra herkes başlangıç birliklerini yerleştirir.</li>
+        <li><b>🛡 Askerî üsler ve başkentler:</b> Üs olan ili savunanın en yüksek zarına +1 eklenir.</li>
+        <li><b>⚓ Deniz hattı:</b> İstanbul ile Yalova arasında deniz yoluyla saldırı yapılabilir.</li>
+        <li><b>🎖 Madalya:</b> Bir turda en az bir il alırsan 1 madalya. 3 madalya = 5 ekstra birlik. Bir rakibi yok edersen madalyaları senin olur.</li>
+        <li><b>Kaydırma:</b> Tur sonunda bir kez, kendi illerinle bağlı iki il arasında birlik taşıyabilirsin.</li>
+      </ul>
+      </details>
+    </div>
+    <div id="vSaves" hidden>
+      <div class="card"><h2>💾 Kayıtlı oyunlar</h2><div id="svList"></div></div>
+      <div class="card btns"><button class="back">↩ Geri</button></div>
     </div>
     <div id="vHost" hidden>
       <div class="card">
@@ -354,7 +420,6 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button class="pri" id="lStart" hidden>⚔ Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
     </div>
     <div id="vLocal" hidden>
-    <div class="card" id="contCard" hidden><button class="pri" id="bCont" style="width:100%">▶ Kaldığın yerden devam et</button></div>
     <div class="card">
       <h2>Harita</h2>
       <div class="mapgrid" id="segMap"></div>
@@ -374,18 +439,6 @@ input{background:#041417;border-color:#5c4a24}
       <div class="seg" id="segMode"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button></div>
     </div>
     <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="bStart" style="font-size:18px">⚔ Harekâtı başlat</button></div>
-    </div>
-    <div class="card">
-      <h2>Kurallar</h2>
-      <ul class="rules">
-        <li><b>Takviye:</b> Her tur il sayının üçte biri kadar birlik alırsın (en az 3). Bir coğrafi bölgenin tamamı sendeyse ek bonus.</li>
-        <li><b>Saldırı:</b> En az 2 birlikli ilinden komşu düşman iline saldır. Saldıran en çok 3, savunan en çok 2 zar atar. Büyük zarlar eşleşir, beraberlikte savunan kazanır.</li>
-        <li><b>⭐ Başlangıç:</b> İller dağıtılmaz. Herkes sırayla bir başkent seçer, sonra sırayla sınırına komşu boş illeri alarak yayılır. Komşunda boş il kalmazsa istediğin boş ili alırsın. Sonra herkes başlangıç birliklerini yerleştirir.</li>
-        <li><b>🛡 Askerî üsler ve başkentler:</b> Üs olan ili savunanın en yüksek zarına +1 eklenir.</li>
-        <li><b>⚓ Deniz hattı:</b> İstanbul ile Yalova arasında deniz yoluyla saldırı yapılabilir.</li>
-        <li><b>🎖 Madalya:</b> Bir turda en az bir il alırsan 1 madalya. 3 madalya = 5 ekstra birlik. Bir rakibi yok edersen madalyaları senin olur.</li>
-        <li><b>Kaydırma:</b> Tur sonunda bir kez, kendi illerinle bağlı iki il arasında birlik taşıyabilirsin.</li>
-      </ul>
     </div>
   </div>
 </div>
@@ -413,6 +466,16 @@ input{background:#041417;border-color:#5c4a24}
 <div class="ov center" id="ovInfo"><div class="sheet">
   <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
   <div class="btns" id="iBtns"></div>
+</div></div>
+
+<div class="ov center" id="ovSet"><div class="sheet">
+  <h2>⚙️ Ayarlar</h2>
+  <div class="setrow"><span>🎵 Müzik</span><button class="tg" id="sMus"></button></div>
+  <div class="setrow vol"><span>🔉</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
+  <div class="setrow"><span>🔔 Tuş ve efekt sesleri</span><button class="tg" id="sSfx"></button></div>
+  <div class="setrow vol"><span>🔉</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
+  <div class="setrow"><span>📳 Titreşim</span><button class="tg" id="sVib"></button></div>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">✔ Tamam</button></div>
 </div></div>
 
 <div id="toast"></div>
@@ -571,7 +634,7 @@ const CHUTE=c=>`<path d="M-12 -24a12 9 0 0 1 24 0q-3-2.2-6 0q-3-2.2-6 0q-3-2.2-6
 const TANK=c=>`<ellipse cy="5" rx="12" ry="2.2" fill="#000" opacity=".35"/><rect x="-10" y="-3.5" width="20" height="7.5" rx="3" fill="#3e4a2c" stroke="#151a0f" stroke-width=".7"/><path d="M-10 2.6h20" stroke="#111" stroke-width="2.6" stroke-dasharray="2.2 1.3"/><rect x="-5.5" y="-7.5" width="10" height="4.6" rx="1.8" fill="#56663c" stroke="#151a0f" stroke-width=".6"/><path d="M3.5 -5.4h10" stroke="#151a0f" stroke-width="1.8" stroke-linecap="round"/><rect x="-4" y="-6.6" width="3" height="1.4" fill="${c}"/>`;
 let GUARD=null;
 function sprite(i,dx,dy){const[x,y]=MAP[i].c,k=sprK();const g=el('g',{transform:`translate(${x+dx*k} ${y+dy*k}) scale(${k*2})`,'pointer-events':'none'},svg);return g}
-function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;const col=(st&&st.players[st.owner[i]]||{}).color||'#c33';
+function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.drop();const col=(st&&st.players[st.owner[i]]||{}).color||'#c33';
   const dx=opt.dx??(-30+Math.random()*20),dy=opt.dy??(8+Math.random()*10),g=sprite(i,dx,dy);
   g.innerHTML=`<g class="drop"><g class="chute">${CHUTE(col)}</g><g class="man">${SOLD(col)}</g></g>`;
   const drop=g.firstChild,chute=drop.firstChild,man=drop.lastChild;
@@ -598,7 +661,7 @@ function fxRoute(a,b){if(ROUTE){ROUTE.remove();ROUTE=null}if(a==null||!MAP[a]||!
   const mx=(x1+x2)/2-uy*L*.12,my=(y1+y2)/2+ux*L*.12,d=`M${x1+ux*16} ${y1+uy*16}Q${mx} ${my} ${x2-ux*20} ${y2-uy*20}`;
   ROUTE=el('g',{'pointer-events':'none'},svg);el('path',{d,fill:'none',stroke:'#000','stroke-opacity':.45,'stroke-width':7*Math.min(k,2),'stroke-linecap':'round'},ROUTE);
   el('path',{d,fill:'none',stroke:'#ffe08a','stroke-width':3.6*Math.min(k,2),'stroke-linecap':'round','stroke-dasharray':'12 8','marker-end':'url(#arrG)',class:'route'},ROUTE)}
-function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b]||reduceM())return;const col=(st&&st.players[st.owner[b]]||{}).color||"#c33",k=sprK()*2;
+function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fast))HZA.S.march();if(reduceM())return;const col=(st&&st.players[st.owner[b]]||{}).color||"#c33",k=sprK()*2;
   const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c,f=x2<x1?-1:1,vx=(x2-x1)*.65/k,vy=(y2-y1)*.65/k;
   const g=sprite(a,0,4),col2=el('g',{},g);const units=[[0,0,'t'],[-16,-6,'s'],[-14,7,'s'],[-28,1,'s']].slice(0,Math.min(4,1+Math.ceil((n||2)/3)));
   col2.innerHTML=units.map(([ox,oy,t])=>`<g transform="translate(${ox*f} ${oy})"><g class="${t}" style="transform:scaleX(${f})">${t==='t'?TANK(col):SOLD(col)}</g></g>`).join('');
@@ -606,11 +669,11 @@ function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b]||reduceM())return;cons
   col2.animate(steps,{duration:1500,easing:'linear',fill:'forwards'});col2.querySelectorAll('.s').forEach((m,q)=>m.animate([{translate:'0 0'},{translate:'0 -2px'},{translate:'0 0'}],{duration:300,iterations:5,delay:q*90}));
   setTimeout(()=>g.remove(),1550)}
 /*ENGINE*/
-document.querySelectorAll('#login .em,#logoImg,.pem').forEach(i=>i.src=$('favi').href);
+document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);
 // ---------- Açılış sahnesi ve ses ----------
 let AC=null;
 function sfx(){
-  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();HZA.attach(AC)}catch(e){return}
   const t0=AC.currentTime+.05,out=AC.createDynamicsCompressor();out.connect(AC.destination);
   const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5+(Math.random()*2-1)*.15}
   const noise=(t,dur,f1,f2,g1,type='lowpass')=>{const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*2);s.stop(t+dur+.05)};

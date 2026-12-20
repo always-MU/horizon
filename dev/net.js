@@ -1,7 +1,7 @@
 // ---------- Görünümler ----------
-const VIEWS=['vMenu','vHost','vJoin','vLobby','vLocal'];
-function showView(v){VIEWS.forEach(x=>$(x).hidden=x!==v);$('setup').scrollTop=0}
-$('mLocal').onclick=()=>{showView('vLocal');checkSave()};
+const VIEWS=['vMenu','vHost','vJoin','vLobby','vLocal','vSaves'];
+function showView(v){VIEWS.forEach(x=>$(x).hidden=x!==v);$('setup').dataset.v=v;$('setup').scrollTop=0;if(v==='vMenu')refreshMenu()}
+$('mLocal').onclick=()=>showView('vLocal');
 document.querySelectorAll('#setup .back').forEach(b=>b.onclick=()=>showView('vMenu'));
 // ---------- Online oda ----------
 let DB=null,roomUnsub=null,plUnsub=null,room=null,lastSeq=0,writing=Promise.resolve(),pushT=null,shownWin=false,lastLog='';
@@ -12,11 +12,10 @@ const netNote=s=>$('netNote').textContent=s;
 netNote('🔌 Online bağlantı hazırlanıyor…');
 const WEB=!!window.HZFBP;let FB=null;
 (async()=>{if(WEB){try{FB=await window.HZFBP;DB=FB.db}catch(e){DB=null}}else{try{DB=window.claude?.use?await window.claude.use('db'):null}catch(e){DB=null}}
-  if(WEB&&DB&&FB.rtdb){netNote('🟢 Online hazır. Oda kur ya da arkadaşının kodunu girip katıl.');return}
+  if(WEB&&DB&&FB.rtdb){netNote('🟢 Online hazır. Oda kur ya da arkadaşının kodunu girip katıl.');refreshMenu();return}
   if(WEB&&DB){FB.onAuth(u=>{window.__hzSigned=!!u;if(u){NET.id=u.uid;if(!myName)myName=(u.displayName||'Komutan').split(' ')[0].slice(0,14);netNote('🟢 '+(u.displayName||'Google hesabı')+' ile girildi. Online oda kurabilir ya da kodla katılabilirsin.');if(splashState===2&&$('login').classList.contains('show'))$('bGuest').click()}else netNote('🔒 Online oynamak için Google ile giriş yap.')});return}
   netNote(DB?'🟢 Online hazır. Arkadaşların bu sayfayı kendi hesaplarıyla açıp kodla katılabilir.':'🔴 Online oyun bu görünümde kullanılamıyor (giriş yapılmamış ya da sayfa paylaşılmamış). Tek telefonda oynayabilirsin.');
-  let saved=null;try{saved=localStorage.getItem('horizon-room')}catch(e){}
-  if(DB&&saved){$('mBack').hidden=false;$('mBack').onclick=()=>enterRoom(saved)}
+  refreshMenu();
 })();
 const needDB=()=>{if(WEB&&DB&&!FB.signedIn){toast('🔒 Online için önce Google ile giriş yap',2600);$('setup').style.display='block';$('login').style.display='';$('login').classList.add('show');return false}
   if(!DB){toast('🔴 Online bağlantı yok. Bu sayfaya claude.ai hesabınla girip tekrar dene.',3000);return false}return true};
@@ -75,8 +74,9 @@ function enterRoom(code){
     e=>{clearTimeout(lt);toast('Bağlantı hatası: '+e.code,3000)});
 }
 function leaveSubs(){clearTimeout(pushT);roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
-function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{localStorage.removeItem('horizon-room')}catch(e){}$('mBack').hidden=true;
+function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{localStorage.removeItem('horizon-room')}catch(e){}
   token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu')}
+function netToMenu(){leaveSubs();NET.on=false;NET.code=null;token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu');toast('⚔ Oyun sürüyor. Menüdeki kırmızı şeritten geri dönebilirsin.',2800)}
 NET.leave=()=>{const was=NET.code;goMenu();if(was&&room===null){}};
 function onRoom(){
   const r=room;
@@ -86,7 +86,7 @@ function onRoom(){
   if(r.status==='playing'&&r.g){
     if(!r.slots.some(x=>x.id===NET.id)){toast('Bu odada yerin yok.',2500);return goMenu()}
     if(r.seq<=lastSeq)return;
-    lastSeq=r.seq;const first=!st||!NET.on;
+    lastSeq=r.seq;seenAt=Date.now();warned=0;const first=!st||!NET.on;
     const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
     loadMap(st.map||'tr');
     if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
@@ -95,7 +95,8 @@ function onRoom(){
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn())toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
     render();
-    if(st.winner!=null&&!shownWin){shownWin=true;const w=st.players[st.winner];info(`👑 ${esc(w.name)} kazandı!`,`${st.turn}. turda zafer!`,[['Menüye dön','pri',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()}]])}
+    if(first){const me=st.players.find(q=>q.uid===NET.id);if(me&&me.gone)toast('⛔ Uzun süre hamle yapmadığın için elendin. İzleyici olarak bakabilirsin.',3500)}
+    if(st.winner!=null&&!shownWin)showWin();
     else if(NET.host&&P().ai&&st.winner==null)runAI();
     else if(first&&myTurn()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
   }
@@ -137,19 +138,50 @@ $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=tr
   room={...r,status:'playing'};
   newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
   $('lStart').disabled=false};
-NET.push=()=>{if(!NET.on||!NET.code)return;clearTimeout(pushT);pushT=setTimeout(()=>{
+NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P().uid===NET.id&&st.miss[st.cur])st.miss[st.cur]=0;seenAt=Date.now();warned=0;clearTimeout(pushT);pushT=setTimeout(()=>{
   if(!st||!NET.on||!NET.code)return;
   const code=NET.code,g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;
   const seq=++lastSeq;
   writing=writing.then(()=>DB.doc('rooms/'+code).update({status:'playing',g,seq,t:Date.now()})).catch(e=>toast('Gönderilemedi: '+(e.code||e),2000))},200)};
+function showWin(){shownWin=true;const w=st.players[st.winner];info(`👑 ${esc(w.name)} kazandı!`,`${st.turn}. turda zafer!`,[['Menüye dön','pri',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()}]])}
+// ---------- Düşen oyuncu: 2 dk hamle yoksa tur geçer, 3 kez üst üste = elenir ----------
+let seenAt=Date.now(),warned=0;const IDLE=window.__hzIdle||120000;
+function autoPlace(p){const o=owned(p);if(!o.length){st.reserve=0;return}const fr=o.filter(i=>enemyAdj(i).length);const L=fr.length?fr:o;let k=0;while(st.reserve>0){st.armies[L[k++%L.length]]++;st.reserve--}}
+function skipIdle(){const p=st.cur,q=P();st.miss=st.miss||[];st.miss[p]=(st.miss[p]||0)+1;const m=st.miss[p];
+  NET.skipping=true;token++;fxRoute(null);fxArrow(null);
+  try{
+    if(m>=3){
+      if(st.setup){q.ai=true;log(`🤖 ${q.name} 3 kez üst üste hamle yapmadı, yerine bot geçti.`);toast(`🤖 ${q.name} yerine bot geçti`,2500);save();render();if(NET.host)runAI();return}
+      q.alive=false;q.gone=true;log(`☠ ${q.name} 3 kez üst üste hamle yapmadı ve yenilmiş sayıldı.`);toast(`☠ ${q.name} hamle yapmadığı için elendi`,2800);
+      const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
+      if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();showWin();return}
+      st.sel=null;st.reserve=0;return nextPlayer()}
+    log(`⏳ ${q.name} 2 dakika hamle yapmadı, sırası geçildi (${m}/3).`);toast(`⏳ ${q.name} sırası geçildi (${m}/3)`,2400);
+    if(st.phase==='capital'||st.phase==='claim')return claim(aiPick(p));
+    autoPlace(p);st.sel=null;
+    if(st.setup)return endDeploy();
+    nextPlayer();
+  }finally{NET.skipping=false}}
+setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hidden)return;
+  const q=P(),idle=Date.now()-seenAt;if(!q)return;
+  const humans=st.players.filter(x=>!x.ai&&x.uid&&x.alive).map(x=>x.uid);
+  if(q.ai){if(NET.host)return;const c=[...new Set(humans)].filter(u=>u!==room.host),rk=c.indexOf(NET.id);
+    if(rk>=0&&idle>30000+rk*15000){seenAt=Date.now();room.host=NET.id;NET.host=true;DB.doc('rooms/'+NET.code).update({host:NET.id}).catch(()=>{});toast('🤖 Botları artık senin telefonun yönetiyor',2200);runAI()}
+    return}
+  if(q.uid===NET.id){if(idle>IDLE-30000&&warned<2){warned=2;HZA.vib([120,80,120]);toast('⏳ 30 saniye içinde hamle yap, yoksa sıran geçecek!',3500)}return}
+  if(idle>IDLE-60000&&!warned){warned=1;toast(`⏳ ${q.name} 1 dakikadır hamle yapmıyor. 1 dk sonra sırası geçilecek.`,3000)}
+  const c=[...new Set([room.host,...humans])].filter(u=>u&&u!==q.uid),rk=c.indexOf(NET.id);
+  if(rk>=0&&idle>IDLE+rk*20000){seenAt=Date.now();skipIdle()}},3000);
 // ---------- Geri tuşu koruması ----------
 function backAsk(){
+  if(document.querySelector('.ov.show')&&!$('ovInfo').classList.contains('show')){const o=document.querySelector('.ov.show');if(o.id==='ovMove')$('mCancel').click();else if(o.id==='ovBattle')$('bBack').click();else o.classList.remove('show');return}
   const inGame=st&&$('setup').style.display==='none';
+  if(!inGame&&$('setup').style.display!=='none'&&$('vMenu').hidden){if(!$('vLobby').hidden)return $('lLeave').click();return showView('vMenu')}
   const b=[['▶ Devam et','pri',null]];
-  if(inGame)b.push(['🏠 Ana menüye dön','',()=>{if(NET.on){$('setup').style.display='block';showView('vLobby')}else{save();token++;closeOv();$('setup').style.display='block';checkSave();showView('vMenu')}}]);
-  else if(!$('vMenu').hidden===false)b.push(['🏠 Ana menü','',()=>showView('vMenu')]);
-  b.push(['🚪 Oyundan çık','red',()=>{save();try{history.go(-2)}catch(e){}}]);
-  info('⚠ Ne yapmak istiyorsun?','Geri hareketi yaptın. Oyunun kaydedildi 💾',b);
+  if(inGame&&NET.on)b.push(['🏠 Ana menüye dön','',netToMenu]);
+  else if(inGame)b.push(['💾 Kaydet','',()=>askSave(true)],['🏠 Ana menüye dön','',localToMenu]);
+  b.push(['🚪 Oyundan çık','red',()=>{if(inGame&&!NET.on)save();try{history.go(-2)}catch(e){}}]);
+  info('⚠ Ne yapmak istiyorsun?',inGame?(NET.on?'Çıksan da oyun sürer, menüden geri dönebilirsin. 2 dk hamle yapmazsan sıran geçer ⏳':'Oyunun otomatik kaydedildi 💾 Menüdeki <b>Devam et</b> ile dönebilirsin.'):'Oyundan çıkmak mı istiyorsun?',b);
 }
 try{if(location.hash!=='#oyun'){history.replaceState(null,'','#ana');history.pushState(null,'','#oyun')}
   addEventListener('popstate',()=>{if(location.hash!=='#oyun'){history.pushState(null,'','#oyun');backAsk()}});}catch(e){}

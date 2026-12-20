@@ -53,7 +53,6 @@ function mapGrid(id,cur,cb){const g=$(id);g.innerHTML=Object.values(MAPS).map(m=
 mapGrid('segMap','tr',v=>setupMap=v);
 function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.value.trim();if(v)p.name=v})}
 $('bStart').onclick=()=>{readNames();newGame()};
-$('bCont').onclick=()=>{$('setup').style.display='none';resume()};
 
 function newGame(cfg){
   cfg=cfg||{players:setupP.slice(0,setupN).map(p=>({name:p.name,ai:p.ai,c:p.c})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
@@ -149,12 +148,13 @@ function roll(a,d){
   let la=0,ld=0;const win=[];
   for(let i=0;i<Math.min(na,nd);i++){if(A[i]>Deff[i]){ld++;win.push('a')}else{la++;win.push('d')}}
   st.armies[a]-=la;st.armies[d]-=ld;
+  if(!st.fast){HZA.S.dice();if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
   return{A,D,la,ld,win,na,fort,conquered:st.armies[d]===0};
 }
 function conquer(a,d,move){
   const loser=st.owner[d];
   st.owner[d]=st.cur;st.armies[d]=move;st.armies[a]-=move;st.won=true;
-  log(`${P().name}, ${REG[d][0]} ilini aldı!`);
+  log(`${P().name}, ${REG[d][0]} ilini aldı!`);if(!st.fast)setTimeout(()=>HZA.S.win(),250);
   if(!owned(loser).length){const L=st.players[loser];L.alive=false;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
   return checkWin();
 }
@@ -280,7 +280,7 @@ function showRoll(r){fxLoss(bat.a,bat.d,r);
   $('bRes').textContent=(r.ld?`💥 Savunan ${r.ld} kaybetti. `:'')+(r.la?`🩸 Saldıran ${r.la} kaybetti.`:'');
 }
 function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'#ff6a4d')}if(r.ld){fxFloat(d,'−'+r.ld,'#ffd27a');fxBoom(d,false)}}
-function banner(t,sub,col){if(st&&st.fast)return;const b=$('turnBan'),d=b.firstChild;d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
+function banner(t,sub,col){if(st&&st.fast)return;HZA.S.turn();const b=$('turnBan'),d=b.firstChild;d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
   if(busy||!st||!bat||st.armies[bat.d]<=0)return;
   busy=true;const{a,d}=bat,game=st,turn=token;let r;
@@ -310,11 +310,11 @@ $('mOk').onclick=()=>{const n=+$('mR').value,{a,b,kind}=mv;$('ovMove').classList
   save();render()};
 $('bLog').onclick=()=>{if(!st)return;info('📜 Harekât günlüğü',`<div id="logbox">${st.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`,[['Kapat','',null]])};
 $('bMenu').onclick=()=>{if(!st)return;
-  if(NET.on){const b=[['Devam','pri',null]];
+  if(NET.on){const b=[['▶ Devam','pri',null],['⚙️ Ayarlar','',openSet]];
     if(NET.host&&!P().ai&&P().uid!==NET.id)b.push([`🤖 ${P().name} yerine bot oynasın`,'',()=>{P().ai=true;log(`${P().name} bağlantısı koptu, yerine bot geçti.`);save();render();runAI()}]);
-    b.push(['Odadan çık','red',toSetup]);
-    return info('☰ Menü',`Oda kodu: <b>${esc(NET.code)}</b>. Oyun her hamlede herkese gönderilir.`,b)}
-  info('☰ Menü','Oyun her hamlede otomatik kaydedilir.',[['Devam','pri',null],['Kuralları gör','',()=>{save();token++;$('setup').style.display='block';checkSave();drawSetup()}],['Yeni oyun','red',toSetup]])};
+    b.push(['🏠 Ana menü','',netToMenu],['🚪 Odadan tamamen çık','red',()=>info('🚪 Odadan çık?','Bu oyuna bir daha dönemezsin. Yerine bot oynar.',[['Vazgeç','pri',null],['Evet, çık','red',toSetup]])]);
+    return info('☰ Menü',`Oda kodu: <b>${esc(NET.code)}</b>. Ana menüye dönsen de oyun sürer, oradan geri dönebilirsin.`,b)}
+  info('☰ Menü','Oyun her hamlede otomatik kaydedilir 💾',[['▶ Devam','pri',null],['💾 Kaydet','',()=>askSave(false)],['⚙️ Ayarlar','',openSet],['🏠 Ana menü','',localToMenu],['🗑 Oyunu bitir','red',()=>info('🗑 Oyunu bitir?','Kaydetmediysen bu oyun silinir.',[['Vazgeç','pri',null],['💾 Önce kaydet','',()=>askSave(true)],['Evet, bitir','red',toSetup]])]])};
 
 // ---------- Bilgisayar ----------
 const kfrac=(p,k)=>{let t=0,m=0;REG.forEach((g,i)=>{if(g[1]===k){t++;if(st.owner[i]===p)m++}});return m/t};
@@ -456,7 +456,7 @@ function camTo(ids,opt={}){if(!st||!ids?.length||ids.some(i=>!MAP?.[i]))return;i
 function focusOn(i){camTo([i],{force:true})}
 
 // hot reload / açılış
-function checkSave(){let has=false;try{has=!!localStorage.getItem('horizon1')}catch(e){}$('contCard').hidden=!has}
+function checkSave(){refreshMenu()}
 window.claude?.hot?.snapshot?.(()=>st?{st}:{});
 const start=d=>{drawSetup();checkSave();if(d&&d.st){st=d.st;$('setup').style.display='none';token++;fit(true);render();if(!st.ready)showPass();else if(P().ai)runAI()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
