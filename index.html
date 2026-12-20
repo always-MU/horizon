@@ -238,7 +238,7 @@ input{background:#041417;border-color:#5c4a24}
 .pnames text{font-family:Barlow,sans-serif}
 
 #mapbox{contain:layout paint}
-#app #mapbox{background:radial-gradient(ellipse at center,#21878a2b,transparent 70%)}
+#app #mapbox{background:#05203a}
 #app .crest{filter:drop-shadow(0 2px 2px #0007)}
 #app #players .pc.cur{background:linear-gradient(145deg,#302d1d,#0c2326 70%)}
 #app #acts .pri{box-shadow:inset 0 0 0 3px #79500e44,inset 0 1px 3px #fff6d7,0 0 14px #e9b74938}
@@ -269,12 +269,15 @@ input{background:#041417;border-color:#5c4a24}
  #panel::before,#panel::after{display:none}#msg .pv svg{display:none}
  #acts button{flex-basis:95px;font-size:13px}
 }
+.seaimg{opacity:0;transition:opacity .6s}
+.glints path{fill:none;stroke:#e9fffb;stroke-width:2.2;stroke-linecap:round;opacity:0;animation:gl 5s steps(10) infinite}
+@keyframes gl{0%,70%,100%{opacity:0}80%{opacity:.75}90%{opacity:.25}}
 .wave{animation:wv 4s steps(8) infinite}.w1{stroke-opacity:.08}.w2{animation-delay:-1.8s;stroke-opacity:.12}
 @keyframes wv{0%,100%{stroke-opacity:.05}50%{stroke-opacity:.32}}
 .rtint{display:none}#map.regs .rtint{display:inline}
 #zoom #zreg{margin-right:10px;font-size:17px}#map.regs~*{}
 #zreg.on{background:radial-gradient(circle at 50% 35%,#fbe3a0,#c9973f);color:#2b1c03}
-@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+@media(prefers-reduced-motion:reduce){.wave,.glints path{animation:none}}
 .route{animation:rdash .55s linear infinite}@keyframes rdash{to{stroke-dashoffset:-20}}
 @media(prefers-reduced-motion:reduce){.route{animation:none}}
 
@@ -631,6 +634,57 @@ const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h2
 // Tek harita dokusu. Araziyi bir kere kırp, yakınlaştırmada SVG maskesi hesaplama.
 let terrainURL=null,LABS=[];
 function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y}) scale(${sc})`))}
+// Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
+let seaURL=null;
+async function seaTex(id,layer,X0,Y0,SW,SH){
+  const pause=()=>new Promise(r=>setTimeout(r,0));
+  try{
+  await pause();if(!layer.parentNode)return;
+  const sc=Math.min(1,Math.sqrt(420000/(SW*SH))),w=Math.round(SW*sc),h=Math.round(SH*sc);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+  cx.setTransform(sc,0,0,sc,-X0*sc,-Y0*sc);cx.fillStyle='#fff';
+  if(MD.bg)cx.fill(new Path2D(MD.bg));cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  const M=cx.getImageData(0,0,w,h).data,N=w*h,dist=new Float32Array(N),BIG=1e6;
+  for(let i=0;i<N;i++)dist[i]=M[i*4+3]>100?0:BIG;
+  // iki geçişli pah mesafesi: ucuz ve yeterince yuvarlak
+  const a=1,b=1.414;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let d=dist[i];if(!d)continue;
+    if(x>0)d=Math.min(d,dist[i-1]+a);if(y>0){d=Math.min(d,dist[i-w]+a);if(x>0)d=Math.min(d,dist[i-w-1]+b);if(x<w-1)d=Math.min(d,dist[i-w+1]+b)}dist[i]=d}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;let d=dist[i];if(!d)continue;
+    if(x<w-1)d=Math.min(d,dist[i+1]+a);if(y<h-1){d=Math.min(d,dist[i+w]+a);if(x<w-1)d=Math.min(d,dist[i+w+1]+b);if(x>0)d=Math.min(d,dist[i+w-1]+b)}dist[i]=d}
+  await pause();if(!layer.parentNode)return;
+  let seed=[...id].reduce((q,c)=>q*31+c.charCodeAt(0),11)>>>0;const R=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+  const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(p,q)=>gr[((q&63)*G)+(p&63)];return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v};
+  // derinlik renkleri: kıyı turkuazı → açık deniz → okyanus laciverti
+  const ST=[[0,[104,196,186]],[.003,[46,150,160]],[.01,[22,104,132]],[.03,[12,72,104]],[.075,[8,48,80]],[.18,[5,30,54]]];
+  const col=t=>{for(let k=1;k<ST.length;k++)if(t<=ST[k][0]){const[t0,c0]=ST[k-1],[t1,c1]=ST[k],f=(t-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return ST[ST.length-1][1]};
+  const im=cx.createImageData(w,h),D=im.data,unit=1/(sc*Math.max(W,H)),fq=1/(sc*26);
+  let last=performance.now();
+  for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*w+x,j=i*4;
+      const t=dist[i]*unit,u=x*fq,v=y*fq;
+      // derinlik çizgisi gürültüyle kıvrılır, böylece sığlıklar doğal görünür
+      const tt=Math.max(0,t*(.75+.5*vn(u*.18+3,v*.18+9)));
+      let[r,g,bb]=col(tt);
+      // dalga sırtları: yatay uzamış kırık gürültü
+      const s1=1-Math.abs(2*vn(u*.9+vn(u*.25,v*.25)*1.6,v*2.6)-1),s2=1-Math.abs(2*vn(u*2.1+7,v*5.5+3)-1);
+      const wave=Math.pow(s1,6)*.85+Math.pow(s2,8)*.5-.12+.18*vn(u*.12,v*.12);
+      const lit=wave*(t<.004?6:t<.02?14:20);
+      // güneş parıltısı (kuzeybatı ışığı)
+      const sun=Math.max(0,1-Math.hypot(x/w-.28,y/h-.18)*1.6)*22;
+      r+=lit+sun*.7;g+=lit+sun*.85;bb+=lit+sun;
+      // kıyı köpüğü
+      if(t<.0035&&dist[i]>0){const f=(1-t/.0035)*(.55+.45*vn(u*3,v*3));r+=(235-r)*f*.7;g+=(250-g)*f*.7;bb+=(246-bb)*f*.7}
+      D[j]=r;D[j+1]=g;D[j+2]=bb;D[j+3]=255}
+    if(y%12===0&&performance.now()-last>8){await pause();if(!layer.parentNode)return;last=performance.now()}}
+  cx.setTransform(1,0,0,1,0,0);cx.putImageData(im,0,0);
+  cv.toBlob(blob=>{if(!blob||!layer.parentNode)return;if(seaURL)URL.revokeObjectURL(seaURL);seaURL=URL.createObjectURL(blob);layer.setAttribute('href',seaURL);layer.style.opacity=1},'image/jpeg',.86);
+  // derin suda birkaç küçük parıltı (küçük alan, ucuz animasyon)
+  const gl=layer.nextSibling;if(gl&&gl.classList&&gl.classList.contains('glints')){let n=0,tries=0;while(n<16&&tries++<400){const x=Math.floor(R()*w),y=Math.floor(R()*h);if(dist[y*w+x]*unit<.03)continue;
+    const px=X0+x/sc,py=Y0+y/sc;if(px<0||py<0||px>W||py>H)continue;const L=Math.max(W,H)*.008;
+    const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',`M${px-L} ${py}q${L} ${-L*.35} ${2*L} 0`);e.setAttribute('style',`animation-delay:${(-R()*5).toFixed(2)}s`);gl.appendChild(e);n++}}
+  }catch(e){console.warn('Deniz dokusu yüklenemedi',e)}
+}
 async function terrainTex(id,layer){
   // Yalnızca yeni harita yüklenirken çalışır. Çizimler arasında girişe zaman bırak.
   const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -691,6 +745,7 @@ function loadMap(id){
 <marker id="arrG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
   // çevredeki gerçek dünya: dalgalar, düz kara, gemiler
+  {const X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9,sl=el('image',{x:X0,y:Y0,width:SW,height:SH,preserveAspectRatio:'none','pointer-events':'none',class:'seaimg'});el('g',{class:'glints','pointer-events':'none'});seaTex(id,sl,X0,Y0,SW,SH)}
   const COAST=(MD.bg||'')+ALLD,wv=el('g',{'pointer-events':'none'});
   el('path',{d:COAST,class:'wave w1',fill:'none',stroke:'#bfe7e2','stroke-width':14,'stroke-linejoin':'round'},wv);
   el('path',{d:COAST,class:'wave w2',fill:'none',stroke:'#e6fbf6','stroke-width':6,'stroke-linejoin':'round'},wv);
