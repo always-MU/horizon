@@ -1411,13 +1411,14 @@ function onRoom(){
     lastSeq=r.seq;seenAt=Date.now();warned=0;const first=!st||!NET.on;
     const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
     loadMap(st.map||'tr');
+    if(prev&&prev.players)st.players.forEach((q,i)=>{const o=prev.players[i];if(o&&!o.dropped&&q.dropped)dropNote(q);if(o&&o.dropped&&!q.dropped)toast(`🎮 ${q.name} geri döndü!`,2500)});
     if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
     if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){camTo(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color)}else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn())toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
     render();
-    if(first){const me=st.players.find(q=>q.uid===NET.id);if(me&&me.gone)toast('⛔ Uzun süre hamle yapmadığın için elendin. İzleyici olarak bakabilirsin.',3500)}
+    if(first){const me=st.players.find(q=>q.uid===NET.id);if(me&&me.gone)toast('⛔ Uzun süre hamle yapmadığın için elendin. İzleyici olarak bakabilirsin.',3500);if(me&&me.dropped&&me.alive)setTimeout(()=>offerBack(),600)}
     if(st.winner!=null&&!shownWin)showWin();
     else if(NET.host&&P().ai&&st.winner==null)runAI();
     else if(first&&myTurn()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
@@ -1465,6 +1466,11 @@ NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P
   const code=NET.code,g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;
   const seq=++lastSeq;
   writing=writing.then(()=>DB.doc('rooms/'+code).update({status:'playing',g,seq,t:Date.now()})).catch(e=>toast('Gönderilemedi: '+(e.code||e),2000))},200)};
+function dropNote(q){HZA.S.boom();HZA.vib([90,60,90]);info(`<span class="av" style="width:44px;height:44px;font-size:26px;vertical-align:middle">🤖</span> ${esc(q.name)} düştü`,`📴 <b>${esc(q.name)}</b> uzun süredir hamle yapmadı ve oyundan düştü.<br>Yerine <b>bilgisayar</b> geçti, oyun devam ediyor ⚔`,[['Tamam','pri',null]])}
+function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)return;const q=st.players[i];if(!q.dropped||!q.alive)return;
+  info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',()=>{
+    if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
+    q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(st.miss)st.miss[i]=0;log(`🎮 ${q.name} geri döndü ve kontrolü aldı.`);save();render();toast('🎮 Kontrol sende!')}],['İzlemeye devam','',null]])}
 function showWin(){shownWin=true;recordResult();const w=st.players[st.winner];info(`👑 ${esc(w.name)} kazandı!`,`${st.turn}. turda zafer!`,[['Menüye dön','pri',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()}]])}
 // ---------- Düşen oyuncu: 2 dk hamle yoksa tur geçer, 3 kez üst üste = elenir ----------
 let seenAt=Date.now(),warned=0;const IDLE=window.__hzIdle||120000;
@@ -1473,11 +1479,8 @@ function skipIdle(){const p=st.cur,q=P();st.miss=st.miss||[];st.miss[p]=(st.miss
   NET.skipping=true;token++;fxRoute(null);fxArrow(null);
   try{
     if(m>=3){
-      if(st.setup){q.ai=true;log(`🤖 ${q.name} 3 kez üst üste hamle yapmadı, yerine bot geçti.`);toast(`🤖 ${q.name} yerine bot geçti`,2500);save();render();if(NET.host)runAI();return}
-      q.alive=false;q.gone=true;log(`☠ ${q.name} 3 kez üst üste hamle yapmadı ve yenilmiş sayıldı.`);toast(`☠ ${q.name} hamle yapmadığı için elendi`,2800);
-      const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
-      if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();showWin();return}
-      st.sel=null;st.reserve=0;return nextPlayer()}
+      q.ai=true;q.dropped=true;q.av0=q.av||'';q.av='🤖';st.miss[p]=0;log(`📴 ${q.name} oyundan düştü, yerine 🤖 bot geçti.`);
+      save();render();dropNote(q);if(NET.host)runAI();return}
     log(`⏳ ${q.name} 2 dakika hamle yapmadı, sırası geçildi (${m}/3).`);toast(`⏳ ${q.name} sırası geçildi (${m}/3)`,2400);
     if(st.phase==='capital'||st.phase==='claim')return claim(aiPick(p));
     autoPlace(p);st.sel=null;
