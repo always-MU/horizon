@@ -184,6 +184,7 @@ function render(){
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   svg.classList.toggle('capital',st.phase==='capital');
+  guardAt(st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
   positionSelection(hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
   const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
@@ -227,9 +228,9 @@ $('acts').onclick=e=>{const a=e.target.dataset.a;if(!a||!st)return;
   if(a==='undo'){const r=st.placed.pop();st.armies[r]--;st.reserve++}
   if(a==='cap'&&st.phase==='capital'&&st.pre!=null&&st.owner[st.pre]<0){const i=st.pre;st.pre=null;return claim(i)}
   if(a==='auto'&&(st.phase==='capital'||st.phase==='claim')){st.pre=null;return claim(aiPick(st.cur))}
-  if(a==='all'&&st.sel!=null){while(st.reserve>0){st.armies[st.sel]++;st.placed.push(st.sel);st.reserve--}if(st.setup)return endDeploy();afterPlace()}
+  if(a==='all'&&st.sel!=null){for(let q=0;q<Math.min(4,st.reserve);q++)setTimeout(()=>fxPara(st.sel??0),q*140);while(st.reserve>0){st.armies[st.sel]++;st.placed.push(st.sel);st.reserve--}if(st.setup)return endDeploy();afterPlace()}
   if(a==='toFort'){st.phase='fortify';st.sel=null}
-  if(a==='end'){st.sel=null;save();return nextPlayer()}
+  if(a==='end'){st.sel=null;save();render();busy=true;const tk=token;setTimeout(()=>{busy=false;if(tk===token&&st)nextPlayer()},1300);return}
   save();render();
 };
 function afterPlace(){if(st.reserve===0&&!(P().loot>=3)){st.phase='attack';st.sel=null;toast('⚔ Saldırı zamanı!')}}
@@ -244,7 +245,7 @@ svg.addEventListener('click',e=>{
   if(st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast('Sınırına komşu bir il seçmelisin');return claim(i)}
   if(st.phase==='reinforce'){
     if(!mine)return toast(`${REG[i][0]} senin değil`);
-    if(st.reserve>0){st.armies[i]++;st.reserve--;st.placed.push(i)}
+    if(st.reserve>0){st.armies[i]++;st.reserve--;st.placed.push(i);fxPara(i)}
     st.sel=i;
     if(st.reserve===0&&st.setup)return endDeploy();
     if(st.reserve===0){if(p.loot>=3)toast('🎖 Madalyalarını bozabilirsin');else{st.phase='attack';st.sel=null;toast('⚔ Saldırı zamanı!')}}
@@ -267,7 +268,7 @@ function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
 let bat=null;
-function openBattle(a,d){bat={a,d};fxArrow(a,d);camTo([a,d],{force:true,sheet:true});$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
+function openBattle(a,d){bat={a,d};fxRun(a,d);fxArrow(a,d);camTo([a,d],{force:true,sheet:true});$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
   $('bRes').textContent=REG[d][4]?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show')}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
   $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
@@ -296,14 +297,14 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
 $('bBack').onclick=()=>{if(busy)return;fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
-function openMove(a,b,mn,mx,kind){mv={a,b,kind};const R=$('mR');R.min=mn;R.max=mx;R.value=kind==='conquer'?mx:mx;$('mN').textContent=R.value;
+function openMove(a,b,mn,mx,kind){mv={a,b,kind};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=kind==='conquer'?mx:mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
   $('mSub').textContent=`${REG[a][0]} ➜ ${REG[b][0]}`;$('mCancel').style.display=kind==='conquer'?'none':'';$('ovMove').classList.add('show')}
 $('mR').oninput=e=>$('mN').textContent=e.target.value;
 $('mMin').onclick=()=>{$('mR').value=$('mR').min;$('mN').textContent=$('mR').value};
 $('mMax').onclick=()=>{$('mR').value=$('mR').max;$('mN').textContent=$('mR').value};
-$('mCancel').onclick=()=>{$('ovMove').classList.remove('show');render()};
-$('mOk').onclick=()=>{const n=+$('mR').value,{a,b,kind}=mv;$('ovMove').classList.remove('show');
+$('mCancel').onclick=()=>{fxRoute(null);$('ovMove').classList.remove('show');render()};
+$('mOk').onclick=()=>{const n=+$('mR').value,{a,b,kind}=mv;$('ovMove').classList.remove('show');fxMarch(a,b,n);
   if(kind==='conquer'){if(conquer(a,b,n))return;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
   else{st.armies[a]-=n;st.armies[b]+=n;log(`${P().name}, ${n} birliği ${REG[a][0]} ➜ ${REG[b][0]} kaydırdı.`);st.sel=null;save();return nextPlayer()}
   save();render()};
@@ -340,7 +341,7 @@ async function runAI(){
       if(s>bs){bs=s;best=i}});
     if(best==null)best=owned(p)[0];
     const chunk=diff==='hard'?st.reserve:Math.min(st.reserve,diff==='easy'?1:Math.max(1,Math.ceil(st.reserve/2)));
-    st.armies[best]+=chunk;st.reserve-=chunk;st.sel=best;camTo([best],{keep:true});render();fxFloat(best,'+'+chunk,'#bfe08a');await wait(320);if(!alive())return;
+    st.armies[best]+=chunk;st.reserve-=chunk;st.sel=best;camTo([best],{keep:true});render();fxPara(best);fxFloat(best,'+'+chunk,'#bfe08a');await wait(320);if(!alive())return;
   }
   if(st.setup){st.sel=null;return endDeploy()}
   st.sel=null;st.phase='attack';render();await wait(350);
@@ -354,7 +355,7 @@ async function runAI(){
         const s=adv*.7+targetValue(p,t)*1.2+(diff==='easy'?Math.random()*3:0);if(s>bs){bs=s;best=[a,t]}})});
     if(!best)break;
     if(diff==='easy'&&Math.random()<.2)break;
-    const[a,t]=best;st.sel=a;render();fxArrow(a,t);camTo([a,t]);await wait(450);if(!alive())return;
+    const[a,t]=best;st.sel=a;render();fxArrow(a,t);fxRun(a,t);camTo([a,t]);await wait(450);if(!alive())return;
     let r;const stop=diff==='hard'?3:2;
     do{r=roll(a,t);fxLoss(a,t,r);render();await wait(260);if(!alive())return}while(!r.conquered&&st.armies[a]>stop&&st.armies[a]-1>=st.armies[t]-1);
     if(r.conquered){
@@ -371,7 +372,7 @@ async function runAI(){
   let src=null,sa=1;owned(p).forEach(i=>{if(!enemyAdj(i).length&&st.armies[i]>sa){sa=st.armies[i];src=i}});
   if(src!=null){const cands=connected(src).filter(j=>enemyAdj(j).length);
     if(cands.length){let dst=cands[0],ds=-1;cands.forEach(j=>{const th=enemyAdj(j).reduce((x,t)=>x+st.armies[t],0)-st.armies[j];if(th>ds){ds=th;dst=j}});
-      const n=st.armies[src]-1;st.armies[src]-=n;st.armies[dst]+=n;log(`${P().name}, ${n} birliği ${REG[src][0]} ➜ ${REG[dst][0]} kaydırdı.`);render();await wait(400)}}
+      const n=st.armies[src]-1;st.armies[src]-=n;st.armies[dst]+=n;fxMarch(src,dst,n);log(`${P().name}, ${n} birliği ${REG[src][0]} ➜ ${REG[dst][0]} kaydırdı.`);render();await wait(400)}}
   if(!alive())return;
   if(!st.players.some(q=>!q.ai&&q.alive)&&!st.toldOut){st.toldOut=true;st.fast=true;toast('Tüm insan komutanlar elendi, bilgisayarlar savaşı bitiriyor ⏩',2500)}
   nextPlayer();
@@ -402,7 +403,7 @@ function positionSelection(i){
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
 function clampV(){const w=vw(),h=vh(),p=60;
   V.x=w>=W+2*p?(W-w)/2:Math.min(Math.max(V.x,-p),W+p-w);V.y=h>=H+2*p?(H-h)/2:Math.min(Math.max(V.y,-p),H+p-h)}
-function applyV(){clampV();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75);
+function applyV(){clampV();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75);
   if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
 }
 function fit(first){
@@ -423,6 +424,7 @@ function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
 addEventListener('resize',()=>fit());
 $('zin').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom*1.4)};
 $('zout').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom/1.4)};
+$('zreg').onclick=()=>{const on=svg.classList.toggle('regs');$('zreg').classList.toggle('on',on);if(on)toast('🗺 Bölgeler renkli gösteriliyor. Bir bölgenin tamamını alan, yazan bonusu her tur alır.',2600)};
 $('zfit').onclick=()=>{cancelAnimationFrame(camRaf);lastTouch=Date.now();zoom=1;fit()};
 // dokunma: tek parmak kaydırır, iki parmak yakınlaştırır
 const ptrs=new Map();let drag=null,moved=false,lastTouch=0,camRaf=0,rafQ=0;

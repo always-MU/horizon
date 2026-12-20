@@ -13,5 +13,7 @@ const groups=[
  {ad:'Ural',m:S('Sverdlovsk,Çelyabinsk,Kurgan,Tyumen,Hantı-Mansi,Yamal')},
  {ad:'Sibirya',m:S('Omsk,Tomsk,Novosibirsk,Altay,Altay Cum.,Kemerovo,Hakasya,Tuva,Krasnoyarsk,İrkutsk')},
  {ad:'Uzak Doğu',m:S('Buryatya,Transbaykal,Yakutistan,Amur,Yahudi Ö.B.,Habarovsk,Primorye,Sahalin,Magadan,Kamçatka,Çukotka')}];
-module.exports=build({id:'ru',W:2600,norm:true,proj:albers(52,64,100,60),feat,terr:Object.keys(feat).map(n=>({n,src:[n]})),groups,
+const{pc,box}=require('./genmaps');const L0=require('./land')();
+const landR=[...pc.intersection(L0,box(-40,0,180,86)),...pc.intersection(L0,box(-180,0,-120,86)).map(p=>p.map(r=>r.map(([x,y])=>[x+360,y])))];
+module.exports=build({id:'ru',land:landR,W:2600,norm:true,proj:albers(52,64,100,60),feat,terr:Object.keys(feat).map(n=>({n,src:[n]})),groups,
  sea:[['Kaliningrad','Leningrad'],['Sahalin','Habarovsk'],['Sahalin','Primorye'],['Kamçatka','Magadan']],unlink:[['İnguşetya','Kabardey-Balkar']],bases:['Moskova','Leningrad','Krasnodar','Sverdlovsk','Novosibirsk','Primorye','Kaliningrad','Murmansk'],tol:1.5,minRing:10,eps:1.1});

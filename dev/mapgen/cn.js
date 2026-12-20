@@ -11,4 +11,5 @@ const groups=[
  {ad:'Güney Çin',m:['Guangdong','Guangxi','Hainan']},
  {ad:'Güneybatı',m:['Çongçing','Siçuan','Guizhou','Yunnan','Tibet']},
  {ad:'Kuzeybatı',m:['Şaanxi','Gansu','Qinghai','Ningxia','Sincan']}];
-module.exports=build({id:'cn',W:1700,proj:albers(25,47,105,35),feat,terr,groups,sea:[['Hainan','Guangdong'],['Tayvan','Fujian']],links:[['Hainan','Guangxi']],bases:['Pekin','Şanghay','Guangdong','Siçuan','Sincan','Liaoning','Hubei','Tibet'],tol:1.5,minRing:8,eps:.9});
+const land=require('./land')();const{box}=require('./genmaps');
+module.exports=build({id:'cn',land,bgBox:box(30,-15,180,80),W:1700,proj:albers(25,47,105,35),feat,terr,groups,sea:[['Hainan','Guangdong'],['Tayvan','Fujian']],links:[['Hainan','Guangxi']],bases:['Pekin','Şanghay','Guangdong','Siçuan','Sincan','Liaoning','Hubei','Tibet'],tol:1.5,minRing:8,eps:.9});

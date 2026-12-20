@@ -14,6 +14,10 @@ const add=(a,b)=>{const i=RI(a),j=RI(b);if(!tr[i].a.includes(j))tr[i].a.push(j);
 add('Kocaeli','Yalova');add('İstanbul','Yalova');
 const TRM={id:'tr',W:1625,H:665,P:tr,K:KING.map((k,i)=>({ad:k.ad,bonus:k.bonus,m:k.il.split(',').map(RI),l:KLP[i].slice(0,2),la:KLP[i][2]})),
  bases:['İstanbul','Ankara','Çanakkale','İzmir','Erzurum','Diyarbakır','Kars','Van'].map(RI),sea:[[RI('İstanbul'),RI('Yalova')]]};
+{const{extras,box}=require('./genmaps');const g=JSON.parse(fs.readFileSync('/home/user/geo/trc.json'));
+ const K0=110,c39=Math.cos(39*Math.PI/180),pr=([lo,la])=>[(lo-25.6)*c39*K0,(42.15-la)*K0];
+ const T=g.features.map((f,i)=>{if(f.properties.name!==tr[i].n)throw 'name '+i;const mp=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return{n:f.properties.name,mp:mp.map(p=>p.map(r=>r.map(pr)))}});
+ extras({id:'tr',land:require('./land')(),bgBox:box(-5,15,75,62),proj:pr,eps:.55},T,q=>q,TRM);}
 const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"]};
 const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd'])M[id]=require('./'+id+'.js');
 for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[id];m.P.forEach(p=>{p.c=p.c.map(v=>+(+v).toFixed(1))})}

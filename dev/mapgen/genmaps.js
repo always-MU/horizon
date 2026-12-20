@@ -62,6 +62,33 @@ function build(S){
  out.forEach((o,i)=>{if(!seen.has(i))console.error('  UNREACHABLE',o.n)});
  if(process.env.V)out.forEach(o=>console.error('  ',o.n.padEnd(22),o.r,o.o?'moved':'',o.a.map(j=>out[j].n).join(', ')));
  K.forEach(g=>console.error('  #',g.ad,g.m.length,'+'+g.bonus));
- return{id:S.id,W:S.W,H,P:out,K,bases,sea};
+ const R={id:S.id,W:S.W,H,P:out,K,bases,sea};
+ extras(S,T,p=>[(p[0]-minx)*k+pad,(p[1]-miny)*k+pad],R);
+ return R;
 }
-module.exports={build,albers,natEarth,box,geomMP,G};
+const dRing=(r,e)=>{const s=dpRing(r,e);return s.length>2?'M'+s.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z':''};
+function extras(S,T,tf,R){const W=R.W,H=R.H;
+ // bölge dış hatları
+ R.K.forEach(g=>{const rnd2=mp=>mp.map(p=>p.map(r=>r.map(([x,y])=>[Math.round(x*20)/20,Math.round(y*20)/20])));let u=[];try{u=pc.union(...g.m.map(i=>rnd2(T[i].mp)))}catch(e){console.error('union fail',g.ad,e.message);u=g.m.flatMap(i=>T[i].mp)}
+  g.o=u.filter(p=>area(p[0])>8).map(p=>dRing(p[0],1.3)).join('')});
+ // arka plan karası
+ let landP=[];
+ if(S.land){const M=Math.max(W,H)*1.5,clip=[[[-M,-M],[W+M,-M],[W+M,H+M],[-M,H+M],[-M,-M]]];
+  let src=S.land;if(S.bgBox)src=pc.intersection(src,S.bgBox);
+  let pj=src.map(p=>p.map(r=>r.map(q=>tf((S.bgProj||S.proj)(S.bgNorm?S.bgNorm(q):q)))));
+  try{pj=pc.intersection(pj,clip)}catch(e){console.error('clip fail',e.message)}
+  landP=pj.filter(p=>area(p[0])>12);R.bg=landP.map(p=>dRing(p[0],S.bgEps||1.6)).join('').replace(/\.\d/g,'');}
+ if(S.insets)R.ins=S.insets(T,R);
+ // gemi rotaları
+ const polys=[...landP.map(p=>p[0]),...T.flatMap(t=>t.mp.map(p=>p[0]))].filter(r=>area(r)>20);
+ const bb=polys.map(r=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;r.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});return[a,b,c,d]});
+ const coast=[];polys.forEach(r=>{for(let i=0;i<r.length;i+=2)coast.push(r[i])});const cg={},CS=20;coast.forEach(p=>{const kk=Math.floor(p[0]/CS)+','+Math.floor(p[1]/CS);(cg[kk]=cg[kk]||[]).push(p)});
+ const near=(x,y,d)=>{const cx=Math.floor(x/CS),cy=Math.floor(y/CS),n=Math.ceil(d/CS);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++)for(const p of (cg[(cx+a)+','+(cy+b)]||[]))if(Math.hypot(p[0]-x,p[1]-y)<d)return true;return false};
+ const wet=(x,y)=>x>8&&y>8&&x<W-8&&y<H-8&&!polys.some((r,i)=>x>=bb[i][0]&&x<=bb[i][2]&&y>=bb[i][1]&&y<=bb[i][3]&&inside(x,y,r))&&!near(x,y,14);
+ let seed=[...S.id].reduce((a,c)=>a*31+c.charCodeAt(0),11)>>>0;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+ const pts=[];for(let t=0;t<4000&&pts.length<60;t++){const x=rnd()*W,y=rnd()*H;if(wet(x,y))pts.push([x,y])}
+ const lanes=[];for(let t=0;t<3000&&lanes.length<(S.ships||5);t++){const a=pts[Math.floor(rnd()*pts.length)],b=pts[Math.floor(rnd()*pts.length)];if(!a||!b)break;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<140||L>520)continue;
+  let ok=true;for(let k=1;k<L/7;k++){const f=k*7/L;if(!wet(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)){ok=false;break}}if(ok&&!lanes.some(l=>Math.hypot(l[0]-a[0],l[1]-a[1])<60))lanes.push([...a,...b].map(v=>Math.round(v)))}
+ R.ships=lanes;console.error(`  ${R.id}: bg ${(R.bg||'').length}B, lanes ${lanes.length}, outlines ${R.K.map(g=>g.o.length).join('/')}`);
+}
+module.exports={build,extras,area,dRing,pc,albers,natEarth,box,geomMP,G};

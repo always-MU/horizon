@@ -13,6 +13,7 @@ const groups=[
  {ad:'Doğu Avrupa',m:S('Estonya,Letonya,Litvanya,Belarus,Ukrayna,Moldova,Rusya')},
  {ad:'Balkanlar',m:S('Hırvatistan,Bosna-Hersek,Sırbistan,Karadağ,K. Makedonya,Arnavutluk,Bulgaristan,Romanya')},
  {ad:'Akdeniz ve Kafkasya',m:S('İtalya,Yunanistan,Kıbrıs,Türkiye,Gürcistan,Ermenistan,Azerbaycan')}];
-module.exports=build({id:'eu',W:1700,proj:albers(43,62,15,52),feat,terr,groups,
+const land=require('./land')();
+module.exports=build({id:'eu',land,bgBox:box(-75,-5,125,86),W:1700,proj:albers(43,62,15,52),feat,terr,groups,
  sea:[['İzlanda','Birleşik Krallık'],['İzlanda','Norveç'],['İrlanda','Birleşik Krallık'],['Birleşik Krallık','Fransa'],['Birleşik Krallık','Hollanda'],['Danimarka','İsveç'],['Danimarka','Norveç'],['Estonya','Finlandiya'],['Kıbrıs','Türkiye'],['Kıbrıs','Yunanistan'],['İtalya','Arnavutluk'],['İspanya','İtalya'],['İsveç','Litvanya']],
  links:[],bases:['Birleşik Krallık','Fransa','Almanya','Rusya','İtalya','İspanya','Polonya','Türkiye'],tol:1.5,minRing:8,eps:.9});

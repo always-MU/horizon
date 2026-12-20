@@ -42,7 +42,8 @@ const groups=[
  {ad:'Afrika',m:S('Kuzey Afrika,Mısır ve Sudan,Batı Afrika,Orta Afrika,Doğu Afrika,Güney Afrika,Madagaskar')},
  {ad:'Asya',m:S('Sibirya,Uzak Doğu,Orta Asya,Afganistan-Pakistan,Hindistan,Moğolistan,Batı Çin,Doğu Çin,Kore,Japonya,Güneydoğu Asya')},
  {ad:'Okyanusya',m:S('Endonezya,Batı Avustralya,Doğu Avustralya,Yeni Zelanda')}];
-module.exports=build({id:'wd',W:2400,proj:natEarth,feat,terr,groups,
+const land=require('./land')();
+module.exports=build({id:'wd',land,bgBox:box(-180,-60,180,85),W:2400,proj:natEarth,feat,terr,groups,
  sea:[['Alaska','Uzak Doğu'],['Grönland','Doğu Kanada'],['Grönland','Britanya'],['Britanya','Batı Avrupa'],['Britanya','İskandinavya'],['İberya','Kuzey Afrika'],['İtalya','Kuzey Afrika'],['Brezilya','Batı Afrika'],['Madagaskar','Güney Afrika'],['Madagaskar','Doğu Afrika'],['Japonya','Kore'],['Japonya','Uzak Doğu'],['Endonezya','Güneydoğu Asya'],['Endonezya','Batı Avustralya'],['Endonezya','Doğu Avustralya'],['Yeni Zelanda','Doğu Avustralya'],['Arabistan','Doğu Afrika'],['Orta Amerika','Kolombiya-Venezuela'],['Batı Kanada','Doğu Kanada']],
  unlink:[],bases:['ABD Doğu','Batı Avrupa','Batı Rusya','Doğu Çin','Hindistan','Brezilya','Mısır ve Sudan','Türkiye ve Kafkasya'],tol:1.2,minRing:10,minSep:27,
  groupBonus:null});
