@@ -229,11 +229,12 @@ $('acts').onclick=e=>{const a=e.target.dataset.a;if(!a||!st)return;
   if(a==='cap'&&st.phase==='capital'&&st.pre!=null&&st.owner[st.pre]<0){const i=st.pre;st.pre=null;return claim(i)}
   if(a==='auto'&&(st.phase==='capital'||st.phase==='claim')){st.pre=null;return claim(aiPick(st.cur))}
   if(a==='all'&&st.sel!=null){for(let q=0;q<Math.min(4,st.reserve);q++)setTimeout(()=>fxPara(st.sel??0),q*140);while(st.reserve>0){st.armies[st.sel]++;st.placed.push(st.sel);st.reserve--}if(st.setup)return endDeploy();afterPlace()}
-  if(a==='toFort'){st.phase='fortify';st.sel=null}
+  if(a==='toFort'){return info('⚔ Saldırı aşaması bitsin mi?','Evet dersen <b>sevkiyat</b> aşamasına geçilir, bu tur bir daha saldıramazsın.',[['Hayır, saldırıya devam','',null],['✔ Evet, bitir','pri',()=>{if(!st||st.phase!=='attack'||!myTurn())return;st.phase='fortify';st.sel=null;fxArrow(null);save();render();phaseBan('SEVKİYAT','#e7bd61')}]])}
   if(a==='end'){st.sel=null;save();render();busy=true;const tk=token;setTimeout(()=>{busy=false;if(tk===token&&st)nextPlayer()},1300);return}
   save();render();
 };
-function afterPlace(){if(st.reserve===0&&!(P().loot>=3)){st.phase='attack';st.sel=null;toast('⚔ Saldırı zamanı!')}}
+function afterPlace(){if(st.reserve===0&&!(P().loot>=3)){st.phase='attack';st.sel=null;toast('🛡 Takviye edilecek birlik kalmadı',1500);const tk=token;setTimeout(()=>{if(tk===token&&st&&st.phase==='attack')phaseBan('SALDIR!!!','#d8402a')},1100)}}
+function phaseBan(t,col){const b=$('phaseBan');b.style.setProperty('--pb',col||'#d8402a');b.firstChild.textContent=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');HZA.S.boom();HZA.vib([60,40,90]);clearTimeout(phaseBan.h);phaseBan.h=setTimeout(()=>b.classList.remove('go'),1900)}
 
 svg.addEventListener('click',e=>{
   let t=e.target.closest('.reg');
