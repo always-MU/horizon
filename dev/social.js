@@ -108,10 +108,10 @@ function waShare(code){const t=code?`⚔ *HORIZON*'da benimle savaşa var mısı
   const u='https://wa.me/?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}}
 $('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
 // --- davet linkiyle gelen: ?oda=KOD ---
-if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>120)return clearInterval(dl);
-  if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);
+if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>600)return clearInterval(dl);
+  if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);try{sessionStorage.removeItem('hz-oda')}catch(e){}
   let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
   if(rc===DEEP)return enterRoom(DEEP);
   if(st&&$('setup').style.display==='none'&&!NET.on)save();
   $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
-  if($('jName').value)$('jGo').click();else toast('✍ Adını yaz ve Katıl de',2500)},500)}
+  if(!$('jName').value)$('jName').value='Komutan'+(10+rnd(90));$('jGo').click()},500)}
