@@ -643,8 +643,10 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   const sc=Math.min(1,Math.sqrt(420000/(SW*SH))),w=Math.round(SW*sc),h=Math.round(SH*sc);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
   cx.setTransform(sc,0,0,sc,-X0*sc,-Y0*sc);cx.fillStyle='#fff';
-  if(MD.bg)cx.fill(new Path2D(MD.bg));cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
-  const M=cx.getImageData(0,0,w,h).data,N=w*h,dist=new Float32Array(N),BIG=1e6;
+  let BGM=null;if(MD.bg){cx.fill(new Path2D(MD.bg));BGM=cx.getImageData(0,0,w,h).data;cx.clearRect(-1e5,-1e5,2e5,2e5)}
+  cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  const PM=cx.getImageData(0,0,w,h).data,N=w*h,dist=new Float32Array(N),BIG=1e6,M=new Uint8Array(N*4);
+  for(let i=0;i<N;i++){const pa=PM[i*4+3],ba=BGM?BGM[i*4+3]:0;M[i*4+3]=Math.max(pa,ba);M[i*4]=ba>100&&pa<100?1:0}
   for(let i=0;i<N;i++)dist[i]=M[i*4+3]>100?0:BIG;
   // iki geçişli pah mesafesi: ucuz ve yeterince yuvarlak
   const a=1,b=1.414;
@@ -652,6 +654,10 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
     if(x>0)d=Math.min(d,dist[i-1]+a);if(y>0){d=Math.min(d,dist[i-w]+a);if(x>0)d=Math.min(d,dist[i-w-1]+b);if(x<w-1)d=Math.min(d,dist[i-w+1]+b)}dist[i]=d}
   for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;let d=dist[i];if(!d)continue;
     if(x<w-1)d=Math.min(d,dist[i+1]+a);if(y<h-1){d=Math.min(d,dist[i+w]+a);if(x<w-1)d=Math.min(d,dist[i+w+1]+b);if(x>0)d=Math.min(d,dist[i+w-1]+b)}dist[i]=d}
+  // kara içi uzaklık (dağlar iç kesimde yükselsin)
+  const ld=new Float32Array(N);for(let i=0;i<N;i++)ld[i]=dist[i]?0:BIG;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let d=ld[i];if(!d)continue;if(x>0)d=Math.min(d,ld[i-1]+a);if(y>0){d=Math.min(d,ld[i-w]+a);if(x>0)d=Math.min(d,ld[i-w-1]+b);if(x<w-1)d=Math.min(d,ld[i-w+1]+b)}ld[i]=d}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;let d=ld[i];if(!d)continue;if(x<w-1)d=Math.min(d,ld[i+1]+a);if(y<h-1){d=Math.min(d,ld[i+w]+a);if(x<w-1)d=Math.min(d,ld[i+w+1]+b);if(x>0)d=Math.min(d,ld[i+w-1]+b)}ld[i]=d}
   await pause();if(!layer.parentNode)return;
   let seed=[...id].reduce((q,c)=>q*31+c.charCodeAt(0),11)>>>0;const R=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
   const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
@@ -661,7 +667,19 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   const col=t=>{for(let k=1;k<ST.length;k++)if(t<=ST[k][0]){const[t0,c0]=ST[k-1],[t1,c1]=ST[k],f=(t-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return ST[ST.length-1][1]};
   const im=cx.createImageData(w,h),D=im.data,unit=1/(sc*Math.max(W,H)),fq=1/(sc*26);
   let last=performance.now();
+  // komşu karalar için yükselti: kırık gürültü sırtları, kıyıdan içeri yükselir
+  const hm=new Float32Array(N),lf=1/(sc*90);
+  for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*w+x;if(!M[i*4])continue;const u=x*lf,v=y*lf;
+      const qa=u+.5*vn(u*1.7+5,v*1.7),qb=v+.5*vn(u*1.7,v*1.7+5),rg=1-Math.abs(2*vn(qa,qb)-1),dt=1-Math.abs(2*vn(qa*3.1,qb*3.1)-1);
+      const inl=Math.min(1,ld[i]*unit*22);hm[i]=(rg*rg*.75+dt*.25*rg)*(.25+.75*inl)*(.35+.9*vn(u*.35+2,v*.35+7))}
+    if(y%24===0&&performance.now()-last>8){await pause();if(!layer.parentNode)return;last=performance.now()}}
+  // yumuşak, soluk fiziki harita renkleri: ova yeşili → bozkır → kahverengi dağ → açık zirve
+  const LT=[[0,[96,112,82]],[.18,[112,122,86]],[.36,[134,128,92]],[.55,[126,108,82]],[.75,[118,104,90]],[.95,[170,166,156]]];
+  const lcol=e=>{for(let k=1;k<LT.length;k++)if(e<=LT[k][0]){const[t0,c0]=LT[k-1],[t1,c1]=LT[k],f=(e-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return LT[LT.length-1][1]};
   for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*w+x,j=i*4;
+      if(M[j]){const e=hm[i],dx=(x<w-1?hm[i+1]:e)-(x>0?hm[i-1]:e),dy=(y<h-1?hm[i+w]:e)-(y>0?hm[i-w]:e);
+        const sh=Math.max(-.5,Math.min(.5,(-dx-dy)*sc*55));let[r,g,bb]=lcol(e);const k=.84*(1+sh*.36);
+        D[j]=r*k;D[j+1]=g*k;D[j+2]=bb*k;D[j+3]=255;continue}
       const t=dist[i]*unit,u=x*fq,v=y*fq;
       // derinlik çizgisi gürültüyle kıvrılır, böylece sığlıklar doğal görünür
       const tt=Math.max(0,t*(.75+.5*vn(u*.18+3,v*.18+9)));
@@ -749,8 +767,8 @@ function loadMap(id){
   const COAST=(MD.bg||'')+ALLD,wv=el('g',{'pointer-events':'none'});
   el('path',{d:COAST,class:'wave w1',fill:'none',stroke:'#bfe7e2','stroke-width':14,'stroke-linejoin':'round'},wv);
   el('path',{d:COAST,class:'wave w2',fill:'none',stroke:'#e6fbf6','stroke-width':6,'stroke-linejoin':'round'},wv);
-  if(MD.bg){el('path',{d:MD.bg,fill:'#4f5a48',stroke:'#e9f3ea','stroke-opacity':.35,'stroke-width':1.3,'stroke-linejoin':'round','pointer-events':'none'});
-    el('path',{d:MD.bg,fill:'#000','fill-opacity':.12,transform:'translate(0 3)','pointer-events':'none'})}
+  if(MD.bg){el('path',{d:MD.bg,fill:'#4f5a48','fill-opacity':.08,stroke:'#e9f3ea','stroke-opacity':.35,'stroke-width':1.3,'stroke-linejoin':'round','pointer-events':'none'});
+}
   (MD.ins||[]).forEach(([x,y,w,h])=>{el('rect',{x,y,width:w,height:h,rx:12,fill:'#0b2a2f',stroke:'#e8c46c','stroke-opacity':.7,'stroke-width':1.6,'pointer-events':'none'});});
   const shipG=el('g',{'pointer-events':'none',class:'ships'});
   (MD.ships||[]).forEach(([x1,y1,x2,y2],k)=>{const L=Math.hypot(x2-x1,y2-y1),g=el('g',{},shipG);
