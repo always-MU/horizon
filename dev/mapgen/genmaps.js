@@ -67,7 +67,7 @@ function build(S){
  return R;
 }
 const dRing=(r,e)=>{const s=dpRing(r,e);return s.length>2?'M'+s.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z':''};
-function extras(S,T,tf,R){const W=R.W,H=R.H;
+function extras(S,T,tf,R){const W=R.W,H=R.H;Object.defineProperty(R,"_fwd",{value:q=>tf((S.bgProj||S.proj)(S.bgNorm?S.bgNorm(q):q)),enumerable:false});Object.defineProperty(R,"_box",{value:S.bgBox,enumerable:false});
  // bölge dış hatları
  R.K.forEach(g=>{const rnd2=mp=>mp.map(p=>p.map(r=>r.map(([x,y])=>[Math.round(x*20)/20,Math.round(y*20)/20])));let u=[];try{u=pc.union(...g.m.map(i=>rnd2(T[i].mp)))}catch(e){console.error('union fail',g.ad,e.message);u=g.m.flatMap(i=>T[i].mp)}
   g.o=u.filter(p=>area(p[0])>8).map(p=>dRing(p[0],1.3)).join('')});

@@ -636,6 +636,11 @@ let terrainURL=null,LABS=[];
 function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y}) scale(${sc})`))}
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
 let seaURL=null;
+// Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
+function loadRel(id,suf,w,h,dx,dy,dw,dh){return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+  setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,dx||0,dy||0,dw||w,dh||h);fin(x.getImageData(0,0,w,h).data)}catch(e){fin(null)}};
+  im.src='relief/'+id+suf+'.jpg?v=1'})}
 async function seaTex(id,layer,X0,Y0,SW,SH){
   const pause=()=>new Promise(r=>setTimeout(r,0));
   try{
@@ -667,9 +672,10 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   const col=t=>{for(let k=1;k<ST.length;k++)if(t<=ST[k][0]){const[t0,c0]=ST[k-1],[t1,c1]=ST[k],f=(t-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return ST[ST.length-1][1]};
   const im=cx.createImageData(w,h),D=im.data,unit=1/(sc*Math.max(W,H)),fq=1/(sc*26);
   let last=performance.now();
+  const RL=await loadRel(id,'',w,h);if(!layer.parentNode)return;
   // komşu karalar için yükselti: kırık gürültü sırtları, kıyıdan içeri yükselir
   const hm=new Float32Array(N),lf=1/(sc*90);
-  for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*w+x;if(!M[i*4])continue;const u=x*lf,v=y*lf;
+  if(!RL)for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*w+x;if(!M[i*4])continue;const u=x*lf,v=y*lf;
       const qa=u+.5*vn(u*1.7+5,v*1.7),qb=v+.5*vn(u*1.7,v*1.7+5),rg=1-Math.abs(2*vn(qa,qb)-1),dt=1-Math.abs(2*vn(qa*3.1,qb*3.1)-1);
       const inl=Math.min(1,ld[i]*unit*22);hm[i]=(rg*rg*.75+dt*.25*rg)*(.25+.75*inl)*(.35+.9*vn(u*.35+2,v*.35+7))}
     if(y%24===0&&performance.now()-last>8){await pause();if(!layer.parentNode)return;last=performance.now()}}
@@ -677,6 +683,7 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   const LT=[[0,[96,112,82]],[.18,[112,122,86]],[.36,[134,128,92]],[.55,[126,108,82]],[.75,[118,104,90]],[.95,[170,166,156]]];
   const lcol=e=>{for(let k=1;k<LT.length;k++)if(e<=LT[k][0]){const[t0,c0]=LT[k-1],[t1,c1]=LT[k],f=(e-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return LT[LT.length-1][1]};
   for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*w+x,j=i*4;
+      if(M[j]&&RL){D[j]=RL[j];D[j+1]=RL[j+1];D[j+2]=RL[j+2];D[j+3]=255;continue}
       if(M[j]){const e=hm[i],dx=(x<w-1?hm[i+1]:e)-(x>0?hm[i-1]:e),dy=(y<h-1?hm[i+w]:e)-(y>0?hm[i-w]:e);
         const sh=Math.max(-.5,Math.min(.5,(-dx-dy)*sc*55));let[r,g,bb]=lcol(e);const k=.84*(1+sh*.36);
         D[j]=r*k;D[j+1]=g*k;D[j+2]=bb*k;D[j+3]=255;continue}
@@ -716,8 +723,11 @@ async function terrainTex(id,layer){
   const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
   const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(a,b)=>gr[((b&63)*G)+(a&63)];return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v};
   // Kuzeybatıdan aydınlatılmış sırtlar ve yumuşak ovalar
+  const SHD=await loadRel(id,'-s',w,h,-.35*w,-.45*h,1.7*w,1.9*h);if(!layer.parentNode)return;
   const hm=new Float32Array(w*h),step=1/(sc*72);
   let last=performance.now();
+  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7;D[j]=light>0?255:25;D[j+1]=light>0?243:37;D[j+2]=light>0?196:33;D[j+3]=Math.min(150,Math.abs(light))}
+  else{
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
       const u=x*step,v=y*step;
@@ -738,7 +748,7 @@ async function terrainTex(id,layer){
     const j=i*4;
     D[j]=light>0?255:25;D[j+1]=light>0?243:37;D[j+2]=light>0?196:33;
     D[j+3]=Math.min(139,Math.abs(light));
-  }
+  }}
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
   cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');

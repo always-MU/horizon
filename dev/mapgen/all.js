@@ -23,5 +23,5 @@ const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd'])M[id]=require('./'+i
 for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[id];m.P.forEach(p=>{p.c=p.c.map(v=>+(+v).toFixed(1))})}
 const order=['tr','us','ru','cn','eu','wd'];
 const out=Object.fromEntries(order.map(k=>[k,M[k]]));
-fs.writeFileSync('/home/user/build/maps.json',JSON.stringify(out));
+if(!process.env.NOWRITE)fs.writeFileSync("/home/user/build/maps.json",JSON.stringify(out));module.exports=M;
 for(const k of order)console.log(k,JSON.stringify(M[k]).length);
