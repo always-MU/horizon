@@ -359,6 +359,30 @@ input{background:#041417;border-color:#5c4a24}
 #phaseBan.go{display:grid}
 #phaseBan div{font:900 clamp(44px,15vw,86px)/1 var(--serif);letter-spacing:.06em;color:#fff;-webkit-text-stroke:2px #2a0a04;text-shadow:0 0 18px var(--pb),0 0 40px var(--pb),0 6px 0 #000;padding:14px 26px;background:radial-gradient(closest-side,#000a,#0000);animation:pban 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes pban{0%{transform:scale(3);opacity:0}14%{transform:scale(.92);opacity:1}20%{transform:scale(1.04) rotate(-2deg)}26%{transform:scale(1) rotate(1.5deg)}32%{transform:rotate(0)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+
+#chatDock{position:absolute;left:8px;bottom:8px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:72%;pointer-events:none}
+#chatDock>*{pointer-events:auto}
+#chFeed{display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.fm{display:flex;align-items:center;gap:6px;background:#06191dd9;border:1px solid #8a6d3399;border-radius:14px;padding:3px 10px 3px 3px;font-size:13.5px;line-height:1.25;max-width:100%;animation:fmIn .25s ease-out;transition:opacity .6s,transform .6s}
+.fm .av{width:24px;height:24px;font-size:13px;border-width:1.5px}.fm b{color:var(--goldL);font-weight:700;margin-right:4px}
+.fm.out{opacity:0;transform:translateX(-12px)}
+@keyframes fmIn{from{opacity:0;transform:translateY(8px)}}
+.dbar{display:flex;gap:6px}
+.dbar button{width:44px;min-height:44px;padding:0;border-radius:50%;font-size:21px;position:relative;background:radial-gradient(circle at 50% 35%,#15393d,#06191d);border:1px solid #b8913f;box-shadow:0 3px 10px #000a}
+.dbar button i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d44a2c;color:#fff;font:700 11px/18px Barlow;font-style:normal}
+#dMic.rec{background:radial-gradient(circle,#ff6a4d,#9a1a08);animation:micP .8s ease-in-out infinite}
+@keyframes micP{50%{box-shadow:0 0 0 8px #ff6a4d44}}
+#dEmo.hint{animation:micP .7s ease-in-out 5}
+#emoTray{display:flex;flex-wrap:wrap;gap:4px;background:#06191df0;border:1px solid #8a6d33;border-radius:16px;padding:6px;max-width:240px}
+#emoTray button{width:38px;min-height:38px;padding:0;font-size:22px;border:0;background:transparent;box-shadow:none}
+#emoTray[hidden],#chatDock[hidden]{display:none}
+#bigEmo{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.be{position:absolute;left:50%;top:45%;display:flex;flex-direction:column;align-items:center;animation:beUp 2.6s cubic-bezier(.2,1.3,.4,1) forwards}
+.be span{font-size:96px;line-height:1;filter:drop-shadow(0 6px 10px #000c)}.be small{font:700 14px Barlow;color:#fff;background:#000a;padding:2px 10px;border-radius:10px;margin-top:4px}
+@keyframes beUp{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}15%{transform:translate(-50%,-50%) scale(1.25);opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(-8deg)}35%{transform:translate(-50%,-50%) rotate(8deg)}45%{transform:translate(-50%,-50%) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-140%) scale(.9);opacity:0}}
+#recInd{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;background:#9a1a08ee;color:#fff;font:600 14px Barlow;padding:6px 14px;border-radius:16px;white-space:nowrap}
+.vb{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.vb .pl{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#00000030;font-size:14px}
 </style>
 </head>
 <body>
@@ -381,7 +405,9 @@ input{background:#041417;border-color:#5c4a24}
     <button id="bMenu" aria-label="Menü">☰</button>
   </div>
   <div id="players"></div>
-  <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="chatDock" hidden><div id="chFeed"></div><div id="emoTray" hidden></div><div class="dbar"><button id="dChat" aria-label="Sohbet">💬<i id="chatN3" hidden></i></button><button id="dEmo" aria-label="Emoji">😀</button><button id="dMic" aria-label="Basılı tut, konuş">🎤</button><button id="dMute" aria-label="Sohbeti sessize al">🔔</button></div></div>
+    <div id="bigEmo"></div><div id="recInd" hidden>📻 Konuşuyorsun… <b id="recS">0</b> sn · bırakınca biter</div></div>
   <div id="mhead"><h3>Başkentini seç</h3><div class="orn"><i></i>♜<i></i></div><p>Haritada boş bir bölgeye dokun.</p></div>
   <div id="zoom"><button id="zreg" aria-label="Bölgeleri göster" title="Bölgeler">⬢</button><button id="zout" aria-label="Uzaklaştır">−</button><i></i><button id="zfit" aria-label="Tüm haritayı göster">⌖</button><i></i><button id="zin" aria-label="Yakınlaştır">+</button></div>
   <div id="panel"><div id="msg" aria-live="polite"></div><div id="acts"></div></div>
@@ -513,6 +539,8 @@ input{background:#041417;border-color:#5c4a24}
   <div class="setrow"><span>🔔 Tuş ve efekt sesleri</span><button class="tg" id="sSfx"></button></div>
   <div class="setrow vol"><span>🔉</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
   <div class="setrow"><span>📳 Titreşim</span><button class="tg" id="sVib"></button></div>
+  <div class="setrow"><span>📻 Bas-konuş sesleri</span><button class="tg" id="sVoice"></button></div>
+  <div class="setrow"><span>💬 Sohbet ve emojiler</span><button class="tg" id="sChat"></button></div>
   <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">✔ Tamam</button></div>
 </div></div>
 
@@ -770,7 +798,7 @@ function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fas
   setTimeout(()=>g.remove(),1550)}
 // ---------- Ses: özgün müzik (WebAudio ile anlık üretilir), tuş sesleri, ayarlar ----------
 const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-set')||'{}')}catch(e){}
-  return Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true},s)})();
+  return Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s)})();
 const saveSet=()=>{try{localStorage.setItem('horizon-set',JSON.stringify(SET))}catch(e){}};
 const HZA=(()=>{
   let ac=null,master=null,musBus=null,sfxBus=null,nz=null,song=null,songG=null,timer=null,want=null;
@@ -1008,7 +1036,7 @@ function roll(a,d){
 function conquer(a,d,move){
   const loser=st.owner[d];
   st.owner[d]=st.cur;st.armies[d]=move;st.armies[a]-=move;st.won=true;
-  log(`${P().name}, ${REG[d][0]} ilini aldı!`);if(!st.fast)setTimeout(()=>HZA.S.win(),250);
+  log(`${P().name}, ${REG[d][0]} ilini aldı!`);if(NET.on&&myTurn()&&!P().ai)tauntHint();if(!st.fast)setTimeout(()=>HZA.S.win(),250);
   if(!owned(loser).length){const L=st.players[loser];L.alive=false;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
   return checkWin();
 }
@@ -1578,13 +1606,15 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
-  tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sVib',SET.vib);
+  tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
   $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx}
 function openSet(){drawSet();$('ovSet').classList.add('show')}
 $('mSet').onclick=openSet;
 $('sMus').onclick=()=>{SET.mus=!SET.mus;saveSet();HZA.ctx();HZA.vol();drawSet()};
 $('sSfx').onclick=()=>{SET.sfx=!SET.sfx;saveSet();HZA.vol();drawSet()};
+$('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();drawSet();window.drawDock&&drawDock()};
+$('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(40)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.value+'%';HZA.vol()};
@@ -1696,12 +1726,12 @@ function chatOn(code){chatOff();chCode=code;chMsgs=[];chSeen=Date.now()-1;let fi
   try{chUnsub=DB.collection(`rooms/${code}/chat`).onSnapshot(q=>{const list=q.docs.map(d=>d.data()).filter(m=>m&&m.text).sort((a,b)=>a.t-b.t).slice(-80);
     const fresh=list.filter(m=>m.t>chSeen&&m.u!==NET.id&&!chMsgs.some(x=>x.id===m.id));chMsgs=list;
     if(first){first=false;chSeen=list.length?list[list.length-1].t:chSeen}
-    else if(fresh.length&&!$('ovChat').classList.contains('show')){const m=fresh[fresh.length-1];toast(`💬 ${m.n}: ${m.text}`,2600);HZA.S.pick()}
+    else if(fresh.length){fresh.forEach(m=>onNewMsg(m))}
     drawChat()},()=>{})}catch(e){}
-  $('bChat').hidden=false}
-function chatOff(){chUnsub&&chUnsub();chUnsub=null;chCode=null;$('bChat').hidden=true;$('chatN').hidden=true;$('chatN2').hidden=true}
+  $('bChat').hidden=false;pttOn(code);drawDock()}
+function chatOff(){chUnsub&&chUnsub();chUnsub=null;chCode=null;pttOff();$('bChat').hidden=true;$('chatN').hidden=true;$('chatN2').hidden=true;$('chatDock').hidden=true;$('chFeed').innerHTML=''}
 function drawChat(){const open=$('ovChat').classList.contains('show');if(open&&chMsgs.length)chSeen=chMsgs[chMsgs.length-1].t;
-  const un=chMsgs.filter(m=>m.t>chSeen&&m.u!==NET.id).length;[$('chatN'),$('chatN2')].forEach(x=>{x.hidden=!un;x.textContent=un>9?'9+':un});
+  const un=chMsgs.filter(m=>m.t>chSeen&&m.u!==NET.id).length;[$('chatN'),$('chatN2'),$('chatN3')].forEach(x=>{x.hidden=!un;x.textContent=un>9?'9+':un});
   if(!open)return;const L=$('chList');
   L.innerHTML=chMsgs.length?chMsgs.map(m=>`<div class="cm ${m.u===NET.id?'me':''}">${avHTML(m.a)}<div class="bb"><small>${esc(m.n||'')}</small>${esc(m.text)}</div></div>`).join(''):'<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok. İlk selamı sen ver 👋</div>';
   L.scrollTop=L.scrollHeight}
@@ -1712,7 +1742,7 @@ $('ovChat').onclick=e=>{if(e.target.id==='ovChat'){$('ovChat').classList.remove(
 let chLast=0;
 function sendChat(text){text=String(text||'').trim().slice(0,160);if(!text||!chCode||!DB)return;if(Date.now()-chLast<350)return;chLast=Date.now();
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={id,u:NET.id,n:(myName||PROF.name||'Komutan').slice(0,14),a:String(PROF.av||'').length<12000?PROF.av||'':'',text,t:Date.now()};
-  chMsgs.push(m);drawChat();DB.doc(`rooms/${chCode}/chat/${id}`).set(m).catch(()=>toast('Mesaj gitmedi'))}
+  chMsgs.push(m);drawChat();onNewMsg(m);DB.doc(`rooms/${chCode}/chat/${id}`).set(m).catch(()=>toast('Mesaj gitmedi'))}
 $('chForm').onsubmit=e=>{e.preventDefault();sendChat($('chText').value);$('chText').value=''};
 $('chQuick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.textContent)};
 $('lInv').onclick=()=>openFriends(true);
@@ -1745,6 +1775,62 @@ if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>600)r
   if(st&&$('setup').style.display==='none'&&!NET.on)save();
   $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
   if(!$('jName').value)$('jName').value='Komutan'+(10+rnd(90));$('jGo').click()},500)}
+
+// --- oyun içi sohbet şeridi + emoji ---
+const isEmo=t=>/^(\p{Extended_Pictographic}|\uFE0F|\u200D|\p{Emoji_Modifier}){1,8}$/u.test(String(t).trim());
+function drawDock(){const on=!!chCode;$('chatDock').hidden=!on;if(!on)return;$('dMute').textContent=SET.chat||SET.voice?'🔔':'🔕';
+  $('dEmo').hidden=$('chFeed').hidden=!SET.chat;$('dChat').style.opacity=SET.chat?1:.5}
+window.drawDock=drawDock;
+function onNewMsg(m){if(!SET.chat)return;const mine=m.u===NET.id;
+  if(isEmo(m.text))bigEmo(m.text,mine?'':m.n);
+  else if(!mine&&!$('ovChat').classList.contains('show')&&$('setup').style.display!=='none')toast(`💬 ${m.n}: ${m.text}`,2600);
+  if(!mine)HZA.S.pick();feed(m)}
+function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${esc(m.text)}</span>`;
+  F.appendChild(d);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)},6500)}
+function bigEmo(e,who){const B=$('bigEmo'),d=document.createElement('div');d.className='be';d.style.left=(35+Math.random()*30)+'%';d.innerHTML=`<span>${esc(e)}</span>${who?`<small>${esc(who)}</small>`:''}`;B.appendChild(d);setTimeout(()=>d.remove(),2700)}
+const EMOS=['😂','🔥','😎','💪','😡','🤣','😭','👋','🫡','💀','🤡','👑','🐔','🎯','🤝','🏳️'];
+$('emoTray').innerHTML=EMOS.map(e=>`<button>${e}</button>`).join('');
+$('dEmo').onclick=()=>{$('emoTray').hidden=!$('emoTray').hidden};
+$('emoTray').onclick=e=>{const b=e.target.closest('button');if(!b)return;sendChat(b.textContent);$('emoTray').hidden=true};
+$('dChat').onclick=openChat;
+$('dMute').onclick=()=>{const on=SET.chat||SET.voice;SET.chat=SET.voice=!on;saveSet();drawDock();toast(on?'🔕 Sohbet ve bas-konuş sessizde':'🔔 Sohbet ve bas-konuş açık',2000)};
+// fethedince emoji ile kızdır ipucu
+let lastConq=0;function tauntHint(){if(!chCode||!SET.chat||Date.now()-lastConq<20000)return;lastConq=Date.now();const b=$('dEmo');b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint');$('emoTray').hidden=false;setTimeout(()=>{$('emoTray').hidden=true},4500)}
+// --- bas-konuş: 8 kHz µ-law ses parçaları oda üzerinden canlı akar ---
+let pttUnsub=null,pttCode=null,pttPlayed=new Set(),pttHead={},pttTalk=null,pttWho={};
+function ulawEnc(x){const B=0x84,C=32635;let s=Math.max(-1,Math.min(1,x))*32767|0,sg=(s>>8)&0x80;if(sg)s=-s;if(s>C)s=C;s+=B;let e=7;for(let m=0x4000;(s&m)===0&&e>0;e--,m>>=1);const mt=(s>>(e+3))&0x0F;return~(sg|(e<<4)|mt)&0xFF}
+function ulawDec(u){u=~u&0xFF;const sg=u&0x80,e=(u>>4)&7,mt=u&0x0F;let s=((mt<<3)+0x84)<<e;s-=0x84;return(sg?-s:s)/32768}
+const b64e=a=>{let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)},b64d=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+function pttOn(code){pttOff();pttCode=code;pttPlayed=new Set();pttHead={};let first=true;
+  try{pttUnsub=DB.collection(`rooms/${code}/ptt`).onSnapshot(q=>{const docs=q.docs.map(d=>({id:d.id,...d.data()}));
+    if(first){first=false;docs.forEach(d=>pttPlayed.add(d.id));return}
+    docs.filter(d=>!pttPlayed.has(d.id)).sort((a,b)=>(a.k||'').localeCompare(b.k||'')||a.s-b.s).forEach(d=>{pttPlayed.add(d.id);if(d.u===NET.id)return;pttPlay(d)})},()=>{})}catch(e){}}
+function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttCode=null;pttStop()}
+function pttPlay(d){if(d.end){talkInd(d,false);return}if(!SET.voice||!d.d)return;const ac=HZA.ctx();if(!ac)return;talkInd(d,true);
+  const u=b64d(d.d),buf=ac.createBuffer(1,u.length,8000),ch=buf.getChannelData(0);for(let i=0;i<u.length;i++)ch[i]=ulawDec(u[i]);
+  const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(ac.destination);
+  const k=d.k,now=ac.currentTime;let t=pttHead[k]||0;if(t<now+.05)t=now+.25;src.start(t);pttHead[k]=t+buf.duration}
+function talkInd(d,on){clearTimeout(pttWho[d.u]);if(!on){pttWho[d.u]=null;return}
+  if(!pttWho[d.u]&&SET.chat)feed({a:d.a,n:d.n,text:'📻 konuşuyor…'});pttWho[d.u]=setTimeout(()=>{pttWho[d.u]=null},1500)}
+async function pttStart(){if(!pttCode||pttTalk)return;if(!SET.voice){toast('📻 Bas-konuş kapalı. Ayarlar\'dan aç',2200);return}
+  const ac=HZA.ctx();if(!ac||!navigator.mediaDevices)return toast('Bu cihazda mikrofon yok',2000);
+  const T={k:Date.now().toString(36)+NET.id.slice(-4),s:0,buf:[],ids:[],t0:Date.now(),stopped:false};pttTalk=T;$('dMic').classList.add('rec');HZA.vib(30);
+  try{T.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){pttTalk=null;$('dMic').classList.remove('rec');return toast('🎤 Mikrofon izni gerekli. Tarayıcı ayarlarından izin ver.',3000)}
+  if(T.stopped){T.stream.getTracks().forEach(t=>t.stop());return}
+  const src=ac.createMediaStreamSource(T.stream),pr=ac.createScriptProcessor(2048,1,1),z=ac.createGain();z.gain.value=0;const R=ac.sampleRate/8000;let acc=0,pos=0;
+  pr.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0);for(let i=0;i<x.length;i++){acc+=x[i];pos++;if(pos>=R){T.buf.push(ulawEnc(acc/pos*1.4));acc=0;pos-=R;if(pos<0)pos=0}}};
+  src.connect(pr);pr.connect(z);z.connect(ac.destination);T.nodes=[src,pr,z];
+  $('recInd').hidden=false;T.tick=setInterval(()=>{$('recS').textContent=((Date.now()-T.t0)/1000|0);pttFlush(T);if(Date.now()-T.t0>20000)pttStop()},300)}
+function pttFlush(T,end){if(!pttCode)return;const n=(myName||PROF.name||'Komutan').slice(0,14),a=String(PROF.av||'').length<12000?PROF.av||'':'';
+  if(T.buf.length){const d=b64e(T.buf.splice(0));const id=T.k+'_'+String(T.s).padStart(3,'0');T.ids.push(id);DB.doc(`rooms/${pttCode}/ptt/${id}`).set({k:T.k,s:T.s++,u:NET.id,n,a,d,t:Date.now()}).catch(()=>{})}
+  if(end){const id=T.k+'_end';T.ids.push(id);DB.doc(`rooms/${pttCode}/ptt/${id}`).set({k:T.k,s:9999,u:NET.id,n,end:1,t:Date.now()}).catch(()=>{});
+    const code=pttCode,ids=T.ids.slice();setTimeout(()=>ids.forEach(id=>DB.doc(`rooms/${code}/ptt/${id}`).delete().catch(()=>{})),6000)}}
+function pttStop(){const T=pttTalk;if(!T)return;T.stopped=true;pttTalk=null;$('dMic').classList.remove('rec');$('recInd').hidden=true;clearInterval(T.tick);
+  try{T.nodes&&T.nodes.forEach(n=>n.disconnect());T.stream&&T.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(T.stream){pttFlush(T,true);if(Date.now()-T.t0<500)toast('📻 Konuşmak için basılı tut',1600)}}
+const mic=$('dMic');mic.addEventListener('pointerdown',e=>{e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(_){}pttStart()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mic.addEventListener(ev,()=>pttStop()));mic.oncontextmenu=e=>e.preventDefault();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pttStop()});
 
 document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);
 // ---------- Açılış sahnesi ve ses ----------
