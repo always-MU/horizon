@@ -12,7 +12,7 @@ const kingdomsOf=p=>KING.map((k,ki)=>REG.every((g,i)=>g[1]!==ki||st.owner[i]===p
 const income=p=>{const b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
 const quickN=()=>Math.ceil(REG.length*.62);
 
-function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&!st.winner)localStorage.setItem('horizon1',JSON.stringify(st));else localStorage.removeItem('horizon1')}catch(e){}}
+function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();localStorage.setItem('horizon1',JSON.stringify(st))}else localStorage.removeItem('horizon1')}catch(e){}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 

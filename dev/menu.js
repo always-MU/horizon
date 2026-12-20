@@ -9,7 +9,7 @@ function refreshMenu(){
   let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  $('mAccSub').textContent=window.__hzSigned?'Google ✔':'Misafir';
+  $('mAccSub').textContent=AU&&AU.user?((AU.user.displayName||'Google').split(' ')[0]+' ✔'):'Misafir';
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=()=>{let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
@@ -17,7 +17,7 @@ function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
-    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
+    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
   const b=e.target.closest('.svgo');if(!b)return;const x=getSaves().find(y=>y.id===b.dataset.id);if(!x)return;
   const go=()=>{try{localStorage.setItem('horizon1',JSON.stringify(x.st))}catch(e){}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
   let cur=null;try{cur=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
@@ -29,7 +29,7 @@ function askSave(thenMenu){if(!st||NET.on)return;const m=MAPS[st.map]||MAPS.tr,d
 function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!st)return;
   if(!st.saveId||st.saveName!==name)st.saveId='s'+Date.now().toString(36);st.saveName=name;
   const l=getSaves().filter(x=>x.id!==st.saveId);l.unshift({id:st.saveId,name,t:Date.now(),st:JSON.parse(JSON.stringify(st))});if(l.length>30)l.length=30;
-  if(!putSaves(l))return;save();toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
+  if(!putSaves(l))return;save();cloudPut('saves/'+st.saveId,{id:st.saveId,name,t:Date.now(),s:JSON.stringify(st)});toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
@@ -46,8 +46,38 @@ $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.va
 $('sSv').onchange=()=>{saveSet();HZA.S.pick()};$('sMv').onchange=saveSet;
 $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};
-// hesap
-$('mAcc').onclick=()=>info('👤 Hesap',window.__hzSigned?'Google hesabınla girdin ✔':'Şu an <b>misafir komutan</b>sın 🎖<br><br>Kayıtların bu telefonda saklanıyor. Google girişi açılınca oyunların hesabına yedeklenecek, telefon değişse de kaybolmayacak 🔒',[['Tamam','pri',null],['Google ile giriş','',()=>$('bGoogle').click()]]);
+// ---------- Google hesabı + bulut yedek ----------
+var AU=null;const CB='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/users/';
+async function cloud(m,path,body){if(!AU||!AU.user)return null;const tk=await AU.token().catch(()=>null);
+  const r=await fetch(CB+AU.user.uid+'/'+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function cloudPut(path,v){if(AU&&AU.user)cloud(v==null?'DELETE':'PUT',path,v==null?undefined:v).catch(()=>{})}
+let curT=0,curQ=null;
+window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=localStorage.getItem('horizon1')}catch(e){}
+  cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
+async function syncCloud(quiet){if(!AU||!AU.user)return;try{
+  const cs=await cloud('GET','saves')||{};const loc=getSaves(),map={};
+  loc.forEach(x=>map[x.id]=x);Object.values(cs).forEach(c=>{if(!c||!c.id||!c.s)return;const l=map[c.id];if(!l||c.t>l.t){try{map[c.id]={id:c.id,name:c.name,t:c.t,st:JSON.parse(c.s)}}catch(e){}}});
+  const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
+  const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
+  if(Object.keys(up).length)await cloud('PATCH','saves',up);
+  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
+  if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){localStorage.setItem('horizon1',cc.s)}}
+  else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
+  refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
+function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google ile giriş, <b>always-mu.github.io/horizon</b> adresinde çalışır.',[['Tamam','pri',null]]);
+  toast('🔑 Google açılıyor…',1500);
+  HZAUTHP.then(a=>{if(!a)throw{code:'yuklenemedi'};return a.signIn()}).catch(e=>{const c=e&&e.code||'';
+    if(/popup-closed|cancelled/.test(c))return;
+    if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
+    toast('Giriş olmadı: '+(c||e.message||e),3000)})}
+window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
+  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{localStorage.setItem('horizon-name',fn)}catch(e){}}
+    if($('login').classList.contains('show')){$('login').classList.remove('show');$('login').style.display='none';toast('🎖 Hoş geldin '+fn+'!',2000)}
+    syncCloud(true)}
+  refreshMenu()})});
+$('mAcc').onclick=()=>{const u=AU&&AU.user;
+  if(u)return info('👤 Hesap',`<b>${esc(u.displayName||'Komutan')}</b><br><small style="color:var(--dim)">${esc(u.email||'')}</small><br><br>Kayıtlı oyunların ve <b>Devam et</b> oyunun hesabına yedekleniyor ☁️ Telefon değişse de Google ile girince geri gelir.`,[['Tamam','pri',null],['☁️ Şimdi eşitle','',()=>syncCloud(false)],['Çıkış yap','red',()=>AU.signOut().then(()=>{toast('👋 Çıkış yapıldı');refreshMenu()})]]);
+  info('👤 Hesap','Şu an <b>misafir komutan</b>sın 🎖<br><br>Google ile girersen kayıtlı oyunların hesabına yedeklenir, telefon değişse de kaybolmaz 🔒',[['Google ile giriş','pri',hzGoogle],['Sonra','',null]])};
 // müzik: menüde menü müziği, oyunda harekât marşı (başlarken borazanla)
 var musWhere=null;
 setInterval(()=>{if(splashState!==2)return;const inGame=!!st&&$('setup').style.display==='none';const w=inGame?'game':'menu';

@@ -334,7 +334,7 @@ input{background:#041417;border-color:#5c4a24}
   <div class="bx">
     <button class="g" id="bGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button>
     <button id="bGuest">🎖 Misafir komutan olarak gir</button>
-    <small id="gNote">Google girişi telefon uygulaması (APK) sürümünde açılacak.</small>
+    <small id="gNote">Google ile girersen kayıtlı oyunların hesabına yedeklenir ☁️</small>
   </div>
 </div>
 <div id="app">
@@ -503,6 +503,28 @@ window.HZFBP=(async()=>{
   const cref=p=>({path:p,doc:id=>dref(p+'/'+id),onSnapshot:(n,e)=>stream(cloc(p),d=>{const docs=Object.entries(d||{}).map(([k,v])=>snap(k,v));n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})})});
   return{db:{doc:dref,collection:cref},onAuth:f=>f(null),signIn:async()=>{throw{code:'google-yakinda'}},signedIn:true,rtdb:true};
 })();
+</script>
+<script>window.HZAUTHP=new Promise(r=>window.__hzAuthRes=r);</script>
+<script type="module">
+// HORIZON Google girişi (Firebase Auth)
+try{
+const V='11.0.2';
+const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const app=initializeApp({"apiKey":"AIzaSyCVB4HeOzzthC9T-VeiyjER9VsvtC917k4","authDomain":"horizon-oyun.firebaseapp.com","databaseURL":"https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app","projectId":"horizon-oyun","storageBucket":"horizon-oyun.firebasestorage.app","messagingSenderId":"1012431820619","appId":"1:1012431820619:web:c3731dc31a57598f0a3ace"}
+);const auth=getAuth(app);auth.languageCode='tr';
+await setPersistence(auth,browserLocalPersistence).catch(()=>{});
+const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+getRedirectResult(auth).catch(()=>{});
+const L=[];let user=null,known=false;
+onAuthStateChanged(auth,u=>{user=u;known=true;L.forEach(f=>f(u))});
+window.__hzAuthRes({
+  onAuth:f=>{L.push(f);if(known)f(user)},
+  get user(){return user},
+  token:()=>user?user.getIdToken():Promise.resolve(null),
+  signIn:async()=>{try{await signInWithPopup(auth,prov)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await signInWithRedirect(auth,prov);else throw e}},
+  signOut:()=>signOut(auth)});
+}catch(e){console.warn('Google girişi yüklenemedi',e);window.__hzAuthRes(null)}
 </script>
 
 <script>
@@ -789,7 +811,7 @@ const kingdomsOf=p=>KING.map((k,ki)=>REG.every((g,i)=>g[1]!==ki||st.owner[i]===p
 const income=p=>{const b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
 const quickN=()=>Math.ceil(REG.length*.62);
 
-function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&!st.winner)localStorage.setItem('horizon1',JSON.stringify(st));else localStorage.removeItem('horizon1')}catch(e){}}
+function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();localStorage.setItem('horizon1',JSON.stringify(st))}else localStorage.removeItem('horizon1')}catch(e){}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
@@ -1439,7 +1461,7 @@ function refreshMenu(){
   let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  $('mAccSub').textContent=window.__hzSigned?'Google ✔':'Misafir';
+  $('mAccSub').textContent=AU&&AU.user?((AU.user.displayName||'Google').split(' ')[0]+' ✔'):'Misafir';
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=()=>{let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
@@ -1447,7 +1469,7 @@ function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
-    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
+    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
   const b=e.target.closest('.svgo');if(!b)return;const x=getSaves().find(y=>y.id===b.dataset.id);if(!x)return;
   const go=()=>{try{localStorage.setItem('horizon1',JSON.stringify(x.st))}catch(e){}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
   let cur=null;try{cur=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
@@ -1459,7 +1481,7 @@ function askSave(thenMenu){if(!st||NET.on)return;const m=MAPS[st.map]||MAPS.tr,d
 function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!st)return;
   if(!st.saveId||st.saveName!==name)st.saveId='s'+Date.now().toString(36);st.saveName=name;
   const l=getSaves().filter(x=>x.id!==st.saveId);l.unshift({id:st.saveId,name,t:Date.now(),st:JSON.parse(JSON.stringify(st))});if(l.length>30)l.length=30;
-  if(!putSaves(l))return;save();toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
+  if(!putSaves(l))return;save();cloudPut('saves/'+st.saveId,{id:st.saveId,name,t:Date.now(),s:JSON.stringify(st)});toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
@@ -1476,8 +1498,38 @@ $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.va
 $('sSv').onchange=()=>{saveSet();HZA.S.pick()};$('sMv').onchange=saveSet;
 $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};
-// hesap
-$('mAcc').onclick=()=>info('👤 Hesap',window.__hzSigned?'Google hesabınla girdin ✔':'Şu an <b>misafir komutan</b>sın 🎖<br><br>Kayıtların bu telefonda saklanıyor. Google girişi açılınca oyunların hesabına yedeklenecek, telefon değişse de kaybolmayacak 🔒',[['Tamam','pri',null],['Google ile giriş','',()=>$('bGoogle').click()]]);
+// ---------- Google hesabı + bulut yedek ----------
+var AU=null;const CB='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/users/';
+async function cloud(m,path,body){if(!AU||!AU.user)return null;const tk=await AU.token().catch(()=>null);
+  const r=await fetch(CB+AU.user.uid+'/'+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function cloudPut(path,v){if(AU&&AU.user)cloud(v==null?'DELETE':'PUT',path,v==null?undefined:v).catch(()=>{})}
+let curT=0,curQ=null;
+window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=localStorage.getItem('horizon1')}catch(e){}
+  cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
+async function syncCloud(quiet){if(!AU||!AU.user)return;try{
+  const cs=await cloud('GET','saves')||{};const loc=getSaves(),map={};
+  loc.forEach(x=>map[x.id]=x);Object.values(cs).forEach(c=>{if(!c||!c.id||!c.s)return;const l=map[c.id];if(!l||c.t>l.t){try{map[c.id]={id:c.id,name:c.name,t:c.t,st:JSON.parse(c.s)}}catch(e){}}});
+  const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
+  const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
+  if(Object.keys(up).length)await cloud('PATCH','saves',up);
+  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
+  if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){localStorage.setItem('horizon1',cc.s)}}
+  else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
+  refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
+function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google ile giriş, <b>always-mu.github.io/horizon</b> adresinde çalışır.',[['Tamam','pri',null]]);
+  toast('🔑 Google açılıyor…',1500);
+  HZAUTHP.then(a=>{if(!a)throw{code:'yuklenemedi'};return a.signIn()}).catch(e=>{const c=e&&e.code||'';
+    if(/popup-closed|cancelled/.test(c))return;
+    if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
+    toast('Giriş olmadı: '+(c||e.message||e),3000)})}
+window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
+  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{localStorage.setItem('horizon-name',fn)}catch(e){}}
+    if($('login').classList.contains('show')){$('login').classList.remove('show');$('login').style.display='none';toast('🎖 Hoş geldin '+fn+'!',2000)}
+    syncCloud(true)}
+  refreshMenu()})});
+$('mAcc').onclick=()=>{const u=AU&&AU.user;
+  if(u)return info('👤 Hesap',`<b>${esc(u.displayName||'Komutan')}</b><br><small style="color:var(--dim)">${esc(u.email||'')}</small><br><br>Kayıtlı oyunların ve <b>Devam et</b> oyunun hesabına yedekleniyor ☁️ Telefon değişse de Google ile girince geri gelir.`,[['Tamam','pri',null],['☁️ Şimdi eşitle','',()=>syncCloud(false)],['Çıkış yap','red',()=>AU.signOut().then(()=>{toast('👋 Çıkış yapıldı');refreshMenu()})]]);
+  info('👤 Hesap','Şu an <b>misafir komutan</b>sın 🎖<br><br>Google ile girersen kayıtlı oyunların hesabına yedeklenir, telefon değişse de kaybolmaz 🔒',[['Google ile giriş','pri',hzGoogle],['Sonra','',null]])};
 // müzik: menüde menü müziği, oyunda harekât marşı (başlarken borazanla)
 var musWhere=null;
 setInterval(()=>{if(splashState!==2)return;const inGame=!!st&&$('setup').style.display==='none';const w=inGame?'game':'menu';
@@ -1513,7 +1565,7 @@ function playSplash(){if(splashState)return;splashState=1;$('splash').classList.
   setTimeout(()=>{if(splashState!==1)return;$('splash').classList.add('out');setTimeout(endSplash,500)},3550)}
 $('splash').onclick=()=>{if(splashState===1)endSplash()};
 setTimeout(playSplash,250);
-$('bGoogle').onclick=()=>window.HZFBP?window.HZFBP.then(f=>f.signIn()).catch(e=>e.code==='google-yakinda'?info('🔒 Google girişi','Google girişini bağlamak için Firebase ayarı gerekiyor, birkaç adımda ekleyeceğiz 🔧<br><br>Şimdilik <b>Misafir komutan</b> olarak gir. Online odalar misafirle de çalışıyor 👍',[['Misafir olarak gir','pri',()=>$('bGuest').click()]]):toast('Giriş olmadı: '+(e.code||e.message||e),3000)):info('🔒 Google girişi','Google ile giriş, telefona kuracağımız <b>HORIZON uygulamasında (APK)</b> çalışacak. Bu önizleme sayfasında Google kapısı kilitli 🔐<br><br>Şimdilik <b>Misafir komutan</b> olarak gir.',[['Misafir olarak gir','pri',()=>$('bGuest').click()]]);
+$('bGoogle').onclick=()=>hzGoogle();
 $('bGuest').onclick=()=>{$('login').classList.remove('show');$('login').style.display='none'};
 if(window.claude?.hot?.data?.st){splashState=2;$('splash').style.display='none';$('login').style.display='none'}
 }

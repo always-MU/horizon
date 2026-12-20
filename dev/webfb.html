@@ -21,3 +21,24 @@ window.HZFBP=(async()=>{
   return{db:{doc:dref,collection:cref},onAuth:f=>f(null),signIn:async()=>{throw{code:'google-yakinda'}},signedIn:true,rtdb:true};
 })();
 </script>
+<script>window.HZAUTHP=new Promise(r=>window.__hzAuthRes=r);</script>
+<script type="module">
+// HORIZON Google girişi (Firebase Auth)
+try{
+const V='11.0.2';
+const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const app=initializeApp(/*FBCONFIG*/);const auth=getAuth(app);auth.languageCode='tr';
+await setPersistence(auth,browserLocalPersistence).catch(()=>{});
+const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+getRedirectResult(auth).catch(()=>{});
+const L=[];let user=null,known=false;
+onAuthStateChanged(auth,u=>{user=u;known=true;L.forEach(f=>f(u))});
+window.__hzAuthRes({
+  onAuth:f=>{L.push(f);if(known)f(user)},
+  get user(){return user},
+  token:()=>user?user.getIdToken():Promise.resolve(null),
+  signIn:async()=>{try{await signInWithPopup(auth,prov)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await signInWithRedirect(auth,prov);else throw e}},
+  signOut:()=>signOut(auth)});
+}catch(e){console.warn('Google girişi yüklenemedi',e);window.__hzAuthRes(null)}
+</script>
