@@ -1,7 +1,7 @@
 const fs=require('fs');
 let s=fs.readFileSync('/home/user/horizon/src.html','utf8');
 s=s.replace('/*MAPDATA*/',()=>fs.readFileSync('/home/user/build/maps.json','utf8'));
-s=s.replace('/*ENGINE*/',()=>fs.readFileSync('/home/user/build/audio.js','utf8')+'\n'+fs.readFileSync('/home/user/build/engine.js','utf8')+'\n'+fs.readFileSync('/home/user/build/net.js','utf8')+'\n'+fs.readFileSync('/home/user/build/menu.js','utf8'));
+s=s.replace('/*ENGINE*/',()=>fs.readFileSync('/home/user/build/audio.js','utf8')+'\n'+fs.readFileSync('/home/user/build/engine.js','utf8')+'\n'+fs.readFileSync('/home/user/build/net.js','utf8')+'\n'+fs.readFileSync('/home/user/build/menu.js','utf8')+'\n'+fs.readFileSync('/home/user/build/social.js','utf8'));
 const icon=fs.existsSync('/home/user/build/icon.b64')?fs.readFileSync('/home/user/build/icon.b64','utf8').trim():'data:image/svg+xml,'+encodeURIComponent(fs.readFileSync('/home/user/build/icon.svg','utf8'));
 s=s.split('/*ICON*/').join(icon);
 s=s.split('/*BG*/').join('data:image/jpeg;base64,'+fs.readFileSync('/home/user/build/bg.jpg').toString('base64'));

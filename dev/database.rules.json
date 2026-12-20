@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "inbox": { "$m": { ".write": "auth != null" } }
+      }
+    },
+    "pub": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "$other": { ".read": true, ".write": true }
+  }
+}

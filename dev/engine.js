@@ -55,13 +55,13 @@ function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.v
 $('bStart').onclick=()=>{readNames();newGame()};
 
 function newGame(cfg){
-  cfg=cfg||{players:setupP.slice(0,setupN).map((p,i)=>({name:p.name,ai:p.ai,c:p.c,av:i===0&&!p.ai?PROF.av:null})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
+  cfg=cfg||{players:setupP.slice(0,setupN).map((p,i)=>({name:p.name,ai:p.ai,c:p.c,av:i===0&&!p.ai?PROF.av:null,gid:i===0&&!p.ai?myGid():null})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
   if(!cfg.online)NET.on=false;
-  const n=cfg.players.length,players=cfg.players.map((p,i)=>({name:p.name||COLORS[p.c??i][1],color:COLORS[p.c??i][0],ai:p.ai,uid:p.uid||null,alive:true,loot:0,...(p.av?{av:p.av}:{})}));
+  const n=cfg.players.length,players=cfg.players.map((p,i)=>({name:p.name||COLORS[p.c??i][1],color:COLORS[p.c??i][0],ai:p.ai,uid:p.uid||null,alive:true,loot:0,...(p.av?{av:p.av}:{}),...(p.gid?{gid:p.gid}:{})}));
   loadMap(cfg.map||'tr');
   const owner=REG.map(()=>-1),armies=REG.map(()=>0);
   const N=REG.length,total=Math.max(Math.ceil(N/n)+6,Math.round({2:56,3:42,4:34,5:28,6:25}[n]*N/81));
-  st={players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false};
+  st={gid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false};
   $('setup').style.display='none';
   if(cfg.deal==='random'){const ids=shuffle(REG.map((_,i)=>i));ids.forEach((r,k)=>{owner[r]=k%n;armies[r]=1});
     st.caps=players.map((_,p)=>{const o=owned(p);let b=o[0],bs=-1;o.forEach(i=>{const s2=ADJA[i].filter(j=>owner[j]===p).length+Math.random();if(s2>bs){bs=s2;b=i}});return b});
@@ -134,7 +134,7 @@ function nextPlayer(){
 function checkWin(){
   const alive=st.players.filter(p=>p.alive);
   const q=st.mode==='quick'&&owned(st.cur).length>=quickN();
-  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();
+  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();
     info(`👑 ${esc(P().name)} kazandı!`,q?`${quickN()} bölgeye ulaştı. ${st.turn}. turda zafer!`:`Bütün ${MD.ad} artık onun. ${st.turn}. turda zafer!`,[['Yeni oyun','pri',toSetup]]);return true}
   return false;
 }
@@ -190,7 +190,7 @@ function render(){
   const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
-  const cards=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${pcIcon(q)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${pcIcon(q)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;

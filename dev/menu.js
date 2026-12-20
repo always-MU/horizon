@@ -4,12 +4,12 @@ const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','�
 function avHTML(av,cls){av=av||'🎖️';return`<span class="av ${cls||''}">${String(av).startsWith('data:image/')?`<img src="${av}" alt="">`:esc(av)}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{localStorage.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)localStorage.setItem('horizon-name',PROF.name)}catch(e){}
-  if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);refreshMenu()}
+  if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
 if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
 let pfAvSel='';
 function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${a}</button>`).join('')}
-function openProf(){pfAvSel=PROF.av||'🪖';$('pfName').value=PROF.name||myName||'';drawProf();
-  const u=AU&&AU.user;$('pfAcc').innerHTML=u?`<div class="diffnote" style="text-align:center">☁️ ${esc(u.email||u.displayName||'')} ile girildi. Profilin ve kayıtların hesabına yedekleniyor.</div><div class="btns" style="margin-top:8px"><button id="pfSync">☁️ Şimdi eşitle</button><button class="red" id="pfOut">Çıkış yap</button></div>`:
+function openProf(){pfAvSel=PROF.av||'🪖';$('pfName').value=PROF.name||myName||'';drawProf();$('pfStats').innerHTML=statHTML(STATS);
+  const u=AU&&AU.user;$('pfAcc').innerHTML=u?`<div class="diffnote" style="text-align:center">☁️ ${esc(u.email||u.displayName||'')} ile girildi. Profilin ve kayıtların hesabına yedekleniyor.</div><div class="btns" style="margin-top:8px"><button class="pri" id="pfFr">👥 Arkadaşlar</button><button id="pfSync">☁️ Eşitle</button><button class="red" id="pfOut">Çıkış</button></div>`:
    `<div class="diffnote" style="text-align:center">Misafirsin. Google ile girersen profilin ve kayıtların hesabına yedeklenir 🔒</div><div class="btns" style="margin-top:8px"><button id="pfIn">🔑 Google ile giriş</button></div>`;
   $('ovProf').classList.add('show')}
 $('pfGrid').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;pfAvSel=b.dataset.av;drawProf()};
@@ -20,7 +20,7 @@ $('pfFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   im.onerror=()=>toast('Bu resim açılamadı');im.src=url;e.target.value=''};
 $('pfCancel').onclick=()=>$('ovProf').classList.remove('show');
 $('pfOk').onclick=()=>{const n=$('pfName').value.trim();if(!n)return toast('Bir kullanıcı adı yaz ✍');PROF.name=n.slice(0,14);PROF.av=pfAvSel;saveProf(true);$('ovProf').classList.remove('show');toast('🪖 Profil kaydedildi')};
-$('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classList.remove('show');hzGoogle()}if(id==='pfSync')syncCloud(false);
+$('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classList.remove('show');hzGoogle()}if(id==='pfSync'){syncCloud(false);statsSync()}if(id==='pfFr'){$('ovProf').classList.remove('show');openFriends()}
   if(id==='pfOut')AU.signOut().then(()=>{$('ovProf').classList.remove('show');toast('👋 Çıkış yapıldı');refreshMenu()})};
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
 function getSaves(){try{return JSON.parse(localStorage.getItem('horizon-saves')||'[]')}catch(e){return[]}}

@@ -334,6 +334,26 @@ input{background:#041417;border-color:#5c4a24}
 .pfGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .pfGrid button{min-height:0;aspect-ratio:1;padding:0;font-size:24px;border-radius:12px}
 .pfGrid button.on{background:linear-gradient(180deg,#fbe3a0,#e3b85a 55%,#b98a35);box-shadow:0 0 0 2px #fff6}
+
+#bChat{position:relative}
+#bChat i,#lChat i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d44a2c;color:#fff;font:700 12px/20px Barlow;font-style:normal;border:2px solid #06191d}
+#lChat{position:relative}
+.chatSh{display:flex;flex-direction:column;max-height:78dvh;padding-top:12px}
+.chatHd{display:flex;align-items:center;justify-content:space-between}.chatHd button{width:40px;min-height:40px;padding:0}
+#chList{flex:1;overflow:auto;min-height:180px;max-height:46dvh;display:flex;flex-direction:column;gap:8px;padding:8px 2px;-webkit-user-select:text;user-select:text}
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:88%}.cm.me{align-self:flex-end;flex-direction:row-reverse}
+.cm .av{width:30px;height:30px;font-size:16px;border-width:2px}
+.cm .bb{background:#0f3337;border:1px solid #4d3f1f;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;line-height:1.3;word-break:break-word}
+.cm.me .bb{background:linear-gradient(180deg,#f3d27f,#c9973f);color:#2b1c03;border-color:#ffe7a8;border-radius:14px 14px 4px 14px}
+.cm .bb small{display:block;font:700 11px Barlow;opacity:.75}
+.chQuick{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.chQuick button{flex:none;min-height:34px;padding:0 10px;font-size:14px;border-radius:17px}
+.chIn{display:flex;gap:8px}.chIn input{flex:1}.chIn button{width:52px;padding:0;font-size:20px}
+.pubH{display:flex;flex-direction:column;align-items:center;gap:6px}.pubH .av{width:84px;height:84px;font-size:44px;border-width:3px}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.stg div{background:#0a2327;border:1px solid #4d3f1f;border-radius:12px;padding:8px 4px;text-align:center}.stg b{display:block;font:700 22px var(--serif);color:var(--goldL)}.stg small{color:var(--dim);font-size:11.5px}
+.frl{display:grid;gap:8px;max-height:52dvh;overflow:auto;text-align:left}
+.fr{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #4d3f1f;border-radius:14px;background:#0a2327}.fr .av{width:40px;height:40px;font-size:22px}.fr>div{flex:1;min-width:0}.fr b{display:block}.fr small{color:var(--dim)}
+.fr button{min-height:38px;padding:0 10px;font-size:14px}
+#players .pc{cursor:pointer}
 </style>
 </head>
 <body>
@@ -352,6 +372,7 @@ input{background:#041417;border-color:#5c4a24}
   <div id="top" class="camo">
     <div id="who"><svg class="castle" viewBox="0 0 48 42"><defs><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#d7a849"/><stop offset="1" stop-color="#8d6526"/></linearGradient></defs><path fill="url(#gC)" stroke="#5a3f12" stroke-width=".8" d="M2 40c6-4 12-5 22-5s16 1 22 5zM6 36V22h3v-3h3v3h3v-3h3v3h2V12h2V9h2v3h2V9h2v3h2v10h2v-3h3v3h3v-3h3v3h3v14zM24 3v6M24 3l6 2-6 2"/><path fill="#3a2a0e" d="M21 36v-6a3 3 0 0 1 6 0v6zM12 27h3v4h-3zM33 27h3v4h-3zM22 16h4v5h-4z"/></svg><span class="sep"></span><span class="dot" id="whoDot" hidden></span><div><span id="whoName">—</span><small id="whoPhase">—</small></div></div>
     <button id="bLog" aria-label="Harekât günlüğü"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f6d58c" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h14a2 2 0 0 1 2 2v3h-4M6 3a2 2 0 0 0-2 2v11h10v2a2 2 0 0 0 4 0V5a2 2 0 0 1 2-2M4 16H2v2a2 2 0 0 0 2 2h12M7 8h8M7 12h6"/></svg></button>
+    <button id="bChat" aria-label="Sohbet" hidden>💬<i id="chatN" hidden></i></button>
     <button id="bMenu" aria-label="Menü">☰</button>
   </div>
   <div id="players"></div>
@@ -424,7 +445,7 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card" style="text-align:center">
         <h2>Oda kodu</h2>
         <div class="big" id="lCode" style="letter-spacing:6px;user-select:text;-webkit-user-select:text">-----</div>
-        <button id="lCopy">📋 Kodu kopyala</button>
+        <div class="btns"><button id="lCopy">📋 Kodu kopyala</button><button id="lInv">📨 Arkadaş davet et</button></div><button id="lChat" style="width:100%;margin-top:8px">💬 Lobi sohbeti<i id="chatN2" hidden></i></button>
         <div class="diffnote" id="lInfo"></div>
       </div>
       <div class="card"><h2>Komutanlar</h2><div id="lSlots"></div></div>
@@ -492,9 +513,17 @@ input{background:#041417;border-color:#5c4a24}
 <div class="ov center" id="ovProf"><div class="sheet">
   <h2>🪖 Komutan profili</h2>
   <div class="pfTop"><div id="pfAv" class="pfAv"></div><div style="flex:1"><input id="pfName" maxlength="14" placeholder="Kullanıcı adın" aria-label="Kullanıcı adı"><button id="pfUp" style="width:100%;margin-top:8px">📷 Fotoğraf yükle</button><input type="file" id="pfFile" accept="image/*" hidden></div></div>
+  <div class="stg" id="pfStats"></div>
   <div class="pfGrid" id="pfGrid"></div>
   <div class="btns" style="margin-top:14px"><button id="pfCancel">Vazgeç</button><button class="pri" id="pfOk">✔ Kaydet</button></div>
   <div id="pfAcc" style="margin-top:10px"></div>
+</div></div>
+
+<div class="ov" id="ovChat"><div class="sheet chatSh">
+  <div class="chatHd"><h2>💬 Sohbet</h2><button id="chClose" aria-label="Kapat">✕</button></div>
+  <div id="chList"></div>
+  <div class="chQuick" id="chQuick"></div>
+  <form id="chForm" class="chIn"><input id="chText" maxlength="160" placeholder="Mesaj yaz…" autocomplete="off" aria-label="Mesaj"><button class="pri" aria-label="Gönder">➤</button></form>
 </div></div>
 
 <div id="toast"></div>
