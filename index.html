@@ -323,6 +323,17 @@ input{background:#041417;border-color:#5c4a24}
 .setrow .tg{min-width:84px;min-height:38px;border-radius:20px}
 .setrow .tg.on{background:linear-gradient(180deg,#fbe3a0,#e3b85a 55%,#b98a35);color:#2b1c03}
 .svn{font:600 18px Barlow;text-align:center;margin-top:8px}
+
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d4a4f,#06191d);border:2px solid #e8c46c;flex:none;line-height:1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.lav{width:30px;height:30px;font-size:17px;vertical-align:middle;margin-right:6px}
+.pcav{width:34px;height:34px;font-size:19px;border-width:3px}
+.tile i .av{width:clamp(30px,10vw,42px);height:clamp(30px,10vw,42px);font-size:clamp(18px,6vw,26px)}
+.pfTop{display:flex;gap:12px;align-items:center;margin:6px 0 12px}
+.pfAv .av{width:84px;height:84px;font-size:46px;border-width:3px;box-shadow:0 6px 16px #000a}
+.pfGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pfGrid button{min-height:0;aspect-ratio:1;padding:0;font-size:24px;border-radius:12px}
+.pfGrid button.on{background:linear-gradient(180deg,#fbe3a0,#e3b85a 55%,#b98a35);box-shadow:0 0 0 2px #fff6}
 </style>
 </head>
 <body>
@@ -363,7 +374,7 @@ input{background:#041417;border-color:#5c4a24}
         <button class="tile t3" id="mLocal"><i>📱</i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
         <button class="tile t4" id="mSaves"><i>💾</i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
         <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
-        <button class="tile t6" id="mAcc"><i>👤</i><b>Hesap</b><small id="mAccSub">Misafir</small></button>
+        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small></button>
       </div>
       <small id="netNote" class="netnote"></small>
       <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
@@ -476,6 +487,14 @@ input{background:#041417;border-color:#5c4a24}
   <div class="setrow vol"><span>🔉</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
   <div class="setrow"><span>📳 Titreşim</span><button class="tg" id="sVib"></button></div>
   <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">✔ Tamam</button></div>
+</div></div>
+
+<div class="ov center" id="ovProf"><div class="sheet">
+  <h2>🪖 Komutan profili</h2>
+  <div class="pfTop"><div id="pfAv" class="pfAv"></div><div style="flex:1"><input id="pfName" maxlength="14" placeholder="Kullanıcı adın" aria-label="Kullanıcı adı"><button id="pfUp" style="width:100%;margin-top:8px">📷 Fotoğraf yükle</button><input type="file" id="pfFile" accept="image/*" hidden></div></div>
+  <div class="pfGrid" id="pfGrid"></div>
+  <div class="btns" style="margin-top:14px"><button id="pfCancel">Vazgeç</button><button class="pri" id="pfOk">✔ Kaydet</button></div>
+  <div id="pfAcc" style="margin-top:10px"></div>
 </div></div>
 
 <div id="toast"></div>
@@ -854,9 +873,9 @@ function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.v
 $('bStart').onclick=()=>{readNames();newGame()};
 
 function newGame(cfg){
-  cfg=cfg||{players:setupP.slice(0,setupN).map(p=>({name:p.name,ai:p.ai,c:p.c})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
+  cfg=cfg||{players:setupP.slice(0,setupN).map((p,i)=>({name:p.name,ai:p.ai,c:p.c,av:i===0&&!p.ai?PROF.av:null})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
   if(!cfg.online)NET.on=false;
-  const n=cfg.players.length,players=cfg.players.map((p,i)=>({name:p.name||COLORS[p.c??i][1],color:COLORS[p.c??i][0],ai:p.ai,uid:p.uid||null,alive:true,loot:0}));
+  const n=cfg.players.length,players=cfg.players.map((p,i)=>({name:p.name||COLORS[p.c??i][1],color:COLORS[p.c??i][0],ai:p.ai,uid:p.uid||null,alive:true,loot:0,...(p.av?{av:p.av}:{})}));
   loadMap(cfg.map||'tr');
   const owner=REG.map(()=>-1),armies=REG.map(()=>0);
   const N=REG.length,total=Math.max(Math.ceil(N/n)+6,Math.round({2:56,3:42,4:34,5:28,6:25}[n]*N/81));
@@ -989,7 +1008,7 @@ function render(){
   const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
-  const cards=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${crest(q.color)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${pcIcon(q)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -1305,7 +1324,7 @@ $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını
   $('hCreate').disabled=true;
   try{let code;for(let k=0;k<5;k++){code=Array.from({length:5},()=>ALPH[rnd(ALPH.length)]).join('');const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}
     const bots=DEFNAMES.slice(1);let bi=0;
-    const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0]}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
+    const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0],av:PROF.av||null}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
     await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:hMap,deal:hDeal,n:hN,diff:hDiff,mode:hMode,status:'lobby',slots,seq:0,g:null,t:Date.now()});
     enterRoom(code);
   }catch(e){toast('Oda kurulamadı: '+(e.code||e.message||e),3000)}
@@ -1319,7 +1338,7 @@ $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name
     else{const r=sn.data();
       if(!r.slots.some(x=>x.id===NET.id)){
         if(r.status!=='lobby')toast('⛔ Bu odada oyun başlamış.',2500);
-        else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,t:Date.now()});enterRoom(code)}
+        else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,av:PROF.av||null,t:Date.now()});enterRoom(code)}
       }else enterRoom(code)}
   }catch(e){toast('Katılamadın: '+(e.code||e.message||e),3000)}
   $('jGo').disabled=false};
@@ -1370,15 +1389,15 @@ function assign(list){assigning=assigning.then(async()=>{
   if(!room||room.status!=='lobby')return;
   const slots=room.slots.map(x=>({...x}));let ch=false;
   list.sort((a,b)=>a.t-b.t).forEach(p=>{
-    const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}
+    const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}if(p.av&&have.av!==p.av&&String(p.av).length<12000){have.av=p.av;ch=true}
       if(Number.isInteger(p.c)&&p.c>=0&&p.c<COLORS.length&&p.c!==have.c&&!slots.some(y=>y!==have&&y.c===p.c)){have.c=p.c;ch=true}return}
-    const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);ch=true}});
+    const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);if(p.av&&String(p.av).length<12000)free.av=p.av;ch=true}});
   if(ch)await DB.doc('rooms/'+NET.code).update({slots}).catch(()=>{})})}
 function drawLobby(){
   const r=room;
   const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='quick'?'Hızlı':'Tamamı'} · ${r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'}`;
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
-    const label=x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`;
+    const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`);
     const can=me||(NET.host&&x.k==='bot');return `<div class="slot"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span>${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
   const waiting=r.slots.filter(x=>x.k==='friend'&&!x.id).length;
   const inRoom=r.slots.some(x=>x.id===NET.id);
@@ -1397,7 +1416,7 @@ $('lLeave').onclick=async()=>{const code=NET.code,host=NET.host;
   goMenu()};
 $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=true;
   const r=room;let bi=0;const spare=DEFNAMES.slice(1).filter(n=>!r.slots.some(x=>x.name===n));
-  const players=r.slots.map(x=>x.k==='friend'&&!x.id?{name:spare[bi++]||'Bot',ai:true,c:x.c}:{name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c});
+  const players=r.slots.map(x=>x.k==='friend'&&!x.id?{name:spare[bi++]||'Bot',ai:true,c:x.c}:{name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c,av:x.av||null});
   NET.on=true;lastSeq=0;plUnsub&&plUnsub();plUnsub=null;
   room={...r,status:'playing'};
   newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
@@ -1444,12 +1463,44 @@ function backAsk(){
   const b=[['▶ Devam et','pri',null]];
   if(inGame&&NET.on)b.push(['🏠 Ana menüye dön','',netToMenu]);
   else if(inGame)b.push(['💾 Kaydet','',()=>askSave(true)],['🏠 Ana menüye dön','',localToMenu]);
-  b.push(['🚪 Oyundan çık','red',()=>{if(inGame&&!NET.on)save();try{history.go(-2)}catch(e){}}]);
+  b.push(['🚪 Oyundan çık','red',()=>{if(inGame&&!NET.on)save();hzExit()}]);
   info('⚠ Ne yapmak istiyorsun?',inGame?(NET.on?'Çıksan da oyun sürer, menüden geri dönebilirsin. 2 dk hamle yapmazsan sıran geçer ⏳':'Oyunun otomatik kaydedildi 💾 Menüdeki <b>Devam et</b> ile dönebilirsin.'):'Oyundan çıkmak mı istiyorsun?',b);
 }
-try{if(location.hash!=='#oyun'){history.replaceState(null,'','#ana');history.pushState(null,'','#oyun')}
-  addEventListener('popstate',()=>{if(location.hash!=='#oyun'){history.pushState(null,'','#oyun');backAsk()}});}catch(e){}
+// Android Chrome, dokunuş olmadan eklenen geçmiş kayıtlarını geri tuşunda atlayabiliyor: korumayı her dokunuşta tazele
+const HB=location.pathname+location.search;let hGest=false;
+const hDepth=()=>(history.state&&history.state.hz)||0;
+const hPush=()=>{try{history.pushState({hz:hDepth()+1},'',HB+'#oyun')}catch(e){}};
+function hzExit(){const n=hDepth();try{window.close()}catch(e){}try{history.go(-(n+1))}catch(e){}}
+try{history.replaceState(null,'',HB+'#ana');hPush();
+  addEventListener('pointerdown',()=>{if(!hGest){hGest=true;hPush()}},true);
+  addEventListener('popstate',()=>{hGest=false;hPush();
+    if($('ovInfo').classList.contains('show')&&$('iTitle').textContent.startsWith('⚠ Ne yapmak')){$('ovInfo').classList.remove('show');return}
+    backAsk()});}catch(e){}
 
+// ---------- Profil: kullanıcı adı + avatar ----------
+var PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
+const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
+function avHTML(av,cls){av=av||'🎖️';return`<span class="av ${cls||''}">${String(av).startsWith('data:image/')?`<img src="${av}" alt="">`:esc(av)}</span>`}
+function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
+function saveProf(cloudToo){PROF.t=Date.now();try{localStorage.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)localStorage.setItem('horizon-name',PROF.name)}catch(e){}
+  if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);refreshMenu()}
+if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
+let pfAvSel='';
+function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${a}</button>`).join('')}
+function openProf(){pfAvSel=PROF.av||'🪖';$('pfName').value=PROF.name||myName||'';drawProf();
+  const u=AU&&AU.user;$('pfAcc').innerHTML=u?`<div class="diffnote" style="text-align:center">☁️ ${esc(u.email||u.displayName||'')} ile girildi. Profilin ve kayıtların hesabına yedekleniyor.</div><div class="btns" style="margin-top:8px"><button id="pfSync">☁️ Şimdi eşitle</button><button class="red" id="pfOut">Çıkış yap</button></div>`:
+   `<div class="diffnote" style="text-align:center">Misafirsin. Google ile girersen profilin ve kayıtların hesabına yedeklenir 🔒</div><div class="btns" style="margin-top:8px"><button id="pfIn">🔑 Google ile giriş</button></div>`;
+  $('ovProf').classList.add('show')}
+$('pfGrid').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;pfAvSel=b.dataset.av;drawProf()};
+$('pfUp').onclick=()=>$('pfFile').click();
+$('pfFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const S=96,c=document.createElement('canvas');c.width=c.height=S;const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,S,S);
+    pfAvSel=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);drawProf();toast('📷 Fotoğraf hazır, Kaydet de')};
+  im.onerror=()=>toast('Bu resim açılamadı');im.src=url;e.target.value=''};
+$('pfCancel').onclick=()=>$('ovProf').classList.remove('show');
+$('pfOk').onclick=()=>{const n=$('pfName').value.trim();if(!n)return toast('Bir kullanıcı adı yaz ✍');PROF.name=n.slice(0,14);PROF.av=pfAvSel;saveProf(true);$('ovProf').classList.remove('show');toast('🪖 Profil kaydedildi')};
+$('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classList.remove('show');hzGoogle()}if(id==='pfSync')syncCloud(false);
+  if(id==='pfOut')AU.signOut().then(()=>{$('ovProf').classList.remove('show');toast('👋 Çıkış yapıldı');refreshMenu()})};
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
 function getSaves(){try{return JSON.parse(localStorage.getItem('horizon-saves')||'[]')}catch(e){return[]}}
 function putSaves(l){try{localStorage.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
@@ -1461,7 +1512,7 @@ function refreshMenu(){
   let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  $('mAccSub').textContent=AU&&AU.user?((AU.user.displayName||'Google').split(' ')[0]+' ✔'):'Misafir';
+  if(PROF){$('mAccSub').textContent=(PROF.name||'Ad ve avatar')+(AU&&AU.user?' ☁️':'');$('mAccIc').innerHTML=PROF.av?avHTML(PROF.av):'👤'}
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=()=>{let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
@@ -1502,7 +1553,7 @@ $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.
 var AU=null;const CB='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/users/';
 async function cloud(m,path,body){if(!AU||!AU.user)return null;const tk=await AU.token().catch(()=>null);
   const r=await fetch(CB+AU.user.uid+'/'+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-function cloudPut(path,v){if(AU&&AU.user)cloud(v==null?'DELETE':'PUT',path,v==null?undefined:v).catch(()=>{})}
+window.cloudPut=cloudPut;function cloudPut(path,v){if(AU&&AU.user)cloud(v==null?'DELETE':'PUT',path,v==null?undefined:v).catch(()=>{})}
 let curT=0,curQ=null;
 window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=localStorage.getItem('horizon1')}catch(e){}
   cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
@@ -1515,6 +1566,7 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
   if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){localStorage.setItem('horizon1',cc.s)}}
   else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
+  const cp=await cloud('GET','profile');if(cp&&cp.name&&(cp.t||0)>(PROF.t||0)){PROF.name=cp.name;PROF.av=cp.av||'';PROF.t=cp.t;saveProf(false)}else if(PROF.name&&(!cp||(cp.t||0)<PROF.t))await cloud('PUT','profile',PROF);
   refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
 function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google ile giriş, <b>always-mu.github.io/horizon</b> adresinde çalışır.',[['Tamam','pri',null]]);
   toast('🔑 Google açılıyor…',1500);
@@ -1523,13 +1575,11 @@ function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google
     if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
     toast('Giriş olmadı: '+(c||e.message||e),3000)})}
 window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
-  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{localStorage.setItem('horizon-name',fn)}catch(e){}}
+  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{localStorage.setItem('horizon-name',fn)}catch(e){}}if(!PROF.name){PROF.name=myName;try{localStorage.setItem('horizon-prof',JSON.stringify(PROF))}catch(e){}}
     if($('login').classList.contains('show')){$('login').classList.remove('show');$('login').style.display='none';toast('🎖 Hoş geldin '+fn+'!',2000)}
     syncCloud(true)}
   refreshMenu()})});
-$('mAcc').onclick=()=>{const u=AU&&AU.user;
-  if(u)return info('👤 Hesap',`<b>${esc(u.displayName||'Komutan')}</b><br><small style="color:var(--dim)">${esc(u.email||'')}</small><br><br>Kayıtlı oyunların ve <b>Devam et</b> oyunun hesabına yedekleniyor ☁️ Telefon değişse de Google ile girince geri gelir.`,[['Tamam','pri',null],['☁️ Şimdi eşitle','',()=>syncCloud(false)],['Çıkış yap','red',()=>AU.signOut().then(()=>{toast('👋 Çıkış yapıldı');refreshMenu()})]]);
-  info('👤 Hesap','Şu an <b>misafir komutan</b>sın 🎖<br><br>Google ile girersen kayıtlı oyunların hesabına yedeklenir, telefon değişse de kaybolmaz 🔒',[['Google ile giriş','pri',hzGoogle],['Sonra','',null]])};
+$('mAcc').onclick=openProf;
 // müzik: menüde menü müziği, oyunda harekât marşı (başlarken borazanla)
 var musWhere=null;
 setInterval(()=>{if(splashState!==2)return;const inGame=!!st&&$('setup').style.display==='none';const w=inGame?'game':'menu';

@@ -41,7 +41,7 @@ $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını
   $('hCreate').disabled=true;
   try{let code;for(let k=0;k<5;k++){code=Array.from({length:5},()=>ALPH[rnd(ALPH.length)]).join('');const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}
     const bots=DEFNAMES.slice(1);let bi=0;
-    const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0]}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
+    const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0],av:PROF.av||null}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
     await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:hMap,deal:hDeal,n:hN,diff:hDiff,mode:hMode,status:'lobby',slots,seq:0,g:null,t:Date.now()});
     enterRoom(code);
   }catch(e){toast('Oda kurulamadı: '+(e.code||e.message||e),3000)}
@@ -55,7 +55,7 @@ $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name
     else{const r=sn.data();
       if(!r.slots.some(x=>x.id===NET.id)){
         if(r.status!=='lobby')toast('⛔ Bu odada oyun başlamış.',2500);
-        else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,t:Date.now()});enterRoom(code)}
+        else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,av:PROF.av||null,t:Date.now()});enterRoom(code)}
       }else enterRoom(code)}
   }catch(e){toast('Katılamadın: '+(e.code||e.message||e),3000)}
   $('jGo').disabled=false};
@@ -106,15 +106,15 @@ function assign(list){assigning=assigning.then(async()=>{
   if(!room||room.status!=='lobby')return;
   const slots=room.slots.map(x=>({...x}));let ch=false;
   list.sort((a,b)=>a.t-b.t).forEach(p=>{
-    const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}
+    const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}if(p.av&&have.av!==p.av&&String(p.av).length<12000){have.av=p.av;ch=true}
       if(Number.isInteger(p.c)&&p.c>=0&&p.c<COLORS.length&&p.c!==have.c&&!slots.some(y=>y!==have&&y.c===p.c)){have.c=p.c;ch=true}return}
-    const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);ch=true}});
+    const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);if(p.av&&String(p.av).length<12000)free.av=p.av;ch=true}});
   if(ch)await DB.doc('rooms/'+NET.code).update({slots}).catch(()=>{})})}
 function drawLobby(){
   const r=room;
   const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='quick'?'Hızlı':'Tamamı'} · ${r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'}`;
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
-    const label=x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`;
+    const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`);
     const can=me||(NET.host&&x.k==='bot');return `<div class="slot"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span>${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
   const waiting=r.slots.filter(x=>x.k==='friend'&&!x.id).length;
   const inRoom=r.slots.some(x=>x.id===NET.id);
@@ -133,7 +133,7 @@ $('lLeave').onclick=async()=>{const code=NET.code,host=NET.host;
   goMenu()};
 $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=true;
   const r=room;let bi=0;const spare=DEFNAMES.slice(1).filter(n=>!r.slots.some(x=>x.name===n));
-  const players=r.slots.map(x=>x.k==='friend'&&!x.id?{name:spare[bi++]||'Bot',ai:true,c:x.c}:{name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c});
+  const players=r.slots.map(x=>x.k==='friend'&&!x.id?{name:spare[bi++]||'Bot',ai:true,c:x.c}:{name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c,av:x.av||null});
   NET.on=true;lastSeq=0;plUnsub&&plUnsub();plUnsub=null;
   room={...r,status:'playing'};
   newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
@@ -180,8 +180,16 @@ function backAsk(){
   const b=[['▶ Devam et','pri',null]];
   if(inGame&&NET.on)b.push(['🏠 Ana menüye dön','',netToMenu]);
   else if(inGame)b.push(['💾 Kaydet','',()=>askSave(true)],['🏠 Ana menüye dön','',localToMenu]);
-  b.push(['🚪 Oyundan çık','red',()=>{if(inGame&&!NET.on)save();try{history.go(-2)}catch(e){}}]);
+  b.push(['🚪 Oyundan çık','red',()=>{if(inGame&&!NET.on)save();hzExit()}]);
   info('⚠ Ne yapmak istiyorsun?',inGame?(NET.on?'Çıksan da oyun sürer, menüden geri dönebilirsin. 2 dk hamle yapmazsan sıran geçer ⏳':'Oyunun otomatik kaydedildi 💾 Menüdeki <b>Devam et</b> ile dönebilirsin.'):'Oyundan çıkmak mı istiyorsun?',b);
 }
-try{if(location.hash!=='#oyun'){history.replaceState(null,'','#ana');history.pushState(null,'','#oyun')}
-  addEventListener('popstate',()=>{if(location.hash!=='#oyun'){history.pushState(null,'','#oyun');backAsk()}});}catch(e){}
+// Android Chrome, dokunuş olmadan eklenen geçmiş kayıtlarını geri tuşunda atlayabiliyor: korumayı her dokunuşta tazele
+const HB=location.pathname+location.search;let hGest=false;
+const hDepth=()=>(history.state&&history.state.hz)||0;
+const hPush=()=>{try{history.pushState({hz:hDepth()+1},'',HB+'#oyun')}catch(e){}};
+function hzExit(){const n=hDepth();try{window.close()}catch(e){}try{history.go(-(n+1))}catch(e){}}
+try{history.replaceState(null,'',HB+'#ana');hPush();
+  addEventListener('pointerdown',()=>{if(!hGest){hGest=true;hPush()}},true);
+  addEventListener('popstate',()=>{hGest=false;hPush();
+    if($('ovInfo').classList.contains('show')&&$('iTitle').textContent.startsWith('⚠ Ne yapmak')){$('ovInfo').classList.remove('show');return}
+    backAsk()});}catch(e){}

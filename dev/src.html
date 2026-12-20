@@ -323,6 +323,17 @@ input{background:#041417;border-color:#5c4a24}
 .setrow .tg{min-width:84px;min-height:38px;border-radius:20px}
 .setrow .tg.on{background:linear-gradient(180deg,#fbe3a0,#e3b85a 55%,#b98a35);color:#2b1c03}
 .svn{font:600 18px Barlow;text-align:center;margin-top:8px}
+
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d4a4f,#06191d);border:2px solid #e8c46c;flex:none;line-height:1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.lav{width:30px;height:30px;font-size:17px;vertical-align:middle;margin-right:6px}
+.pcav{width:34px;height:34px;font-size:19px;border-width:3px}
+.tile i .av{width:clamp(30px,10vw,42px);height:clamp(30px,10vw,42px);font-size:clamp(18px,6vw,26px)}
+.pfTop{display:flex;gap:12px;align-items:center;margin:6px 0 12px}
+.pfAv .av{width:84px;height:84px;font-size:46px;border-width:3px;box-shadow:0 6px 16px #000a}
+.pfGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pfGrid button{min-height:0;aspect-ratio:1;padding:0;font-size:24px;border-radius:12px}
+.pfGrid button.on{background:linear-gradient(180deg,#fbe3a0,#e3b85a 55%,#b98a35);box-shadow:0 0 0 2px #fff6}
 </style>
 </head>
 <body>
@@ -363,7 +374,7 @@ input{background:#041417;border-color:#5c4a24}
         <button class="tile t3" id="mLocal"><i>📱</i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
         <button class="tile t4" id="mSaves"><i>💾</i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
         <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
-        <button class="tile t6" id="mAcc"><i>👤</i><b>Hesap</b><small id="mAccSub">Misafir</small></button>
+        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small></button>
       </div>
       <small id="netNote" class="netnote"></small>
       <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
@@ -476,6 +487,14 @@ input{background:#041417;border-color:#5c4a24}
   <div class="setrow vol"><span>🔉</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
   <div class="setrow"><span>📳 Titreşim</span><button class="tg" id="sVib"></button></div>
   <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">✔ Tamam</button></div>
+</div></div>
+
+<div class="ov center" id="ovProf"><div class="sheet">
+  <h2>🪖 Komutan profili</h2>
+  <div class="pfTop"><div id="pfAv" class="pfAv"></div><div style="flex:1"><input id="pfName" maxlength="14" placeholder="Kullanıcı adın" aria-label="Kullanıcı adı"><button id="pfUp" style="width:100%;margin-top:8px">📷 Fotoğraf yükle</button><input type="file" id="pfFile" accept="image/*" hidden></div></div>
+  <div class="pfGrid" id="pfGrid"></div>
+  <div class="btns" style="margin-top:14px"><button id="pfCancel">Vazgeç</button><button class="pri" id="pfOk">✔ Kaydet</button></div>
+  <div id="pfAcc" style="margin-top:10px"></div>
 </div></div>
 
 <div id="toast"></div>
