@@ -89,7 +89,7 @@ function newGame(cfg){
   loadMap(mapId);
   const owner=REG.map(()=>-1),armies=REG.map(()=>0);
   const N=REG.length,total=Math.max(Math.ceil(N/n)+6,Math.round({2:56,3:42,4:34,5:28,6:25}[n]*N/81));
-  st={gid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false};
+  st={gid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false,t0:Date.now(),hist:[]};
   $('setup').style.display='none';
   if(MD.caps){// sabit başkentler: her diyar bir oyuncunun, orduları hazır
     st.caps=MD.caps.slice();st.setup=false;st.phase='reinforce';
@@ -170,7 +170,7 @@ function resume(){
 }
 // madalya kazanınca ekranda kısa, göze çarpan bildirim
 function medalPop(q){const e=document.createElement('div');e.className='medalPop';e.innerHTML=`<b>🎖 +1 Madalya</b><small>${esc(q.name)} · toplam ${q.loot}${q.loot>=3?' · bozmaya hazır (+5)':''}</small>`;$('app').appendChild(e);setTimeout(()=>e.remove(),2300)}
-function nextPlayer(){
+function nextPlayer(){if(st&&!st.setup)snap();
   if(st.won){P().loot++;log(`${P().name} 1 madalya kazandı 🎖`);if(!st.fast){medalPop(P());HZA.S.medal()}}
   let n=st.cur;do{n=(n+1)%st.players.length;if(n===0)st.turn++}while(!st.players[n].alive);
   st.cur=n;beginTurn();
@@ -178,13 +178,46 @@ function nextPlayer(){
 function checkWin(){
   const alive=st.players.filter(p=>p.alive);
   const q=st.mode==='quick'&&owned(st.cur).length>=quickN();
-  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();endSound();
-    info(`👑 ${esc(P().name)} kazandı!`,q?`${quickN()} bölgeye ulaştı. ${st.turn}. turda zafer!`:`Bütün ${MD.ad} artık onun. ${st.turn}. turda zafer!`,[['Yeni oyun','pri',toSetup]]);return true}
+  if(alive.length===1||q){st.winner=st.cur;snap();log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();endSound();
+    showEnd(q?`${quickN()} bölgeye ulaştı.`:`Bütün ${MD.ad} artık onun.`,'Yeni oyun',toSetup);return true}
   return false;
 }
 // oyun sonu müziği: kazanan sensen zafer, değilsen yenilgi (yerelde kazanan insansa zafer)
 function endSound(){if(!st||st.winner==null||endSound.g===st.gid)return;endSound.g=st.gid;const w=st.players[st.winner];const me=NET.on?w&&w.uid===NET.id:w&&!w.ai;(me?HZA.S.victory:HZA.S.defeat)()}
-function toSetup(){const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
+// ---------- Oyun istatistikleri ve oyun sonu ekranı ----------
+function SX(i){const q=st.players[i];return q.sx||(q.sx={cq:0,lt:0,k:0,d:0})}
+const armyOf=i=>st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0);
+function snap(){if(!st)return;const h=st.hist||(st.hist=[]);const row={t:st.turn,p:st.players.map((q,i)=>[owned(i).length,armyOf(i)])};const L=h[h.length-1];if(L&&L.t===row.t)h[h.length-1]=row;else h.push(row)}
+function endRank(){const sc=i=>{const q=st.players[i],x=q.sx||{cq:0,k:0};return owned(i).length*10+armyOf(i)+x.cq*5+x.k*2+(i===st.winner?250:0)};
+  return st.players.map((q,i)=>({q,i,s:sc(i)})).sort((a,b)=>(b.i===st.winner)-(a.i===st.winner)||(b.q.alive?1:0)-(a.q.alive?1:0)||(b.q.out||0)-(a.q.out||0)||b.s-a.s)}
+function smoothPath(pts){if(pts.length<2)return pts.length?`M${pts[0][0]} ${pts[0][1]}`:'';let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,t=.18;
+    d+=`C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d}
+function endChart(k){const h=(st.hist||[]).filter(r=>r.p.length===st.players.length);if(h.length<2)return'<p class="endNo">Grafik için oyun biraz daha uzun sürmeli 📈</p>';
+  const Wc=320,Hc=170,L=30,B=22,T=10,R=10,mx=Math.max(1,...h.flatMap(r=>r.p.map(v=>v[k]))),n=h.length;
+  const X=i=>L+(Wc-L-R)*i/(n-1),Y=v=>T+(Hc-T-B)*(1-v/mx);let g='';
+  for(let q=0;q<=4;q++){const v=Math.round(mx*q/4),y=Y(v);g+=`<line x1="${L}" y1="${y}" x2="${Wc-R}" y2="${y}" stroke="#ffffff1a"/><text x="${L-5}" y="${y+3.5}" text-anchor="end">${v}</text>`}
+  const tk=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=tk)g+=`<text x="${X(i)}" y="${Hc-6}" text-anchor="middle">${h[i].t}</text>`;
+  const lines=st.players.map((q,pi)=>{const pts=h.map((r,i)=>[X(i),Y(r.p[pi][k])]);const e=pts[pts.length-1];
+    return`<path d="${smoothPath(pts)}" fill="none" stroke="${q.color}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${q.color}" stroke="#000" stroke-width="1"/>`}).join('');
+  return`<svg class="endChart" viewBox="0 0 ${Wc} ${Hc}">${g}${lines}</svg>`}
+function endMap(){const cs=new Set(st.caps||[]);return`<svg class="endMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${MAP.map((m,i)=>{const q=st.players[st.owner[i]];return`<path d="${m.d}" fill="${q?q.color:'#b8c6c9'}" fill-rule="evenodd" stroke="#0b1210" stroke-width="${Math.max(1,W/700)}"/>`}).join('')}${[...cs].filter(i=>i>=0&&MAP[i]).map(i=>`<circle cx="${MAP[i].c[0]}" cy="${MAP[i].c[1]}" r="${W/90}" fill="#ffe08a" stroke="#000" stroke-width="${W/600}"/>`).join('')}</svg>`}
+let endCb=null;
+function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$("endBody").dataset.sub=sub||"";const w=st.players[st.winner],rk=endRank();
+  const mins=st.t0?Math.max(1,Math.round((Date.now()-st.t0)/60000)):null;const medal=['🥇','🥈','🥉'];
+  const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${r.q.color}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
+  $('endBody').innerHTML=`<div class="endHead"><div class="endCrown">👑</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
+    ${endMap()}
+    <h3>🏆 Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
+    <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
+    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+  $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
+  $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
+$('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
+$('endBtn').onclick=()=>{if(st&&st.winner!=null)showEnd($('endBody').dataset.sub||'',endCb&&endCb.label,endCb&&endCb.cb)};
+$('endNew').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=true;const f=endCb&&endCb.cb;endCb=null;(f||toSetup)()};
+function toSetup(){$('endBtn').hidden=true;$('ovEnd').classList.remove('show');const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
 
 // ---------- Kurallar: savaş ----------
 function roll(a,d){
@@ -194,14 +227,15 @@ function roll(a,d){
   let la=0,ld=0;const win=[];
   for(let i=0;i<Math.min(na,nd);i++){if(A[i]>Deff[i]){ld++;win.push('a')}else{la++;win.push('d')}}
   st.armies[a]-=la;st.armies[d]-=ld;
+  {const A2=SX(st.cur);A2.k+=ld;A2.d+=la;if(st.owner[d]>=0){const D2=SX(st.owner[d]);D2.k+=la;D2.d+=ld}}
   if(!st.fast){HZA.S.dice();HZA.S.battle(la,ld,st.armies[d]===0);if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
   return{A,D,la,ld,win,na,fort,conquered:st.armies[d]===0};
 }
 function conquer(a,d,move){
-  const loser=st.owner[d];
+  const loser=st.owner[d];SX(st.cur).cq++;if(loser>=0)SX(loser).lt++;
   st.owner[d]=st.cur;st.armies[d]=move;st.armies[a]-=move;st.won=true;
   log(d===MD.hub?`${P().name} merkez adasını aldı! Buradan tüm bölgelere ulaşabilir.`:`${P().name}, ${REG[d][0]} ilini aldı!`);if(NET.on&&myTurn()&&!P().ai)tauntHint();if(!st.fast)setTimeout(()=>HZA.S.win(),250);
-  if(loser>=0&&!owned(loser).length){const L=st.players[loser];L.alive=false;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
+  if(loser>=0&&!owned(loser).length){const L=st.players[loser];L.alive=false;L.out=st.turn;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
   return checkWin();
 }
 

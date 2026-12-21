@@ -480,6 +480,20 @@ input{background:#041417;border-color:#5c4a24}
 .medalPop{position:fixed;left:50%;top:32%;z-index:70;transform:translateX(-50%);pointer-events:none;text-align:center;padding:10px 22px 9px;border-radius:16px;background:linear-gradient(#2a2410f2,#120f06f2);border:2px solid #e8c46c;box-shadow:0 0 0 3px #0008,0 8px 30px #000a,0 0 24px #e8c46c55;animation:mdIn 2.3s ease forwards}
 .medalPop b{display:block;font:700 22px 'Libre Baskerville',Georgia,serif;color:#ffe28a;text-shadow:0 2px 0 #0008}.medalPop small{display:block;white-space:nowrap;font-size:12px;color:#e9dcb4;margin-top:2px}
 @keyframes mdIn{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-16px)}}
+#ovEnd{z-index:40}#ovEnd .sheet{max-height:calc(var(--appH,100dvh) - 24px);overflow:auto;padding:14px 14px 12px;text-align:center}
+.endHead h2{margin:0;font-size:24px;color:#ffe28a}.endHead p{margin:4px 0 8px;color:#cfdcd6;font-size:13px}
+.endCrown{font-size:40px;line-height:1;animation:crownIn .8s cubic-bezier(.3,1.7,.5,1)}@keyframes crownIn{from{transform:scale(0) rotate(-30deg)}}
+.endMap{display:block;width:100%;max-height:200px;background:#082842;border:1px solid #8a6d33;border-radius:12px;margin:4px 0 8px}
+#ovEnd h3{margin:12px 0 6px;font-size:15px;color:#f6e3ad;text-align:left}
+.endTbl{width:100%;border-collapse:collapse;font-size:13px}.endTbl th{font-weight:600;color:#a8b9b2;padding:3px 2px}.endTbl td{padding:6px 2px;border-top:1px solid #ffffff14;text-align:center}
+.endTbl td.nm{text-align:left;font-weight:700;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}.endTbl td.nm i,.endLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;border:1px solid #000}
+.endTbl tr.win td{background:#e8c46c22;color:#ffe9a8}.endTbl td.pt{font-weight:800;color:#ffd77a}.endTbl small{font-weight:400;color:#a8b9b2}
+.endNote{font-size:10.5px;color:#8fa39b;margin:4px 0 0;text-align:left}.endNo{font-size:13px;color:#a8b9b2}
+.endTabs{display:flex;gap:6px;margin-bottom:6px}.endTabs button{flex:1;min-height:34px;padding:4px;font-size:13px;opacity:.65}.endTabs button.on{opacity:1;border-color:#e8c46c}
+.endChart{width:100%;display:block;background:#05161a;border:1px solid #8a6d3366;border-radius:10px}.endChart text{font:10px Barlow,sans-serif;fill:#a8b9b2}
+.endLeg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:12px;margin:6px 0 4px}
+.endBtns{position:sticky;bottom:-12px;background:linear-gradient(#06191d00,#06191d 30%);padding:12px 0 4px;margin-top:6px}
+#endBtn{position:fixed;z-index:25;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top));min-height:46px;padding:8px 22px;font-size:16px;font-weight:700;border-radius:999px;background:linear-gradient(#ffe39a,#d9a640);color:#2b1c03;border:1px solid #fff2c0;box-shadow:0 6px 20px #000a}
 /* ince üst bar, tek satır oyuncu şeridi, küçülen aşama bildirimi */
 #top{margin:4px 6px 0;margin-top:max(4px,env(safe-area-inset-top));padding:3px 6px 3px 8px;border-radius:12px;gap:6px;min-height:0}
 #who{gap:8px}#who .castle{width:26px;height:23px}
@@ -655,6 +669,10 @@ input{background:#041417;border-color:#5c4a24}
   <div class="btns" style="margin-top:8px"><button id="mCancel">Vazgeç</button></div>
 </div></div>
 
+<div class="ov center" id="ovEnd"><div class="sheet"><div id="endBody"></div>
+  <div class="btns endBtns"><button id="endLook">🗺 Haritaya bak</button><button id="endNew" class="pri">Yeni oyun</button></div>
+</div></div>
+<button id="endBtn" hidden>🏆 Sonuçlar</button>
 <div class="ov center" id="ovInfo"><div class="sheet">
   <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
   <div class="btns" id="iBtns"></div>

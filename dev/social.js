@@ -97,10 +97,10 @@ function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(localSt
 function askSurrender(){info('🏳 Teslim ol?','Bu oyunu kaybetmiş sayılırsın. İllerin haritada sahipsiz bir ordu gibi kalır, diğerleri savaşa devam eder.',[['Vazgeç','pri',null],['🏳 Evet, teslim ol','red',surrender]])}
 function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.ai||(NET.on&&!myTurn()))return;
   token++;closeOv();fxRoute(null);fxArrow(null);
-  q.alive=false;q.gone=true;q.surr=true;st.reserve=0;st.sel=null;log(`🏳 ${q.name} teslim oldu.`);recordLoss();HZA.S.boom();
+  q.alive=false;q.gone=true;q.surr=true;q.out=st.turn;st.reserve=0;st.sel=null;log(`🏳 ${q.name} teslim oldu.`);recordLoss();HZA.S.boom();
   const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
   if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();if(!NET.on)endSound();
-    if(NET.on)return showWin();return info(`🏳 ${esc(q.name)} teslim oldu`,`👑 <b>${esc(P().name)}</b> kazandı!`,[['Yeni oyun','pri',toSetup]])}
+    if(NET.on)return showWin();return showEnd(`🏳 ${esc(q.name)} teslim oldu.`,'Yeni oyun',toSetup)}
   if(!NET.on&&!st.players.some(x=>x.alive&&!x.ai)){save();return info('🏳 Teslim oldun','Bu sefer olmadı komutan 🫡 Bir dahaki sefere intikam!',[['Yeni oyun','pri',toSetup],['🍿 Botları izle','',()=>{st.fast=true;nextPlayer()}]])}
   toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
 // --- WhatsApp davet ---
@@ -136,7 +136,8 @@ $('emoTray').onclick=e=>{const b=e.target.closest('button');if(!b)return;sendCha
 $('dChat').onclick=openChat;
 $('dMute').onclick=()=>{const on=SET.chat||SET.voice;SET.chat=SET.voice=!on;saveSet();drawDock();toast(on?'🔕 Sohbet ve bas-konuş sessizde':'🔔 Sohbet ve bas-konuş açık',2000)};
 // fethedince emoji ile kızdır ipucu
-let lastConq=0;function tauntHint(){if(!chCode||!SET.chat||Date.now()-lastConq<20000)return;lastConq=Date.now();const b=$('dEmo');b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint');$('emoTray').hidden=false;setTimeout(()=>{$('emoTray').hidden=true},4500)}
+// fetihten sonra emoji tepsisi artık kendiliğinden açılmaz (kullanıcı isterse kendisi açar)
+function tauntHint(){}
 // --- bas-konuş: 8 kHz µ-law ses parçaları oda üzerinden canlı akar ---
 let pttUnsub=null,pttCode=null,pttPlayed=new Set(),pttHead={},pttTalk=null,pttWho={};
 function ulawEnc(x){const B=0x84,C=32635;let s=Math.max(-1,Math.min(1,x))*32767|0,sg=(s>>8)&0x80;if(sg)s=-s;if(s>C)s=C;s+=B;let e=7;for(let m=0x4000;(s&m)===0&&e>0;e--,m>>=1);const mt=(s>>(e+3))&0x0F;return~(sg|(e<<4)|mt)&0xFF}
