@@ -457,6 +457,9 @@ input{background:#041417;border-color:#5c4a24}
 #map.arena .seal{stroke:#fff1b4;stroke-width:4;stroke-opacity:.95;stroke-dasharray:7 5}
 #map.arena .badge text{font-size:18px}
 #map.arena .pnames text{font-size:13px}
+#app>#phStrip{position:static;align-self:center;flex:none;transform:none;animation:none;margin:0 0 3px;padding:4px 10px;box-shadow:none}
+#app>#phStrip:not(.wait) .t,#app>#phStrip.wait .s{display:none}
+@media(orientation:landscape) and (max-height:540px){#app>#phStrip{display:none}}
 </style>
 </head>
 <body>
@@ -799,6 +802,135 @@ function makeArena(id,ad,gen,fl,n,seed) {
 MAPS.vs=makeArena('vs','VS',"VS’nin",'⚔',2,72);
 MAPS.tria=makeArena('tria','TRİA',"TRİA’nın",'△',3,135);
 for(const n of [4,5,6])MAPS['tac'+n]=makeArena('tac'+n,'TAÇ',"TAÇ’ın",'♛',n,187+n);
+// Eski anahtarlar kayıtlı oyunlar içindir. Yeni maçlar ayrı sürüm kullanır.
+for(const id of ['vs','tria','tac4','tac5','tac6'])MAPS[id].alt=1;
+function buildBoard(key,n){
+  const old=MAPS[key],id=key+'v2',P=[],K=[],caps=[],sea=[],edges=new Map(),cells=[];
+  const span=2*Math.PI/n,side=820;
+  const pos=(x,y)=>[Math.round(410+x*.64),Math.round(410+y*.64)];
+  const link=(a,b)=>{if(P[a].a.includes(b))return;P[a].a.push(b);P[b].a.push(a)};
+  function cell(name,c,vertices,units){
+    const i=P.length;
+    P.push({n:name,c,a:[],r:24,units});
+    cells.push(vertices.map((a,j)=>{
+      const b=vertices[(j+1)%vertices.length],k=[a.join(),b.join()].sort().join('|');
+      if(!edges.has(k))edges.set(k,{a,b,ids:[]});
+      const edge=edges.get(k);
+      if(edge.ids.length)link(edge.ids[0],i);
+      edge.ids.push(i);
+      return {edge,reverse:edge.a.join()!==a.join()};
+    }));
+  }
+  function route(i,j){link(i,j);sea.push([i,j])}
+  for(let p=0;p<n;p++){
+    const start=P.length,ang=p*span,realm=old.K[p];
+    const titles=realm.m.map(i=>old.P[i].n);
+    titles.unshift(titles.splice(realm.m.indexOf(old.caps[p]),1)[0]);
+    const add=(c,v,k=1)=>cell(titles[P.length-start]||realm.ad+[' Burnu',' Koyu'][P.length-start-titles.length],c,v,k);
+    let label;
+    caps.push(start);
+    if(n===2){
+      // Her yarıda 1 başkent, 4 arka bölge, 5 farklı sınır noktası.
+      const pt=(x,y)=>pos(x,p?y:-y);
+      const C=pt(0,585),D=pt(0,297),E=pt(0,205);
+      const wing=s=>[[116,555],[110,377],[254,281],[140,180],[136,0],[162,90],[266,145],[388,127],[454,64],[464,0],[570,0],[581,130],[543,268],[417,282],[415,405],[267,513]].map(([x,y])=>pt(s*x,y));
+      const L=wing(-1),R=wing(1);
+      add(pt(0,455),[C,R[0],R[1],D,L[1],L[0]],3);
+      add(pt(0,92),[E,R[3],R[5],R[4],L[4],L[5],L[3]],2);
+      for(const [s,v] of [[-1,L],[1,R]]){
+        const [a,b,c,d,e,f,g,h,i,j,k,l,m,o,q,r]=v;
+        add(pt(s*263,405),[a,r,q,o,c,b]);
+        add(pt(s*128,290),[D,b,c,d,E]);
+        add(pt(s*297,202),[c,o,h,g,f,d],2);
+        add(pt(s*490,100),[o,q,m,l,k,j,i,h],2);
+      }
+      label=pt(0,300);
+    }else if(n===3){
+      const pt=(x,y)=>pos(x*Math.cos(ang)+y*Math.sin(ang),33+x*Math.sin(ang)-y*Math.cos(ang));
+      const top=pt(0,565),tip=pt(0,67);
+      const wing=s=>[[72,530],[74,399],[65,294],[62,191],[77,126],[213,204],[164,260],[174,348],[245,421],[308,329],[285,259],[164,508]].map(([x,y])=>pt(s*x,y));
+      const l=wing(-1),r=wing(1);
+      add(pt(0,463),[top,r[0],r[1],l[1],l[0]],3);
+      add(pt(0,343),[l[1],r[1],r[2],l[2]]);
+      add(pt(0,241),[l[2],r[2],r[3],l[3]]);
+      add(pt(0,135),[l[3],r[3],r[4],tip,l[4]]);
+      for(const [s,v] of [[-1,l],[1,r]]){
+        const [a,b,c,d,e,f,g,h,i,j,k,m]=v;
+        add(pt(s*137,427),[a,m,i,h,b]);
+        add(pt(s*119,310),[b,h,g,d,c]);
+        add(pt(s*241,332),[h,i,j,k,f,g],2);
+        add(pt(s*132,202),[d,g,f,e],2);
+      }
+      label=pt(0,335);
+    }else{
+      const pt=(x,r)=>{
+        const a=((p*6+x+3)%(6*n)-3)*span/6;
+        return pos(r*Math.sin(a),-r*Math.cos(a));
+      };
+      const rows=[[153,171,158,183],[302,291,309,294],[401,419,395,417],[590,505,566,478]];
+      const v=(row,x)=>pt(x,rows[row][Math.abs(x)]);
+      for(const row of [2,1,0])for(const x of [0,-2,2]){
+        const pts=[v(row,x-1),v(row,x),v(row,x+1),v(row+1,x+1),v(row+1,x),v(row+1,x-1)];
+        add(pt(x,[236,350,465][row]),pts,x?2:row===2?3:1);
+      }
+      label=pt(0,348);
+    }
+    K.push({ad:realm.ad,bonus:1,l:label,m:P.slice(start).map((_,i)=>i+start)});
+  }
+  let hub=null;
+  if(n===2){route(4,14);route(8,18)}
+  if(n===3)for(let j=0;j<3;j++){
+    const a=j*12,b=(j+1)%3*12;
+    route(a+10,b+6);route(a+11,b+7);route(a+3,b+3);
+  }
+  if(n>=4){
+    hub=P.length;
+    const ring=Array.from({length:24},(_,j)=>{
+      const a=j*Math.PI/12,r=86+6*Math.sin(5*a)+3*Math.cos(9*a);
+      return pos(r*Math.cos(a),r*Math.sin(a));
+    });
+    cell('Merkez Adası',pos(0,0),ring,0);
+    // Kıyıdan giriş, adadan her yere çıkış. Yalnızca kıyı yollarını çiz.
+    for(const k of K)for(const i of k.m.slice(6))route(i,hub);
+    P[hub].a=Array.from({length:hub},(_,i)=>i);
+  }
+  // Paylaşılan sınırı yalnızca bir kere çiz. Şablonun döndürülmüş
+  // kopyalarında aynı girinti ve çıkıntıları kullan.
+  function rough(a,b,depth,seed,amp){
+    if(!depth)return [a];
+    const f=Math.sin(seed*13.17)*amp;
+    const mid=[(a[0]+b[0])/2+(a[1]-b[1])*f,(a[1]+b[1])/2+(b[0]-a[0])*f].map(Math.round);
+    return rough(a,mid,depth-1,seed*2,amp).concat(rough(mid,b,depth-1,seed*2+1,amp));
+  }
+  for(const e of edges.values()){
+    const {a,b,ids}=e,coast=ids.length===1;
+    const mirrored=n===2&&ids[0]>=10,seed=(ids[0]%K[0].m.length+1)*23+cells[ids[0]].findIndex(t=>t.edge===e);
+    e.path=rough(a,b,coast?4:3,seed,(mirrored?-1:1)*(coast?.12:.052)).concat([b]);
+  }
+  const path=t=>t.reverse?t.edge.path.slice().reverse():t.edge.path;
+  cells.forEach((v,i)=>P[i].d='M'+v.flatMap(t=>path(t).slice(0,-1)).join('L')+'Z');
+  for(const k of K){
+    // Kanatların yönleri farklı olabilir. Dış sınırı uçlardan birleştir.
+    const border=k.m.flatMap(i=>cells[i]).filter(t=>t.edge.ids.filter(j=>k.m.includes(j)).length===1).map(path);
+    let d='';
+    while(border.length){
+      const pts=border.pop().slice();
+      while(pts.at(-1).join()!==pts[0].join()){
+        const end=pts.at(-1).join(),i=border.findIndex(b=>b[0].join()===end||b.at(-1).join()===end);
+        if(i<0)throw Error('Açık kıyı '+id);
+        const b=border.splice(i,1)[0].slice();
+        if(b[0].join()!==end)b.reverse();
+        pts.push(...b.slice(1));
+      }
+      d+='M'+pts.join('L')+'Z';
+    }
+    k.o=d;
+  }
+  return {...old,id,alt:n>4,P,K,caps,sea,hub,W:side,H:side,revision:2};
+}
+for(const [key,n] of [['vs',2],['tria',3],['tac4',4],['tac5',5],['tac6',6]]){
+  MAPS[key+'v2']=buildBoard(key,n);
+}
 let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,nameT,MD;
 const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
@@ -944,6 +1076,11 @@ async function terrainTex(id,layer){
 function loadMap(id){
   if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
   svg.classList.toggle('arena',!!MD.caps);
+  const strip=$('phStrip');
+  if(MD.revision===2){
+    $('app').insertBefore(strip,$('mapbox'));
+    strip.hidden=false;
+  }else $('mapbox').appendChild(strip);
   MAP=MD.P;W=MD.W;H=MD.H;
   KING=MD.K;KOF=MAP.map((m,i)=>KING.findIndex(k=>k.m.includes(i)));
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
