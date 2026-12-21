@@ -133,22 +133,49 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 #toast{position:fixed;left:50%;top:112px;transform:translateX(-50%);background:#1c2119f5;border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500;font-size:14px;z-index:40;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
 #logbox{max-height:50vh;overflow:auto;font-size:13px;text-align:left;color:var(--dim)}
 #logbox div{padding:4px 0;border-bottom:1px solid #ffffff0d}
-#splash{position:fixed;inset:0;background:#000;z-index:60;display:grid;place-items:center;overflow:hidden;cursor:pointer}
-#splash{background:radial-gradient(60% 40% at 50% 45%,#1a2115 0%,#000 75%)}
-#splash .tap{display:flex;flex-direction:column;align-items:center;gap:22px;transition:opacity .4s}
-.pem{width:min(190px,48vw);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #2a3125,0 0 60px #a7bc6e33;animation:breathe 3s ease-in-out infinite}
-@keyframes breathe{50%{box-shadow:0 0 0 1px #3a4530,0 0 90px #a7bc6e55;transform:scale(1.02)}}
-.pbtn{font:600 18px 'Barlow Condensed',sans-serif;letter-spacing:1px;color:#11150b;background:#a7bc6e;padding:12px 34px;border-radius:999px;box-shadow:0 8px 30px #a7bc6e40}
-.phint{font:500 13px Barlow,sans-serif;color:#8f978a}
-@media(prefers-reduced-motion:reduce){.pem{animation:none}}
-#sTitle{position:absolute;font:900 clamp(40px,13vw,120px) Orbitron,sans-serif;letter-spacing:.14em;color:#fff;opacity:0;text-shadow:0 0 30px #fff6;white-space:nowrap}
-#splash.go .tap{opacity:0;pointer-events:none}
-#splash.go #sTitle{animation:slam 3.4s cubic-bezier(.6,0,.2,1) forwards}
-@keyframes slam{0%{opacity:0;transform:scale(1.65);filter:blur(6px)}60%{opacity:.35;transform:scale(1.5);filter:blur(10px)}72%{opacity:1;transform:scale(.96);filter:blur(0)}76%{transform:scale(1.04) translate(-6px,4px)}80%{transform:scale(1) translate(5px,-3px)}84%{transform:translate(-3px,2px)}88%,100%{opacity:1;transform:none;filter:none}}
-#sFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#splash.go #sFlash{animation:flash 3.4s linear forwards}
-@keyframes flash{0%,71%{opacity:0}72.5%{opacity:.85}80%,100%{opacity:0}}
-#splash.out{animation:cut .5s steps(1) forwards}
+#splash{position:fixed;inset:0;background:#000;z-index:60;overflow:hidden;cursor:pointer}
+#splash svg{position:absolute;inset:0;width:100%;height:100%}
+#splash .skip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;font:600 14px Barlow,sans-serif;color:#f3e3b8;background:#0008;border:1px solid #e8c46c66;border-radius:999px;padding:8px 16px;min-height:0;opacity:0;animation:fin .5s 1s forwards}
+#splash .sky,#splash .far{opacity:0}
+#splash.go .sky{animation:sFade 1.4s ease-out forwards}
+#splash.go .far{animation:sFade 1.6s .3s ease-out forwards}
+@keyframes sFade{to{opacity:1}}
+#splash .sun{opacity:.35;transform-box:fill-box;transform-origin:center}
+#splash.go .sun{animation:sSun 4s 2.8s ease-out forwards}
+@keyframes sSun{to{opacity:1;transform:scale(1.35)}}
+#splash .rays{opacity:0;transform-box:view-box;transform-origin:292px 468px}
+#splash.go .rays{animation:sRays 7s 3.5s linear forwards}
+@keyframes sRays{0%{opacity:0;transform:rotate(0)}12%{opacity:.42}100%{opacity:.3;transform:rotate(22deg)}}
+#splash .smk{transform-box:fill-box;transform-origin:center;animation:sSmk 5s linear infinite;opacity:0}
+@keyframes sSmk{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.5}100%{transform:translate(22px,-110px) scale(2.4);opacity:0}}
+#splash .sol{transform:translateY(240px)}
+#splash.go .sol{animation:sRise 1.9s .5s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes sRise{0%{transform:translateY(240px)}55%{transform:translateY(40px)}70%{transform:translateY(52px)}100%{transform:translateY(0)}}
+#splash .pole{transform-box:view-box;transform-origin:197px 432px;transform:translateY(-14px) rotate(-62deg)}
+#splash.go .pole{animation:sPole 3.55s forwards}
+@keyframes sPole{0%,62%{transform:translateY(-14px) rotate(-62deg)}88%{transform:translateY(-16px) rotate(-6deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}96%{transform:translateY(2px) rotate(0)}100%{transform:translateY(0) rotate(0)}}
+#splash .flag{transform-box:view-box;transform-origin:197px 286px;transform:scaleX(0)}
+#splash.go .flag{animation:sFlag .9s 3.55s cubic-bezier(.2,.9,.3,1.15) forwards}
+@keyframes sFlag{to{transform:scaleX(1)}}
+#splash .dust{opacity:0;transform-box:fill-box;transform-origin:center bottom}
+#splash.go .dust{animation:sDust 1.4s 3.5s ease-out forwards}
+@keyframes sDust{0%{opacity:0;transform:scale(.3)}15%{opacity:.85}100%{opacity:0;transform:scale(2.2,1.5)}}
+#splash.go .scene{animation:sShake .5s 3.5s linear,sShake .5s 5.92s linear}
+@keyframes sShake{0%,100%{transform:none}20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+#splash .ttl{opacity:0;transform-box:view-box;transform-origin:200px 640px}
+#splash.go .ttl{animation:sTtl .8s 5.85s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes sTtl{0%{opacity:0;transform:scale(1.9)}55%{opacity:1;transform:scale(.95)}75%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+#splash .fl{opacity:0;pointer-events:none}
+#splash.go .fl{animation:sFl .7s 3.52s ease-out,sFl .7s 5.92s ease-out}
+@keyframes sFl{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
+#splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:0;pointer-events:none}
+#splash .art:not(.ok){visibility:hidden}
+#splash.go .art{animation:sArt 2.4s 5.88s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes sArt{0%{opacity:0;transform:scale(1.35)}22%{opacity:1;transform:scale(.985)}32%{transform:scale(1.012)}100%{opacity:1;transform:scale(1)}}
+#splash.artok .ttl{display:none}
+#splash .emb{transform-box:fill-box;animation:sEmb 4s linear infinite;opacity:0}
+@keyframes sEmb{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(30px,-260px);opacity:0}}
+#splash.out{animation:cut .6s ease-in forwards}
 @keyframes cut{0%{opacity:1}100%{opacity:0;visibility:hidden}}
 #login{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(80% 50% at 50% 30%,#1b2216 0%,var(--bg) 75%)}
 #login.show{display:flex;animation:fin .6s ease-out}
@@ -159,7 +186,6 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 #login .bx{width:min(340px,100%);display:grid;gap:10px;margin-top:8px}
 #login .g{background:#fff;color:#1f1f1f;border-color:#fff;font:500 16px Barlow,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
 #login small{color:var(--dim);font-size:12px}
-@media(prefers-reduced-motion:reduce){#splash.go #sTitle,#splash.go #sFlash{animation-duration:.01s}}
 
 /* ===== Tema: koyu turkuaz + altın ===== */
 :root{--bg:#06191d;--sea:#06191d;--s1:#0a2327;--s2:#0f2e31;--line:#4d3f1f;--ink:#f3ead3;--dim:#a8b9b2;--acc:#e3ba5c;--accd:#2b1c03;--gold:#e8c46c;--goldL:#ffe4a0;--goldD:#9a7531;--serif:'Libre Baskerville',Georgia,serif}
@@ -414,24 +440,66 @@ input{background:#041417;border-color:#5c4a24}
 .cm .bb time{display:block;font:500 10px Barlow;opacity:.6;margin-top:2px;text-align:right}
 .fr button.dm{position:relative}.fr .un,.tile .un{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d44a2c;color:#fff;font:700 12px/20px Barlow;font-style:normal;border:2px solid #06191d}
 .tile{position:relative}
-/* menü: logo kartı eski boyutunda ve yerinde kalır; çevresi yapay zekâyla genişletilmiş sahneyle dolar (assets/menu-bg.jpg) */
+/* menü: logo kartı eski boyutunda ve yerinde kalır; çevresi yapay zekâyla genişletilmiş sahneyle dolar (assets/menu-bg.jpg?v=2) */
 #setup{--hs:min(62.5vw,300px);overflow-x:hidden}
 #setup.bgok[data-v=vMenu]{background:#0b0a08}
 #setup.bgok[data-v=vMenu] .hero{position:relative;height:var(--hs);margin:calc(var(--hs) * .44 - 20px) 0 10px}
-#setup.bgok[data-v=vMenu] .hero::before{content:'';position:absolute;left:50%;top:calc(var(--hs) * -.44);width:calc(var(--hs) * 1.6);height:calc(var(--hs) * 2.844);transform:translateX(-50%) scale(1);background:url(assets/menu-bg.jpg) center/100% 100% no-repeat;z-index:-1;animation:bgIn 1s ease-out both;
+#setup.bgok[data-v=vMenu] .hero::before{content:'';position:absolute;left:50%;top:calc(var(--hs) * -.44);width:calc(var(--hs) * 1.6);height:calc(var(--hs) * 2.844);transform:translateX(-50%) scale(1);background:url(assets/menu-bg.jpg?v=2) center/100% 100% no-repeat;z-index:-1;animation:bgIn 1s ease-out both;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,#000 82%,transparent);mask-composite:intersect}
 @keyframes bgIn{from{opacity:0}to{opacity:1}}
 #setup.bgok[data-v=vMenu] .hero img{border:0;box-shadow:none;border-radius:0;animation:none;width:var(--hs);opacity:0}
 #setup.bgok[data-v=vMenu] .wrap{position:relative;z-index:1}
 .mapc{position:relative}.szseg{margin-top:10px}.szseg button small{display:block;font-size:11px;opacity:.75;font-weight:600}.mapc .plb{position:absolute;top:4px;right:4px;font:700 10.5px Barlow,sans-serif;font-style:normal;background:#e3ba5c;color:#2b1c03;border-radius:8px;padding:1px 6px}
+/* Sabit başkentli haritalar */
+.arenaNote{margin-top:10px;padding:10px 12px;border-left:2px solid #dbb465;background:#04181c;color:#dfe8e4;font-size:13px;line-height:1.5}
+.arenaNote b{color:#f7da92}
+#map.arena:not(.regs) .kplate{display:none}
+#map.arena .seal{stroke:#fff1b4;stroke-width:4;stroke-opacity:.95;stroke-dasharray:7 5}
+#map.arena .badge text{font-size:18px}
+#map.arena .pnames text{font-size:13px}
 </style>
 </head>
 <body>
-<div id="splash" aria-label="HORIZON açılış"><div id="sTitle">HORIZON</div><div id="sFlash"></div></div>
+<div id="splash" aria-label="HORIZON açılış"><button class="skip" id="sSkip">Atla ›</button>
+<svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a14"/><stop offset=".38" stop-color="#2a2433"/><stop offset=".58" stop-color="#8a4a2c"/><stop offset=".68" stop-color="#e69a45"/><stop offset=".76" stop-color="#f6c46a"/></linearGradient>
+<radialGradient id="spSun"><stop offset="0" stop-color="#fff6d0"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+<linearGradient id="spGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e8bb55"/><stop offset=".55" stop-color="#b9852c"/><stop offset="1" stop-color="#f6d27c"/></linearGradient>
+<linearGradient id="spWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2c20"/><stop offset=".12" stop-color="#1c140e"/><stop offset="1" stop-color="#0b0806"/></linearGradient>
+<linearGradient id="spRay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></linearGradient>
+</defs><g class="scene">
+<rect class="sky" width="400" height="720" fill="url(#spSky)"/>
+<g class="rays" fill="#ffe7b0" opacity=".0"><path d="M292 468L1191 437L1191 499Z"/><path d="M292 468L1148 746L1126 805Z"/><path d="M292 468L1001 1022L961 1070Z"/><path d="M292 468L769 1231L714 1263Z"/><path d="M292 468L479 1348L417 1359Z"/><path d="M292 468L167 1359L105 1348Z"/><path d="M292 468L-130 1263L-185 1231Z"/><path d="M292 468L-377 1070L-417 1022Z"/><path d="M292 468L-542 805L-564 746Z"/><path d="M292 468L-607 499L-607 437Z"/><path d="M292 468L-564 190L-542 131Z"/><path d="M292 468L-417 -86L-377 -134Z"/><path d="M292 468L-185 -295L-130 -327Z"/><path d="M292 468L105 -412L167 -423Z"/><path d="M292 468L417 -423L479 -412Z"/><path d="M292 468L714 -327L769 -295Z"/><path d="M292 468L961 -134L1001 -86Z"/><path d="M292 468L1126 131L1148 190Z"/></g>
+<circle class="sun" cx="292" cy="468" r="90" fill="url(#spSun)"/>
+<g class="far">
+<path d="M0 512C40 490 80 498 120 486S200 470 240 484S330 474 400 492V720H0Z" fill="#4a3434" opacity=".85"/>
+<path d="M300 486v-22h6v-6h5v6h6v-6h5v6h6v22zM330 488v-34h5v-5h5v5h5v-5h5v5h5v34zM246 490v-14h5v-4h4v4h5v-4h4v4h4v14z" fill="#2d2020"/>
+<path d="M0 540C50 520 90 532 150 516S260 520 310 510S380 520 400 514V720H0Z" fill="#2b1f1d"/>
+<circle class="smk" cx="320" cy="458" r="9" fill="#3a3333"/><circle class="smk" cx="324" cy="456" r="8" fill="#3a3333" style="animation-delay:-2.5s"/>
+<circle class="smk" cx="62" cy="520" r="8" fill="#3a3333" style="animation-delay:-1.2s"/><circle class="smk" cx="66" cy="518" r="7" fill="#3a3333" style="animation-delay:-3.6s"/>
+</g>
+<g class="sol" fill="#110c09" stroke="#110c09" stroke-linecap="round" stroke-linejoin="round">
+<g class="pole"><line x1="197" y1="236" x2="197" y2="560" stroke="#2a1b10" stroke-width="5"/><path d="M190 238a9 9 0 1 0 14 0a7 7 0 1 1-14 0z" fill="#d9b35a" stroke="none"/>
+<g class="flag" stroke="none"><path fill="#c8102e"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M197 244C240 230 282 262 350 246L350 332C284 348 240 316 197 330Z;M197 244C240 258 286 232 350 254L350 340C286 318 240 344 197 330Z;M197 244C240 230 282 262 350 246L350 332C284 348 240 316 197 330Z"/></path>
+<g><animateTransform attributeName="transform" type="translate" dur="1.6s" repeatCount="indefinite" values="0 -3;0 4;0 -3"/><circle cx="258" cy="289" r="22" fill="#fff"/><circle cx="264" cy="289" r="17.6" fill="#c8102e"/><path d="M285 289l13.4-4.4-8.3 11.4v-14l8.3 11.4z" fill="#fff"/></g></g></g>
+<path d="M132 500L118 556L80 558" fill="none" stroke-width="18"/>
+<path d="M142 498L186 500L188 552" fill="none" stroke-width="17"/><ellipse cx="194" cy="554" rx="15" ry="7"/>
+<path d="M120 506L126 452L142 440L166 446L172 472L162 506Z"/><rect x="104" y="452" width="24" height="46" rx="6"/>
+<path d="M160 450L180 436L196 412M156 458L178 470L198 452" fill="none" stroke-width="11"/><circle cx="196" cy="412" r="6.5"/><circle cx="198" cy="452" r="6.5"/>
+<circle cx="159" cy="429" r="10.5"/><path d="M140 429Q142 404 160 403Q179 404 181 429Z"/><path d="M136 429H184" stroke-width="4"/>
+<path d="M120 506L126 452L142 440" fill="none" stroke="#e6a253" stroke-width="1.4" stroke-opacity=".0"/>
+</g>
+<ellipse class="dust" cx="200" cy="556" rx="40" ry="14" fill="#a3876a"/>
+<path d="M0 560h34v-26h40v26h52v-26h40v26h52v-26h40v26h52v-26h40v26h50V720H0Z" fill="url(#spWall)"/>
+<path d="M0 560h34v-26h40v26h52v-26h40v26h52v-26h40v26h52v-26h40v26h50" fill="none" stroke="#c88a45" stroke-opacity=".55" stroke-width="1.5"/>
+<path d="M0 600h400M0 640h400M0 680h400M60 560v40M150 560v40M250 560v40M340 560v40M20 600v40M110 600v40M200 600v40M300 600v40M380 600v40M70 640v40M170 640v40M270 640v40M360 640v40" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
+<text class="ttl" x="200" y="660" text-anchor="middle" font-family="Libre Baskerville,Georgia,serif" font-weight="700" font-size="56" letter-spacing="3" fill="url(#spGold)" stroke="#3a2406" stroke-width="1.2" paint-order="stroke">HORIZON</text>
+<circle class="emb" cx="40" cy="600" r="1.6" fill="#ffb24a" style="animation-delay:-0s"/><circle class="emb" cx="90" cy="640" r="1.2" fill="#ffb24a" style="animation-delay:-1.3s"/><circle class="emb" cx="150" cy="610" r="1.8" fill="#ffb24a" style="animation-delay:-2.1s"/><circle class="emb" cx="230" cy="630" r="1.3" fill="#ffb24a" style="animation-delay:-0.7s"/><circle class="emb" cx="280" cy="600" r="1.7" fill="#ffb24a" style="animation-delay:-2.9s"/><circle class="emb" cx="330" cy="650" r="1.2" fill="#ffb24a" style="animation-delay:-1.8s"/><circle class="emb" cx="370" cy="610" r="1.5" fill="#ffb24a" style="animation-delay:-3.3s"/><circle class="emb" cx="190" cy="660" r="1.1" fill="#ffb24a" style="animation-delay:-0.4s"/><circle class="emb" cx="60" cy="680" r="1.4" fill="#ffb24a" style="animation-delay:-2.5s"/><circle class="emb" cx="310" cy="690" r="1.2" fill="#ffb24a" style="animation-delay:-1.1s"/><rect class="fl" width="400" height="720" fill="#fff4d6"/>
+</g></svg><img class="art" alt="" src="assets/menu-bg.jpg?v=2" onload="this.classList.add('ok');this.parentNode.classList.add('artok')"></div>
 <div id="login" class="camo">
   <img class="em" src="" alt="HORIZON asker amblemi">
   <h1>HORIZON</h1>
-  <div class="tag">6 harita · 2–6 komutan</div>
+  <div class="tag">12 harita · 2–6 komutan</div>
   <div class="bx">
     <button class="g" id="bGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button>
     <button id="bGuest">🎖 Misafir komutan olarak gir</button>
@@ -456,7 +524,7 @@ input{background:#041417;border-color:#5c4a24}
 
 <div id="setup" class="camo">
   <div class="wrap">
-    <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>9 harita · 2–6 komutan</small></div></div>
+    <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>12 harita · 2–6 komutan</small></div></div>
     <div id="vMenu">
       <div class="hero"><img id="heroImg" alt="HORIZON"></div>
       <button class="resume on" id="mBack" hidden><span class="ri">⚔</span><span><b>Online oyununa dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button>
@@ -491,6 +559,7 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card">
         <h2>1 · Harita</h2>
         <div class="mapgrid" id="hMap"></div>
+      <div hidden class="arenaNote" id="hNote" aria-live="polite"></div>
         <h2 style="margin-top:14px">Dağıtım</h2>
         <div class="seg" id="hDeal"><button data-v="draft" class="on">⭐ Başkent seç ve yayıl</button><button data-v="random">🎲 Rastgele dağıt</button></div>
       </div>
@@ -528,6 +597,7 @@ input{background:#041417;border-color:#5c4a24}
     <div class="card">
       <h2>Harita</h2>
       <div class="mapgrid" id="segMap"></div>
+      <div hidden class="arenaNote" id="segNote" aria-live="polite"></div>
       <h2 style="margin-top:14px">Dağıtım</h2>
       <div class="seg" id="segDeal"><button data-v="draft" class="on">⭐ Başkent seç ve yayıl</button><button data-v="random">🎲 Rastgele dağıt</button></div>
     </div>
@@ -615,6 +685,118 @@ input{background:#041417;border-color:#5c4a24}
 {
 // ---------- Haritalar ----------
 const MAPS=/*MAPDATA*/;
+// Özgün meydanlar. Her kıyı tek kez çizilir; iki komşu aynı sınırı ters yönde kullanır.
+function makeArena(id,ad,gen,fl,n,seed) {
+  const P=[], K=[], sea=[], caps=[], edges=new Map(), cells=[];
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  const link=(i,j)=>{P[i].a.push(j);P[j].a.push(i)};
+  function cell(name,c,points){
+    const i=P.length;
+    P.push({n:name,c,r:25,a:[]});
+    cells.push(points.map((a,j)=>{
+      const b=points[(j+1)%points.length],key=[a.join(),b.join()].sort().join('|');
+      if(!edges.has(key))edges.set(key,{a,b,ids:[]});
+      const edge=edges.get(key);
+      if(edge.ids.length)link(edge.ids[0],i);
+      edge.ids.push(i);
+      return {edge,reverse:a.join()!==edge.a.join()};
+    }));
+  }
+  // Her diyarın başkenti ilk hücredir.
+  const names=[
+    'Korya Poyraz Kumsal Yelkovan Çakıl Akyar Kesiktaş Turna',
+    'Veyra Sazlık Mermer Akçay Kırağı Kehribar Yontu Bozkır',
+    'Neris Ardıç Şafak Kanyon Kızıltaş Doruk Ilgın',
+    'Sarya Gölge Güneyel Sarnıç Kartal Hisar',
+    'Orven Sisli Kestel Sedef Çıra Demir',
+    'Liora Kuzgun Bakır Yıldız Alaz Kıyıkent'
+  ].map(s=>s.split(' '));
+  const realms=['Ayaz','Köz','Yel','Kaya','Sis','Şafak'];
+  const route=(a,b)=>{link(a,b);sea.push([a,b])};
+  let W=800,H=800;
+  for(let j=0;j<n;j++){
+    const start=P.length;caps.push(start);
+    let label;
+    const add=(c,...v)=>cell(names[j][P.length-start],c,v);
+    if(n===2){
+      // VS: iki kıyı, merkezde kara köprüsü ve iki kanat geçişi.
+      W=660;H=850;
+      const pt=(x,y)=>[x,j?H-y:y],grid=(...rows)=>rows.map(([x,y])=>pt(x,y));
+      const [a,b,c,d,e,f,g,h,i,k,l,m,o,p,q,r,s,t,u,v,w,x,y,z]=grid(
+        [170,92],[243,73],[323,38],[418,81],[502,80],[589,149],[559,220],[615,284],
+        [541,366],[430,338],[389,425],[271,425],[230,343],[118,368],[47,278],[102,206],
+        [77,142],[231,184],[422,185],[180,261],[291,282],[374,275],[481,255],[334,213]);
+      add(pt(330,128),b,c,d,u,z,t);
+      add(pt(157,150),a,b,t,v,r,s);
+      add(pt(503,151),d,e,f,g,y,u);
+      add(pt(232,236),t,z,w,v);
+      add(pt(421,233),z,u,y,x);
+      add(pt(143,300),r,v,w,o,p,q);
+      add(pt(329,339),w,z,x,k,l,m,o);
+      add(pt(505,301),x,y,g,h,i,k);
+      label=pt(333,20);
+    }else if(n===3){
+      // TRİA: üç yelken biçimli ada. Her komşuya iki ayrı deniz rotası.
+      const angle=j*2*Math.PI/3;
+      const pt=(x,y)=>[Math.round(400+x*Math.cos(angle)-y*Math.sin(angle)),Math.round(435+x*Math.sin(angle)+y*Math.cos(angle))];
+      const [a,b,c,d,e,f,g,h,i,k,l,m,o,p,q,r,s,t,u,v]=[
+        [0,-390],[92,-351],[176,-330],[233,-249],[241,-184],[157,-142],[78,-108],[0,-60],
+        [-77,-110],[-162,-143],[-239,-181],[-217,-265],[-156,-320],[-80,-343],
+        [-77,-253],[76,-251],[-126,-205],[-38,-178],[39,-175],[125,-204]].map(x=>pt(...x));
+      add(pt(0,-307),p,a,b,r,q);
+      add(pt(-143,-271),p,q,s,l,m,o);
+      add(pt(143,-270),b,c,d,e,v,r);
+      add(pt(0,-219),q,r,v,u,t,s);
+      add(pt(-130,-166),l,s,t,i,k);
+      add(pt(125,-166),u,v,e,f,g);
+      add(pt(0,-128),t,u,g,h,i);
+      label=pt(0,-413);
+    }else{
+      // TAÇ: volkanik gölün çevresinde eşit uzunlukta iç ve dış yollar.
+      const step=Math.PI*2/(3*n),pt=(k,r)=>{
+        const a=((3*j+k)%(3*n)-1.5)*step-Math.PI/2;
+        return [400+Math.round(r*Math.cos(a)),400+Math.round(r*Math.sin(a))];
+      };
+      const row=(r,shift)=>r.map((v,k)=>pt(k+shift,v));
+      const A=row([289,349,351,289],0),B=row([229,247,221,229],.27),C=row([125,101,98,125],0);
+      for(const k of [1,0,2])add(pt(k+.59,k===1?300:271),A[k],pt(k+.5,k===1?379:322),A[k+1],B[k+1],B[k]);
+      for(const k of [0,1,2])add(pt(k+.55,168),B[k],B[k+1],C[k+1],pt(k+.5,100),C[k]);
+      label=pt(1.5,226);
+    }
+    K.push({ad:realms[j],bonus:1,l:label,m:P.slice(start).map((_,i)=>start+i)});
+  }
+  if(n===2){route(5,13);route(7,15)}
+  if(n===3)for(let j=0;j<3;j++){
+    const a=j*7,b=(j+1)%3*7;
+    route(a+2,b+1);route(a+5,b+4);
+  }
+  function rough(a,b,depth,coast){
+    if(!depth)return [a];
+    const f=(rand()-.5)*(coast?.37:.16);
+    const mid=[(a[0]+b[0])/2+(a[1]-b[1])*f,(a[1]+b[1])/2+(b[0]-a[0])*f].map(Math.round);
+    return rough(a,mid,depth-1,coast).concat(rough(mid,b,depth-1,coast));
+  }
+  for(const edge of edges.values()){
+    const {a,b,ids}=edge;
+    edge.line=rough(a,b,ids.length===1?5:3,ids.length===1).concat([b]);
+  }
+  const line=({edge,reverse})=>reverse?edge.line.slice().reverse():edge.line;
+  cells.forEach((s,i)=>P[i].d='M'+s.flatMap(t=>line(t).slice(0,-1)).join('L')+'Z');
+  for(const k of K){
+    const border=k.m.flatMap(i=>cells[i]).filter(t=>t.edge.ids.filter(i=>k.m.includes(i)).length===1).map(line);
+    const points=border.shift().slice();
+    while(border.length){
+      const b=border.findIndex(e=>e[0].join()===points.at(-1).join());
+      if(b<0)throw Error('Açık kıyı '+id);
+      points.push(...border.splice(b,1)[0].slice(1));
+    }
+    k.o='M'+points.join('L')+'Z';
+  }
+  return {id,ad,gen,fl,P,K,W,H,sea,bases:[],caps,pl:n>3?[4,6]:[n,n],...(n>4?{alt:1}:{})};
+}
+MAPS.vs=makeArena('vs','VS',"VS’nin",'⚔',2,72);
+MAPS.tria=makeArena('tria','TRİA',"TRİA’nın",'△',3,135);
+for(const n of [4,5,6])MAPS['tac'+n]=makeArena('tac'+n,'TAÇ',"TAÇ’ın",'♛',n,187+n);
 let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,nameT,MD;
 const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
@@ -635,7 +817,7 @@ function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
 let seaURL=null;
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
-function loadRel(id,suf,w,h,dx,dy,dw,dh){id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,dx||0,dy||0,dw||w,dh||h);fin(x.getImageData(0,0,w,h).data)}catch(e){fin(null)}};
   im.src='relief/'+id+suf+'.jpg?v=1'})}
@@ -759,6 +941,7 @@ async function terrainTex(id,layer){
 }
 function loadMap(id){
   if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
+  svg.classList.toggle('arena',!!MD.caps);
   MAP=MD.P;W=MD.W;H=MD.H;
   KING=MD.K;KOF=MAP.map((m,i)=>KING.findIndex(k=>k.m.includes(i)));
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
@@ -786,7 +969,7 @@ function loadMap(id){
   el('path',{d:ALLD,fill:'#8e7140',stroke:'#ffe4a0','stroke-width':3,transform:'translate(0 2)','fill-rule':'evenodd','pointer-events':'none'});
   // deniz yolları
   MD.sea.forEach(([a,b])=>{const A=MAP[a].o||MAP[a].c,B=MAP[b].o||MAP[b].c,o={stroke:'#cfe3ea','stroke-width':2.5,'stroke-dasharray':'5 5','stroke-opacity':.7,class:'seal'};
-    if(Math.abs(A[0]-B[0])>W/2){const[L,R]=A[0]<B[0]?[A,B]:[B,A];el('line',{x1:L[0],y1:L[1],x2:-20,y2:L[1],...o});el('line',{x1:R[0],y1:R[1],x2:W+20,y2:R[1],...o})}
+    if(!MD.caps&&Math.abs(A[0]-B[0])>W/2){const[L,R]=A[0]<B[0]?[A,B]:[B,A];el('line',{x1:L[0],y1:L[1],x2:-20,y2:L[1],...o});el('line',{x1:R[0],y1:R[1],x2:W+20,y2:R[1],...o})}
     else el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],...o})});
   regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#2a2312','stroke-opacity':.7,'stroke-width':.9,'stroke-linejoin':'round'}));
   const layer=el('image',{x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});
@@ -809,12 +992,13 @@ function loadMap(id){
   const lineG=el('g',{'pointer-events':'none'});
   MAP.forEach(m=>{if(m.o){el('line',{x1:m.o[0],y1:m.o[1],x2:m.c[0],y2:m.c[1],stroke:'#f2f4ee','stroke-opacity':.7,'stroke-width':1.2},lineG);el('circle',{cx:m.o[0],cy:m.o[1],r:2.2,fill:'#f2f4ee'},lineG)}});
   const nameG=el('g',{class:'pnames','pointer-events':'none'});
-  MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
+  MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(MD.caps?29:m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
   badges=MAP.map((m,i)=>{const [x,y]=m.c;const G=el('g',{class:'badge'});
     el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},G);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},G);
     const t=el('text',{x,y:y+.5,fill:'#fff'},G);
     if(REG[i][4])el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
-    const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=CASTLE;
+    const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=MD.caps?CITADEL:CASTLE;
+    if(MD.caps)sT.setAttribute('transform',`translate(${x} ${y-26}) scale(1.15)`);
     return{G,c,t,s:sT}});
   nameT=el('g',{class:'tip','pointer-events':'none',style:'display:none'});el('rect',{rx:6,height:28,y:-14},nameT);el('path',{d:'M-6 14L0 21L6 14',fill:'#0a1f22',stroke:'#e8c46c','stroke-width':1.3},nameT);el('text',{x:0,y:0},nameT);
   preview=el('g',{'pointer-events':'none',style:'display:none'});
@@ -823,7 +1007,7 @@ function loadMap(id){
 }
 // efektler: saldırı oku ve uçan yazılar
 function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-  if(L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-18:18)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
+  if(!MD.caps&&L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-18:18)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
   const mx=(x1+x2)/2-uy*L*.18,my=(y1+y2)/2+ux*L*.18;
   el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#000','stroke-opacity':.5,'stroke-width':8,'stroke-linecap':'round'},fxG);
   el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'stroke-linecap':'round','marker-end':'url(#arrH)',class:'arrow'},fxG)}
@@ -878,33 +1062,16 @@ function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fas
   col2.animate(steps,{duration:1500,easing:'linear',fill:'forwards'});col2.querySelectorAll('.s').forEach((m,q)=>m.animate([{translate:'0 0'},{translate:'0 -2px'},{translate:'0 0'}],{duration:300,iterations:5,delay:q*90}));
   setTimeout(()=>g.remove(),1550)}
 /*ENGINE*/
-document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);{const im=new Image();im.onload=()=>$('setup').classList.add('bgok');im.src='assets/menu-bg.jpg'}
+document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);{const im=new Image();im.onload=()=>$('setup').classList.add('bgok');im.src='assets/menu-bg.jpg?v=2'}
 // ---------- Açılış sahnesi ve ses ----------
-let AC=null;
-function sfx(){
-  try{AC=new (window.AudioContext||window.webkitAudioContext)();HZA.attach(AC)}catch(e){return}
-  const t0=AC.currentTime+.05,out=AC.createDynamicsCompressor();out.connect(AC.destination);
-  const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5+(Math.random()*2-1)*.15}
-  const noise=(t,dur,f1,f2,g1,type='lowpass')=>{const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*2);s.stop(t+dur+.05)};
-  const thump=(t,f1,f2,dur,g1)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(g1,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)};
-  // boğuk savaş uğultusu: kısıktan yükselen
-  const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(90,t0);f.frequency.exponentialRampToValueAtTime(900,t0+2.4);
-  const g=AC.createGain();g.gain.setValueAtTime(.001,t0);g.gain.exponentialRampToValueAtTime(.55,t0+2.4);g.gain.setValueAtTime(.55,t0+2.42);g.gain.exponentialRampToValueAtTime(.0001,t0+2.5);
-  s.connect(f);f.connect(g);g.connect(out);s.start(t0);s.stop(t0+2.6);
-  // uzak patlamalar ve çatışma
-  for(let i=0;i<9;i++){const t=t0+.3+Math.random()*2;const k=(t-t0)/2.4;thump(t,70+Math.random()*30,32,.5,.12+.35*k);noise(t,.35,400+800*k,60,.08+.3*k)}
-  for(let i=0;i<26;i++){const t=t0+.6+Math.random()*1.8;const k=(t-t0)/2.4;noise(t,.05,2500,900,.03+.12*k,'bandpass')}
-  // isim ekrana vurur
-  const hit=t0+2.45;thump(hit,120,28,1.6,1);noise(hit,1.4,3000,80,.9);thump(hit,55,30,2,.8);
-  // bam: ekran kapanır
-  const bam=t0+3.55;thump(bam,90,25,.9,1);noise(bam,.6,1800,60,.7);
-}
+let AC=null,introOut=null;
+function sfx(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();HZA.attach(AC)}introOut=HZA.intro()}catch(e){}}
 let splashState=0;
-function endSplash(){if(splashState===2)return;splashState=2;const sp=$('splash');sp.classList.add('go','out');setTimeout(()=>{sp.style.display='none'},520);if(window.__hzSigned)$('login').style.display='none';else $('login').classList.add('show')}
+function endSplash(){if(splashState===2)return;splashState=2;HZA.stopIntro(introOut);const sp=$('splash');sp.classList.add('go','out');setTimeout(()=>{sp.style.display='none'},620);if(window.__hzSigned)$('login').style.display='none';else $('login').classList.add('show')}
 function playSplash(){if(splashState)return;splashState=1;$('splash').classList.add('go');
   try{sfx()}catch(e){console.warn('Açılış sesi oynatılamadı',e)}
   if(AC&&AC.state==='suspended'){const un=()=>{AC.resume();removeEventListener('pointerdown',un,true)};addEventListener('pointerdown',un,true)}
-  setTimeout(()=>{if(splashState!==1)return;$('splash').classList.add('out');setTimeout(endSplash,500)},3550)}
+  setTimeout(()=>{if(splashState===1)endSplash()},matchMedia('(prefers-reduced-motion:reduce)').matches?1500:8200)}
 $('splash').onclick=()=>{if(splashState===1)endSplash()};
 setTimeout(playSplash,250);
 $('bGoogle').onclick=()=>hzGoogle();

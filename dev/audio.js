@@ -57,6 +57,27 @@ const HZA=(()=>{
     const T=t+b*4;crash(out,T,.16);timp(out,T,38,.5);
     [[62,0,.5],[62,.5,.25],[62,.75,.25],[69,1,1.5],[66,2.5,.5],[69,3,.5],[74,3.5,2.6]].forEach(([m,s,d])=>{brass(out,T+s*b,m,d*b,.12);brass(out,T+s*b,m-12,d*b,.07)});
     pad(out,T+b*3.5,[62,66,69],b*3,.06);timp(out,T+b*3.5,38,.45);crash(out,T+b*3.5,.12);return b*8}
+  // Açılış jeneriği "Burç": rüzgâr, savaş davulları, boru çağrısı, bayrak dikilince majör zafer akoru (özgün)
+  function intro(){if(!ac||!(SET.mus||SET.sfx))return;const out=ac.createGain();out.gain.value=Math.max(.35,SET.mus?SET.mv:SET.sv)*1.05;out.connect(master);
+    const t=ac.currentTime+.08,b=60/76,T=t+b*4.5,Z=T+b*3;
+    noise(out,t,3.6,.05,'lowpass',420,.4);noise(out,t+.4,3,.035,'bandpass',900,.5);
+    pad(out,t,[38,45,50],b*4.4,.06);pad(out,t+b*2,[50,53,57,62],b*2.5,.035);
+    [0,1,1.5,2,2.75,3].forEach(k=>{timp(out,t+k*b,33,.45);noise(out,t+k*b,.3,.18,'lowpass',160)});
+    for(let k=0;k<12;k++){const tt=t+b*3.25+k*b/8;timp(out,tt,38,.12+k*.025)}
+    for(let k=0;k<14;k++)snare(out,t+b*3.2+k*b/11,.02+k*.006);
+    for(let k=0;k<7;k++)bass(out,t+b+k*b/2,38,b*.4,.09);
+    let h=t+b;[[62,1],[69,.5],[67,.5],[65,.5],[64,.4],[69,.6]].forEach(([m,d])=>{horn(out,h,m,d*b*.95,.13);horn(out,h,m-12,d*b*.95,.07);h+=d*b});
+    // bayrak dikildi
+    crash(out,T,.2);timp(out,T,26,.75);timp(out,T,38,.55);noise(out,T,.9,.25,'lowpass',500);
+    pad(out,T,[50,57,62,66,69],b*3,.07);[50,57,62].forEach(m=>brass(out,T,m,b*1.6,.07));
+    let f=T+b*.5;[[69,.5],[74,.5],[78,1],[76,.5],[78,.5]].forEach(([m,d])=>{brass(out,f,m,d*b*.92,.11);brass(out,f,m-12,d*b*.92,.06);f+=d*b});
+    for(let k=0;k<8;k++)snare(out,T+b*2+k*b/8,.03+k*.008);
+    // HORIZON yazısı: büyük final
+    crash(out,Z,.22);timp(out,Z,26,.8);timp(out,Z+.02,38,.5);noise(out,Z,1.2,.3,'lowpass',380);
+    [81,74,69,62,50].forEach((m,k)=>brass(out,Z,m,b*3.2,k?.08:.12));pad(out,Z,[38,50,57,62,66,69,74],b*4,.08);
+    setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.4);setTimeout(()=>out.disconnect(),2500)}catch(e){}},(Z-ac.currentTime+b*3.4)*1000);
+    return out}
+  function stopIntro(o){if(!o||!ac)return;try{o.gain.cancelScheduledValues(ac.currentTime);o.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>o.disconnect(),900)}catch(e){}}
   function tick(){if(!song||!ac)return;const now=ac.currentTime;
     while(song.t<now+.35){const b=60/song.s.bpm/2;song.s.step(song,song.n%song.s.steps,song.t,b*2);song.n++;song.t+=b}}
   function play(id,intro){want={id,intro};if(!ac)return;if(song&&song.id===id&&!intro)return;
@@ -78,6 +99,6 @@ const HZA=(()=>{
   const vib=ms=>{if(SET.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
   addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})},true);
-  return{attach,ctx,vol,play,stop,S,vib,get on(){return!!ac}}})();
+  return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get on(){return!!ac}}})();
 // her düğmeye dokunuşta kısa tık sesi
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,summary,.svgo');if(b&&!b.disabled){HZA.ctx();HZA.S.tap()}},true);
