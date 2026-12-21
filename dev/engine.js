@@ -221,7 +221,7 @@ function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidd
     const O=['reinforce','attack','fortify'],k=O.indexOf(ph);steps='<div class="steps">'+['🛡 Takviye','⚔️ Saldırı','🚚 Sevkiyat'].map((t,j)=>`<span class="${j===k?'on':j<k?'done':''}">${t}</span>`).join('<i>›</i>')+'</div>'}
   if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
   const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
-  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new');void E.offsetWidth;E.classList.add('new');E.dataset.k=key}E.innerHTML=h;E.dataset.h=h}}
+  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=h;E.dataset.h=h}}
 function render(){
   if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
   const p=P(),tg=new Set(targets());

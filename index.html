@@ -462,9 +462,29 @@ input{background:#041417;border-color:#5c4a24}
 #map.arena .seal{stroke:#fff1b4;stroke-width:4;stroke-opacity:.95;stroke-dasharray:7 5}
 #map.arena .badge text{font-size:18px}
 #map.arena .pnames text{font-size:13px}
-#app>#phStrip{position:static;align-self:center;flex:none;transform:none;animation:none;margin:0 0 3px;padding:4px 10px;box-shadow:none}
-#app>#phStrip:not(.wait) .t,#app>#phStrip.wait .s{display:none}
-@media(orientation:landscape) and (max-height:540px){#app>#phStrip{display:none}}
+/* ince üst bar, tek satır oyuncu şeridi, küçülen aşama bildirimi */
+#top{margin:4px 6px 0;margin-top:max(4px,env(safe-area-inset-top));padding:3px 6px 3px 8px;border-radius:12px;gap:6px;min-height:0}
+#who{gap:8px}#who .castle{width:26px;height:23px}
+#who>div{display:flex;align-items:baseline;gap:7px;min-width:0}
+#whoName{font-size:15px;white-space:nowrap}
+#who small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top button{width:36px;min-height:34px;height:34px;border-radius:9px;font-size:16px}
+#top button svg{width:18px;height:18px}
+#players{padding:4px 6px;gap:5px;flex-wrap:nowrap}
+#players .pc,#app #players .pc{flex:1 1 0;min-width:0;gap:4px;padding:2px 7px 2px 3px;border-radius:9px;box-shadow:0 2px 6px #0006;align-items:center}
+#players .pc .crest,#players .crest{width:19px;height:22px}
+#players .pc>div{display:flex;align-items:baseline;gap:5px;min-width:0}
+#players .pc b{font-size:13px;max-width:none;line-height:1.3}
+#players .pc .st{font-size:11px}
+#players .pc .av,#players .pc img{width:22px!important;height:22px!important;font-size:14px}
+#phStrip{transition:padding .35s,opacity .35s,background .35s,top .35s}
+#phStrip.mini{padding:2px 10px 3px;opacity:.82;background:#06191db3;box-shadow:0 2px 8px #0006;border-color:#8a6d3399}
+#phStrip.mini .steps{margin:0;font-size:10px}
+#phStrip.mini .t{font-size:13px;display:inline}
+#phStrip.mini .s{display:none}
+#phStrip.mini.wait .t{font-size:12px}
+#phStrip.mini .steps+.t{display:none}
+#phStrip.mini.wait .steps{display:none}#phStrip.mini.wait .steps+.t{display:inline}
 </style>
 </head>
 <body>
@@ -1096,11 +1116,6 @@ async function terrainTex(id,layer){
 function loadMap(id){
   if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
   svg.classList.toggle('arena',!!MD.caps);
-  const strip=$('phStrip');
-  if(MD.revision===2){
-    $('app').insertBefore(strip,$('mapbox'));
-    strip.hidden=false;
-  }else $('mapbox').appendChild(strip);
   MAP=MD.P;W=MD.W;H=MD.H;
   KING=MD.K;KOF=MAP.map((m,i)=>KING.findIndex(k=>k.m.includes(i)));
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
@@ -1548,7 +1563,7 @@ function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidd
     const O=['reinforce','attack','fortify'],k=O.indexOf(ph);steps='<div class="steps">'+['🛡 Takviye','⚔️ Saldırı','🚚 Sevkiyat'].map((t,j)=>`<span class="${j===k?'on':j<k?'done':''}">${t}</span>`).join('<i>›</i>')+'</div>'}
   if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
   const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
-  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new');void E.offsetWidth;E.classList.add('new');E.dataset.k=key}E.innerHTML=h;E.dataset.h=h}}
+  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=h;E.dataset.h=h}}
 function render(){
   if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
   const p=P(),tg=new Set(targets());
