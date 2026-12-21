@@ -23,6 +23,7 @@ function build(S){
  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;T.forEach(t=>t.mp.forEach(p=>p[0].forEach(([x,y])=>{minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y)})));
  const pad=30,k=(S.W-2*pad)/(maxx-minx),H=Math.round((maxy-miny)*k+2*pad);
  T.forEach(t=>{t.mp=t.mp.map(p=>p.map(r=>r.map(([x,y])=>[(x-minx)*k+pad,(y-miny)*k+pad])))});
+ if(!S.noBal){const nT=require('./balance').balance(S,T);T.length=0;T.push(...nT)}
  // drop tiny parts
  T.forEach(t=>{const big=Math.max(...t.mp.map(p=>area(p[0])));t.mp=t.mp.filter(p=>area(p[0])>=Math.min(S.minRing||6,big*.99)).map(p=>[p[0],...p.slice(1).filter(h=>area(h)>4)])});
  const out=T.map(t=>{let d='';t.mp.forEach(p=>p.forEach(r=>{const s=dpRing(r,S.eps||.6);if(s.length>2)d+='M'+s.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z'}));

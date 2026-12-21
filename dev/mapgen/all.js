@@ -25,7 +25,7 @@ for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[id];m.P.forEach(p=>{p.c=
 // bölge bonusu tek formülle: büyüklük + savunulması gereken sınır illeri
 for(const id in M){const m=M[id];m.K.forEach(k=>{const S=new Set(k.m),b=k.m.filter(i=>m.P[i].a.some(j=>!S.has(j))).length;k.bonus=Math.max(2,Math.round(k.m.length*.35+b*.2))})}
 const order=['tr','in','jp','af','us','ru','cn','eu','wd'];
-const PL={in:[2,2],jp:[3,3],af:[4,6]};for(const k in PL)M[k].pl=PL[k];
+// kişi sınırı kaldırıldı (kullanıcı isteği)
 const out=Object.fromEntries(order.map(k=>[k,M[k]]));
 if(!process.env.NOWRITE)fs.writeFileSync("/home/user/build/maps.json",JSON.stringify(out));module.exports=M;
 for(const k of order)console.log(k,JSON.stringify(M[k]).length);

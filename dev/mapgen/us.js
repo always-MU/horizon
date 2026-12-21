@@ -19,5 +19,5 @@ const groups=[
 ].map(x=>({ad:x.ad,m:x.m.map(T)}));
 const land=require('./land')();
 module.exports=build({id:'us',land,bgBox:box(-175,-5,-20,80),bgProj:main,insets:(T,R)=>['Alaska','Hawaii'].map(n=>{const i=R.P.findIndex(p=>p.n===n);const pts=T[i].mp.flatMap(p=>p[0]);let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});return[a-14,b-14,c-a+28,d-b+28].map(v=>Math.round(v))}),W:1700,proj:P,feat:Object.fromEntries(names.map(n=>[T(n),feat[n]])),terr:names.map(n=>({n:T(n),src:[T(n)]})),groups,
- sea:[['Alaska','Washington'],['Hawaii','Kaliforniya']],links:[['Michigan','Wisconsin']],unlink:[['Arizona','Colorado'],['Utah','Yeni Meksika']],bases:['New York','Kaliforniya','Teksas','Florida','Illinois','Washington','Virjinya','Colorado'],tol:1.5,minRing:8});
+ sea:[['Alaska','Washington'],['Hawaii','Kaliforniya']],links:[['Michigan','Wisconsin']],unlink:[['Arizona','Colorado'],['Utah','Yeni Meksika']],bases:['New York','Kaliforniya','Teksas','Florida','Illinois','Washington','Virjinya','Colorado'],tol:1.5,minRing:8,bal:{isl:0,keep:['Alaska','Hawaii']}});
 if(require.main===module)require('fs').writeFileSync('/home/user/gen/us.out.json',JSON.stringify(module.exports));
