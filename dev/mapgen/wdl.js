@@ -1,5 +1,5 @@
 // Dünya (büyük): ülke tabanlı, dengeleme ile birleştirilir/bölünür
-const{build,natEarth,box,geomMP}=require('./genmaps');const fs=require('fs');
+const{build,natEarth,box,geomMP,splitKal}=require('./genmaps');const fs=require('fs');
 const g=JSON.parse(fs.readFileSync('/home/user/geo/ne0.json'));const R=Math.PI/180;
 const ar=mp=>mp.reduce((a,p)=>{const r=p[0];let s=0;for(let i=0;i<r.length;i++){const P=r[i],Q=r[(i+1)%r.length];s+=P[0]*Q[1]-Q[0]*P[1]}return a+Math.abs(s/2)*Math.cos(r[0][1]*R)},0);
 const SHORT={'United States of America':'ABD','Russia':'Rusya','China':'Çin','Canada':'Kanada','United Kingdom':'Britanya','United Arab Emirates':'BAE','Dem. Rep. Congo':'Kongo DC','Congo':'Kongo','Central African Rep.':'Orta Afrika C.','South Africa':'Güney Afrika','Dominican Rep.':'Dominik C.','Papua New Guinea':'Papua Y.G.','Czechia':'Çekya','Belarus':'Belarus','Taiwan':'Tayvan','Bosnia and Herz.':'Bosna-Hersek','Eq. Guinea':'Ekv. Ginesi','Saudi Arabia':'S. Arabistan','North Macedonia':'K. Makedonya','W. Sahara':'Batı Sahra','S. Sudan':'Güney Sudan'};
@@ -9,6 +9,7 @@ const feat={},grp={},name={};
 g.features.forEach(f=>{const p=f.properties,n=p.NAME;if(n==='Antarctica'||n==='Fr. S. Antarctic Lands')return;const mp=geomMP(f.geometry);const host=JOIN[n];
  if(host){(feat[host]=feat[host]||[]).push(...mp);return}if(ar(mp)<2&&!feat[n])return;(feat[n]=feat[n]||[]).push(...mp);grp[n]=GR[p.SUBREGION]||'Okyanusya';name[n]=SHORT[n]||p.NAME_TR});
 Object.keys(feat).forEach(k=>{if(!name[k]){delete feat[k]}});
+{const{rest,kal}=splitKal(feat['Russia']);if(kal.length&&feat['Lithuania']){feat['Russia']=rest;feat['Lithuania'].push(...kal)}}
 if(feat['Cuba'])name['Cuba']='Karayipler';name['Turkey']='Türkiye';
 const F={};Object.keys(feat).forEach(k=>F[name[k]]=feat[k]);
 const G={};Object.keys(feat).forEach(k=>{(G[grp[k]]=G[grp[k]]||[]).push(name[k])});

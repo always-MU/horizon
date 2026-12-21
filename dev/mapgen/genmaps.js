@@ -93,4 +93,6 @@ function extras(S,T,tf,R){const W=R.W,H=R.H;Object.defineProperty(R,"_fwd",{valu
   let ok=true;for(let k=1;k<L/7;k++){const f=k*7/L;if(!wet(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)){ok=false;break}}if(ok&&!lanes.some(l=>Math.hypot(l[0]-a[0],l[1]-a[1])<60))lanes.push([...a,...b].map(v=>Math.round(v)))}
  R.ships=lanes;console.error(`  ${R.id}: bg ${(R.bg||'').length}B, lanes ${lanes.length}, outlines ${R.K.map(g=>g.o.length).join('/')}`);
 }
-module.exports={placeLabels,build,extras,area,dRing,pc,albers,natEarth,box,geomMP,G};
+// Kaliningrad Rusya'dan kopuk bir parça: oyunda kafa karıştırmasın diye Litvanya'ya katılır
+function splitKal(mp){const rest=[],kal=[];mp.forEach(p=>{const r=p[0];let x=0,y=0;r.forEach(q=>{x+=q[0];y+=q[1]});x/=r.length;y/=r.length;(x>19&&x<23.5&&y>54&&y<55.6?kal:rest).push(p)});return{rest,kal}}
+module.exports={splitKal,placeLabels,build,extras,area,dRing,pc,albers,natEarth,box,geomMP,G};

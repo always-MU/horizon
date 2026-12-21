@@ -1,5 +1,6 @@
-const{build,natEarth,box,geomMP,G}=require('./genmaps');
+const{build,natEarth,box,geomMP,G,splitKal}=require('./genmaps');
 const g=G('wd'),feat={};g.features.forEach(f=>feat[f.properties.name]=geomMP(f.geometry));
+{const{rest,kal}=splitKal(feat['Russia']);if(kal.length){feat['Russia']=rest;feat['Lithuania']=[...feat['Lithuania'],...kal]}}
 const S=s=>s.split(',');
 const T=(n,src,clip)=>({n,src:S(src),clip});
 const terr=[
