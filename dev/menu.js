@@ -1,3 +1,4 @@
+const menuCrown=$('mAccIc').innerHTML;
 // ---------- Profil: kullanıcı adı + avatar ----------
 var PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
@@ -29,11 +30,11 @@ function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${
 function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad}${m.base?" ("+SZN[m.sz]+")":""} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
 function refreshMenu(){
   let g=null;try{g=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
-  if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g);
+  if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g).slice(((MAPS[g.map]||MAPS.tr).fl||'').length).trim();
   let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  if(PROF){$('mAccSub').textContent=(PROF.name||'Ad ve avatar')+(AU&&AU.user?' ☁️':'');$('mAccIc').innerHTML=PROF.av?avHTML(PROF.av):'👤'}
+  if(PROF){$('mAccSub').textContent=(PROF.name||'Ad ve avatar');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=()=>{let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
