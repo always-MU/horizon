@@ -30,9 +30,9 @@ function splitMP(mp,k){const pts=samples(mp,500);if(pts.length<k*4)return null;c
 // T: [{n,mp}] (piksel), S: spec. tol: komşuluk toleransı
 const OV={
  us:{rn:{'Vermont ve çevresi':'Yeni İngiltere'},gn:{'Orta Atlantik':'Kuzeydoğu'}},
- eu:{rn:{'Kuzey Fransa ve çevresi':'Kuzey Fransa ve Benelüks','Azerbaycan ve çevresi':'Kafkasya','Litvanya ve çevresi':'Baltık'},gn:{'Batı Doğu Avrupa':'Doğu Avrupa','Doğu Doğu Avrupa':'Rusya'}},
+ eu:{noMerge:['Türkiye'],rn:{'Kuzey Fransa ve çevresi':'Kuzey Fransa ve Benelüks','Azerbaycan ve çevresi':'Kafkasya','Litvanya ve çevresi':'Baltık'},gn:{'Batı Doğu Avrupa':'Doğu Avrupa','Doğu Doğu Avrupa':'Rusya'}},
  jp:{gn:{'Kuzey Hokkaido-Tohoku':'Hokkaido','Güney Hokkaido-Tohoku':'Tohoku'}},
- wd:{rn:{'Batı Doğu Kanada':'Ontario','Doğu Doğu Kanada':'Quebec','Türkiye ve Kafkasya-Suriye-Irak':'Türkiye ve Levant','Batı Avrupa ve çevresi':'Batı Avrupa','Doğu Avrupa ve çevresi':'Doğu Avrupa','Doğu Çin-Kore':'Doğu Çin ve Kore','Doğu Avustralya-Yeni Zelanda':'Doğu Avustralya ve YZ'}},
+ wd:{noMerge:['Türkiye'],rn:{'Batı Doğu Kanada':'Ontario','Doğu Doğu Kanada':'Quebec','Batı Avrupa ve çevresi':'Batı Avrupa','Doğu Avrupa ve çevresi':'Doğu Avrupa','Doğu Çin-Kore':'Doğu Çin ve Kore','Doğu Avustralya-Yeni Zelanda':'Doğu Avustralya ve YZ'}},
  in:{rn:{'Manipur ve çevresi':'Kuzeydoğu Eyaletleri'}}};
 function balance(S,T){const B={...(S.bal||{}),...(OV[S.id]||{})};if(B.off)return T;
  const total=T.reduce((s,t)=>s+mpA(t.mp),0),N=B.n||T.length,tgt=total/N,lo=B.lo||.42,hi=B.hi||2.3;
@@ -40,7 +40,7 @@ function balance(S,T){const B={...(S.bal||{}),...(OV[S.id]||{})};if(B.off)return
  const map={};// eski ad -> [yeni adlar]
  const before=T.map(t=>mpA(t.mp));
  // 1) devleri böl
- let U=[];T.forEach(t=>{const a=mpA(t.mp);if(a>hi*tgt&&!(B.keep||[]).includes(t.n)){const k=Math.min(B.maxk||6,Math.round(a/(tgt*1.35)));const p=k>1&&splitMP(t.mp,k);
+ let U=[];T.forEach(t=>{const a=mpA(t.mp);if(a>hi*tgt&&!(B.keep||[]).includes(t.n)&&!(B.noMerge||[]).includes(t.n)){const k=Math.min(B.maxk||6,Math.round(a/(tgt*1.35)));const p=k>1&&splitMP(t.mp,k);
    if(p&&p.length>1){const nm=dirName(t.n,p.map(x=>x.c));const names=p.map((x,i)=>(nm[i]+' '+t.n));const dup={};names.forEach((n,i)=>{dup[n]=(dup[n]||0)+1;if(dup[n]>1)names[i]=n+' '+dup[n]});
     p.forEach((x,i)=>U.push({n:names[i],mp:x.mp,g:gOf[t.n],src:[t.n],c:x.c,piece:1,nm:[names[i]]}));map[t.n]=names;return}}
   U.push({n:t.n,mp:t.mp,g:gOf[t.n],src:[t.n],nm:[t.n]});map[t.n]=[t.n]});
@@ -49,9 +49,9 @@ function balance(S,T){const B={...(S.bal||{}),...(OV[S.id]||{})};if(B.off)return
  const touch=(u,v)=>{const A=u._p||(u._p=pts(u)),Bp=v._p||(v._p=pts(v));const bb=bbox(v.mp);let h=0;const g={},cs=tol*2;Bp.forEach(p=>{const k=Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs);(g[k]=g[k]||[]).push(p)});
   for(const p of A){if(p[0]<bb[0]-tol||p[0]>bb[2]+tol||p[1]<bb[1]-tol||p[1]>bb[3]+tol)continue;const cx=Math.floor(p[0]/cs),cy=Math.floor(p[1]/cs);let hit=false;for(let a=-1;a<=1&&!hit;a++)for(let b=-1;b<=1&&!hit;b++)for(const q of g[(cx+a)+','+(cy+b)]||[])if(Math.hypot(p[0]-q[0],p[1]-q[1])<tol){hit=true;break}if(hit&&++h>=4)return true}return false};
  const pri=new Set(S.bases||[]);const areaOf={};U.forEach(u=>areaOf[u.n]=mpA(u.mp));
- for(let guard=0;guard<500;guard++){U.forEach(u=>u.a=mpA(u.mp));const cand=U.filter(u=>u.a<lo*tgt&&!u.noNb).sort((a,b)=>a.a-b.a);if(!cand.length)break;const u=cand[0];
-  let nb=U.filter(v=>v!==u&&v.g===u.g&&touch(u,v)).sort((a,b)=>(!!a.piece-!!b.piece)||(a.a-b.a));
-  if(!nb.length&&u.a<(B.isl??.13)*tgt){const sl=(S.sea||[]).filter(p=>u.src.includes(p[0])||u.src.includes(p[1])).map(p=>u.src.includes(p[0])?p[1]:p[0]);nb=U.filter(v=>v!==u&&v.src.some(x=>sl.includes(x))).sort((a,b)=>a.a-b.a)}if(!nb.length){u.noNb=1;continue}const v=nb[0];
+ for(let guard=0;guard<500;guard++){U.forEach(u=>u.a=mpA(u.mp));const NM=new Set(B.noMerge||[]);const cand=U.filter(u=>u.a<lo*tgt&&!u.noNb&&!NM.has(u.n)).sort((a,b)=>a.a-b.a);if(!cand.length)break;const u=cand[0];
+  let nb=U.filter(v=>v!==u&&!NM.has(v.n)&&v.g===u.g&&touch(u,v)).sort((a,b)=>(!!a.piece-!!b.piece)||(a.a-b.a));
+  if(!nb.length&&u.a<(B.isl??.13)*tgt){const sl=(S.sea||[]).filter(p=>u.src.includes(p[0])||u.src.includes(p[1])).map(p=>u.src.includes(p[0])?p[1]:p[0]);nb=U.filter(v=>v!==u&&!NM.has(v.n)&&v.src.some(x=>sl.includes(x))).sort((a,b)=>a.a-b.a)}if(!nb.length){u.noNb=1;continue}const v=nb[0];
   const rd=m=>m.map(p=>p.map(r=>r.map(([x,y])=>[Math.round(x*50)/50,Math.round(y*50)/50])));let mp;try{mp=pc.union(rd(u.mp),rd(v.mp))}catch(e){mp=[...u.mp,...v.mp]}const src=[...v.src,...u.src];
   // ad: başkent/üs önce, sonra büyüklük
   const mem=[...v.nm,...u.nm],ord=mem.slice().sort((a,b)=>(pri.has(b)-pri.has(a))||((areaOf[b]||0)-(areaOf[a]||0)));
