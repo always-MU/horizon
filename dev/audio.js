@@ -119,6 +119,8 @@ const HZA=(()=>{
     // tek çarpışma turu için karışık savaş sesi
     battle(la,ld,big){if(!SET.sfx||!ctx())return;const r=Math.random();this.rifle(3+Math.floor(Math.random()*4));
       if(r<.45)this.clash(la+ld);else if(r<.75)this.cannon(.08);else this.bomb(.1);if(big)this.bomb(.25)},
+    // madalya: parlak çan + küçük boru
+    medal(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[84,88,91,96].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=F(m);env(g,t+k*.07,.003,.13,0,.6);o.connect(g);g.connect(sfxBus);o.start(t+k*.07);o.stop(t+k*.07+.7)});brass(sfxBus,t+.28,72,.35,.06)},
     // fetih: kısa zafer borusu + davul
     win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,38,.35);[[67,0,.18],[72,.12,.18],[76,.24,.18],[79,.36,.5]].forEach(([m,s,d])=>{brass(sfxBus,t+s,m,d,.09);brass(sfxBus,t+s,m-12,d,.05)});crash(sfxBus,t+.36,.06)},
     // saldırı püskürtüldü: inen, kırık boru

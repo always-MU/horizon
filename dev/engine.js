@@ -168,8 +168,10 @@ function resume(){
   loadMap(st.map||'tr');token++;fit(true);render();
   if(!st.ready)showPass();else if(P().ai)runAI();
 }
+// madalya kazanınca ekranda kısa, göze çarpan bildirim
+function medalPop(q){const e=document.createElement('div');e.className='medalPop';e.innerHTML=`<b>🎖 +1 Madalya</b><small>${esc(q.name)} · toplam ${q.loot}${q.loot>=3?' · bozmaya hazır (+5)':''}</small>`;$('app').appendChild(e);setTimeout(()=>e.remove(),2300)}
 function nextPlayer(){
-  if(st.won){P().loot++;log(`${P().name} 1 madalya kazandı 🎖`)}
+  if(st.won){P().loot++;log(`${P().name} 1 madalya kazandı 🎖`);if(!st.fast){medalPop(P());HZA.S.medal()}}
   let n=st.cur;do{n=(n+1)%st.players.length;if(n===0)st.turn++}while(!st.players[n].alive);
   st.cur=n;beginTurn();
 }
@@ -255,7 +257,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${pcIcon(q)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}">${pcIcon(q)}<div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -536,5 +538,5 @@ function checkSave(){refreshMenu()}
 window.claude?.hot?.snapshot?.(()=>st?{st}:{});
 const start=d=>{drawSetup();checkSave();if(d&&d.st){st=d.st;$('setup').style.display='none';token++;fit(true);render();if(!st.ready)showPass();else if(P().ai)runAI()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__hz={render:()=>render(),get NET(){return NET},get st(){return st},get ADJA(){return ADJA},get REG(){return REG},newGame,setN:n=>{setupN=n},setP:(i,ai)=>{setupP[i].ai=ai}};
+window.__hz={render:()=>render(),medalPop:q=>medalPop(q),get NET(){return NET},get st(){return st},get ADJA(){return ADJA},get REG(){return REG},newGame,setN:n=>{setupN=n},setP:(i,ai)=>{setupP[i].ai=ai}};
 
