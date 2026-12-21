@@ -26,4 +26,5 @@ jobs:
           gh release view apk-build >/dev/null 2>&1 || gh release create apk-build --title "APK build (unsigned, internal)" --notes "Internal build output" --prerelease
           cp apk/build.log build.log || true
           gh release upload apk-build build.log --clobber || true
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); cp $BT/lib/apksigner.jar apksigner.jar; cp $BT/zipalign zipalign; gh release upload apk-build apksigner.jar zipalign --clobber || true
           if [ -f apk/app/build/outputs/apk/release/app-release-unsigned.apk ]; then gh release upload apk-build apk/app/build/outputs/apk/release/app-release-unsigned.apk --clobber; fi
