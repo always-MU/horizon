@@ -23,7 +23,8 @@ button.red{background:transparent;color:#ec8b78;border-color:#5a2a22}
 button:disabled{opacity:.4;pointer-events:none}
 h1,h2{line-height:1.1;margin:0}
 h2{font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.4px;color:var(--dim)}
-#app{height:100dvh;display:flex;flex-direction:column}
+#app{height:100dvh;height:var(--appH,100dvh);display:flex;flex-direction:column}
+html,body{overflow:hidden;overscroll-behavior:none}
 .camo{background-color:var(--bg)}
 #setup{position:fixed;inset:0;overflow:auto;z-index:20;padding:20px 16px 40px;background:radial-gradient(90% 50% at 50% 0%,#1b2216 0%,var(--bg) 70%)}
 #setup .wrap{max-width:480px;margin:0 auto}
@@ -273,7 +274,7 @@ input{background:#041417;border-color:#5c4a24}
  #panel::before,#panel::after{display:none}#msg .pv svg{display:none}
  #acts button{flex-basis:95px;font-size:13px}
 }
-.seaimg{opacity:0;transition:opacity .6s}
+#seaCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}#mapbox>#map{position:relative;z-index:1}
 .glints path{fill:none;stroke:#e9fffb;stroke-width:2.2;stroke-linecap:round;opacity:0;animation:gl 5s steps(10) infinite}
 @keyframes gl{0%,70%,100%{opacity:0}80%{opacity:.75}90%{opacity:.25}}
 .wave{animation:wv 4s steps(8) infinite}.w1{stroke-opacity:.08}.w2{animation-delay:-1.8s;stroke-opacity:.12}
@@ -701,6 +702,17 @@ input{background:#041417;border-color:#5c4a24}
 
 <!--WEBFB-->
 <script>
+// Android'de tarayıcı/gezinme çubukları açılıp kapanınca 100dvh bazen eski kalıyor ve alt panel ekranın altına kayıyor.
+// Gerçek görünür yüksekliği canlı ölçüp oyuna veriyoruz.
+(function(){let last=0;const fix=()=>{const vv=window.visualViewport,h=Math.round(Math.min(window.innerHeight,vv&&vv.height>100?vv.height+ (vv.offsetTop||0):1e9));
+  if(h>200&&h!==last){last=h;document.documentElement.style.setProperty('--appH',h+'px')}if(window.scrollY||document.documentElement.scrollTop)window.scrollTo(0,0)};
+  const burst=()=>{fix();[60,180,400,800,1500].forEach(t=>setTimeout(fix,t))};
+  addEventListener('resize',burst);addEventListener('orientationchange',burst);addEventListener('pageshow',burst);addEventListener('focus',burst);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)burst()});
+  if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualViewport.addEventListener('scroll',fix)}
+  addEventListener('scroll',fix,{passive:true});setInterval(fix,1500);burst()})();
+</script>
+<script>
 {
 // ---------- Haritalar ----------
 const MAPS=/*MAPDATA*/;
@@ -979,7 +991,14 @@ const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h2
 let terrainURL=null,LABS=[];
 function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y})${ROT?` rotate(${-ROT})`:''} scale(${sc})`))}
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
-let seaURL=null;const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
+let seaURL=null,SEA=null,seaCv=null;
+function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=document.createElement('canvas');seaCv.id='seaCv';box.insertBefore(seaCv,box.firstChild)}
+  const dpr=Math.min(2,window.devicePixelRatio||1),cw=box.clientWidth,ch=box.clientHeight;if(!cw||!ch)return;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
+  if(seaCv.width!==pw||seaCv.height!==ph){seaCv.width=pw;seaCv.height=ph}
+  const c=seaCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle=SEA_EDGE;c.fillRect(0,0,pw,ph);
+  try{if(!SEA||SEA.m!==CUR||!base||!V)return}catch(e){return}const k=base*zoom*dpr;
+  c.setTransform(k,0,0,k,-V.x*k,-V.y*k);if(ROT){c.translate(W/2,H/2);c.rotate(ROT*Math.PI/180);c.translate(-W/2,-H/2)}
+  c.imageSmoothingEnabled=true;c.drawImage(SEA.img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
 function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
@@ -1049,7 +1068,8 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   // kenarlara doğru düz derin deniz rengine yumuşak geçiş: dikiş görünmesin
   {const E=SEA_RGB,mx=w*.14,my=h*.14;for(let y=0;y<h;y++){const ey=Math.min(y,h-1-y)/my;for(let x=0;x<w;x++){let e=Math.min(ey,Math.min(x,w-1-x)/mx);if(e>=1)continue;e=e<0?0:e*e*(3-2*e);const j=(y*w+x)*4;D[j]=E[0]+(D[j]-E[0])*e;D[j+1]=E[1]+(D[j+1]-E[1])*e;D[j+2]=E[2]+(D[j+2]-E[2])*e}}}
   cx.setTransform(1,0,0,1,0,0);cx.putImageData(im,0,0);
-  cv.toBlob(blob=>{if(!blob||!layer.parentNode)return;if(seaURL)URL.revokeObjectURL(seaURL);seaURL=URL.createObjectURL(blob);layer.setAttribute('href',seaURL);layer.style.opacity=1},'image/jpeg',.86);
+  // deniz SVG içinde dev bir resim olarak değil, haritanın arkasındaki ayrı bir tuvale çizilir (Android'de kenar bozulması olmasın)
+  SEA={img:cv,X0,Y0,SW,SH,m:CUR};drawSea();
   // derin suda birkaç küçük parıltı (küçük alan, ucuz animasyon)
   const gl=layer.nextSibling;if(gl&&gl.classList&&gl.classList.contains('glints')){let n=0,tries=0;while(n<16&&tries++<400){const x=Math.floor(R()*w),y=Math.floor(R()*h);if(dist[y*w+x]*unit<.03)continue;
     const px=X0+x/sc,py=Y0+y/sc;if(px<0||py<0||px>W||py>H)continue;const L=Math.max(W,H)*.008;
@@ -1120,10 +1140,9 @@ function loadMap(id){
 <marker id="arrG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
   // denizin bittiği yer görünmesin: dokunun kenar rengiyle sonsuz zemin
-  el('rect',{x:-W*20,y:-H*20,width:W*41,height:H*41,fill:SEA_EDGE,'pointer-events':'none'});
   MG=el('g',{id:'rotG'});
   // çevredeki gerçek dünya: dalgalar, düz kara, gemiler
-  {const X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9,sl=el('image',{x:X0,y:Y0,width:SW,height:SH,preserveAspectRatio:'none','pointer-events':'none',class:'seaimg'});el('g',{class:'glints','pointer-events':'none'});seaTex(id,sl,X0,Y0,SW,SH)}
+  {const X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9,sl=el('g',{class:'seaimg'});SEA=null;drawSea();el('g',{class:'glints','pointer-events':'none'});seaTex(id,sl,X0,Y0,SW,SH)}
   const COAST=(MD.bg||'')+ALLD,wv=el('g',{'pointer-events':'none'});
   el('path',{d:COAST,class:'wave w1',fill:'none',stroke:'#bfe7e2','stroke-width':14,'stroke-linejoin':'round'},wv);
   el('path',{d:COAST,class:'wave w2',fill:'none',stroke:'#e6fbf6','stroke-width':6,'stroke-linejoin':'round'},wv);

@@ -481,7 +481,7 @@ function positionSelection(i){
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
 function clampV(){const w=vw(),h=vh(),p=60,b=BB();
   V.x=w>=b.w+2*p?b.x0+(b.w-w)/2:Math.min(Math.max(V.x,b.x0-p),b.x1+p-w);V.y=h>=b.h+2*p?b.y0+(b.h-h)/2:Math.min(Math.max(V.y,b.y0-p),b.y1+p-h)}
-function applyV(){clampV();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75);
+function applyV(){clampV();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);drawSea();svg.classList.toggle('names',base*zoom>=.75);
   if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
 }
 function fit(first){
