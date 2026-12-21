@@ -133,50 +133,15 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 #toast{position:fixed;left:50%;top:112px;transform:translateX(-50%);background:#1c2119f5;border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500;font-size:14px;z-index:40;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
 #logbox{max-height:50vh;overflow:auto;font-size:13px;text-align:left;color:var(--dim)}
 #logbox div{padding:4px 0;border-bottom:1px solid #ffffff0d}
-#splash{position:fixed;inset:0;background:#000;z-index:60;overflow:hidden;cursor:pointer}
-#splash svg{position:absolute;inset:0;width:100%;height:100%}
-#splash .skip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;font:600 14px Barlow,sans-serif;color:#f3e3b8;background:#0008;border:1px solid #e8c46c66;border-radius:999px;padding:8px 16px;min-height:0;opacity:0;animation:fin .5s 1s forwards}
-#splash .sky,#splash .far{opacity:0}
-#splash.go .sky{animation:sFade 1.4s ease-out forwards}
-#splash.go .far{animation:sFade 1.6s .3s ease-out forwards}
-@keyframes sFade{to{opacity:1}}
-#splash .sun{opacity:.35;transform-box:fill-box;transform-origin:center}
-#splash.go .sun{animation:sSun 4s 2.8s ease-out forwards}
-@keyframes sSun{to{opacity:1;transform:scale(1.35)}}
-#splash .rays{opacity:0;transform-box:view-box;transform-origin:292px 468px}
-#splash.go .rays{animation:sRays 7s 3.5s linear forwards}
-@keyframes sRays{0%{opacity:0;transform:rotate(0)}12%{opacity:.42}100%{opacity:.3;transform:rotate(22deg)}}
-#splash .smk{transform-box:fill-box;transform-origin:center;animation:sSmk 5s linear infinite;opacity:0}
-@keyframes sSmk{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.5}100%{transform:translate(22px,-110px) scale(2.4);opacity:0}}
-#splash .sol{transform:translateY(240px)}
-#splash.go .sol{animation:sRise 1.9s .5s cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes sRise{0%{transform:translateY(240px)}55%{transform:translateY(40px)}70%{transform:translateY(52px)}100%{transform:translateY(0)}}
-#splash .pole{transform-box:view-box;transform-origin:197px 432px;transform:translateY(-14px) rotate(-62deg)}
-#splash.go .pole{animation:sPole 3.55s forwards}
-@keyframes sPole{0%,62%{transform:translateY(-14px) rotate(-62deg)}88%{transform:translateY(-16px) rotate(-6deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}96%{transform:translateY(2px) rotate(0)}100%{transform:translateY(0) rotate(0)}}
-#splash .flag{transform-box:view-box;transform-origin:197px 286px;transform:scaleX(0)}
-#splash.go .flag{animation:sFlag .9s 3.55s cubic-bezier(.2,.9,.3,1.15) forwards}
-@keyframes sFlag{to{transform:scaleX(1)}}
-#splash .dust{opacity:0;transform-box:fill-box;transform-origin:center bottom}
-#splash.go .dust{animation:sDust 1.4s 3.5s ease-out forwards}
-@keyframes sDust{0%{opacity:0;transform:scale(.3)}15%{opacity:.85}100%{opacity:0;transform:scale(2.2,1.5)}}
-#splash.go .scene{animation:sShake .5s 3.5s linear,sShake .5s 5.92s linear}
-@keyframes sShake{0%,100%{transform:none}20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
-#splash .ttl{opacity:0;transform-box:view-box;transform-origin:200px 640px}
-#splash.go .ttl{animation:sTtl .8s 5.85s cubic-bezier(.5,0,.2,1) forwards}
-@keyframes sTtl{0%{opacity:0;transform:scale(1.9)}55%{opacity:1;transform:scale(.95)}75%{transform:scale(1.03)}100%{opacity:1;transform:none}}
-#splash .fl{opacity:0;pointer-events:none}
-#splash.go .fl{animation:sFl .7s 3.52s ease-out,sFl .7s 5.92s ease-out}
-@keyframes sFl{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
-#splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:0;pointer-events:none}
-#splash .art:not(.ok){visibility:hidden}
-#splash.go .art{animation:sArt 2.4s 5.88s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes sArt{0%{opacity:0;transform:scale(1.35)}22%{opacity:1;transform:scale(.985)}32%{transform:scale(1.012)}100%{opacity:1;transform:scale(1)}}
-#splash.artok .ttl{display:none}
-#splash .emb{transform-box:fill-box;animation:sEmb 4s linear infinite;opacity:0}
-@keyframes sEmb{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(30px,-260px);opacity:0}}
-#splash.out{animation:cut .6s ease-in forwards}
-@keyframes cut{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+#splash{position:fixed;inset:0;background:#060b10 url('assets/menu-bg.jpg?v=3') center 35%/cover no-repeat;z-index:60;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .3s}
+#splash.playing{background:#060b10}
+#hzFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;pointer-events:none}
+.playing #hzFilm{visibility:visible}
+#splash button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;font:600 14px system-ui;color:#fff1cd;background:#061018aa;border:1px solid #e8c46c70;border-radius:999px;padding:9px 16px;min-height:44px}
+#splash #hzFilmSound{right:auto;left:16px}
+#splash:not(.playing) #hzFilmSound{display:none}
+#splash.out{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#splash{transition:none}}
 #login{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(80% 50% at 50% 30%,#1b2216 0%,var(--bg) 75%)}
 #login.show{display:flex;animation:fin .6s ease-out}
 @keyframes fin{from{opacity:0}}
@@ -440,15 +405,55 @@ input{background:#041417;border-color:#5c4a24}
 .cm .bb time{display:block;font:500 10px Barlow;opacity:.6;margin-top:2px;text-align:right}
 .fr button.dm{position:relative}.fr .un,.tile .un{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d44a2c;color:#fff;font:700 12px/20px Barlow;font-style:normal;border:2px solid #06191d}
 .tile{position:relative}
-/* menü: logo kartı eski boyutunda ve yerinde kalır; çevresi yapay zekâyla genişletilmiş sahneyle dolar (assets/menu-bg.jpg?v=3) */
-#setup{--hs:min(62.5vw,300px);overflow-x:hidden}
-#setup.bgok[data-v=vMenu]{background:#0b0a08}
-#setup.bgok[data-v=vMenu] .hero{position:relative;height:var(--hs);margin:calc(var(--hs) * .44 - 20px) 0 10px}
-#setup.bgok[data-v=vMenu] .hero::before{content:'';position:absolute;left:50%;top:calc(var(--hs) * -.44);width:calc(var(--hs) * 1.6);height:calc(var(--hs) * 2.844);transform:translateX(-50%) scale(1);background:url(assets/menu-bg.jpg?v=3) center/100% 100% no-repeat;z-index:-1;animation:bgIn 1s ease-out both;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,#000 82%,transparent);mask-composite:intersect}
-@keyframes bgIn{from{opacity:0}to{opacity:1}}
-#setup.bgok[data-v=vMenu] .hero img{border:0;box-shadow:none;border-radius:0;animation:none;width:var(--hs);opacity:0}
-#setup.bgok[data-v=vMenu] .wrap{position:relative;z-index:1}
+/* HORIZON ana menüsü */
+#setup{overflow-x:hidden}
+#setup[data-v=vMenu]{background:radial-gradient(ellipse at 50% 72%,#12323a,#05151c 60%,#030f16);padding:0 0 calc(20px + env(safe-area-inset-bottom))}
+#setup[data-v=vMenu] .wrap{max-width:520px}
+#vMenu{position:relative;--pad:clamp(10px,3.75vw,20px);padding:0 var(--pad);isolation:isolate}
+#vMenu .hero{position:relative;display:flex;align-items:flex-end;justify-content:center;aspect-ratio:1/1;margin:0 calc(-1 * var(--pad)) -1.4%;padding:0 0 1%;isolation:isolate}
+#vMenu::before{content:'';position:absolute;inset:0 0 auto;aspect-ratio:841/1870;background:linear-gradient(transparent 30%,#0311174d 38%,#02121a38 73%,#05151c 100%),url(assets/kale.webp) center top/100% 100% no-repeat;z-index:-1;pointer-events:none}
+@media(min-width:521px){#vMenu::before{mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent)}}
+#vMenu .hero img{width:88%;height:auto;aspect-ratio:auto;object-fit:contain;background:none;box-shadow:none;border:0;border-radius:0;animation:none;filter:drop-shadow(0 3px 4px #000)}
+#vMenu button{letter-spacing:0;transition:filter .15s,transform .15s;animation:none}
+#vMenu button:hover{filter:brightness(1.08)}
+#vMenu button:active{filter:brightness(1.22);transform:scale(.98)}
+#vMenu .resume{position:relative;gap:11px;min-height:clamp(60px,8dvh,71px);padding:10px 16px 10px 14px;border:1px solid #f6d292;border-radius:13px;margin:9px 0 0;background:linear-gradient(105deg,#c89347,#f9d990 30%,#e8bb68 70%,#c89041);color:#321e09;box-shadow:0 4px 9px #0007,inset 0 1px #fff6c3,inset 0 -3px 4px #57330844}
+#vMenu #mBack{background:linear-gradient(105deg,#67181b,#a62d25 35%,#8a221f 75%,#561216);color:#fff1ce;border-color:#dc9d61;box-shadow:0 4px 9px #0008,inset 0 1px #ffc59465,inset 0 -3px 5px #24030766}
+#vMenu .resume:before{content:'';position:absolute;inset:3px;border:1px solid #65421461;border-radius:10px;pointer-events:none}
+#vMenu #mBack:before{border-color:#fcca813e}
+#vMenu .ri{width:39px;height:38px;border-radius:0;background:none;padding-right:10px;border-right:1px solid #5a3c1d4d}
+#vMenu #mBack .ri{color:#ffdf99;border-color:#ffdd8f62}
+#vMenu .resume b{font:700 clamp(16px,4.5vw,21px)/1.25 Georgia,serif}
+#vMenu .resume small{font:500 clamp(11px,3vw,13px)/1.35 system-ui,sans-serif;margin-top:2px;opacity:.91}
+#vMenu .ra{font:400 30px/1 Georgia,serif}
+#vMenu .tiles{gap:clamp(7px,2.15vw,11px);margin-top:12px}
+#vMenu .tile{border-radius:13px;aspect-ratio:auto;min-height:clamp(94px,12dvh,120px);padding:9px 2px 10px;gap:3px;border:1px solid #a78953;background:radial-gradient(ellipse at 50% -25%,#275058e0 0%,#103038e6 54%,#071b23eb 95%);box-shadow:inset 0 1px #bbebdf26,0 3px 7px #0006}
+#vMenu .tile:before{display:none}
+#vMenu .tile:after{inset:3px;border-color:#d4b97525;border-radius:10px}
+#vMenu .tile b{font:700 clamp(12px,3.46vw,16px)/1.16 Georgia,serif;color:#fff2d9;max-width:100%}
+#vMenu .tile small{font:500 clamp(11px,2.85vw,13px)/1.2 system-ui,sans-serif;color:#b2c9c9;max-width:94%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#vMenu .tile i:first-child{display:grid;place-items:center;height:clamp(32px,4.8dvh,42px);margin-bottom:2px;color:#f7d58a;filter:drop-shadow(0 2px 1px #000a)}
+#vMenu .glyph{width:34px;height:34px;display:block;overflow:visible}
+#vMenu .tile .glyph{stroke:url(#menuGold)}
+#vMenu .ri .glyph{width:30px;height:30px}
+#vMenu .un{right:5px;top:5px;font:700 12px/20px system-ui}
+#vMenu #mWa{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:12px;border-radius:12px;background:linear-gradient(#104640e8,#0a302ef0)!important;border:1px solid #34806a!important;color:#d3ffdf!important;font:600 clamp(13px,3.5vw,16px) system-ui;box-shadow:inset 0 1px #a9ffe31c}
+#mWa .glyph{color:#7af1a2;width:23px;height:23px}
+#vMenu .netnote:empty{display:none}
+@media(max-height:780px) and (orientation:portrait){
+ #vMenu .hero{max-height:50dvh;aspect-ratio:auto;height:100vw}
+ #vMenu::before{width:min(100%,52dvh);margin:0 auto;mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}
+ #vMenu .hero img{width:min(86%,43dvh)}
+ #vMenu .tile{min-height:87px;padding:6px 1px}
+ #vMenu .resume{min-height:56px;padding:8px 12px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #setup[data-v=vMenu] .wrap{max-width:960px}
+ #vMenu{padding:12px 2vw 12px 47%}
+ #setup[data-v=vMenu] .wrap{position:relative}
+ #vMenu::before{width:46%}
+ #vMenu .hero{position:absolute;left:0;top:0;width:46%;margin:0}
+}
 .mapc{position:relative}.szseg{margin-top:10px}.szseg button small{display:block;font-size:11px;opacity:.75;font-weight:600}.mapc .plb{position:absolute;top:4px;right:4px;font:700 10.5px Barlow,sans-serif;font-style:normal;background:#e3ba5c;color:#2b1c03;border-radius:8px;padding:1px 6px}
 /* Sabit başkentli haritalar */
 .arenaNote{margin-top:10px;padding:10px 12px;border-left:2px solid #dbb465;background:#04181c;color:#dfe8e4;font-size:13px;line-height:1.5}
@@ -463,42 +468,11 @@ input{background:#041417;border-color:#5c4a24}
 </style>
 </head>
 <body>
-<div id="splash" aria-label="HORIZON açılış"><button class="skip" id="sSkip">Atla ›</button>
-<svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-<linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a14"/><stop offset=".38" stop-color="#2a2433"/><stop offset=".58" stop-color="#8a4a2c"/><stop offset=".68" stop-color="#e69a45"/><stop offset=".76" stop-color="#f6c46a"/></linearGradient>
-<radialGradient id="spSun"><stop offset="0" stop-color="#fff6d0"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
-<linearGradient id="spGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e8bb55"/><stop offset=".55" stop-color="#b9852c"/><stop offset="1" stop-color="#f6d27c"/></linearGradient>
-<linearGradient id="spWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2c20"/><stop offset=".12" stop-color="#1c140e"/><stop offset="1" stop-color="#0b0806"/></linearGradient>
-<linearGradient id="spRay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></linearGradient>
-</defs><g class="scene">
-<rect class="sky" width="400" height="720" fill="url(#spSky)"/>
-<g class="rays" fill="#ffe7b0" opacity=".0"><path d="M292 468L1191 437L1191 499Z"/><path d="M292 468L1148 746L1126 805Z"/><path d="M292 468L1001 1022L961 1070Z"/><path d="M292 468L769 1231L714 1263Z"/><path d="M292 468L479 1348L417 1359Z"/><path d="M292 468L167 1359L105 1348Z"/><path d="M292 468L-130 1263L-185 1231Z"/><path d="M292 468L-377 1070L-417 1022Z"/><path d="M292 468L-542 805L-564 746Z"/><path d="M292 468L-607 499L-607 437Z"/><path d="M292 468L-564 190L-542 131Z"/><path d="M292 468L-417 -86L-377 -134Z"/><path d="M292 468L-185 -295L-130 -327Z"/><path d="M292 468L105 -412L167 -423Z"/><path d="M292 468L417 -423L479 -412Z"/><path d="M292 468L714 -327L769 -295Z"/><path d="M292 468L961 -134L1001 -86Z"/><path d="M292 468L1126 131L1148 190Z"/></g>
-<circle class="sun" cx="292" cy="468" r="90" fill="url(#spSun)"/>
-<g class="far">
-<path d="M0 512C40 490 80 498 120 486S200 470 240 484S330 474 400 492V720H0Z" fill="#4a3434" opacity=".85"/>
-<path d="M300 486v-22h6v-6h5v6h6v-6h5v6h6v22zM330 488v-34h5v-5h5v5h5v-5h5v5h5v34zM246 490v-14h5v-4h4v4h5v-4h4v4h4v14z" fill="#2d2020"/>
-<path d="M0 540C50 520 90 532 150 516S260 520 310 510S380 520 400 514V720H0Z" fill="#2b1f1d"/>
-<circle class="smk" cx="320" cy="458" r="9" fill="#3a3333"/><circle class="smk" cx="324" cy="456" r="8" fill="#3a3333" style="animation-delay:-2.5s"/>
-<circle class="smk" cx="62" cy="520" r="8" fill="#3a3333" style="animation-delay:-1.2s"/><circle class="smk" cx="66" cy="518" r="7" fill="#3a3333" style="animation-delay:-3.6s"/>
-</g>
-<g class="sol" fill="#110c09" stroke="#110c09" stroke-linecap="round" stroke-linejoin="round">
-<g class="pole"><line x1="197" y1="236" x2="197" y2="560" stroke="#2a1b10" stroke-width="5"/><path d="M190 238a9 9 0 1 0 14 0a7 7 0 1 1-14 0z" fill="#d9b35a" stroke="none"/>
-<g class="flag" stroke="none"><path fill="#c8102e"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M197 244C240 230 282 262 350 246L350 332C284 348 240 316 197 330Z;M197 244C240 258 286 232 350 254L350 340C286 318 240 344 197 330Z;M197 244C240 230 282 262 350 246L350 332C284 348 240 316 197 330Z"/></path>
-<g><animateTransform attributeName="transform" type="translate" dur="1.6s" repeatCount="indefinite" values="0 -3;0 4;0 -3"/><circle cx="258" cy="289" r="22" fill="#fff"/><circle cx="264" cy="289" r="17.6" fill="#c8102e"/><path d="M285 289l13.4-4.4-8.3 11.4v-14l8.3 11.4z" fill="#fff"/></g></g></g>
-<path d="M132 500L118 556L80 558" fill="none" stroke-width="18"/>
-<path d="M142 498L186 500L188 552" fill="none" stroke-width="17"/><ellipse cx="194" cy="554" rx="15" ry="7"/>
-<path d="M120 506L126 452L142 440L166 446L172 472L162 506Z"/><rect x="104" y="452" width="24" height="46" rx="6"/>
-<path d="M160 450L180 436L196 412M156 458L178 470L198 452" fill="none" stroke-width="11"/><circle cx="196" cy="412" r="6.5"/><circle cx="198" cy="452" r="6.5"/>
-<circle cx="159" cy="429" r="10.5"/><path d="M140 429Q142 404 160 403Q179 404 181 429Z"/><path d="M136 429H184" stroke-width="4"/>
-<path d="M120 506L126 452L142 440" fill="none" stroke="#e6a253" stroke-width="1.4" stroke-opacity=".0"/>
-</g>
-<ellipse class="dust" cx="200" cy="556" rx="40" ry="14" fill="#a3876a"/>
-<path d="M0 560h34v-26h40v26h52v-26h40v26h52v-26h40v26h52v-26h40v26h50V720H0Z" fill="url(#spWall)"/>
-<path d="M0 560h34v-26h40v26h52v-26h40v26h52v-26h40v26h52v-26h40v26h50" fill="none" stroke="#c88a45" stroke-opacity=".55" stroke-width="1.5"/>
-<path d="M0 600h400M0 640h400M0 680h400M60 560v40M150 560v40M250 560v40M340 560v40M20 600v40M110 600v40M200 600v40M300 600v40M380 600v40M70 640v40M170 640v40M270 640v40M360 640v40" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
-<text class="ttl" x="200" y="660" text-anchor="middle" font-family="Libre Baskerville,Georgia,serif" font-weight="700" font-size="56" letter-spacing="3" fill="url(#spGold)" stroke="#3a2406" stroke-width="1.2" paint-order="stroke">HORIZON</text>
-<circle class="emb" cx="40" cy="600" r="1.6" fill="#ffb24a" style="animation-delay:-0s"/><circle class="emb" cx="90" cy="640" r="1.2" fill="#ffb24a" style="animation-delay:-1.3s"/><circle class="emb" cx="150" cy="610" r="1.8" fill="#ffb24a" style="animation-delay:-2.1s"/><circle class="emb" cx="230" cy="630" r="1.3" fill="#ffb24a" style="animation-delay:-0.7s"/><circle class="emb" cx="280" cy="600" r="1.7" fill="#ffb24a" style="animation-delay:-2.9s"/><circle class="emb" cx="330" cy="650" r="1.2" fill="#ffb24a" style="animation-delay:-1.8s"/><circle class="emb" cx="370" cy="610" r="1.5" fill="#ffb24a" style="animation-delay:-3.3s"/><circle class="emb" cx="190" cy="660" r="1.1" fill="#ffb24a" style="animation-delay:-0.4s"/><circle class="emb" cx="60" cy="680" r="1.4" fill="#ffb24a" style="animation-delay:-2.5s"/><circle class="emb" cx="310" cy="690" r="1.2" fill="#ffb24a" style="animation-delay:-1.1s"/><rect class="fl" width="400" height="720" fill="#fff4d6"/>
-</g></svg><img class="art" alt="" src="assets/menu-bg.jpg?v=3" onload="this.classList.add('ok');this.parentNode.classList.add('artok')"></div>
+<div id="splash" aria-label="HORIZON açılış">
+  <video id="hzFilm" playsinline webkit-playsinline preload="none" disablepictureinpicture aria-label="HORIZON · Kale ve Türk bayrağı"></video>
+  <button type="button" id="hzFilmSound">Sesi aç</button>
+  <button type="button" id="sSkip">Atla ›</button>
+</div>
 <div id="login" class="camo">
   <img class="em" src="" alt="HORIZON asker amblemi">
   <h1>HORIZON</h1>
@@ -529,18 +503,19 @@ input{background:#041417;border-color:#5c4a24}
   <div class="wrap">
     <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>12 harita · 2–6 komutan</small></div></div>
     <div id="vMenu">
-      <div class="hero"><img id="heroImg" alt="HORIZON"></div>
-      <button class="resume on" id="mBack" hidden><span class="ri">⚔</span><span><b>Online oyununa dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button>
-      <button class="resume" id="mCont" hidden><span class="ri">▶</span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button>
+      <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff0ba"/><stop offset=".6" stop-color="#f4cf82"/><stop offset="1" stop-color="#d89f46"/></linearGradient></defs></svg>
+      <div class="hero"><img id="heroImg" src="assets/horizon-gold.png" alt="HORIZON"></div>
+      <button class="resume on" id="mBack" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l5 2 15 16-3 3L5 8zM18 26l8-8m-4 4 6 6m-2 1 3-3M19 10l5-5 5-2-2 5-5 5M12 19l-5 5m6 2-7-7m4 4-6 6m-1-3 3 3"/></svg></span><span><b>Çevrimiçi oyuna dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button>
+      <button class="resume" id="mCont" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M9 5l17 11L9 27z"/></svg></span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button>
       <div class="tiles">
-        <button class="tile t1" id="mOnline"><i>🌐</i><b>Oda kur</b><small>Online</small></button>
-        <button class="tile t2" id="mJoin"><i>🔑</i><b>Odaya katıl</b><small>Kodla</small></button>
-        <button class="tile t3" id="mLocal"><i>📱</i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
-        <button class="tile t4" id="mSaves"><i>💾</i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
-        <button class="tile t5" id="mSet"><i>⚙️</i><b>Ayarlar</b><small>Ses · müzik</small></button>
-        <button class="tile t6" id="mAcc"><i id="mAccIc">👤</i><b>Profil</b><small id="mAccSub">Misafir</small><i class="un" id="dmN" hidden></i></button>
+        <button class="tile t1" id="mOnline"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 27h24M6 26V13h4v4h4v-4h4v4h4v-4h4v13M13 26v-3a3 3 0 0 1 6 0v3M16 13V2m0 1c5-3 7 4 12 1l-2 3 2 3c-6 2-7-4-12-1"/></svg></i><b>Oda kur</b><small>Çevrimiçi</small></button>
+        <button class="tile t2" id="mJoin"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="10" r="7.5"/><circle cx="24" cy="8" r="1.5"/><path d="M15 12 3 24v5h5v-4h4v-4l6-5"/></svg></i><b>Odaya katıl</b><small>Kodla</small></button>
+        <button class="tile t3" id="mLocal"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4"/><path d="M13 5h6m-4 22h2M16 10l5 2v4q0 4-5 6-5-2-5-6v-4z"/></svg></i><b>Bu telefonda</b><small>Bot · arkadaş</small></button>
+        <button class="tile t4" id="mSaves"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h24v17H4zM4 10l4-6h16l4 6M4 16h9m6 0h9M13 13h6v7h-6zM8 21v6m16-6v6"/></svg></i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
+        <button class="tile t5" id="mSet"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="5"/><path d="M13 3h6l1 4 3 1 4-1 3 5-3 3v3l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-1z"/></svg></i><b>Ayarlar</b><small>Ses · müzik</small></button>
+        <button class="tile t6" id="mAcc"><i id="mAccIc"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h22M6 27h20M5 20 2 7l8 6 6-10 6 10 8-6-3 13zM16 12v4"/></svg></i><b>Profil</b><small id="mAccSub">Misafir</small><i class="un" id="dmN" hidden></i></button>
       </div>
-      <button id="mWa" class="wa" style="width:100%;margin-top:12px">💚 Arkadaşını WhatsApp ile davet et</button>
+      <button id="mWa" class="wa"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 28l2-7a13 13 0 1 1 5 5z"/><path fill="currentColor" stroke="none" d="M10 9q2-1 3 1l1 3-2 2q2 4 6 5l2-2 4 2q0 4-4 4-9-2-12-11 0-3 2-4"/></svg> WhatsApp ile davet et</button>
       <small id="netNote" class="netnote"></small>
       <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
       <ul class="rules">
@@ -1201,18 +1176,64 @@ function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fas
   col2.animate(steps,{duration:1500,easing:'linear',fill:'forwards'});col2.querySelectorAll('.s').forEach((m,q)=>m.animate([{translate:'0 0'},{translate:'0 -2px'},{translate:'0 0'}],{duration:300,iterations:5,delay:q*90}));
   setTimeout(()=>g.remove(),1550)}
 /*ENGINE*/
-document.querySelectorAll('#login .em,#logoImg,#heroImg,.pem').forEach(i=>i.src=$('favi').href);{const im=new Image();im.onload=()=>$('setup').classList.add('bgok');im.src='assets/menu-bg.jpg?v=3'}
+document.querySelectorAll('#login .em,#logoImg,.pem').forEach(i=>i.src=$('favi').href);
 // ---------- Açılış sahnesi ve ses ----------
-let AC=null,introOut=null;
-function sfx(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();HZA.attach(AC)}introOut=HZA.intro()}catch(e){}}
-let splashState=0;
-function endSplash(){if(splashState===2)return;splashState=2;HZA.stopIntro(introOut);const sp=$('splash');sp.classList.add('go','out');setTimeout(()=>{sp.style.display='none'},620);if(window.__hzSigned)$('login').style.display='none';else $('login').classList.add('show')}
-function playSplash(){if(splashState)return;splashState=1;$('splash').classList.add('go');
-  try{sfx()}catch(e){console.warn('Açılış sesi oynatılamadı',e)}
-  if(AC&&AC.state==='suspended'){const un=()=>{AC.resume();removeEventListener('pointerdown',un,true)};addEventListener('pointerdown',un,true)}
-  setTimeout(()=>{if(splashState===1)endSplash()},matchMedia('(prefers-reduced-motion:reduce)').matches?1500:8200)}
-$('splash').onclick=()=>{if(splashState===1)endSplash()};
-setTimeout(playSplash,250);
+let splashState=0, splashTimeout;
+const opening=$('splash'), film=$('hzFilm'), sound=$('hzFilmSound');
+function endSplash(){
+  if(splashState===2)return;
+  splashState=2;
+  clearTimeout(splashTimeout);
+  film.onended=film.onerror=film.onplaying=null;
+  film.pause();
+  opening.classList.add('out');
+  setTimeout(()=>{
+    opening.style.display='none';
+    film.removeAttribute('src');
+    film.load();
+  },330);
+  if(window.__hzSigned)$('login').style.display='none';
+  else $('login').classList.add('show');
+}
+function playSplash(){
+  if(splashState)return;
+  splashState=1;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData){
+    sound.hidden=true;
+    splashTimeout=setTimeout(endSplash,650);
+    return;
+  }
+  film.onerror=film.onended=endSplash;
+  film.onplaying=()=>{
+    if(splashState!==1)return;
+    opening.classList.add('playing');
+    clearTimeout(splashTimeout);
+    splashTimeout=setTimeout(endSplash,9000);
+  };
+  splashTimeout=setTimeout(endSplash,2400);
+  film.src='assets/horizon-intro.mp4';
+  film.muted=!SET.mus||SET.mv<=0;
+  try{film.volume=Math.max(0,Math.min(1,SET.mv))}catch{}
+  const label=()=>{sound.textContent=film.muted?'Sesi aç':'Sesi kapat'};
+  sound.onclick=e=>{
+    e.stopPropagation();
+    if(splashState!==1)return;
+    if(film.muted&&!film.volume)film.volume=.55;
+    film.muted=!film.muted;
+    label();
+    film.play().catch(endSplash);
+  };
+  label();
+  film.play().catch(()=>{
+    if(splashState!==1)return;
+    film.muted=true;
+    label();
+    film.play().catch(endSplash);
+  });
+}
+opening.onclick=endSplash;
+setTimeout(playSplash,100);
+
 $('bGoogle').onclick=()=>hzGoogle();
 $('bGuest').onclick=()=>{$('login').classList.remove('show');$('login').style.display='none'};
 if(window.claude?.hot?.data?.st){splashState=2;$('splash').style.display='none';$('login').style.display='none'}
