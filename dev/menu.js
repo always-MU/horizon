@@ -26,7 +26,7 @@ $('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classLis
 function getSaves(){try{return JSON.parse(localStorage.getItem('horizon-saves')||'[]')}catch(e){return[]}}
 function putSaves(l){try{localStorage.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
 function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`}
-function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
+function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad}${m.base?" ("+SZN[m.sz]+")":""} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
 function refreshMenu(){
   let g=null;try{g=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
   if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g);

@@ -423,7 +423,7 @@ input{background:#041417;border-color:#5c4a24}
 @keyframes bgIn{from{opacity:0}to{opacity:1}}
 #setup.bgok[data-v=vMenu] .hero img{border:0;box-shadow:none;border-radius:0;animation:none;width:var(--hs);opacity:0}
 #setup.bgok[data-v=vMenu] .wrap{position:relative;z-index:1}
-.mapc{position:relative}.mapc .plb{position:absolute;top:4px;right:4px;font:700 10.5px Barlow,sans-serif;font-style:normal;background:#e3ba5c;color:#2b1c03;border-radius:8px;padding:1px 6px}
+.mapc{position:relative}.szseg{margin-top:10px}.szseg button small{display:block;font-size:11px;opacity:.75;font-weight:600}.mapc .plb{position:absolute;top:4px;right:4px;font:700 10.5px Barlow,sans-serif;font-style:normal;background:#e3ba5c;color:#2b1c03;border-radius:8px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -635,7 +635,7 @@ function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
 let seaURL=null;
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
-function loadRel(id,suf,w,h,dx,dy,dw,dh){return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+function loadRel(id,suf,w,h,dx,dy,dw,dh){id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,dx||0,dy||0,dw||w,dh||h);fin(x.getImageData(0,0,w,h).data)}catch(e){fin(null)}};
   im.src='relief/'+id+suf+'.jpg?v=1'})}

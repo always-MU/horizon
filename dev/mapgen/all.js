@@ -21,11 +21,18 @@ const TRM={id:'tr',W:1625,H:665,P:tr,K:KING.map((k,i)=>({ad:k.ad,bonus:k.bonus,m
  extras({id:'tr',land:require('./land')(),bgBox:box(-5,15,75,62),proj:pr,eps:.55},T,q=>q,TRM);}
 const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"],in:['Hindistan','🇮🇳',"Hindistan'ın"],jp:['Japonya','🇯🇵',"Japonya'nın"],af:['Afrika','🌍',"Afrika'nın"]};
 const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd','in','jp','af'])M[id]=require('./'+id+'.js');
-for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[id];m.P.forEach(p=>{p.c=p.c.map(v=>+(+v).toFixed(1))})}
+// harita boyutları: _s küçük, (orta = varsayılan), _l büyük
+const SZ={us:[22,85],ru:[35,100],cn:[22,55],eu:[25,75],in:[18,55],jp:[20,70],af:[17,70],wd:[30,['wdl',55]]};
+for(const id in SZ){M[id].sz='m';SZ[id].forEach((v,i)=>{const[file,n]=Array.isArray(v)?v:[id,v];Object.keys(require.cache).filter(k=>/mapgen\/(\w+)\.js$/.test(k)&&!/genmaps|balance|land|ne1/.test(k)).forEach(k=>delete require.cache[k]);
+ global.HZN=n;const m=require('./'+file+'.js');global.HZN=0;const vid=id+(i?'_l':'_s');m.id=vid;m.base=id;m.sz=i?'l':'s';M[vid]=m})}
+M.tr.sz='l';
+for(const id in M){const m=M[id];[m.ad,m.fl,m.gen]=META[m.base||id];m.P.forEach(p=>{p.c=p.c.map(v=>+(+v).toFixed(1))})}
 // bölge bonusu tek formülle: büyüklük + savunulması gereken sınır illeri
 for(const id in M){const m=M[id];m.K.forEach(k=>{const S=new Set(k.m),b=k.m.filter(i=>m.P[i].a.some(j=>!S.has(j))).length;k.bonus=Math.max(2,Math.round(k.m.length*.35+b*.2))})}
 const order=['tr','in','jp','af','us','ru','cn','eu','wd'];
 // kişi sınırı kaldırıldı (kullanıcı isteği)
-const out=Object.fromEntries(order.map(k=>[k,M[k]]));
+const GFIX={wd_s:{'Kuzey Amerika (Güney)':'ABD ve Meksika','Kuzey Amerika (Kuzey)':'Kanada ve Doğu ABD'}};for(const id in GFIX)if(M[id])M[id].K.forEach(k=>{if(GFIX[id][k.ad])k.ad=GFIX[id][k.ad]});
+for(const id of ['eu','eu_s','eu_l'])if(M[id]){const gs=M[id].K.filter(k=>/^Doğu Avrupa \(/.test(k.ad));if(gs.length===2){const r=k=>k.m.filter(i=>/Rusya/.test(M[id].P[i].n)).length;const[a,b]=gs.sort((x,y)=>r(y)-r(x));a.ad='Rusya';b.ad='Doğu Avrupa'}}
+const out=Object.fromEntries([...order,...Object.keys(M).filter(k=>!order.includes(k))].map(k=>[k,M[k]]));
 if(!process.env.NOWRITE)fs.writeFileSync("/home/user/build/maps.json",JSON.stringify(out));module.exports=M;
 for(const k of order)console.log(k,JSON.stringify(M[k]).length);

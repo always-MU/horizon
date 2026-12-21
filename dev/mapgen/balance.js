@@ -32,10 +32,10 @@ const OV={
  us:{rn:{'Vermont ve çevresi':'Yeni İngiltere'},gn:{'Orta Atlantik':'Kuzeydoğu'}},
  eu:{noMerge:['Türkiye'],rn:{'Kuzey Fransa ve çevresi':'Kuzey Fransa ve Benelüks','Azerbaycan ve çevresi':'Kafkasya','Litvanya ve çevresi':'Baltık'},gn:{'Batı Doğu Avrupa':'Doğu Avrupa','Doğu Doğu Avrupa':'Rusya'}},
  jp:{gn:{'Kuzey Hokkaido-Tohoku':'Hokkaido','Güney Hokkaido-Tohoku':'Tohoku'}},
- wd:{noMerge:['Türkiye'],rn:{'Batı Doğu Kanada':'Ontario','Doğu Doğu Kanada':'Quebec','Batı Avrupa ve çevresi':'Batı Avrupa','Doğu Avrupa ve çevresi':'Doğu Avrupa','Doğu Çin-Kore':'Doğu Çin ve Kore','Doğu Avustralya-Yeni Zelanda':'Doğu Avustralya ve YZ'}},
+ wd:{noMerge:['Türkiye','Yeni Zelanda'],gn:{'Doğu Avrupa (Doğu)':'Rusya','Doğu Avrupa (Batı)':'Doğu Avrupa'},rn:{'Batı Doğu Kanada':'Ontario','Doğu Doğu Kanada':'Quebec','Batı Avrupa ve çevresi':'Batı Avrupa','Doğu Avrupa ve çevresi':'Doğu Avrupa','Doğu Çin-Kore':'Doğu Çin ve Kore','Doğu Avustralya-Yeni Zelanda':'Doğu Avustralya ve YZ'}},
  in:{rn:{'Manipur ve çevresi':'Kuzeydoğu Eyaletleri'}}};
 function balance(S,T){const B={...(S.bal||{}),...(OV[S.id]||{})};if(B.off)return T;
- const total=T.reduce((s,t)=>s+mpA(t.mp),0),N=B.n||T.length,tgt=total/N,lo=B.lo||.42,hi=B.hi||2.3;
+ const total=T.reduce((s,t)=>s+mpA(t.mp),0),N=global.HZN||B.n||T.length,tgt=total/N,lo=B.lo||.42,hi=B.hi||2.3;
  const gOf={};S.groups.forEach((g,gi)=>g.m.forEach(n=>gOf[n]=gi));
  const map={};// eski ad -> [yeni adlar]
  const before=T.map(t=>mpA(t.mp));
@@ -78,7 +78,7 @@ function balance(S,T){const B={...(S.bal||{}),...(OV[S.id]||{})};if(B.off)return
    const asg=new Map();const parts=C.map(c=>{let b=null,bd=1e18;g.m.forEach(u=>{if(asg.has(u))return;const d=Math.hypot(u.cc[0]-c[0],u.cc[1]-c[1]);if(d<bd){bd=d;b=u}});asg.set(b,1);return[b]});
    for(let it=0;it<g.m.length*3&&asg.size<g.m.length;it++){const order=parts.map((m,j)=>j).sort((a,b)=>parts[a].length-parts[b].length);let done=false;for(const j of order){const cj=cent(parts[j].map(u=>u.cc));let b=null,bd=1e18;g.m.forEach(u=>{if(asg.has(u))return;if(!parts[j].some(x=>nbr(x,u)))return;const d=Math.hypot(u.cc[0]-cj[0],u.cc[1]-cj[1]);if(d<bd){bd=d;b=u}});if(b){parts[j].push(b);asg.set(b,1);done=true;break}}if(!done)break}
    g.m.forEach(u=>{if(!asg.has(u))parts[0].push(u)});
-   const nm=dirName(g.ad,parts.map(m=>cent(m.map(u=>u.cc))));parts.forEach((m,j)=>NG.push({ad:nm[j]+' '+g.ad,m}))});
+   const nm=dirName(g.ad,parts.map(m=>cent(m.map(u=>u.cc))));const dirBase=/^(Kuzey|Güney|Doğu|Batı|Orta|Kuzeydoğu|Kuzeybatı|Güneydoğu|Güneybatı) /.test(g.ad);parts.forEach((m,j)=>NG.push({ad:dirBase?g.ad+' ('+nm[j]+')':nm[j]+' '+g.ad,m}))});
   G=NG;
   // bağlılık kontrolü
   G.forEach(g=>{const seen=new Set([g.m[0]]),q=[g.m[0]];while(q.length){const x=q.pop();g.m.forEach(v=>{if(!seen.has(v)&&(touch(x,v)||(S.sea||[]).some(p=>(x.n===p[0]&&v.n===p[1])||(x.n===p[1]&&v.n===p[0])))){seen.add(v);q.push(v)}})}if(seen.size<g.m.length)console.error('    group not connected',g.ad,g.m.filter(v=>!seen.has(v)).map(v=>v.n).join(','))})}

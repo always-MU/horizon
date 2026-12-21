@@ -40,7 +40,7 @@ function drawSetup(){
   $('segN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===setupN?'on':''}">${n}</button>`).join('');
   $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı"><button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
-$('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup()}};
+$('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup();typeof segGridN==='function'&&segGridN(n)}};
 $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
   const i=e.target.dataset.t;if(i!==undefined){readNames();setupP[i].ai=!setupP[i].ai;drawSetup()}};
 const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;[...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));f(v)};
@@ -50,9 +50,19 @@ segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);segPick('segDeal',v
 const UNIT={tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
 const plTxt=m=>m.pl?(m.pl[0]===m.pl[1]?m.pl[0]+' kişilik':m.pl[0]+'-'+m.pl[1]+' kişilik'):'';
 function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m.pl[0],n)):n}
-function mapGrid(id,cur,cb){const g=$(id);g.innerHTML=Object.values(MAPS).map(m=>`<button class="mapc ${m.id===cur?'on':''}" data-m="${m.id}"><svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/></svg><b>${m.fl} ${m.ad}</b><small>${m.P.length} ${UNIT[m.id]} · ${m.K.length} bölge</small>${m.pl?`<i class="plb">👥 ${plTxt(m)}</i>`:''}</button>`).join('');
-  g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;[...g.children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.m)}}
-mapGrid('segMap','tr',v=>{setupMap=v;const n=plFit(v,setupN);if(n!==setupN){readNames();setupN=n;drawSetup();toast(`👥 ${MAPS[v].ad} ${plTxt(MAPS[v])} bir harita`,1800)}});
+const SZN={s:'Küçük',m:'Orta',l:'Büyük'};
+function mapSizes(b){const o=[];['s','m','l'].forEach(z=>{const m=(MAPS[b]&&MAPS[b].sz===z)?MAPS[b]:MAPS[b+'_'+z];if(m)o.push([z,m.id])});return o}
+function szFor(n){return n<=2?'s':n<=4?'m':'l'}
+function mapGrid(id,cur,cb,getN){const g=$(id);let base=(MAPS[cur]&&MAPS[cur].base)||cur,sz=(MAPS[cur]||{}).sz||'m',auto=true;
+ let z=$(id+'Sz');if(!z){z=document.createElement('div');z.id=id+'Sz';z.className='seg szseg';g.insertAdjacentElement('afterend',z)}
+ g.innerHTML=Object.values(MAPS).filter(m=>!m.base).map(m=>{const ss=mapSizes(m.id);return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}"><svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/></svg><b>${m.fl} ${m.ad}</b><small>${ss.length>1?ss.map(x=>MAPS[x[1]].P.length).join(' / ')+' '+UNIT[m.id]:m.P.length+' '+UNIT[m.id]+' · '+m.K.length+' bölge'}</small></button>`}).join('');
+ const pickId=()=>{const ss=mapSizes(base);let x=ss.find(q=>q[0]===sz);if(!x){const ord={s:0,m:1,l:2};x=ss.slice().sort((a,b)=>Math.abs(ord[a[0]]-ord[sz])-Math.abs(ord[b[0]]-ord[sz]))[0]}return x[1]};
+ const draw=()=>{const ss=mapSizes(base),cid=pickId();z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small>${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2};
+ const fire=()=>{draw();cb(pickId())};
+ g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;g.querySelectorAll('.mapc').forEach(x=>x.classList.toggle('on',x===b));base=b.dataset.m;if(auto&&getN)sz=szFor(getN());fire()};
+ z.onclick=e=>{const b=e.target.closest('button');if(!b)return;sz=b.dataset.z;auto=false;fire()};
+ draw();return{setN:n=>{if(auto){sz=szFor(n);fire()}},cur:pickId}}
+const segGrid=mapGrid('segMap','tr',v=>{setupMap=v},()=>setupN);var segGridN=n=>segGrid.setN(n);
 function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.value.trim();if(v)p.name=v})}
 $('bStart').onclick=()=>{readNames();newGame()};
 
