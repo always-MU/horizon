@@ -1,17 +1,17 @@
 // ---------- Ses: özgün müzik (WebAudio ile anlık üretilir), tuş sesleri, ayarlar ----------
 const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-set')||'{}')}catch(e){}
-  return Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s)})();
+  s=Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s);if(s.tap==null){s.tap=s.sfx;s.tv=s.sv}if(s.cv==null)s.cv=.8;return s})();
 const saveSet=()=>{try{localStorage.setItem('horizon-set',JSON.stringify(SET))}catch(e){}};
 const HZA=(()=>{
-  let ac=null,master=null,musBus=null,sfxBus=null,nz=null,song=null,songG=null,timer=null,want=null;
+  let ac=null,master=null,musBus=null,sfxBus=null,tapBus=null,chatBus=null,nz=null,song=null,songG=null,timer=null,want=null;
   function attach(a){if(ac)return;ac=a;
     master=ac.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=3;master.connect(ac.destination);
-    musBus=ac.createGain();sfxBus=ac.createGain();musBus.connect(master);sfxBus.connect(master);vol();
+    musBus=ac.createGain();sfxBus=ac.createGain();tapBus=ac.createGain();chatBus=ac.createGain();musBus.connect(master);sfxBus.connect(master);tapBus.connect(master);chatBus.connect(ac.destination);vol();
     nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     if(want)play(want.id,want.intro)}
   function ctx(){if(!ac){try{attach(new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
     if(ac.state==='suspended'&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))ac.resume().catch(()=>{});return ac}
-  function vol(){if(!ac)return;const t=ac.currentTime;musBus.gain.setTargetAtTime(SET.mus?SET.mv*.5:0,t,.15);sfxBus.gain.setTargetAtTime(SET.sfx?SET.sv:0,t,.05)}
+  function vol(){if(!ac)return;const t=ac.currentTime;musBus.gain.setTargetAtTime(SET.mus?SET.mv*.5:0,t,.15);sfxBus.gain.setTargetAtTime(SET.sfx?SET.sv:0,t,.05);tapBus.gain.setTargetAtTime(SET.tap?SET.tv:0,t,.05);chatBus.gain.setTargetAtTime(SET.voice?SET.cv:0,t,.05)}
   const F=m=>440*Math.pow(2,(m-69)/12);
   // --- enstrümanlar (az osilatör, telefon dostu) ---
   function env(g,t,a,peak,hold,rel){peak=Math.max(peak,.0002);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel)}
@@ -87,18 +87,56 @@ const HZA=(()=>{
   function stop(f){if(!song)return;const g=song.out;try{g.gain.setTargetAtTime(0,ac.currentTime,(f||.3)/3);setTimeout(()=>g.disconnect(),(f||.3)*1000+400)}catch(e){}song=null;clearInterval(timer)}
   // --- efektler ---
   const S={
-    tap(){if(!SET.sfx||!ctx())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(620,t+.05);env(g,t,.003,.18,0,.07);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.1);noise(sfxBus,t,.02,.05,'highpass',3000)},
-    pick(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[72,79].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F(m);env(g,t+k*.06,.004,.14,0,.16);o.connect(g);g.connect(sfxBus);o.start(t+k*.06);o.stop(t+k*.06+.2)})},
+    tap(){if(!SET.tap||!ctx())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(620,t+.05);env(g,t,.003,.18,0,.07);o.connect(g);g.connect(tapBus);o.start(t);o.stop(t+.1);noise(tapBus,t,.02,.05,'highpass',3000)},
+    pick(){if(!SET.tap||!ctx())return;const t=ac.currentTime;[72,79].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F(m);env(g,t+k*.06,.004,.14,0,.16);o.connect(g);g.connect(tapBus);o.start(t+k*.06);o.stop(t+k*.06+.2)})},
+    // sohbet bildirimi (sohbet sesi kanalı)
+    msg(){if(!SET.voice||!ctx())return;const t=ac.currentTime;[76,83].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=F(m);env(g,t+k*.08,.004,.16,0,.22);o.connect(g);g.connect(chatBus);o.start(t+k*.08);o.stop(t+k*.08+.3)})},
     drop(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;noise(sfxBus,t,.35,.12,'bandpass',900,1.5);timp(sfxBus,t+.28,43,.25)},
     dice(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;for(let k=0;k<6;k++)noise(sfxBus,t+k*.045+Math.random()*.02,.03,.2-k*.02,'bandpass',1800+Math.random()*1500,2)},
     boom(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,31,.55);noise(sfxBus,t,.6,.35,'lowpass',700)},
     win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[67,0],[72,.1],[76,.2]].forEach(([m,s])=>brass(sfxBus,t+s,m,.28,.09))},
     turn(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;brass(sfxBus,t,62,.16,.07);brass(sfxBus,t+.17,69,.36,.08)},
-    march(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;for(let k=0;k<6;k++)noise(sfxBus,t+k*.22,.07,.1,'lowpass',500)}
+    // sevkiyat: tank motoru homurtusu + palet şakırtısı + asker adımları (≈1.5 sn)
+    march(){if(!SET.sfx||!ctx())return;const t=ac.currentTime,D=1.6;
+      const o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';
+      o.frequency.setValueAtTime(34,t);o.frequency.linearRampToValueAtTime(46,t+.5);o.frequency.linearRampToValueAtTime(40,t+D);o2.frequency.setValueAtTime(17,t);o2.frequency.linearRampToValueAtTime(23,t+.5);
+      const wb=ac.createOscillator(),wg=ac.createGain();wb.frequency.value=9;wg.gain.value=.35;wb.connect(wg);wg.connect(g.gain);
+      lp.type='lowpass';lp.frequency.value=260;lp.Q.value=2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.25);g.gain.setValueAtTime(.5,t+D-.45);g.gain.exponentialRampToValueAtTime(.0001,t+D);
+      o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(sfxBus);[o,o2,wb].forEach(x=>{x.start(t);x.stop(t+D+.1)});
+      noise(sfxBus,t,D,.06,'lowpass',180,.6);
+      for(let k=0;k<18;k++){const tt=t+.12+k*.075;noise(sfxBus,tt,.025,.06+.03*(k%2),'bandpass',2600+((k*317)%900),4)}
+      for(let k=0;k<6;k++)noise(sfxBus,t+.2+k*.23,.06,.09,'lowpass',420)},
+    // muharebe: uzak top atışı + kılıç çarpışmaları (kayıp sayısı kadar)
+    cannon(v){if(!SET.sfx||!ctx())return;const t=ac.currentTime+(v||0);timp(sfxBus,t,24,.6);noise(sfxBus,t,.08,.45,'lowpass',2400);noise(sfxBus,t+.03,1.3,.28,'lowpass',300,.5)},
+    clash(n){if(!SET.sfx||!ctx())return;const t0=ac.currentTime+.12;for(let k=0;k<Math.max(1,n);k++){const t=t0+k*.16+Math.random()*.04;
+      noise(sfxBus,t,.04,.22,'highpass',3500,.8);[2380,3170,4410,5960].forEach((f,q)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*(1+(Math.random()-.5)*.04);env(g,t,.002,.07/(q+1),0,.35+.15*q);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.7)})}},
+    // tüfek taraması: keskin çatırtılar, uzak yankı
+    rifle(n){if(!SET.sfx||!ctx())return;const t0=ac.currentTime+.03;for(let k=0;k<(n||4);k++){const t=t0+k*(.07+Math.random()*.09);
+      noise(sfxBus,t,.012,.4,'highpass',1800,.7);noise(sfxBus,t,.05,.3,'bandpass',900,1.2);noise(sfxBus,t+.04,.35,.06,'lowpass',700,.5)}},
+    // bomba: derin gümleme, yer sarsıntısı ve dökülen moloz
+    bomb(v){if(!SET.sfx||!ctx())return;const t=ac.currentTime+(v||0),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(28,t+.6);env(g,t,.004,.75,0,.9);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+1.1);
+      noise(sfxBus,t,.12,.5,'lowpass',3200);noise(sfxBus,t+.02,1.6,.35,'lowpass',420,.6);for(let k=0;k<10;k++)noise(sfxBus,t+.25+Math.random()*.9,.02,.05+Math.random()*.05,'bandpass',1200+Math.random()*2500,3)},
+    // tek çarpışma turu için karışık savaş sesi
+    battle(la,ld,big){if(!SET.sfx||!ctx())return;const r=Math.random();this.rifle(3+Math.floor(Math.random()*4));
+      if(r<.45)this.clash(la+ld);else if(r<.75)this.cannon(.08);else this.bomb(.1);if(big)this.bomb(.25)},
+    // fetih: kısa zafer borusu + davul
+    win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,38,.35);[[67,0,.18],[72,.12,.18],[76,.24,.18],[79,.36,.5]].forEach(([m,s,d])=>{brass(sfxBus,t+s,m,d,.09);brass(sfxBus,t+s,m-12,d,.05)});crash(sfxBus,t+.36,.06)},
+    // saldırı püskürtüldü: inen, kırık boru
+    repel(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[69,0,.3],[68,.3,.3],[67,.6,.3],[62,.9,.9]].forEach(([m,s,d])=>{horn(sfxBus,t+s,m,d,.1);horn(sfxBus,t+s,m-12,d,.05)});timp(sfxBus,t+.9,33,.4)},
+    // oyun sonu: büyük zafer fanfarı / ağır yenilgi marşı
+    victory(){if(!SET.sfx||!ctx())return;const out=ac.createGain();if(!SET.sfx)return;out.gain.value=SET.sv;out.connect(master);stop(.6);const t=ac.currentTime+.05,b=.42;
+      for(let k=0;k<8;k++)snare(out,t+k*b/4,.04+k*.01);timp(out,t+b*2,38,.5);crash(out,t+b*2,.18);
+      [[62,2,.5],[66,2.5,.5],[69,3,.5],[74,3.5,1.5],[72,5,.5],[74,5.5,.5],[78,6,3]].forEach(([m,s,d])=>{brass(out,t+s*b,m,d*b,.12);brass(out,t+s*b,m-12,d*b,.07)});
+      pad(out,t+b*6,[50,57,62,66,69,74],b*4,.08);timp(out,t+b*6,26,.7);crash(out,t+b*6,.22);for(let k=0;k<6;k++)timp(out,t+b*6.5+k*b/3,38,.2+k*.05);
+      setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.5);setTimeout(()=>out.disconnect(),2500)}catch(e){}},b*11*1000)},
+    defeat(){if(!SET.sfx||!ctx())return;const out=ac.createGain();if(!SET.sfx)return;out.gain.value=SET.sv;out.connect(master);stop(.6);const t=ac.currentTime+.05,b=.6;
+      [0,1,2].forEach(k=>timp(out,t+k*b,31,.45));pad(out,t,[38,45,50,53],b*6,.06);
+      [[62,0,1],[60,1,.5],[58,1.5,.5],[57,2,1.5],[55,3.5,.5],[53,4,.5],[50,4.5,2.5]].forEach(([m,s,d])=>{horn(out,t+s*b,m,d*b*.95,.12);horn(out,t+s*b,m-12,d*b*.95,.06)});
+      timp(out,t+b*4.5,26,.6);setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.6);setTimeout(()=>out.disconnect(),3000)}catch(e){}},b*8*1000)}
   };
   const vib=ms=>{if(SET.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
   addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})},true);
-  return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get on(){return!!ac}}})();
+  return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get chat(){return chatBus},get on(){return!!ac}}})();
 // her düğmeye dokunuşta kısa tık sesi
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,summary,.svgo');if(b&&!b.disabled){HZA.ctx();HZA.S.tap()}},true);

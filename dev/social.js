@@ -99,7 +99,7 @@ function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.a
   token++;closeOv();fxRoute(null);fxArrow(null);
   q.alive=false;q.gone=true;q.surr=true;st.reserve=0;st.sel=null;log(`🏳 ${q.name} teslim oldu.`);recordLoss();HZA.S.boom();
   const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
-  if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();
+  if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();if(!NET.on)endSound();
     if(NET.on)return showWin();return info(`🏳 ${esc(q.name)} teslim oldu`,`👑 <b>${esc(P().name)}</b> kazandı!`,[['Yeni oyun','pri',toSetup]])}
   if(!NET.on&&!st.players.some(x=>x.alive&&!x.ai)){save();return info('🏳 Teslim oldun','Bu sefer olmadı komutan 🫡 Bir dahaki sefere intikam!',[['Yeni oyun','pri',toSetup],['🍿 Botları izle','',()=>{st.fast=true;nextPlayer()}]])}
   toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
@@ -125,7 +125,7 @@ window.drawDock=drawDock;
 function onNewMsg(m){if(!SET.chat)return;const mine=m.u===NET.id;
   if(isEmo(m.text))bigEmo(m.text,mine?'':m.n);
   else if(!mine&&!$('ovChat').classList.contains('show')&&$('setup').style.display!=='none')toast(`💬 ${m.n}: ${m.text}`,2600);
-  if(!mine)HZA.S.pick();feed(m)}
+  if(!mine)HZA.S.msg();feed(m)}
 function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${esc(m.text)}</span>`;
   F.appendChild(d);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)},6500)}
 function bigEmo(e,who){const B=$('bigEmo'),d=document.createElement('div');d.className='be';d.style.left=(35+Math.random()*30)+'%';d.innerHTML=`<span>${esc(e)}</span>${who?`<small>${esc(who)}</small>`:''}`;B.appendChild(d);setTimeout(()=>d.remove(),2700)}
@@ -149,7 +149,7 @@ function pttOn(code){pttOff();pttCode=code;pttPlayed=new Set();pttHead={};let fi
 function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttCode=null;pttStop()}
 function pttPlay(d){if(d.end){talkInd(d,false);return}if(!SET.voice||!d.d)return;const ac=HZA.ctx();if(!ac)return;talkInd(d,true);
   const u=b64d(d.d),buf=ac.createBuffer(1,u.length,8000),ch=buf.getChannelData(0);for(let i=0;i<u.length;i++)ch[i]=ulawDec(u[i]);
-  const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(ac.destination);
+  const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(HZA.chat||ac.destination);
   const k=d.k,now=ac.currentTime;let t=pttHead[k]||0;if(t<now+.05)t=now+.25;src.start(t);pttHead[k]=t+buf.duration}
 function talkInd(d,on){clearTimeout(pttWho[d.u]);if(!on){pttWho[d.u]=null;return}
   if(!pttWho[d.u]&&SET.chat)feed({a:d.a,n:d.n,text:'📻 konuşuyor…'});pttWho[d.u]=setTimeout(()=>{pttWho[d.u]=null},1500)}
@@ -179,7 +179,7 @@ function saveDmu(){try{localStorage.setItem('horizon-dmu',JSON.stringify(DMU))}c
 let dmWith=null,dmMsgs=[],dmName='',dmPoll=null;
 async function gotDm(m){const id='m'+m.t+(m.r||'');await fbReq('PUT',`users/${myGid()}/dms/${m.from}/${id}`,{f:m.from,x:m.x,t:m.t}).catch(()=>{});
   fbReq('PUT',`users/${myGid()}/dmn/${m.from}`,{name:m.name||'',t:m.t}).catch(()=>{});
-  if(dmWith===m.from&&$('ovDm').classList.contains('show')){dmMsgs.push({f:m.from,x:m.x,t:m.t});drawDm();HZA.S.pick();return}
+  if(dmWith===m.from&&$('ovDm').classList.contains('show')){dmMsgs.push({f:m.from,x:m.x,t:m.t});drawDm();HZA.S.msg();return}
   DMU[m.from]=(DMU[m.from]||0)+1;saveDmu();HZA.S.turn();HZA.vib([60,40,60]);
   toast(`💬 ${m.name||'Arkadaşın'}: ${String(m.x).slice(0,60)}`,3800);
   if($('setup').style.display!=='none'&&!document.querySelector('.ov.show'))info(`💬 ${esc(m.name||'Arkadaşın')}`,`<div class="cm"><div class="bb">${esc(m.x)}</div></div>`,[['Cevap ver','pri',()=>openDm(m.from,m.name,m.av)],['Sonra','',null]])}

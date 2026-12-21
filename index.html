@@ -659,10 +659,13 @@ input{background:#041417;border-color:#5c4a24}
   <h2>⚙️ Ayarlar</h2>
   <div class="setrow"><span>🎵 Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>🔉</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
-  <div class="setrow"><span>🔔 Tuş ve efekt sesleri</span><button class="tg" id="sSfx"></button></div>
+  <div class="setrow"><span>👆 Tuş sesleri</span><button class="tg" id="sTap"></button></div>
+  <div class="setrow vol"><span>🔉</span><input type="range" id="sTv" min="0" max="100" aria-label="Tuş sesi"><b id="sTvN"></b></div>
+  <div class="setrow"><span>💥 Efekt sesleri <small>(savaş, top, zafer…)</small></span><button class="tg" id="sSfx"></button></div>
   <div class="setrow vol"><span>🔉</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
+  <div class="setrow"><span>📻 Sohbet sesi <small>(bas-konuş, mesaj)</small></span><button class="tg" id="sVoice"></button></div>
+  <div class="setrow vol"><span>🔉</span><input type="range" id="sCv" min="0" max="100" aria-label="Sohbet sesi"><b id="sCvN"></b></div>
   <div class="setrow"><span>📳 Titreşim</span><button class="tg" id="sVib"></button></div>
-  <div class="setrow"><span>📻 Bas-konuş sesleri</span><button class="tg" id="sVoice"></button></div>
   <div class="setrow"><span>💬 Sohbet ve emojiler</span><button class="tg" id="sChat"></button></div>
   <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">✔ Tamam</button></div>
 </div></div>
@@ -1270,18 +1273,18 @@ function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fas
   setTimeout(()=>g.remove(),1550)}
 // ---------- Ses: özgün müzik (WebAudio ile anlık üretilir), tuş sesleri, ayarlar ----------
 const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-set')||'{}')}catch(e){}
-  return Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s)})();
+  s=Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s);if(s.tap==null){s.tap=s.sfx;s.tv=s.sv}if(s.cv==null)s.cv=.8;return s})();
 const saveSet=()=>{try{localStorage.setItem('horizon-set',JSON.stringify(SET))}catch(e){}};
 const HZA=(()=>{
-  let ac=null,master=null,musBus=null,sfxBus=null,nz=null,song=null,songG=null,timer=null,want=null;
+  let ac=null,master=null,musBus=null,sfxBus=null,tapBus=null,chatBus=null,nz=null,song=null,songG=null,timer=null,want=null;
   function attach(a){if(ac)return;ac=a;
     master=ac.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=3;master.connect(ac.destination);
-    musBus=ac.createGain();sfxBus=ac.createGain();musBus.connect(master);sfxBus.connect(master);vol();
+    musBus=ac.createGain();sfxBus=ac.createGain();tapBus=ac.createGain();chatBus=ac.createGain();musBus.connect(master);sfxBus.connect(master);tapBus.connect(master);chatBus.connect(ac.destination);vol();
     nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     if(want)play(want.id,want.intro)}
   function ctx(){if(!ac){try{attach(new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
     if(ac.state==='suspended'&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))ac.resume().catch(()=>{});return ac}
-  function vol(){if(!ac)return;const t=ac.currentTime;musBus.gain.setTargetAtTime(SET.mus?SET.mv*.5:0,t,.15);sfxBus.gain.setTargetAtTime(SET.sfx?SET.sv:0,t,.05)}
+  function vol(){if(!ac)return;const t=ac.currentTime;musBus.gain.setTargetAtTime(SET.mus?SET.mv*.5:0,t,.15);sfxBus.gain.setTargetAtTime(SET.sfx?SET.sv:0,t,.05);tapBus.gain.setTargetAtTime(SET.tap?SET.tv:0,t,.05);chatBus.gain.setTargetAtTime(SET.voice?SET.cv:0,t,.05)}
   const F=m=>440*Math.pow(2,(m-69)/12);
   // --- enstrümanlar (az osilatör, telefon dostu) ---
   function env(g,t,a,peak,hold,rel){peak=Math.max(peak,.0002);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel)}
@@ -1357,19 +1360,57 @@ const HZA=(()=>{
   function stop(f){if(!song)return;const g=song.out;try{g.gain.setTargetAtTime(0,ac.currentTime,(f||.3)/3);setTimeout(()=>g.disconnect(),(f||.3)*1000+400)}catch(e){}song=null;clearInterval(timer)}
   // --- efektler ---
   const S={
-    tap(){if(!SET.sfx||!ctx())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(620,t+.05);env(g,t,.003,.18,0,.07);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.1);noise(sfxBus,t,.02,.05,'highpass',3000)},
-    pick(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[72,79].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F(m);env(g,t+k*.06,.004,.14,0,.16);o.connect(g);g.connect(sfxBus);o.start(t+k*.06);o.stop(t+k*.06+.2)})},
+    tap(){if(!SET.tap||!ctx())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(620,t+.05);env(g,t,.003,.18,0,.07);o.connect(g);g.connect(tapBus);o.start(t);o.stop(t+.1);noise(tapBus,t,.02,.05,'highpass',3000)},
+    pick(){if(!SET.tap||!ctx())return;const t=ac.currentTime;[72,79].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F(m);env(g,t+k*.06,.004,.14,0,.16);o.connect(g);g.connect(tapBus);o.start(t+k*.06);o.stop(t+k*.06+.2)})},
+    // sohbet bildirimi (sohbet sesi kanalı)
+    msg(){if(!SET.voice||!ctx())return;const t=ac.currentTime;[76,83].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=F(m);env(g,t+k*.08,.004,.16,0,.22);o.connect(g);g.connect(chatBus);o.start(t+k*.08);o.stop(t+k*.08+.3)})},
     drop(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;noise(sfxBus,t,.35,.12,'bandpass',900,1.5);timp(sfxBus,t+.28,43,.25)},
     dice(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;for(let k=0;k<6;k++)noise(sfxBus,t+k*.045+Math.random()*.02,.03,.2-k*.02,'bandpass',1800+Math.random()*1500,2)},
     boom(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,31,.55);noise(sfxBus,t,.6,.35,'lowpass',700)},
     win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[67,0],[72,.1],[76,.2]].forEach(([m,s])=>brass(sfxBus,t+s,m,.28,.09))},
     turn(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;brass(sfxBus,t,62,.16,.07);brass(sfxBus,t+.17,69,.36,.08)},
-    march(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;for(let k=0;k<6;k++)noise(sfxBus,t+k*.22,.07,.1,'lowpass',500)}
+    // sevkiyat: tank motoru homurtusu + palet şakırtısı + asker adımları (≈1.5 sn)
+    march(){if(!SET.sfx||!ctx())return;const t=ac.currentTime,D=1.6;
+      const o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';
+      o.frequency.setValueAtTime(34,t);o.frequency.linearRampToValueAtTime(46,t+.5);o.frequency.linearRampToValueAtTime(40,t+D);o2.frequency.setValueAtTime(17,t);o2.frequency.linearRampToValueAtTime(23,t+.5);
+      const wb=ac.createOscillator(),wg=ac.createGain();wb.frequency.value=9;wg.gain.value=.35;wb.connect(wg);wg.connect(g.gain);
+      lp.type='lowpass';lp.frequency.value=260;lp.Q.value=2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.25);g.gain.setValueAtTime(.5,t+D-.45);g.gain.exponentialRampToValueAtTime(.0001,t+D);
+      o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(sfxBus);[o,o2,wb].forEach(x=>{x.start(t);x.stop(t+D+.1)});
+      noise(sfxBus,t,D,.06,'lowpass',180,.6);
+      for(let k=0;k<18;k++){const tt=t+.12+k*.075;noise(sfxBus,tt,.025,.06+.03*(k%2),'bandpass',2600+((k*317)%900),4)}
+      for(let k=0;k<6;k++)noise(sfxBus,t+.2+k*.23,.06,.09,'lowpass',420)},
+    // muharebe: uzak top atışı + kılıç çarpışmaları (kayıp sayısı kadar)
+    cannon(v){if(!SET.sfx||!ctx())return;const t=ac.currentTime+(v||0);timp(sfxBus,t,24,.6);noise(sfxBus,t,.08,.45,'lowpass',2400);noise(sfxBus,t+.03,1.3,.28,'lowpass',300,.5)},
+    clash(n){if(!SET.sfx||!ctx())return;const t0=ac.currentTime+.12;for(let k=0;k<Math.max(1,n);k++){const t=t0+k*.16+Math.random()*.04;
+      noise(sfxBus,t,.04,.22,'highpass',3500,.8);[2380,3170,4410,5960].forEach((f,q)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*(1+(Math.random()-.5)*.04);env(g,t,.002,.07/(q+1),0,.35+.15*q);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.7)})}},
+    // tüfek taraması: keskin çatırtılar, uzak yankı
+    rifle(n){if(!SET.sfx||!ctx())return;const t0=ac.currentTime+.03;for(let k=0;k<(n||4);k++){const t=t0+k*(.07+Math.random()*.09);
+      noise(sfxBus,t,.012,.4,'highpass',1800,.7);noise(sfxBus,t,.05,.3,'bandpass',900,1.2);noise(sfxBus,t+.04,.35,.06,'lowpass',700,.5)}},
+    // bomba: derin gümleme, yer sarsıntısı ve dökülen moloz
+    bomb(v){if(!SET.sfx||!ctx())return;const t=ac.currentTime+(v||0),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(28,t+.6);env(g,t,.004,.75,0,.9);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+1.1);
+      noise(sfxBus,t,.12,.5,'lowpass',3200);noise(sfxBus,t+.02,1.6,.35,'lowpass',420,.6);for(let k=0;k<10;k++)noise(sfxBus,t+.25+Math.random()*.9,.02,.05+Math.random()*.05,'bandpass',1200+Math.random()*2500,3)},
+    // tek çarpışma turu için karışık savaş sesi
+    battle(la,ld,big){if(!SET.sfx||!ctx())return;const r=Math.random();this.rifle(3+Math.floor(Math.random()*4));
+      if(r<.45)this.clash(la+ld);else if(r<.75)this.cannon(.08);else this.bomb(.1);if(big)this.bomb(.25)},
+    // fetih: kısa zafer borusu + davul
+    win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,38,.35);[[67,0,.18],[72,.12,.18],[76,.24,.18],[79,.36,.5]].forEach(([m,s,d])=>{brass(sfxBus,t+s,m,d,.09);brass(sfxBus,t+s,m-12,d,.05)});crash(sfxBus,t+.36,.06)},
+    // saldırı püskürtüldü: inen, kırık boru
+    repel(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[69,0,.3],[68,.3,.3],[67,.6,.3],[62,.9,.9]].forEach(([m,s,d])=>{horn(sfxBus,t+s,m,d,.1);horn(sfxBus,t+s,m-12,d,.05)});timp(sfxBus,t+.9,33,.4)},
+    // oyun sonu: büyük zafer fanfarı / ağır yenilgi marşı
+    victory(){if(!SET.sfx||!ctx())return;const out=ac.createGain();if(!SET.sfx)return;out.gain.value=SET.sv;out.connect(master);stop(.6);const t=ac.currentTime+.05,b=.42;
+      for(let k=0;k<8;k++)snare(out,t+k*b/4,.04+k*.01);timp(out,t+b*2,38,.5);crash(out,t+b*2,.18);
+      [[62,2,.5],[66,2.5,.5],[69,3,.5],[74,3.5,1.5],[72,5,.5],[74,5.5,.5],[78,6,3]].forEach(([m,s,d])=>{brass(out,t+s*b,m,d*b,.12);brass(out,t+s*b,m-12,d*b,.07)});
+      pad(out,t+b*6,[50,57,62,66,69,74],b*4,.08);timp(out,t+b*6,26,.7);crash(out,t+b*6,.22);for(let k=0;k<6;k++)timp(out,t+b*6.5+k*b/3,38,.2+k*.05);
+      setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.5);setTimeout(()=>out.disconnect(),2500)}catch(e){}},b*11*1000)},
+    defeat(){if(!SET.sfx||!ctx())return;const out=ac.createGain();if(!SET.sfx)return;out.gain.value=SET.sv;out.connect(master);stop(.6);const t=ac.currentTime+.05,b=.6;
+      [0,1,2].forEach(k=>timp(out,t+k*b,31,.45));pad(out,t,[38,45,50,53],b*6,.06);
+      [[62,0,1],[60,1,.5],[58,1.5,.5],[57,2,1.5],[55,3.5,.5],[53,4,.5],[50,4.5,2.5]].forEach(([m,s,d])=>{horn(out,t+s*b,m,d*b*.95,.12);horn(out,t+s*b,m-12,d*b*.95,.06)});
+      timp(out,t+b*4.5,26,.6);setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.6);setTimeout(()=>out.disconnect(),3000)}catch(e){}},b*8*1000)}
   };
   const vib=ms=>{if(SET.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
   addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})},true);
-  return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get on(){return!!ac}}})();
+  return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get chat(){return chatBus},get on(){return!!ac}}})();
 // her düğmeye dokunuşta kısa tık sesi
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,summary,.svgo');if(b&&!b.disabled){HZA.ctx();HZA.S.tap()}},true);
 
@@ -1551,10 +1592,12 @@ function nextPlayer(){
 function checkWin(){
   const alive=st.players.filter(p=>p.alive);
   const q=st.mode==='quick'&&owned(st.cur).length>=quickN();
-  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();
+  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();endSound();
     info(`👑 ${esc(P().name)} kazandı!`,q?`${quickN()} bölgeye ulaştı. ${st.turn}. turda zafer!`:`Bütün ${MD.ad} artık onun. ${st.turn}. turda zafer!`,[['Yeni oyun','pri',toSetup]]);return true}
   return false;
 }
+// oyun sonu müziği: kazanan sensen zafer, değilsen yenilgi (yerelde kazanan insansa zafer)
+function endSound(){if(!st||st.winner==null||endSound.g===st.gid)return;endSound.g=st.gid;const w=st.players[st.winner];const me=NET.on?w&&w.uid===NET.id:w&&!w.ai;(me?HZA.S.victory:HZA.S.defeat)()}
 function toSetup(){const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
 
 // ---------- Kurallar: savaş ----------
@@ -1565,7 +1608,7 @@ function roll(a,d){
   let la=0,ld=0;const win=[];
   for(let i=0;i<Math.min(na,nd);i++){if(A[i]>Deff[i]){ld++;win.push('a')}else{la++;win.push('d')}}
   st.armies[a]-=la;st.armies[d]-=ld;
-  if(!st.fast){HZA.S.dice();if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
+  if(!st.fast){HZA.S.dice();HZA.S.battle(la,ld,st.armies[d]===0);if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
   return{A,D,la,ld,win,na,fort,conquered:st.armies[d]===0};
 }
 function conquer(a,d,move){
@@ -1737,7 +1780,7 @@ async function doRoll(blitz){
     const mn=1,mx=st.armies[a]-1;
     if(mx<=mn){if(conquer(a,d,Math.max(1,mx)))return;st.sel=st.armies[a]>1?a:null;save();render()}
     else openMove(a,d,mn,mx,'conquer');
-  }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);st.sel=null}
+  }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);HZA.S.repel();st.sel=null}
   save();
   }finally{busy=false}
 }
@@ -2065,7 +2108,7 @@ function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)retu
   info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',()=>{
     if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
     q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(st.miss)st.miss[i]=0;log(`🎮 ${q.name} geri döndü ve kontrolü aldı.`);save();render();toast('🎮 Kontrol sende!')}],['İzlemeye devam','',null]])}
-function showWin(){shownWin=true;recordResult();const w=st.players[st.winner];info(`👑 ${esc(w.name)} kazandı!`,`${st.turn}. turda zafer!`,[['Menüye dön','pri',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()}]])}
+function showWin(){shownWin=true;recordResult();endSound();const w=st.players[st.winner];info(`👑 ${esc(w.name)} kazandı!`,`${st.turn}. turda zafer!`,[['Menüye dön','pri',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()}]])}
 // ---------- Düşen oyuncu: 2 dk hamle yoksa tur geçer, 3 kez üst üste = elenir ----------
 let seenAt=Date.now(),warned=0;const IDLE=window.__hzIdle||120000;
 function autoPlace(p){const o=owned(p);if(!o.length){st.reserve=0;return}const fr=o.filter(i=>enemyAdj(i).length);const L=fr.length?fr:o;let k=0;while(st.reserve>0){st.armies[L[k++%L.length]]++;st.reserve--}}
@@ -2173,19 +2216,23 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
-  tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
+  tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
-  $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx}
+  $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%';
+  $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx;$('sTv').disabled=!SET.tap;$('sCv').disabled=!SET.voice}
 function openSet(){drawSet();$('ovSet').classList.add('show')}
 $('mSet').onclick=openSet;
 $('sMus').onclick=()=>{SET.mus=!SET.mus;saveSet();HZA.ctx();HZA.vol();drawSet()};
 $('sSfx').onclick=()=>{SET.sfx=!SET.sfx;saveSet();HZA.vol();drawSet()};
-$('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();drawSet();window.drawDock&&drawDock()};
+$('sTap').onclick=()=>{SET.tap=!SET.tap;saveSet();HZA.vol();drawSet()};
+$('sTv').oninput=e=>{SET.tv=e.target.value/100;$('sTvN').textContent=e.target.value+'%';HZA.vol();HZA.S.tap()};
+$('sCv').oninput=e=>{SET.cv=e.target.value/100;$('sCvN').textContent=e.target.value+'%';HZA.vol()};$('sCv').onchange=()=>{saveSet();HZA.S.msg()};
+$('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(40)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.value+'%';HZA.vol()};
-$('sSv').onchange=()=>{saveSet();HZA.S.pick()};$('sMv').onchange=saveSet;
+$('sSv').onchange=()=>{saveSet();HZA.S.win()};$('sMv').onchange=saveSet;$('sTv').onchange=saveSet;
 $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};
 // ---------- Google hesabı + bulut yedek ----------
@@ -2326,7 +2373,7 @@ function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.a
   token++;closeOv();fxRoute(null);fxArrow(null);
   q.alive=false;q.gone=true;q.surr=true;st.reserve=0;st.sel=null;log(`🏳 ${q.name} teslim oldu.`);recordLoss();HZA.S.boom();
   const al=st.players.map((x,i)=>x.alive?i:-1).filter(i=>i>=0);
-  if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();
+  if(al.length===1){st.cur=al[0];st.winner=al[0];log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);save();render();if(!NET.on)endSound();
     if(NET.on)return showWin();return info(`🏳 ${esc(q.name)} teslim oldu`,`👑 <b>${esc(P().name)}</b> kazandı!`,[['Yeni oyun','pri',toSetup]])}
   if(!NET.on&&!st.players.some(x=>x.alive&&!x.ai)){save();return info('🏳 Teslim oldun','Bu sefer olmadı komutan 🫡 Bir dahaki sefere intikam!',[['Yeni oyun','pri',toSetup],['🍿 Botları izle','',()=>{st.fast=true;nextPlayer()}]])}
   toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
@@ -2352,7 +2399,7 @@ window.drawDock=drawDock;
 function onNewMsg(m){if(!SET.chat)return;const mine=m.u===NET.id;
   if(isEmo(m.text))bigEmo(m.text,mine?'':m.n);
   else if(!mine&&!$('ovChat').classList.contains('show')&&$('setup').style.display!=='none')toast(`💬 ${m.n}: ${m.text}`,2600);
-  if(!mine)HZA.S.pick();feed(m)}
+  if(!mine)HZA.S.msg();feed(m)}
 function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${esc(m.text)}</span>`;
   F.appendChild(d);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)},6500)}
 function bigEmo(e,who){const B=$('bigEmo'),d=document.createElement('div');d.className='be';d.style.left=(35+Math.random()*30)+'%';d.innerHTML=`<span>${esc(e)}</span>${who?`<small>${esc(who)}</small>`:''}`;B.appendChild(d);setTimeout(()=>d.remove(),2700)}
@@ -2376,7 +2423,7 @@ function pttOn(code){pttOff();pttCode=code;pttPlayed=new Set();pttHead={};let fi
 function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttCode=null;pttStop()}
 function pttPlay(d){if(d.end){talkInd(d,false);return}if(!SET.voice||!d.d)return;const ac=HZA.ctx();if(!ac)return;talkInd(d,true);
   const u=b64d(d.d),buf=ac.createBuffer(1,u.length,8000),ch=buf.getChannelData(0);for(let i=0;i<u.length;i++)ch[i]=ulawDec(u[i]);
-  const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(ac.destination);
+  const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(HZA.chat||ac.destination);
   const k=d.k,now=ac.currentTime;let t=pttHead[k]||0;if(t<now+.05)t=now+.25;src.start(t);pttHead[k]=t+buf.duration}
 function talkInd(d,on){clearTimeout(pttWho[d.u]);if(!on){pttWho[d.u]=null;return}
   if(!pttWho[d.u]&&SET.chat)feed({a:d.a,n:d.n,text:'📻 konuşuyor…'});pttWho[d.u]=setTimeout(()=>{pttWho[d.u]=null},1500)}
@@ -2406,7 +2453,7 @@ function saveDmu(){try{localStorage.setItem('horizon-dmu',JSON.stringify(DMU))}c
 let dmWith=null,dmMsgs=[],dmName='',dmPoll=null;
 async function gotDm(m){const id='m'+m.t+(m.r||'');await fbReq('PUT',`users/${myGid()}/dms/${m.from}/${id}`,{f:m.from,x:m.x,t:m.t}).catch(()=>{});
   fbReq('PUT',`users/${myGid()}/dmn/${m.from}`,{name:m.name||'',t:m.t}).catch(()=>{});
-  if(dmWith===m.from&&$('ovDm').classList.contains('show')){dmMsgs.push({f:m.from,x:m.x,t:m.t});drawDm();HZA.S.pick();return}
+  if(dmWith===m.from&&$('ovDm').classList.contains('show')){dmMsgs.push({f:m.from,x:m.x,t:m.t});drawDm();HZA.S.msg();return}
   DMU[m.from]=(DMU[m.from]||0)+1;saveDmu();HZA.S.turn();HZA.vib([60,40,60]);
   toast(`💬 ${m.name||'Arkadaşın'}: ${String(m.x).slice(0,60)}`,3800);
   if($('setup').style.display!=='none'&&!document.querySelector('.ov.show'))info(`💬 ${esc(m.name||'Arkadaşın')}`,`<div class="cm"><div class="bb">${esc(m.x)}</div></div>`,[['Cevap ver','pri',()=>openDm(m.from,m.name,m.av)],['Sonra','',null]])}

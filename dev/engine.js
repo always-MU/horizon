@@ -176,10 +176,12 @@ function nextPlayer(){
 function checkWin(){
   const alive=st.players.filter(p=>p.alive);
   const q=st.mode==='quick'&&owned(st.cur).length>=quickN();
-  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();
+  if(alive.length===1||q){st.winner=st.cur;log(`👑 ${P().name} ${MD.gen} tek komutanı oldu!`);recordResult();save();render();endSound();
     info(`👑 ${esc(P().name)} kazandı!`,q?`${quickN()} bölgeye ulaştı. ${st.turn}. turda zafer!`:`Bütün ${MD.ad} artık onun. ${st.turn}. turda zafer!`,[['Yeni oyun','pri',toSetup]]);return true}
   return false;
 }
+// oyun sonu müziği: kazanan sensen zafer, değilsen yenilgi (yerelde kazanan insansa zafer)
+function endSound(){if(!st||st.winner==null||endSound.g===st.gid)return;endSound.g=st.gid;const w=st.players[st.winner];const me=NET.on?w&&w.uid===NET.id:w&&!w.ai;(me?HZA.S.victory:HZA.S.defeat)()}
 function toSetup(){const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
 
 // ---------- Kurallar: savaş ----------
@@ -190,7 +192,7 @@ function roll(a,d){
   let la=0,ld=0;const win=[];
   for(let i=0;i<Math.min(na,nd);i++){if(A[i]>Deff[i]){ld++;win.push('a')}else{la++;win.push('d')}}
   st.armies[a]-=la;st.armies[d]-=ld;
-  if(!st.fast){HZA.S.dice();if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
+  if(!st.fast){HZA.S.dice();HZA.S.battle(la,ld,st.armies[d]===0);if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
   return{A,D,la,ld,win,na,fort,conquered:st.armies[d]===0};
 }
 function conquer(a,d,move){
@@ -362,7 +364,7 @@ async function doRoll(blitz){
     const mn=1,mx=st.armies[a]-1;
     if(mx<=mn){if(conquer(a,d,Math.max(1,mx)))return;st.sel=st.armies[a]>1?a:null;save();render()}
     else openMove(a,d,mn,mx,'conquer');
-  }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);st.sel=null}
+  }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);HZA.S.repel();st.sel=null}
   save();
   }finally{busy=false}
 }

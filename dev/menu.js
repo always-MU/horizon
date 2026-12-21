@@ -58,19 +58,23 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
-  tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
+  tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
-  $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx}
+  $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%';
+  $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx;$('sTv').disabled=!SET.tap;$('sCv').disabled=!SET.voice}
 function openSet(){drawSet();$('ovSet').classList.add('show')}
 $('mSet').onclick=openSet;
 $('sMus').onclick=()=>{SET.mus=!SET.mus;saveSet();HZA.ctx();HZA.vol();drawSet()};
 $('sSfx').onclick=()=>{SET.sfx=!SET.sfx;saveSet();HZA.vol();drawSet()};
-$('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();drawSet();window.drawDock&&drawDock()};
+$('sTap').onclick=()=>{SET.tap=!SET.tap;saveSet();HZA.vol();drawSet()};
+$('sTv').oninput=e=>{SET.tv=e.target.value/100;$('sTvN').textContent=e.target.value+'%';HZA.vol();HZA.S.tap()};
+$('sCv').oninput=e=>{SET.cv=e.target.value/100;$('sCvN').textContent=e.target.value+'%';HZA.vol()};$('sCv').onchange=()=>{saveSet();HZA.S.msg()};
+$('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(40)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.value+'%';HZA.vol()};
-$('sSv').onchange=()=>{saveSet();HZA.S.pick()};$('sMv').onchange=saveSet;
+$('sSv').onchange=()=>{saveSet();HZA.S.win()};$('sMv').onchange=saveSet;$('sTv').onchange=saveSet;
 $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};
 // ---------- Google hesabı + bulut yedek ----------
