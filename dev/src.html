@@ -242,7 +242,7 @@ input{background:#041417;border-color:#5c4a24}
 .pnames text{font-family:Barlow,sans-serif}
 
 #mapbox{contain:layout paint}
-#app #mapbox{background:#05203a}
+#app #mapbox{background:#082842}
 #app .crest{filter:drop-shadow(0 2px 2px #0007)}
 #app #players .pc.cur{background:linear-gradient(145deg,#302d1d,#0c2326 70%)}
 #app #acts .pri{box-shadow:inset 0 0 0 3px #79500e44,inset 0 1px 3px #fff6d7,0 0 14px #e9b74938}
@@ -944,7 +944,21 @@ let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,name
 const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
-const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+let MG=null,ROT=0;
+// harita döndürme: içerik MG grubunda (W/2,H/2) etrafında döner; yazılar ve sayılar dik kalır
+const rotp=(x,y)=>{if(!ROT)return[x,y];const a=ROT*Math.PI/180,c=Math.cos(a),n=Math.sin(a),dx=x-W/2,dy=y-H/2;return[W/2+dx*c-dy*n,H/2+dx*n+dy*c]};
+const rv=(x,y)=>{if(!ROT)return[x,y];const a=ROT*Math.PI/180,c=Math.cos(a),n=Math.sin(a);return[x*c-y*n,x*n+y*c]};
+let BOX=null,BBc=null;
+function BB(){if(MD&&MD.caps&&regEl&&regEl.length){if(!BOX||BOX.m!==CUR){try{BOX={m:CUR,b:regEl.map(e=>e.getBBox())}}catch(e){BOX=null}}
+    if(BOX&&BOX.b[0]&&BOX.b[0].width){if(BBc&&BBc.r===ROT&&BBc.m===CUR)return BBc;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;BOX.b.forEach(b=>[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].forEach(q=>{const[u,v]=rotp(q[0],q[1]);if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}));
+      const pd=30;x0-=pd;y0-=pd;x1+=pd;y1+=pd;return BBc={r:ROT,m:CUR,x0,y0,x1,y1,w:x1-x0,h:y1-y0}}}
+  const P=[[0,0],[W,0],[0,H],[W,H]].map(q=>rotp(q[0],q[1])),X=P.map(q=>q[0]),Y=P.map(q=>q[1]);const x0=Math.min(...X),y0=Math.min(...Y),x1=Math.max(...X),y1=Math.max(...Y);return{x0,y0,x1,y1,w:x1-x0,h:y1-y0}}
+function upright(){if(!MG)return;const r=-ROT;
+  badges.forEach((b,i)=>{const[x,y]=MAP[i].c;if(ROT)b.U.setAttribute('transform',`rotate(${r} ${x} ${y})`);else b.U.removeAttribute('transform')});
+  MG.querySelectorAll('.pnames text').forEach(t=>{if(ROT)t.setAttribute('transform',`rotate(${r} ${t.getAttribute('x')} ${t.getAttribute('y')})`);else t.removeAttribute('transform')});
+  scaleLabels()}
+function setRot(a){if(!MG)return;ROT=((a%360)+360)%360;if(Math.abs(ROT)<.01||Math.abs(ROT-360)<.01)ROT=0;MG.setAttribute('transform',ROT?`rotate(${ROT.toFixed(2)} ${W/2} ${H/2})`:'');upright();}
+const el=(t,a,p=MG||svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const LANDC=['#a7ad72','#acc082','#c7b783','#a8a16e','#92a66c','#bbc487','#d5c392','#99ad77'];
 const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
  <path fill="#725122" stroke="#ffe6a4" stroke-width=".7" d="M-14 7L0 3 14 7 14 9 0 12-14 9Z"/>
@@ -956,9 +970,9 @@ const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
 const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h22v-9h-2v-2h-2v2h-2v-5h1V5h-1.5v2h-1.5V5h-1.5v2H12V5h-1.5v2H9V5H7.5v3h1v5H6v-2H4v2H2v-2H1z"/><path fill="#3a2a0e" d="M10.5 22v-3.5a1.5 1.5 0 0 1 3 0V22z"/><path stroke="#e3b85a" stroke-width="1" d="M12 5V1"/><path fill="#c0392b" d="M12 1l4 1.2L12 3.4z"/>';
 // Tek harita dokusu. Araziyi bir kere kırp, yakınlaştırmada SVG maskesi hesaplama.
 let terrainURL=null,LABS=[];
-function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y}) scale(${sc})`))}
+function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y})${ROT?` rotate(${-ROT})`:''} scale(${sc})`))}
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
-let seaURL=null;
+let seaURL=null;const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
 function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
@@ -1025,6 +1039,8 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
       if(t<.0035&&dist[i]>0){const f=(1-t/.0035)*(.55+.45*vn(u*3,v*3));r+=(235-r)*f*.7;g+=(250-g)*f*.7;bb+=(246-bb)*f*.7}
       D[j]=r;D[j+1]=g;D[j+2]=bb;D[j+3]=255}
     if(y%12===0&&performance.now()-last>8){await pause();if(!layer.parentNode)return;last=performance.now()}}
+  // kenarlara doğru düz derin deniz rengine yumuşak geçiş: dikiş görünmesin
+  {const E=SEA_RGB,mx=w*.14,my=h*.14;for(let y=0;y<h;y++){const ey=Math.min(y,h-1-y)/my;for(let x=0;x<w;x++){let e=Math.min(ey,Math.min(x,w-1-x)/mx);if(e>=1)continue;e=e<0?0:e*e*(3-2*e);const j=(y*w+x)*4;D[j]=E[0]+(D[j]-E[0])*e;D[j+1]=E[1]+(D[j+1]-E[1])*e;D[j+2]=E[2]+(D[j+2]-E[2])*e}}}
   cx.setTransform(1,0,0,1,0,0);cx.putImageData(im,0,0);
   cv.toBlob(blob=>{if(!blob||!layer.parentNode)return;if(seaURL)URL.revokeObjectURL(seaURL);seaURL=URL.createObjectURL(blob);layer.setAttribute('href',seaURL);layer.style.opacity=1},'image/jpeg',.86);
   // derin suda birkaç küçük parıltı (küçük alan, ucuz animasyon)
@@ -1090,12 +1106,15 @@ function loadMap(id){
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
   ADJA=MAP.map(m=>m.a.slice());
   if(terrainURL){URL.revokeObjectURL(terrainURL);terrainURL=null}
-  svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  MG=null;ROT=0;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const ALLD=MAP.map(m=>m.d).join('');
   el('defs',{}).innerHTML=`
 <radialGradient id="capitalGold"><stop stop-color="#fff1a2"/><stop offset=".55" stop-color="#ffbf32"/><stop offset="1" stop-color="#cb6917"/></radialGradient>
 <marker id="arrG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
+  // denizin bittiği yer görünmesin: dokunun kenar rengiyle sonsuz zemin
+  el('rect',{x:-W*20,y:-H*20,width:W*41,height:H*41,fill:SEA_EDGE,'pointer-events':'none'});
+  MG=el('g',{id:'rotG'});
   // çevredeki gerçek dünya: dalgalar, düz kara, gemiler
   {const X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9,sl=el('image',{x:X0,y:Y0,width:SW,height:SH,preserveAspectRatio:'none','pointer-events':'none',class:'seaimg'});el('g',{class:'glints','pointer-events':'none'});seaTex(id,sl,X0,Y0,SW,SH)}
   const COAST=(MD.bg||'')+ALLD,wv=el('g',{'pointer-events':'none'});
@@ -1136,15 +1155,15 @@ function loadMap(id){
   MAP.forEach(m=>{if(m.o){el('line',{x1:m.o[0],y1:m.o[1],x2:m.c[0],y2:m.c[1],stroke:'#f2f4ee','stroke-opacity':.7,'stroke-width':1.2},lineG);el('circle',{cx:m.o[0],cy:m.o[1],r:2.2,fill:'#f2f4ee'},lineG)}});
   const nameG=el('g',{class:'pnames','pointer-events':'none'});
   MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(MD.caps?29:m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
-  badges=MAP.map((m,i)=>{const [x,y]=m.c;const G=el('g',{class:'badge'});
+  badges=MAP.map((m,i)=>{const [x,y]=m.c;const G0=el('g',{class:'badge'}),G=el('g',{},G0);
     el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},G);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},G);
     const t=el('text',{x,y:y+.5,fill:'#fff'},G);
     if(REG[i][4])el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
     const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=MD.caps?CITADEL:CASTLE;
     if(MD.caps)sT.setAttribute('transform',`translate(${x} ${y-26}) scale(1.15)`);
-    return{G,c,t,s:sT}});
-  nameT=el('g',{class:'tip','pointer-events':'none',style:'display:none'});el('rect',{rx:6,height:28,y:-14},nameT);el('path',{d:'M-6 14L0 21L6 14',fill:'#0a1f22',stroke:'#e8c46c','stroke-width':1.3},nameT);el('text',{x:0,y:0},nameT);
-  preview=el('g',{'pointer-events':'none',style:'display:none'});
+    return{G:G0,U:G,c,t,s:sT}});
+  nameT=el('g',{class:'tip','pointer-events':'none',style:'display:none'},svg);el('rect',{rx:6,height:28,y:-14},nameT);el('path',{d:'M-6 14L0 21L6 14',fill:'#0a1f22',stroke:'#e8c46c','stroke-width':1.3},nameT);el('text',{x:0,y:0},nameT);
+  preview=el('g',{'pointer-events':'none',style:'display:none'},svg);
   preview.innerHTML=CITADEL;
   fit(true);scaleLabels();
 }
@@ -1161,7 +1180,7 @@ function fxBoom(i,big,col){const[x,y]=MAP[i].c;const g=el('g',{'pointer-events':
   setTimeout(()=>g.remove(),800)}
 function fxCapture(i,col){const g=el('g',{'pointer-events':'none'},fxG.parentNode);el('path',{d:MAP[i].d,fill:'#fff','fill-rule':'evenodd',class:'capF'},g);fxBoom(i,true,col);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.classList.remove('shake');void svg.getBBox;requestAnimationFrame(()=>svg.classList.add('shake'))}setTimeout(()=>g.remove(),950)}
-function fxFloat(i,txt,col){const[x,y]=MAP[i].c;const t=el('text',{x:x+16,y:y-6,class:'ffloat',fill:col,'font-size':17,'font-weight':800,'paint-order':'stroke',stroke:'#000','stroke-width':3.5,'font-family':'Barlow,sans-serif'},svg);t.textContent=txt;setTimeout(()=>t.remove(),1300)}
+function fxFloat(i,txt,col){const[x,y]=MAP[i].c;const t=el('text',{x:x+16,y:y-6,transform:ROT?`rotate(${-ROT} ${x} ${y})`:'',class:'ffloat',fill:col,'font-size':17,'font-weight':800,'paint-order':'stroke',stroke:'#000','stroke-width':3.5,'font-family':'Barlow,sans-serif'},MG);t.textContent=txt;setTimeout(()=>t.remove(),1300)}
 // ---------- Askerler: paraşüt, nöbet, hücum, sevkiyat ----------
 const reduceM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sprK=()=>Math.min(5,Math.max(1,.85/Math.max(.01,base*zoom)));
@@ -1169,7 +1188,7 @@ const SOLD=c=>`<ellipse cy="9.6" rx="5.2" ry="1.6" fill="#000" opacity=".35"/><p
 const CHUTE=c=>`<path d="M-12 -24a12 9 0 0 1 24 0q-3-2.2-6 0q-3-2.2-6 0q-3-2.2-6 0q-3-2.2-6 0z" fill="#f1ead8" stroke="#7d6c4c" stroke-width=".6"/><path d="M-6 -24a6 8 0 0 1 12 0q-3-2.2-6 0q-3-2.2-6 0z" fill="${c}" opacity=".85"/><path d="M-12 -24L-2.5 -7M12 -24L2.5 -7M-6 -24L-1 -7M6 -24L1 -7" stroke="#d8cfb6" stroke-width=".45"/>`;
 const TANK=c=>`<ellipse cy="5" rx="12" ry="2.2" fill="#000" opacity=".35"/><rect x="-10" y="-3.5" width="20" height="7.5" rx="3" fill="#3e4a2c" stroke="#151a0f" stroke-width=".7"/><path d="M-10 2.6h20" stroke="#111" stroke-width="2.6" stroke-dasharray="2.2 1.3"/><rect x="-5.5" y="-7.5" width="10" height="4.6" rx="1.8" fill="#56663c" stroke="#151a0f" stroke-width=".6"/><path d="M3.5 -5.4h10" stroke="#151a0f" stroke-width="1.8" stroke-linecap="round"/><rect x="-4" y="-6.6" width="3" height="1.4" fill="${c}"/>`;
 let GUARD=null;
-function sprite(i,dx,dy){const[x,y]=MAP[i].c,k=sprK();const g=el('g',{transform:`translate(${x+dx*k} ${y+dy*k}) scale(${k*2})`,'pointer-events':'none'},svg);return g}
+function sprite(i,dx,dy){const[x,y]=MAP[i].c,k=sprK();const g=el('g',{transform:`translate(${x} ${y})${ROT?` rotate(${-ROT})`:''} translate(${dx*k} ${dy*k}) scale(${k*2})`,'pointer-events':'none'},MG);return g}
 function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.drop();const col=(st&&st.players[st.owner[i]]||{}).color||'#c33';
   const dx=opt.dx??(-30+Math.random()*20),dy=opt.dy??(8+Math.random()*10),g=sprite(i,dx,dy);
   g.innerHTML=`<g class="drop"><g class="chute">${CHUTE(col)}</g><g class="man">${SOLD(col)}</g></g>`;
@@ -1187,7 +1206,7 @@ function guardAt(i){if(i==null){if(GUARD&&GUARD.g)GUARD.g.remove();GUARD=null;re
 function fxRun(a,d){let g=GUARD&&GUARD.i===a?GUARD.g:null;if(g)GUARD={i:a,g:null};if(!MAP[a]||!MAP[d])return;
   const col=(st&&st.players[st.owner[a]]||{}).color||'#c33';if(!g){g=sprite(a,-10,8);g.innerHTML=`<g class="man">${SOLD(col)}</g>`}
   g.getAnimations({subtree:true}).forEach(x=>x.cancel());const man=g.querySelector('.man');const k=sprK()*2;
-  const vx=(MAP[d].c[0]-MAP[a].c[0])*.6/k,vy=(MAP[d].c[1]-MAP[a].c[1])*.6/k,f=vx<0?-1:1;
+  const[vx,vy]=rv((MAP[d].c[0]-MAP[a].c[0])*.6/k,(MAP[d].c[1]-MAP[a].c[1])*.6/k),f=vx<0?-1:1;
   man.style.transform=`scaleX(${f})`;
   if(reduceM()){g.remove();return}
   const steps=[];for(let s=0;s<=8;s++)steps.push({transform:`translate(${vx*s/8}px,${vy*s/8-(s%2?2.5:0)}px)`,opacity:s>5?1-(s-5)/3:1});
@@ -1195,10 +1214,10 @@ const wrap=el('g',{},g);wrap.appendChild(man);wrap.animate(steps,{duration:750,e
 let ROUTE=null;
 function fxRoute(a,b){if(ROUTE){ROUTE.remove();ROUTE=null}if(a==null||!MAP[a]||!MAP[b])return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,k=sprK();
   const mx=(x1+x2)/2-uy*L*.12,my=(y1+y2)/2+ux*L*.12,d=`M${x1+ux*16} ${y1+uy*16}Q${mx} ${my} ${x2-ux*20} ${y2-uy*20}`;
-  ROUTE=el('g',{'pointer-events':'none'},svg);el('path',{d,fill:'none',stroke:'#000','stroke-opacity':.45,'stroke-width':7*Math.min(k,2),'stroke-linecap':'round'},ROUTE);
+  ROUTE=el('g',{'pointer-events':'none'},MG);el('path',{d,fill:'none',stroke:'#000','stroke-opacity':.45,'stroke-width':7*Math.min(k,2),'stroke-linecap':'round'},ROUTE);
   el('path',{d,fill:'none',stroke:'#ffe08a','stroke-width':3.6*Math.min(k,2),'stroke-linecap':'round','stroke-dasharray':'12 8','marker-end':'url(#arrG)',class:'route'},ROUTE)}
 function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fast))HZA.S.march();if(reduceM())return;const col=(st&&st.players[st.owner[b]]||{}).color||"#c33",k=sprK()*2;
-  const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c,f=x2<x1?-1:1,vx=(x2-x1)*.65/k,vy=(y2-y1)*.65/k;
+  const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c,[vx,vy]=rv((x2-x1)*.65/k,(y2-y1)*.65/k),f=vx<0?-1:1;
   const g=sprite(a,0,4),col2=el('g',{},g);const units=[[0,0,'t'],[-16,-6,'s'],[-14,7,'s'],[-28,1,'s']].slice(0,Math.min(4,1+Math.ceil((n||2)/3)));
   col2.innerHTML=units.map(([ox,oy,t])=>`<g transform="translate(${ox*f} ${oy})"><g class="${t}" style="transform:scaleX(${f})">${t==='t'?TANK(col):SOLD(col)}</g></g>`).join('');
   const steps=[];for(let s=0;s<=10;s++)steps.push({transform:`translate(${vx*s/10}px,${vy*s/10}px)`,opacity:s>7?1-(s-7)/3:1});

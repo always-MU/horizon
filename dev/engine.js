@@ -222,8 +222,17 @@ function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidd
   if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
   const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
   if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=h;E.dataset.h=h}}
+// sabit başkentli arenalarda herkes kendi diyarını ekranın altında görür
+let rotAnim=0,rotSeat=null;
+function viewSeat(){if(NET.on){const k=st.players.findIndex(q=>q.uid===NET.id);return k>=0?k:null}
+  if(!P().ai)return st.cur;const hs=st.players.map((q,k)=>q.ai?-1:k).filter(k=>k>=0);return hs.length===1?hs[0]:rotSeat}
+function homeAngle(p){const k=KING[p];if(!k)return 0;let x=0,y=0;k.m.forEach(i=>{x+=MAP[i].c[0];y+=MAP[i].c[1]});x=x/k.m.length-W/2;y=y/k.m.length-H/2;if(Math.hypot(x,y)<W*.05)return 0;return 90-Math.atan2(y,x)*180/Math.PI}
+function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===rotSeat&&MG.dataset.r===CUR)return;rotSeat=p;MG.dataset.r=CUR;
+  const to=homeAngle(p),from=ROT;let d=((to-from)%360+540)%360-180;if(Math.abs(d)<.5){setRot(to);fit(true);return}
+  cancelAnimationFrame(rotAnim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st.fast?0:700;
+  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
 function render(){
-  if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');
+  if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
   const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
@@ -296,7 +305,7 @@ function phaseBan(t,col){const b=$('phaseBan');b.style.setProperty('--pb',col||'
 
 svg.addEventListener('click',e=>{
   let t=e.target.closest('.reg');
-  if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
+  if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=(MG||svg).getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
   if(!t||!st||busy||st.winner!=null||!st.ready)return;
   const p=P();if(p.ai||!myTurn())return;
   const i=+t.dataset.i,mine=st.owner[i]===st.cur;
@@ -349,8 +358,9 @@ async function doRoll(blitz){
   try{
   do{r=roll(a,d);showRoll(r);drawBattle();render();if(blitz&&!r.conquered&&st.armies[a]>1){await sleep(st.fast?60:260);if(game!==st||turn!==token)return}}while(blitz&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;$('ovBattle').classList.remove('show');fxArrow(null);
-    const mn=r.na,mx=st.armies[a]-1;
-    if(mx<=mn){if(conquer(a,d,mn))return;st.sel=st.armies[a]>1?a:null;save();render()}
+    // en az 1 birlik gider; kutu yine en çokla açılır
+    const mn=1,mx=st.armies[a]-1;
+    if(mx<=mn){if(conquer(a,d,Math.max(1,mx)))return;st.sel=st.armies[a]>1?a:null;save();render()}
     else openMove(a,d,mn,mx,'conquer');
   }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);st.sel=null}
   save();
@@ -359,7 +369,7 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
 $('bBack').onclick=()=>{if(busy)return;fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
-function openMove(a,b,mn,mx,kind){mv={a,b,kind};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=kind==='conquer'?mx:mx;$('mN').textContent=R.value;
+function openMove(a,b,mn,mx,kind,def){mv={a,b,kind};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='land'?'🧭 Sahipsiz adaya birlik gönder':kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
   $('mSub').textContent=`${REG[a][0]} ➜ ${REG[b][0]}`;$('mCancel').style.display=kind==='conquer'?'none':'';$('ovMove').classList.add('show')}
 $('mR').oninput=e=>$('mN').textContent=e.target.value;
@@ -451,22 +461,22 @@ function positionSelection(i){
   preview.style.display=capital?'':'none';
   nameT.style.display=active?'':'none';
   if(!active)return;
-  const [x,y]=MAP[i].c,k=Math.max(.01,base*zoom),scale=Math.max(1,.86/k);
-  const label=REG[i][0],tw=Math.min(W/scale-4,Math.max(60,label.length*9+24));
+  const [x,y]=rotp(MAP[i].c[0],MAP[i].c[1]),k=Math.max(.01,base*zoom),scale=Math.max(1,.86/k),bb=BB();
+  const label=REG[i][0],tw=Math.min(bb.w/scale-4,Math.max(60,label.length*9+24));
   const r=nameT.querySelector('rect');
   nameT.querySelector('text').textContent=label;
   r.setAttribute('width',tw);r.setAttribute('x',-tw/2);
-  const pad=(tw/2+2)*scale,tx=Math.max(pad,Math.min(W-pad,x));
+  const pad=(tw/2+2)*scale,tx=Math.max(bb.x0+pad,Math.min(bb.x1-pad,x));
   const offset=capital?36:st.owner[i]<0?30:44;
-  const below=y<(offset+16)*scale;
+  const below=y-bb.y0<(offset+16)*scale;
   const ty=below?y+offset*scale:y-offset*scale;
   nameT.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);
   nameT.querySelector('path').setAttribute('transform',`translate(${Math.max(8-tw/2,Math.min(tw/2-8,(x-tx)/scale))} 0) scale(1 ${below?-1:1})`);
   if(capital)preview.setAttribute('transform',`translate(${x} ${y}) scale(${scale})`);
 }
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
-function clampV(){const w=vw(),h=vh(),p=60;
-  V.x=w>=W+2*p?(W-w)/2:Math.min(Math.max(V.x,-p),W+p-w);V.y=h>=H+2*p?(H-h)/2:Math.min(Math.max(V.y,-p),H+p-h)}
+function clampV(){const w=vw(),h=vh(),p=60,b=BB();
+  V.x=w>=b.w+2*p?b.x0+(b.w-w)/2:Math.min(Math.max(V.x,b.x0-p),b.x1+p-w);V.y=h>=b.h+2*p?b.y0+(b.h-h)/2:Math.min(Math.max(V.y,b.y0-p),b.y1+p-h)}
 function applyV(){clampV();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);svg.classList.toggle('names',base*zoom>=.75);
   if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
 }
@@ -475,11 +485,11 @@ function fit(first){
   if(!W||!width||!height)return;
   const cx=V.x+(V.width||width)/(2*base*zoom),cy=V.y+(V.height||height)/(2*base*zoom);
   V.width=width;V.height=height;
-  base=Math.min(width/W,height/H);
+  const bb=BB();base=Math.min(width/bb.w,height/bb.h);
   if(first)zoom=(MD&&MD.caps)||st?.phase==='capital'?1:Math.min(6,Math.max(1,.9/base));
   const center=first||zoom===1;
-  V.x=(center?W/2:cx)-vw()/2;
-  V.y=(center?H/2:cy)-vh()/2;
+  V.x=(center?bb.x0+bb.w/2:cx)-vw()/2;
+  V.y=(center?bb.y0+bb.h/2:cy)-vh()/2;
   applyV();
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>fit()).observe(box);
@@ -508,7 +518,7 @@ box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();cancelA
   if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*2&&!e.shiftKey&&e.deltaMode===0&&Math.abs(e.deltaY)>=50)zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top);
   else{V.x+=e.deltaX/(base*zoom);V.y+=e.deltaY/(base*zoom);queue()}},{passive:false});
 function camTo(ids,opt={}){if(!st||!ids?.length||ids.some(i=>!MAP?.[i]))return;if(!opt.force&&Date.now()-lastTouch<2500)return;
-  const xs=ids.map(i=>MAP[i].c[0]),ys=ids.map(i=>MAP[i].c[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const RP=ids.map(i=>rotp(MAP[i].c[0],MAP[i].c[1])),xs=RP.map(q=>q[0]),ys=RP.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   const bw=box.clientWidth,bh=box.clientHeight*(opt.sheet?.5:1);
   const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*bw/Math.max(1,bh));
   let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.keep)z1=Math.max(zoom,z1);
@@ -524,5 +534,5 @@ function checkSave(){refreshMenu()}
 window.claude?.hot?.snapshot?.(()=>st?{st}:{});
 const start=d=>{drawSetup();checkSave();if(d&&d.st){st=d.st;$('setup').style.display='none';token++;fit(true);render();if(!st.ready)showPass();else if(P().ai)runAI()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__hz={get NET(){return NET},get st(){return st},get ADJA(){return ADJA},get REG(){return REG},newGame,setN:n=>{setupN=n},setP:(i,ai)=>{setupP[i].ai=ai}};
+window.__hz={render:()=>render(),get NET(){return NET},get st(){return st},get ADJA(){return ADJA},get REG(){return REG},newGame,setN:n=>{setupN=n},setP:(i,ai)=>{setupP[i].ai=ai}};
 
