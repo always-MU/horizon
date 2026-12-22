@@ -236,7 +236,7 @@ input{background:#041417;border-color:#5c4a24}
 #mhead .orn i{width:90px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
 #mhead .orn i:last-child{transform:scaleX(-1)}
 #mhead p{margin:0;color:#e6ece8;font:500 16px Barlow,sans-serif;text-shadow:0 2px 6px #000}
-.sw{background:transparent!important;border:0!important;box-shadow:none!important;width:34px!important;height:40px!important;min-height:40px!important;padding:0!important;filter:drop-shadow(0 3px 4px #000)}.sw svg{width:100%;height:100%;display:block}
+.sw{background:transparent!important;border:0!important;box-shadow:none!important;width:34px!important;height:40px!important;min-height:40px!important;padding:0!important;filter:drop-shadow(0 3px 4px #000)}.sw svg{width:100%;height:100%;display:block;pointer-events:none}
 .pl,.slot{grid-template-columns:34px minmax(0,1fr) auto}
 .capS{stroke-linejoin:round}
 .tip rect{fill:#0a1f22;stroke:#e8c46c;stroke-width:1.3}
@@ -279,13 +279,11 @@ input{background:#041417;border-color:#5c4a24}
 #seaCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}#mapbox>#map{position:relative;z-index:1}
 /* Kıyı dalgaları ayrı bir katman: yalnızca saydamlığı değişir, haritanın tamamı her karede yeniden çizilmez */
 #waveCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.12;animation:wv 4s steps(8) infinite;will-change:opacity}
-.glints path{fill:none;stroke:#e9fffb;stroke-width:2.2;stroke-linecap:round;opacity:0;animation:gl 5s steps(10) infinite}
-@keyframes gl{0%,70%,100%{opacity:0}80%{opacity:.75}90%{opacity:.25}}
 @keyframes wv{0%,100%{opacity:.05}50%{opacity:.32}}
 .rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
 #zoom #zreg{margin-right:10px;font-size:17px}#map.regs~*{}
 #zreg.on{background:radial-gradient(circle at 50% 35%,#fbe3a0,#c9973f);color:#2b1c03}
-@media(prefers-reduced-motion:reduce){#waveCv,.glints path{animation:none}}
+@media(prefers-reduced-motion:reduce){#waveCv{animation:none}}
 .route{animation:rdash .55s linear infinite}@keyframes rdash{to{stroke-dashoffset:-20}}
 @media(prefers-reduced-motion:reduce){.route{animation:none}}
 
@@ -1217,7 +1215,8 @@ function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=documen
   try{if(!SEA||SEA.m!==CUR||!base||!V)return}catch(e){return}const k=base*zoom*dpr;
   for(const [q,img] of [[c,SEA.img],[wc,SEA.wave]]){
     q.setTransform(k,0,0,k,-V.x*k,-V.y*k);if(ROT){q.translate(W/2,H/2);q.rotate(ROT*Math.PI/180);q.translate(-W/2,-H/2)}
-    q.imageSmoothingEnabled=true;q.drawImage(img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}}const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
+    q.imageSmoothingEnabled=true;q.drawImage(img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}
+  c.strokeStyle='#e9fffb';c.globalAlpha=.4;c.lineWidth=2.2;c.lineCap='round';c.stroke(SEA.glints);c.globalAlpha=1}const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
 function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
@@ -1295,11 +1294,11 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   {const E=SEA_RGB,mx=w*.14,my=h*.14;for(let y=0;y<h;y++){const ey=Math.min(y,h-1-y)/my;for(let x=0;x<w;x++){let e=Math.min(ey,Math.min(x,w-1-x)/mx);if(e>=1)continue;e=e<0?0:e*e*(3-2*e);const j=(y*w+x)*4;D[j]=E[0]+(D[j]-E[0])*e;D[j+1]=E[1]+(D[j+1]-E[1])*e;D[j+2]=E[2]+(D[j+2]-E[2])*e}}}
   cx.setTransform(1,0,0,1,0,0);cx.putImageData(im,0,0);
   // deniz SVG içinde dev bir resim olarak değil, haritanın arkasındaki ayrı bir tuvale çizilir (Android'de kenar bozulması olmasın)
-  SEA={img:cv,wave:waveTex(X0,Y0,SW,SH),X0,Y0,SW,SH,m:CUR};drawSea();
-  // derin suda birkaç küçük parıltı (küçük alan, ucuz animasyon)
-  const gl=layer.nextSibling;if(gl&&gl.classList&&gl.classList.contains('glints')){let n=0,tries=0;while(n<16&&tries++<400){const x=Math.floor(R()*w),y=Math.floor(R()*h);if(dist[y*w+x]*unit<.03)continue;
-    const px=X0+x/sc,py=Y0+y/sc;if(px<0||py<0||px>W||py>H)continue;const L=Math.max(W,H)*.008;
-    const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',`M${px-L} ${py}q${L} ${-L*.35} ${2*L} 0`);e.setAttribute('style',`animation-delay:${(-R()*5).toFixed(2)}s`);gl.appendChild(e);n++}}
+  // Derin suda birkaç küçük parıltı. SVG içinde oynatılınca tarayıcı haritayı onlarca dev katmana bölüyor, bu yüzden denizle birlikte çizilir.
+  const L=Math.max(W,H)*.008,glints=new Path2D();
+  for(let n=0,tries=0;n<16&&tries++<400;){const x=Math.floor(R()*w),y=Math.floor(R()*h);if(dist[y*w+x]*unit<.03)continue;
+    const px=X0+x/sc,py=Y0+y/sc;if(px<0||py<0||px>W||py>H)continue;glints.moveTo(px-L,py);glints.quadraticCurveTo(px,py-L*.35,px+L,py);n++}
+  SEA={img:cv,wave:waveTex(X0,Y0,SW,SH),glints,X0,Y0,SW,SH,m:CUR};drawSea();
   }catch(e){console.warn('Deniz dokusu yüklenemedi',e)}
 }
 async function terrainTex(id,layer){
@@ -1368,7 +1367,7 @@ function loadMap(id){
   // denizin bittiği yer görünmesin: dokunun kenar rengiyle sonsuz zemin
   MG=el('g',{id:'rotG'});
   // çevredeki gerçek dünya: dalgalar, düz kara, gemiler
-  {const X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9,sl=el('g',{class:'seaimg'});SEA=null;drawSea();el('g',{class:'glints','pointer-events':'none'});seaTex(id,sl,X0,Y0,SW,SH)}
+  {const X0=-W*.35,Y0=-H*.45,SW=W*1.7,SH=H*1.9,sl=el('g',{class:'seaimg'});SEA=null;drawSea();seaTex(id,sl,X0,Y0,SW,SH)}
   if(MD.bg){el('path',{d:MD.bg,fill:'#4f5a48','fill-opacity':.08,stroke:'#e9f3ea','stroke-opacity':.35,'stroke-width':1.3,'stroke-linejoin':'round','pointer-events':'none'});
 }
   (MD.ins||[]).forEach(([x,y,w,h])=>{el('rect',{x,y,width:w,height:h,rx:12,fill:'#0b2a2f',stroke:'#e8c46c','stroke-opacity':.7,'stroke-width':1.6,'pointer-events':'none'});});
