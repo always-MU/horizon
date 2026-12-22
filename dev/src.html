@@ -598,6 +598,24 @@ input{background:#041417;border-color:#5c4a24}
  .mapgrid .mapc b{letter-spacing:0;font-size:13px}
  .mapgrid .mapc small{font-size:10px}
 }
+#flagLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#flagLayer canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:opacity,transform}
+.flag{display:block;width:100%;aspect-ratio:3/2;border-radius:4px;box-shadow:0 0 0 1px #0008,0 1px 4px #0009;pointer-events:none}
+#players .pic{position:relative;display:flex;flex:none}#players .pc img.flag.mini{position:absolute;right:-4px;bottom:-2px;width:15px!important;height:10px!important;border-radius:2px}
+.civb,.pl .civb{width:50px;min-width:50px;min-height:40px;padding:3px;border-radius:9px;display:grid;place-items:center;font-size:14px;line-height:1.05;color:var(--ink)}
+.civb small{font-size:11px;pointer-events:none}.civb:disabled{opacity:1;background:none;border-color:transparent;box-shadow:none}
+.civb.none:not(:disabled){border:1.5px dashed #ffd98a;color:#ffe1a0}
+#plist .pl{grid-template-columns:34px minmax(0,1fr) 50px auto}#lSlots .slot{grid-template-columns:34px minmax(0,1fr) 50px auto}
+#ovCiv .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#civGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin:10px 0}
+#civGrid button{display:flex;flex-direction:column;gap:4px;padding:6px 6px 8px;height:auto;border-radius:11px;text-align:center;align-items:center}
+#civGrid b{font:700 14px/1.15 Barlow,sans-serif;pointer-events:none}#civGrid small{font:500 11.5px/1.2 Barlow,sans-serif;color:var(--dim);pointer-events:none}
+#civGrid .on{border-color:#ffe9a3;box-shadow:0 0 0 2px #f9c96c}#civGrid button:disabled{opacity:.35}
+.lamp.wait{background:#e5a93a;box-shadow:0 0 0 3px #e5a93a33}
+#lSlots .slot.ready{border-color:#63dc6d;background:linear-gradient(105deg,#2f9a3f99,#0a3a1acc 93%),#061923;box-shadow:0 0 12px #4fd06055,inset 0 1px #ffffff1f}
+#lSlots .lst{display:block;font-size:12px;color:#e9c37a}#lSlots .ready .lst{color:#9df0a2}
+#lReady{min-height:52px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#7a5a1d,#4c360d);border-color:#e0b45c}
+#lReady.on{background:linear-gradient(#2fa046,#14692a);border-color:#8bf097;box-shadow:0 0 14px #4fd06077}
 #frontDice,.frontTag{display:none;position:absolute;pointer-events:none}
 .duel #frontDice{display:block;inset:0;width:100%;height:100%;z-index:7}
 .duel .frontTag{display:flex;flex-direction:column;align-items:center;z-index:6;transform:translate(-50%,-17px);color:#fff;font:700 13px/1.15 system-ui;gap:3px}
@@ -655,6 +673,7 @@ input{background:#041417;border-color:#5c4a24}
       <canvas width="492" height="84" id="watchCanvas"></canvas>
       <b id="watchText" hidden></b><span id="watchLoss"></span>
     </div>
+    <div id="flagLayer" aria-hidden="true"></div>
     <canvas id="frontDice" width="1" height="1" aria-hidden="true"></canvas>
     <div class="frontTag" id="frontA"><strong></strong><span></span></div>
     <div class="frontTag" id="frontD"><strong></strong><span></span></div>
@@ -793,7 +812,7 @@ input{background:#041417;border-color:#5c4a24}
         <div class="diffnote" id="lInfo"></div>
       </div>
       <div class="card"><h2>Komutanlar</h2><div id="lSlots"></div></div>
-      <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button class="pri" id="lStart" hidden>⚔ Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
+      <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button id="lReady" hidden>✋ Hazırım</button><button class="pri" id="lStart" hidden>⚔ Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
     </div>
     <div id="vLocal" hidden>
     <div class="card">
@@ -844,6 +863,13 @@ input{background:#041417;border-color:#5c4a24}
   <div class="btns endBtns"><button id="endLook">🗺 Haritaya bak</button><button id="endNew" class="pri">Yeni oyun</button></div>
 </div></div>
 <button id="endBtn" hidden>🏆 Sonuçlar</button>
+<div class="ov center" id="ovCiv"><div class="sheet">
+  <h2>🏳 Medeniyetini seç</h2>
+  <div class="diffnote">Aldığın toprak bir anda bu bayrakla kaplanır, sonra kendi rengine döner.</div>
+  <div id="civGrid"></div>
+  <div class="diffnote">Simgelerin bir kısmı: game-icons.net (Lorc, Delapouite, CC BY 3.0) ve Google Noto Emoji (Apache 2.0), renkleri değiştirildi.</div>
+  <div class="btns"><button id="civClose">Vazgeç</button></div>
+</div></div>
 <div class="ov center" id="ovInfo"><div class="sheet">
   <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
   <div class="btns" id="iBtns"></div>
@@ -1326,7 +1352,7 @@ async function terrainTex(id,layer){
   }catch(e){console.warn('Arazi dokusu yüklenemedi',e)}
 }
 function loadMap(id){
-  if(!MAPS[id])id='tr';if(CUR===id)return;CUR=id;MD=MAPS[id];
+  if(!MAPS[id])id='tr';if(CUR===id)return;clearFlags();CUR=id;MD=MAPS[id];
   svg.classList.toggle('arena',!!MD.caps);
   MAP=MD.P;W=MD.W;H=MD.H;
   KING=MD.K;KOF=MAP.map((m,i)=>KING.findIndex(k=>k.m.includes(i)));
