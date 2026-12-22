@@ -19,7 +19,7 @@ const TRM={id:'tr',W:1625,H:665,P:tr,K:KING.map((k,i)=>({ad:k.ad,bonus:k.bonus,m
  const T=g.features.map((f,i)=>{if(f.properties.name!==tr[i].n)throw 'name '+i;const mp=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return{n:f.properties.name,mp:mp.map(p=>p.map(r=>r.map(pr)))}});
  placeLabels(TRM.K,T,tr);
  extras({id:'tr',land:require('./land')(),bgBox:box(-5,15,75,62),proj:pr,eps:.55},T,q=>q,TRM);}
-const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"],in:['Hindistan','🇮🇳',"Hindistan'ın"],jp:['Japonya','🇯🇵',"Japonya'nın"],af:['Afrika','🌍',"Afrika'nın"]};
+const META={tr:['Türkiye','🇹🇷',"Türkiye'nin"],us:['ABD','🇺🇸',"ABD'nin"],ru:['Rusya','🇷🇺',"Rusya'nın"],cn:['Çin','🇨🇳',"Çin'in"],eu:['Avrupa','🇪🇺',"Avrupa'nın"],wd:['Dünya','🌍',"Dünyanın"],in:['Hindistan','🇮🇳',"Hindistan'ın"],jp:['Japonya','🇯🇵',"Japonya'nın"],af:['Afrika','🦁',"Afrika'nın"]};
 const M={tr:TRM};for(const id of ['us','ru','cn','eu','wd','in','jp','af'])M[id]=require('./'+id+'.js');
 // harita boyutları: _s küçük, (orta = varsayılan), _l büyük
 const SZ={us:[22,85],ru:[35,100],cn:[22,55],eu:[25,75],in:[18,55],jp:[20,70],af:[17,70],wd:[30,['wdl',55]]};
