@@ -517,6 +517,53 @@ input{background:#041417;border-color:#5c4a24}
 #phStrip.mini.wait .t{font-size:12px}
 #phStrip.mini .steps+.t{display:none}
 #phStrip.mini.wait .steps{display:none}#phStrip.mini.wait .steps+.t{display:inline}
+/* HORIZON — emaye menü yüzeyleri, ortak altın kenar */
+#vMenu #mOnline{--shine:#b63234;--body:#771c24;--foot:#360c16}
+#vMenu #mJoin{--shine:#17649a;--body:#0a406a;--foot:#071c38}
+#vMenu #mLocal{--shine:#18845a;--body:#095333;--foot:#06281c}
+#vMenu #mSaves{--shine:#a25b21;--body:#643518;--foot:#30190c}
+#vMenu #mSet{--shine:#496477;--body:#273d4b;--foot:#101e2a}
+#vMenu #mAcc{--shine:#794686;--body:#4b295e;--foot:#24152f}
+#vMenu .tile{
+ background:linear-gradient(112deg,#fff2c314,transparent 42%),radial-gradient(ellipse 90% 100% at 50% -15%,var(--shine),transparent),linear-gradient(var(--body) 20%,var(--foot));
+ border-color:#d0a75e;box-shadow:inset 0 1px #ffedb27d,inset 0 -3px 6px #0006,0 3px 6px #0009}
+#vMenu .tile::before{display:block;inset:0;width:auto;height:auto;transform:none;pointer-events:none;background:url(data:image/png;base64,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);opacity:.06}
+#vMenu .tile::after{border-color:#ffdb943d}
+#vMenu .tile small{color:#efebe2}
+#vMenu .tile b{text-shadow:0 2px 3px #000b}
+#vMenu .tile .glyph{filter:drop-shadow(0 1px 1px #0007)}
+#vMenu #mWa,#vLobby #lWa{background:linear-gradient(#147647,#0a512d 53%,#073b27)!important;color:#efffe9!important;border-color:#8bcc86!important;box-shadow:inset 0 1px #e6ffe340,0 2px 5px #0005}
+/* Harita renkleri sadece küçük seçim kartlarında uygulanır. */
+.mapgrid .mapc{background:radial-gradient(ellipse at 50% 16%,#143f47,#081f29 67%,#05161e);border-color:#987741;box-shadow:inset 0 1px #ffedbb28,0 3px 6px #0006}
+.mapgrid .mapc svg{filter:drop-shadow(0 1px #815320) drop-shadow(0 2px 2px #0008)}
+.mapgrid .mapc svg path{fill:var(--land);stroke:#1d2421;stroke-width:.38%;stroke-linejoin:round;animation:none}
+.mapgrid .mapc.on{border-color:#fff2ac;box-shadow:0 0 0 1px #f9c96c,0 4px 15px #fbb93742,inset 0 2px 9px #eac45f25;background:linear-gradient(#364133,#0c2529)}
+.mapgrid .mapc.on svg path{fill:#ffcf68}
+.mapgrid .mapc svg path.island{fill:#e2f2e9}
+.mapgrid .mapc b{color:#fff3da}
+.mapgrid .mapc.on b{color:#ffe187}
+.mapgrid .mapc small{color:#c7d5cf;line-height:1.22}
+.mapgrid .mapc .plb{position:static;order:-1;color:#301d0c;background:linear-gradient(#ffe399,#dbac50);font-style:normal;line-height:16px;white-space:nowrap}
+.mapgrid .mapc:has(.plb) svg{height:45px}
+#vLobby .card{background:linear-gradient(135deg,#10303aee,#071d25ed);border-color:#9c7841}
+#vLobby #lCode{color:#ffdf93;text-shadow:0 2px 2px #0008}
+#vLobby .btns button{padding:8px 4px;font-size:clamp(14px,4vw,17px);letter-spacing:0}
+#vLobby #lCopy{background:linear-gradient(#23516c,#112f41)}
+#vLobby #lInv{background:linear-gradient(#275453,#102f33)}
+#vLobby #lChat{background:linear-gradient(#5f3b68,#311e41);color:#fff3dc;border-color:#b69463}
+#vLobby #lLeave{background:linear-gradient(#133741,#09222c)}
+#vLobby #lStart{box-shadow:0 2px 9px #efb44a29,inset 0 1px #fff6cc}
+#lSlots .slot,#hSlots .slot,#plist .pl{
+ margin-top:8px;padding:7px 10px;gap:8px;border:1px solid #ffffff24;border-left:3px solid var(--player);
+ background:linear-gradient(105deg,var(--wash),#040f18c9 93%),#061923;border-radius:11px;box-shadow:inset 0 1px #ffffff0f}
+#lSlots [data-sg]{overflow-wrap:anywhere}
+#lSlots .slot .lamp{margin-right:3px}
+@media(max-width:365px){
+ #hSlots .slot,#plist .pl{padding:6px;gap:4px}
+ #hSlots .slot .tg,#plist .pl button[data-t]{padding:6px 3px;min-width:0;font-size:13px}
+ .mapgrid .mapc b{letter-spacing:0;font-size:13px}
+ .mapgrid .mapc small{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -1498,7 +1545,7 @@ const nextColor=(cur,used)=>{for(let k=1;k<=COLORS.length;k++){const c=(cur+k)%C
 function drawSetup(){
   showArena('seg',setupMap,setupN);
   $('segN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" ${plFit(setupMap,n)!==n?'disabled':''} class="${n===setupN?'on':''}">${n}</button>`).join('');
-  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı"><button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
+  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı"><button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
 $('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup();typeof segGridN==='function'&&segGridN(n)}};
 $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
@@ -1512,7 +1559,22 @@ const plTxt=m=>m.pl?(m.pl[0]===m.pl[1]?m.pl[0]+' kişilik':m.pl[0]+'-'+m.pl[1]+'
 function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m.pl[0],n)):n}
 // Sabit başkentli haritalar (VS, TRİA, TAÇ). TAÇ tek kart; oyuncu sayısına göre tac4/5/6 açılır.
 function arenaId(id,n){return /^tac[456]v2$/.test(id)?'tac'+n+'v2':/^tac[456]$/.test(id)?'tac'+n:id}
-function arenaArt(m){return `<svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/>${m.caps.map(i=>`<circle cx="${m.P[i].c[0]}" cy="${m.P[i].c[1]}" r="24" fill="#ffe9a0" stroke="#1b2724" stroke-width="6"/>`).join('')}</svg>`}
+// Önizlemede her diyar tek bir SVG yolu. Asıl harita ve birlik renklerine dokunulmaz.
+function playerTint(index){
+  const c=COLORS[index][0];
+  return `--player:${c};--wash:${c}70`;
+}
+function arenaArt(m){
+  const inks=['#d96048','#57a5c6','#79ae63','#e6b54c','#a982b5','#e88843','#4fb79b','#d7cd7a','#be7860'];
+  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru:6,cn:0,eu:4,wd:2})[m.id]??0;
+  const land=m.K.map((k,j)=>{
+    const ink=inks[(j+offset)%inks.length];
+    return `<path style="--land:${ink}" d="${k.m.map(i=>m.P[i].d).join('')}"/>`;
+  }).join('');
+  const island=m.hub==null?'':`<path class="island" d="${m.P[m.hub].d}"/>`;
+  const pins=(m.caps||[]).map(i=>`<circle cx="${m.P[i].c[0]}" cy="${m.P[i].c[1]}" r="24" fill="#fff5b7" stroke="#292019" stroke-width="8"/>`).join('');
+  return `<svg aria-hidden="true" viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet">${land}${island}${pins}</svg>`;
+}
 function showArena(pre,id,n){
   const m=MAPS[arenaId(id,n)]||MAPS.tr,note=$(pre+'Note'),deal=$(pre+'Deal');
   if(deal)deal.style.display=deal.previousElementSibling.style.display=m.caps?'none':'';
@@ -1527,11 +1589,11 @@ function mapSizes(b){if(MAPS[b]&&MAPS[b].caps)return[[MAPS[b].sz||'m',b]];const 
 function szFor(n){return n<=2?'s':n<=4?'m':'l'}
 function mapGrid(id,cur,cb,getN){const g=$(id);let base=(MAPS[cur]&&MAPS[cur].base)||cur,sz=(MAPS[cur]||{}).sz||'m',auto=true;
  let z=$(id+'Sz');if(!z){z=document.createElement('div');z.id=id+'Sz';z.className='seg szseg';g.insertAdjacentElement('afterend',z)}
- g.innerHTML=Object.values(MAPS).filter(m=>!m.base&&!m.alt).map(m=>{const ss=mapSizes(m.id);if(m.caps)return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${m.id==='tac4v2'?'4-6 kişi':m.P.length+' toprak'} · sabit başkent</small><i class="plb">👥 ${plTxt(m)}</i></button>`;return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}"><svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet"><path d="${m.P.map(p=>p.d).join('')}"/></svg><b>${m.fl} ${m.ad}</b><small>${ss.length>1?ss.map(x=>MAPS[x[1]].P.length).join(' / ')+' '+UNIT[m.id]:m.P.length+' '+UNIT[m.id]+' · '+m.K.length+' bölge'}</small></button>`}).join('');
+ g.innerHTML=Object.values(MAPS).filter(m=>!m.base&&!m.alt).map(m=>{const ss=mapSizes(m.id);if(m.caps)return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${m.id==='tac4v2'?'4-6 kişi':m.P.length+' toprak'} · sabit başkent</small><i class="plb">👥 ${plTxt(m)}</i></button>`;return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${ss.length>1?ss.map(x=>MAPS[x[1]].P.length).join(' / ')+' '+UNIT[m.id]:m.P.length+' '+UNIT[m.id]+' · '+m.K.length+' bölge'}</small></button>`}).join('');
  const pickId=()=>{const ss=mapSizes(base);let x=ss.find(q=>q[0]===sz);if(!x){const ord={s:0,m:1,l:2};x=ss.slice().sort((a,b)=>Math.abs(ord[a[0]]-ord[sz])-Math.abs(ord[b[0]]-ord[sz]))[0]}return x[1]};
  const draw=()=>{const ss=mapSizes(base),cid=pickId();z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small>${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
  const fire=()=>{draw();cb(pickId())};
- g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;g.querySelectorAll('.mapc').forEach(x=>x.classList.toggle('on',x===b));base=b.dataset.m;if(auto&&getN)sz=szFor(getN());fire()};
+ g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;g.querySelectorAll('.mapc').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});base=b.dataset.m;if(auto&&getN)sz=szFor(getN());fire()};
  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;sz=b.dataset.z;auto=false;fire()};
  draw();return{setN:n=>{if(auto){sz=szFor(n);fire()}},cur:pickId}}
 const segGrid=mapGrid('segMap','tr',v=>{setupMap=v;readNames();const n=plFit(v,setupN);if(n!==setupN){setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)})}drawSetup()},()=>setupN);var segGridN=n=>segGrid.setN(n);
@@ -2062,8 +2124,8 @@ function drawHost(){
   showArena('h',hMap,hN);
   $('hN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" ${plFit(hMap,n)!==n?'disabled':''} class="${n===hN?'on':''}">${n}</button>`).join('');
   $('hSlots').innerHTML=Array.from({length:hN},(_,i)=>i===0?
-    `<div class="slot"><button class="sw" data-hc="0" style="background:${COLORS[hCol[0]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[0]][0])}</button><input id="hName" maxlength="14" placeholder="Adın" value="${esc(myName)}" aria-label="Adın" style="font:inherit;font-size:16px;color:var(--ink);background:#0b0e08;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px"><span>👑 Sen</span></div>`:
-    `<div class="slot"><button class="sw" data-hc="${i}" style="background:${COLORS[hCol[i]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[i]][0])}</button><span>Oyuncu ${i+1}</span><button class="tg" data-k="${i}">${hKind[i]==='friend'?'👤 Arkadaş':'🤖 Bot'}</button></div>`).join('');
+    `<div class="slot" style="${playerTint(hCol[i])}"><button class="sw" data-hc="0" style="background:${COLORS[hCol[0]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[0]][0])}</button><input id="hName" maxlength="14" placeholder="Adın" value="${esc(myName)}" aria-label="Adın" style="font:inherit;font-size:16px;color:var(--ink);background:#0b0e08;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px"><span>👑 Sen</span></div>`:
+    `<div class="slot" style="${playerTint(hCol[i])}"><button class="sw" data-hc="${i}" style="background:${COLORS[hCol[i]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[i]][0])}</button><span>Oyuncu ${i+1}</span><button class="tg" data-k="${i}">${hKind[i]==='friend'?'👤 Arkadaş':'🤖 Bot'}</button></div>`).join('');
 }
 $('hN').onclick=e=>{const n=+e.target.dataset.n;if(n&&plFit(hMap,n)!==n){toast(`👥 ${MAPS[hMap].ad} ${plTxt(MAPS[hMap])} bir harita. Başka harita seç.`,2200);return}if(n){keepName();hN=n;hGrid&&hGrid.setN(n);const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}drawHost()}};
 $('hSlots').onclick=e=>{const hc=e.target.dataset.hc;if(hc!==undefined){keepName();hCol[hc]=nextColor(hCol[hc],hCol.slice(0,hN).filter((_,j)=>j!=hc));drawHost();return}
@@ -2154,7 +2216,7 @@ function drawLobby(){
   const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'}`;
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
     const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`);
-    const can=me||(NET.host&&x.k==='bot');return `<div class="slot"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
+    const can=me||(NET.host&&x.k==='bot');return `<div class="slot" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
   const waiting=r.slots.filter(x=>x.k==='friend'&&!x.id).length;
   const inRoom=r.slots.some(x=>x.id===NET.id);
   $('lStart').hidden=!NET.host;
