@@ -58,8 +58,8 @@ function drawSetup(){
   $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı">${civButton(p.civ,`data-v="${i}"`,true)}<button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
 $('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup();typeof segGridN==='function'&&segGridN(n)}};
-$('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
-  const v=e.target.closest('[data-v]')?.dataset.v;if(v!==undefined){readNames();const p=setupP[v],taken=p.ai?setupP.slice(0,setupN).filter(q=>q!==p).map(q=>q.civ):[];
+$('plist').onclick=e=>{const ci=e.target.closest('[data-c]')?.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
+  const v=e.target.closest('#plist [data-v]')?.dataset.v;if(v!==undefined){readNames();const p=setupP[v],taken=p.ai?setupP.slice(0,setupN).filter(q=>q!==p).map(q=>q.civ):[];
     return pickCiv(p.civ,id=>{p.civ=id;if(v==='0'&&!p.ai)try{vault.setItem('horizon-civ',id)}catch(e){}drawSetup()},taken)}
   const i=e.target.dataset.t;if(i!==undefined){readNames();setupP[i].ai=!setupP[i].ai;drawSetup()}};
 const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;[...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));f(v)};
@@ -111,7 +111,9 @@ function mapGrid(id,cur,cb,getN){const g=$(id);let base=(MAPS[cur]&&MAPS[cur].ba
  draw();return{build,setN:n=>{if(auto){sz=szFor(n);fire()}},cur:pickId}}
 const segGrid=mapGrid('segMap','tr',v=>{setupMap=v;readNames();const n=plFit(v,setupN);if(n!==setupN){setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)})}drawSetup()},()=>setupN);var segGridN=n=>segGrid.setN(n);
 function readNames(){setupP.slice(0,setupN).forEach((p,i)=>{const v=$('pn'+i)?.value.trim();if(v)p.name=v})}
-$('bStart').onclick=()=>{readNames();newGame()};
+$('bStart').onclick=()=>{readNames();let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}
+  if(!g||!g.players||g.winner!=null||!canOpen(g))return newGame();
+  info('⚔ Yeni oyun başlasın mı?',`Yarım kalan bir oyunun var: <b>${esc(stDesc(g))}</b>. Yeni oyun onun yerine geçer.`,[['Yeni oyunu başlat','pri',()=>newGame()],['▶ Eskisine devam et','',()=>$('mCont').click()],['Vazgeç','',null]])};
 
 function newGame(cfg){
   cfg=cfg||{players:setupP.slice(0,setupN).map((p,i)=>({name:p.name,ai:p.ai,c:p.c,civ:p.civ,av:i===0&&!p.ai?PROF.av:null,gid:i===0&&!p.ai?myGid():null})),mode:setupMode,diff:setupDiff,map:setupMap,deal:setupDeal};
@@ -137,11 +139,11 @@ function newGame(cfg){
   if(cfg.deal==='random'){const ids=shuffle(REG.map((_,i)=>i));ids.forEach((r,k)=>{owner[r]=k%n;armies[r]=1});
     st.caps=players.map((_,p)=>{const o=owned(p);let b=o[0],bs=-1;o.forEach(i=>{const s2=ADJA[i].filter(j=>owner[j]===p).length+Math.random();if(s2>bs){bs=s2;b=i}});return b});
     st.phase='reinforce';st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];
-    log('İller rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡');
+    log('Topraklar rastgele dağıtıldı 🎲 Başkentler belirlendi ⭐ Herkes birliklerini yerleştiriyor 🛡');
     if(cfg.mode==='turbo'){// 🚀 Turbo: başlangıç birlikleri de otomatik, doğrudan savaş
       players.forEach((_,p)=>{const o=owned(p);let left=Math.max(0,total-o.length);const front=o.filter(i=>ADJA[i].some(j=>owner[j]!==p)),pool=front.length?front:o;
         armies[st.caps[p]]+=Math.min(left,3);left=Math.max(0,left-3);let k=0;const sh=shuffle(pool.slice());while(left>0){armies[sh[k%sh.length]]++;left--;k++}});
-      st.setup=false;st.cur=0;st.turn=1;st.reserve=0;st.log=[];log('🚀 TURBO! İller dağıtıldı, ordular yerleşti. Takviyeler 2 kat, haritanın tamamını alan kazanır ⚔');
+      st.setup=false;st.cur=0;st.turn=1;st.reserve=0;st.log=[];log('🚀 TURBO! Topraklar dağıtıldı, ordular yerleşti. Takviyeler 2 kat, haritanın tamamını alan kazanır ⚔');
       token++;cancelAnimationFrame(camRaf);fit(true);beginTurn();return}}
   else log('Harekât başladı! Herkes sırayla başkentini seçiyor ⭐');
   token++;cancelAnimationFrame(camRaf);fit(true);setupTurn();
@@ -160,8 +162,8 @@ function setupTurn(){
 function claim(i){st.pre=null;const p=st.cur;st.owner[i]=p;st.armies[i]=1;
   if(st.phase==='capital'){st.caps[p]=i;log(`${P().name} başkentini ${REG[i][0]} seçti ⭐`)}
   const n=st.players.length;
-  if(st.phase==='capital'){if(st.caps.every(c=>c>=0)){st.phase='claim';log('Başkentler belli! Şimdi sırayla komşu illere yayılma zamanı 🗺')}st.cur=(st.cur+1)%n}
-  else if(st.owner.every(o=>o>=0)){st.phase='reinforce';st.cur=0;st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];log('Bütün iller paylaşıldı. Herkes başlangıç birliklerini yerleştiriyor 🛡')}
+  if(st.phase==='capital'){if(st.caps.every(c=>c>=0)){st.phase='claim';log('Başkentler belli! Şimdi sırayla komşu topraklara yayılma zamanı 🗺')}st.cur=(st.cur+1)%n}
+  else if(st.owner.every(o=>o>=0)){st.phase='reinforce';st.cur=0;st.reserve=Math.max(0,st.total-owned(0).length);st.placed=[];log('Bütün topraklar paylaşıldı. Herkes başlangıç birliklerini yerleştiriyor 🛡')}
   else st.cur=(st.cur+1)%n;
   setupTurn();
 }
@@ -188,7 +190,7 @@ function beginTurn(){
   const humans=st.players.filter(q=>!q.ai&&q.alive).length;
   st.ready=NET.on||!(humans>1&&!p.ai);
   save();render();
-  if(!p.ai&&myTurn()&&!(MD.caps&&st.turn===1)){const o=owned(st.cur);let b=o[0],bm=-1;o.forEach(i=>{const e=ADJA[i].filter(j=>st.owner[j]!==st.cur).length;if(e>bm){bm=e;b=i}});setTimeout(()=>camTo([b,...ADJA[b].filter(j=>st.owner[j]!==st.cur)],{force:true}),60)}
+  if(!p.ai&&myTurn()&&!(MD.caps&&st.turn===1)){const o=owned(st.cur);let b=o[0],bm=-1;o.forEach(i=>{const e=ADJA[i].filter(j=>st.owner[j]!==st.cur).length;if(e>bm){bm=e;b=i}});const tk=token;setTimeout(()=>{if(tk===token&&st)camTo([b,...ADJA[b].filter(j=>st.owner[j]!==st.cur)],{force:true})},60)}
   if(!st.ready)showPass();
   else if(p.ai&&(!NET.on||NET.host))runAI();
 }
@@ -196,14 +198,18 @@ function showPass(){
   const p=P();
   info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${p.color};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
 }
+// Bir pencere (geri tuşu, davet, profil) sıra penceresinin yerine geçtiyse oyun beklemede kalmasın: gereken pencereyi yeniden aç
+function askTurn(){if(!st||NET.on||st.winner!=null||$('setup').style.display!=='none'||$('ovInfo').classList.contains('show'))return;
+  if(P().surr&&!P().alive&&!st.players.some(x=>x.alive&&!x.ai))askWatch();else if(!st.ready)showPass()}
 // eski sürümden kalan 0 askerli iller saldırıya kapalıydı: 1 asker ver
 function healSt(){st.owner.forEach((o,i)=>{if(o>=0&&!(st.armies[i]>0))st.armies[i]=1})}
+const canOpen=g=>!!(MAPS[g.map||'tr']&&g.owner&&g.owner.length===MAPS[g.map||'tr'].P.length);
 function resume(){
   try{st=JSON.parse(vault.getItem('horizon1'))}catch(e){st=null}
-  if(st&&(!MAPS[st.map||'tr']||!st.owner||st.owner.length!==MAPS[st.map||'tr'].P.length)){try{vault.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
+  if(st&&!canOpen(st)){try{vault.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
   if(!st){$('setup').style.display='block';return}
   healSt();loadMap(st.map||'tr');token++;fit(true);render();
-  if(!st.ready)showPass();else if(P().ai)runAI();
+  if(!P().alive||!st.ready)askTurn();else if(P().ai)runAI();
 }
 // madalya kazanınca ekranda kısa, göze çarpan bildirim
 function medalPop(q){const e=document.createElement('div');e.className='medalPop';e.innerHTML=`<b>🎖 +1 Madalya</b><small>${esc(q.name)} · toplam ${q.loot}${q.loot>=3?' · bozmaya hazır (+5)':''}</small>`;$('app').appendChild(e);setTimeout(()=>e.remove(),2300)}
@@ -276,8 +282,8 @@ function roll(a,d,prepared){
 function conquer(a,d,move){
   const loser=st.owner[d];SX(st.cur).cq++;if(loser>=0)SX(loser).lt++;
   st.owner[d]=st.cur;st.armies[d]=move;st.armies[a]-=move;st.won=true;
-  log(d===MD.hub?`${P().name} merkez adasını aldı! Buradan tüm bölgelere ulaşabilir.`:`${P().name}, ${REG[d][0]} ilini aldı!`);if(NET.on&&myTurn()&&!P().ai)tauntHint();if(!st.fast)setTimeout(()=>HZA.S.win(),250);
-  if(loser>=0&&!owned(loser).length){const L=st.players[loser];L.alive=false;L.out=st.turn;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
+  log(d===MD.hub?`${P().name} merkez adasını aldı! Buradan tüm bölgelere ulaşabilir.`:`${P().name}, ${REG[d][0]} ${WU('ilini','bölgesini')} aldı!`);if(NET.on&&myTurn()&&!P().ai)tauntHint();if(!st.fast)setTimeout(()=>HZA.S.win(),250);
+  if(loser>=0&&!owned(loser).length){const L=st.players[loser];if(L.alive)L.out=st.turn;L.alive=false;P().loot+=L.loot;L.loot=0;log(`☠ ${L.name} oyundan elendi. Madalyaları ${P().name} komutanına geçti.`);toast(`☠ ${L.name} elendi!`,2200)}
   return checkWin();
 }
 
@@ -292,14 +298,19 @@ function targets(){
   return[];
 }
 function connected(s){const seen=new Set([s]),q=[s];while(q.length){const x=q.pop();ADJA[x].forEach(j=>{if(!seen.has(j)&&st.owner[j]===st.owner[s]){seen.add(j);q.push(j)}})}return[...seen]}
+// Türkiye'de il, öbür haritalarda bölge
+const WU=(il,bolge)=>CUR==='tr'?il:bolge;
+// aynı telefonda birden çok kişi varken kimin sırası olduğu yazsın
+const shared=()=>!NET.on&&st.players.filter(q=>!q.ai).length>1;
 function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidden=true;return}
   const mine=myTurn()&&!p.ai,w=CUR==='tr'?'il':'bölge',tr=CUR==='tr',wD=tr?'ile':'bölgeye',wA=tr?'ilini':'bölgeni',wP=tr?'iline':'bölgene',ph=st.phase;let T,S,steps='';
   if(st.setup){T={capital:'🏰 BAŞKENT SEÇİMİ',claim:'🚩 TOPRAK SEÇİMİ',reinforce:'🛡 BİRLİK YERLEŞTİRME'}[ph];
     S={capital:`Haritada boş bir ${wD} dokun`,claim:`Sınırına komşu boş bir ${w} seç`,reinforce:`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`}[ph]}
   else{T={reinforce:'🛡 BİRLİK TAKVİYESİ',attack:'⚔️ SALDIRI ZAMANI',fortify:'🚚 SEVKİYAT'}[ph];
-    S=ph==='reinforce'?`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`:ph==='attack'?(st.sel==null?`Saldıracağın ${wA} seç (en az 2 birlik)`:`Saldıracağın komşu düşman ${tr?'iline':'bölgeye'} dokun`):(st.sel==null?`Birlik kaydıracağın ${wA} seç ya da turu bitir`:`Birliklerin gideceği ${tr?'ile':'bölgeye'} dokun`);
+    S=ph==='reinforce'&&!st.reserve?'Madalya boz ya da saldırıya geç':ph==='reinforce'?`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`:ph==='attack'?(st.sel==null?`Saldıracağın ${wA} seç (en az 2 birlik)`:`Saldıracağın komşu düşman ${tr?'iline':'bölgeye'} dokun`):(st.sel==null?`Birlik kaydıracağın ${wA} seç ya da turu bitir`:`Birliklerin gideceği ${tr?'ile':'bölgeye'} dokun`);
     const O=['reinforce','attack','fortify'],k=O.indexOf(ph);steps='<div class="steps">'+['🛡 Takviye','⚔️ Saldırı','🚚 Sevkiyat'].map((t,j)=>`<span class="${j===k?'on':j<k?'done':''}">${t}</span>`).join('<i>›</i>')+'</div>'}
   if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
+  else if(shared()&&st.setup)T=T.split(' ')[0]+' '+esc(p.name)+' · '+T.replace(/^\S+\s/,'');
   const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
   if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=h;E.dataset.h=h}}
 // sabit başkentli arenalarda herkes kendi diyarını ekranın altında görür
@@ -316,6 +327,8 @@ function render(){
   if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
+  // çok sayı birden değişince hepsini zıplatma: her zıplama ekran belleğinde ayrı katman açar
+  const pop=!st.fast&&badges.filter((b,i)=>b.t.textContent!==''&&b.t.textContent!==String(st.armies[i])).length<7;
   const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
   REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};const neutral=i===MD.hub&&st.owner[i]<0;
@@ -324,7 +337,7 @@ function render(){
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
+    badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   svg.classList.toggle('capital',st.phase==='capital');
@@ -333,7 +346,7 @@ function render(){
   guardAt(st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
   positionSelection(watching()?null:hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
-  const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
+  const ph=st.setup?{capital:'Başkent seçimi',claim:WU('İl','Bölge')+' seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);
@@ -351,30 +364,31 @@ function render(){
   if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML='';return}
   let m='',a='';
   if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">'+diceIcon+' Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkent avantajı</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}}
-  else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir il seç.<span class="sm">Kalan boş il: ${freeAll().length}</span>`:`🗺 Komşunda boş il kalmadı: <b>istediğin boş ili</b> seçebilirsin.<span class="sm">Kalan boş il: ${freeAll().length}</span>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}
-  else if(st.phase==='reinforce'&&st.setup){m=`🛡 <b>Başlangıç birliklerin:</b> ${st.reserve} birlik yerleştir.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):'İline dokun, her dokunuş +1.'}</span>`;
+  else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir ${WU('il','bölge')} seç.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`:`🗺 Komşunda boş ${WU('il','bölge')} kalmadı: <b>istediğin boş ${WU('ili','bölgeyi')}</b> seçebilirsin.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}
+  else if(st.phase==='reinforce'&&st.setup){m=`🛡 <b>Başlangıç birliklerin:</b> ${st.reserve} birlik yerleştir.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):WU('İline','Bölgene')+' dokun, her dokunuş +1.'}</span>`;
     a=`<button data-a="undo" ${st.placed.length?'':'disabled'}>↩ Geri al</button><button data-a="all" ${st.sel!=null&&st.reserve?'':'disabled'}>Kalanı buraya</button>`}
   else if(st.phase==='reinforce'){
-    m=`🛡 <b>${st.reserve}</b> birlik yerleştir. İline dokun, her dokunuş +1.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):'Cepheye yakın illere koymak akıllıca 😉'}</span>`;
-    a=(p.loot>=3?'<button data-a="loot" class="pri">🎖 Madalya boz (+5)</button>':'')+
+    m=st.reserve?`🛡 <b>${st.reserve}</b> birlik yerleştir. ${WU('İline','Bölgene')} dokun, her dokunuş +1.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):`Cepheye yakın ${WU('illere','bölgelere')} koymak akıllıca 😉`}</span>`:'🎖 3 madalyanı şimdi 5 birliğe çevirebilir ya da saklayıp saldırıya geçebilirsin.';
+    a=(p.loot>=3?'<button data-a="loot" class="pri">🎖 Madalya boz (+5)</button>':'')+(st.reserve?'':'<button data-a="toAtt">⚔ Saldırıya geç</button>')+
       `<button data-a="undo" ${st.placed.length?'':'disabled'}>↩ Geri al</button><button data-a="all" ${st.sel!=null&&st.reserve?'':'disabled'}>Kalanı buraya</button>`;
   }else if(st.phase==='attack'){
-    m=st.sel==null?'⚔ Saldıracağın ilini seç (en az 2 birlik).<span class="sm">Komşu düşmanlar yanıp söner.</span>':`⚔ <b>${esc(REG[st.sel][0])}</b> seçili. Yanıp sönen bir düşmana dokun.<span class="sm">Başka il seçmek için kendi iline dokun.</span>`;
+    m=st.sel==null?`⚔ Saldıracağın ${WU('ilini','bölgeni')} seç (en az 2 birlik).<span class="sm">Komşu düşmanlar yanıp söner.</span>`:`⚔ <b>${esc(REG[st.sel][0])}</b> seçili. Yanıp sönen bir düşmana dokun.<span class="sm">Başka ${WU('il','bölge')} seçmek için kendi ${WU('iline','bölgene')} dokun.</span>`;
     if(MD.hub!=null){
       if(st.sel===MD.hub)m='🧭 Merkez Adası · Saldırmak istediğin düşman bölgesine dokun.';
       else if(st.owner[MD.hub]===-1&&st.sel!=null&&ADJA[st.sel].includes(MD.hub))m='🧭 Sahipsiz adaya çıkmak için adaya dokun veya bir düşmana saldır.';
     }
     a='<button data-a="toFort" class="pri">Saldırıyı bitir ➜</button>';
   }else{
-    m=st.sel==null?'🚚 Birlik taşımak için bir ilini seç ya da turu bitir.<span class="sm">Sadece birbirine bağlı kendi illerin arasında, turda bir kez.</span>':`🚚 <b>${esc(REG[st.sel][0])}</b> → yanıp sönen illerden birine dokun.`;
+    m=st.sel==null?`🚚 Birlik taşımak için bir ${WU('ilini','bölgeni')} seç ya da turu bitir.<span class="sm">Sadece birbirine bağlı kendi ${WU('illerin','bölgelerin')} arasında, turda bir kez.</span>`:`🚚 <b>${esc(REG[st.sel][0])}</b> → yanıp sönen ${WU('illerden','bölgelerden')} birine dokun.`;
     a='<button data-a="end" class="pri">Turu bitir ✔</button>';
   }
   msg.innerHTML=m;acts.innerHTML=a;
 }
-$('acts').onclick=e=>{const a=e.target.dataset.a;if(!a||!st)return;
+$('acts').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!st)return;
   if(a==='new')return toSetup();
   if(a==='fast'){st.fast=!st.fast;render();return}
-  if(busy||P().ai||!myTurn())return;
+  if(busy||P().ai||!myTurn()||!st.ready||!P().alive)return;
+  if(a==='toAtt'){if(st.phase!=='reinforce'||st.reserve||st.setup)return;st.phase='attack';st.sel=null;save();render();return phaseBan('SALDIR!!!','#d8402a')}
   if(a==='loot'){P().loot-=3;st.reserve+=5;log(`${P().name} madalya bozdu: +5 birlik 🎖`);toast('🎖 +5 birlik!')}
   if(a==='undo'){const r=st.placed.pop();st.armies[r]--;st.reserve++}
   if(a==='cap'&&st.phase==='capital'&&st.pre!=null&&st.owner[st.pre]<0){const i=st.pre;st.pre=null;return claim(i)}
@@ -390,24 +404,24 @@ function phaseBan(t,col){const b=$('phaseBan');b.style.setProperty('--pb',col||'
 svg.addEventListener('click',e=>{
   let t=e.target.closest('.reg');
   if(!t){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=(MG||svg).getScreenCTM();if(m){const q=pt.matrixTransform(m.inverse()),k=base*zoom;let bi=-1,bd=34/k;MAP.forEach((p,i)=>{const d=Math.hypot(p.c[0]-q.x,p.c[1]-q.y);if(d<bd){bd=d;bi=i}});if(bi>=0)t=regEl[bi]}}
-  if(!t||!st||busy||st.winner!=null||!st.ready)return;
+  if(!t||!st||busy||st.winner!=null||!st.ready||!P().alive)return;
   const p=P();if(p.ai||!myTurn())return;
   const i=+t.dataset.i,mine=st.owner[i]===st.cur;
   if(st.phase==='capital'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);st.pre=i;render();return}
-  if(st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast('Sınırına komşu bir il seçmelisin');return claim(i)}
+  if(st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast(`Sınırına komşu bir ${WU('il','bölge')} seçmelisin`);return claim(i)}
   if(st.phase==='reinforce'){
     if(!mine)return toast(`${REG[i][0]} senin değil`);
     if(st.reserve>0){st.armies[i]++;st.reserve--;st.placed.push(i);fxPara(i)}
     st.sel=i;
     if(st.reserve===0&&st.setup)return endDeploy();
-    if(st.reserve===0){if(p.loot>=3)toast('🎖 Madalyalarını bozabilirsin');else{st.phase='attack';st.sel=null;toast('⚔ Saldırı zamanı!')}}
+    if(st.reserve===0){if(p.loot>=3)toast('🎖 Madalya bozabilir ya da saldırıya geçebilirsin');else{st.phase='attack';st.sel=null;toast('⚔ Saldırı zamanı!')}}
   }else if(st.phase==='attack'){
     if(mine){if(st.armies[i]<2)toast('Saldırmak için en az 2 birlik gerek');else if(!ADJA[i].some(j=>st.owner[j]!==st.cur))toast('Komşusunda düşman yok');else st.sel=st.sel===i?null:i}
     else if(st.sel!=null&&ADJA[st.sel].includes(i)){
       if(i===MD.hub&&st.owner[i]===-1)openMove(st.sel,i,1,st.armies[st.sel]-1,'land');
       else openBattle(st.sel,i);
     }
-    else toast(st.sel==null?'Önce kendi ilini seç':'Bu il komşu değil');
+    else toast(st.sel==null?`Önce kendi ${WU('ilini','bölgeni')} seç`:`Bu ${WU('il','bölge')} komşu değil`);
   }else if(st.phase==='fortify'){
     if(st.sel==null){if(mine&&st.armies[i]>1&&connected(i).length>1)st.sel=i;else if(mine)toast('Taşıyacak birlik yok');}
     else if(i===st.sel)st.sel=null;
@@ -418,9 +432,11 @@ svg.addEventListener('click',e=>{
 });
 
 // ---------- Paneller ----------
-function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));
+  // yarım kalan ok, rota ve nöbetçi sonraki oyuna taşınmasın
+  if(fxG){fxArrow(null);fxRoute(null);guardAt(null)}}
 function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
-  btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
+  btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
 // Cephe: ekran boyutunda tek katman, sadece atış sırasında çizilir.
 const frontDice=(()=>{
@@ -631,7 +647,7 @@ function nextWatch(){
 
 let bat=null;
 function openBattle(a,d){stopWatch();bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
-  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
+  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?`🛡 ${st.caps?.includes(d)?'Başkent':'Askerî üs'}! Savunanın en yüksek zarı +1.`:'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
   $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];

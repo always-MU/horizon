@@ -57,7 +57,7 @@ function drawHost(){
     `<div class="slot" style="${playerTint(hCol[i])}"><button class="sw" data-hc="${i}" style="background:${COLORS[hCol[i]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[i]][0])}</button><span>Oyuncu ${i+1}</span><button class="tg" data-k="${i}">${hKind[i]==='friend'?'👤 Arkadaş':'🤖 Bot'}</button></div>`).join('');
 }
 $('hN').onclick=e=>{const n=+e.target.dataset.n;if(n&&plFit(hMap,n)!==n){toast(`👥 ${MAPS[hMap].ad} ${plTxt(MAPS[hMap])} bir harita. Başka harita seç.`,2200);return}if(n){keepName();hN=n;hGrid&&hGrid.setN(n);const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}drawHost()}};
-$('hSlots').onclick=e=>{const hc=e.target.dataset.hc;if(hc!==undefined){keepName();hCol[hc]=nextColor(hCol[hc],hCol.slice(0,hN).filter((_,j)=>j!=hc));drawHost();return}
+$('hSlots').onclick=e=>{const hc=e.target.closest('[data-hc]')?.dataset.hc;if(hc!==undefined){keepName();hCol[hc]=nextColor(hCol[hc],hCol.slice(0,hN).filter((_,j)=>j!=hc));drawHost();return}
   const k=e.target.dataset.k;if(k){keepName();hKind[k]=hKind[k]==='friend'?'bot':'friend';drawHost()}};
 segPick('hDiff',v=>hDiff=v);segPick('hMode',v=>hMode=v);segPick('hDeal',v=>hDeal=v);const hGrid=mapGrid('hMap','tr',v=>{hMap=v;keepName();const n=plFit(v,hN);if(n!==hN){hN=n;const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}}drawHost()},()=>hN);
 function keepName(){const v=$('hName')?.value.trim();if(v!=null)myName=v}
@@ -240,7 +240,7 @@ $('lSlots').onclick=async e=>{const sg=e.target.closest('[data-sg]');if(sg&&room
   const v=e.target.closest('[data-lv]')?.dataset.lv;
   if(v!==undefined&&room){const x=room.slots[v];if(x?.id===NET.id)return chooseMine();
     if(NET.host&&x?.k==='bot')pickCiv(x.civ,id=>editSlots(L=>{if(L[v]?.k==='bot')L[v].civ=id}),room.slots.filter(y=>y!==x).map(y=>y.civ));return}
-  const i=e.target.dataset.lc;if(i===undefined||!room)return;const x=room.slots[i];
+  const i=e.target.closest('[data-lc]')?.dataset.lc;if(i===undefined||!room)return;const x=room.slots[i];
   const nc=nextColor(x.c??+i,room.slots.filter((_,j)=>j!=i).map((y,j)=>y.c??j));
   if(NET.host)editSlots(L=>{L[i].c=nc});
   else if(x.id===NET.id){await DB.doc(`rooms/${NET.code}/players/${NET.id}`).update({c:nc}).catch(()=>{});toast('🎨 Renk isteği gönderildi')}};
@@ -409,7 +409,7 @@ setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hi
   if(rk>=0&&idle>IDLE+rk*20000){seenAt=Date.now();skipIdle()}},3000);
 // ---------- Geri tuşu koruması ----------
 function backAsk(){
-  if(document.querySelector('.ov.show')&&!$('ovInfo').classList.contains('show')){const o=document.querySelector('.ov.show');if(o.id==='ovMove')$('mCancel').click();else if(o.id==='ovBattle')$('bBack').click();else o.classList.remove('show');return}
+  if(document.querySelector('.ov.show')&&!$('ovInfo').classList.contains('show')){const o=document.querySelector('.ov.show');if(o.id==='ovMove')$('mCancel').click();else if(o.id==='ovBattle')$('bBack').click();else if(o.id==='ovEnd')$('endLook').click();else o.classList.remove('show');return}
   const inGame=st&&$('setup').style.display==='none';
   if(!inGame&&$('setup').style.display!=='none'&&$('vMenu').hidden){if(!$('vLobby').hidden)return $('lLeave').click();return showView('vMenu')}
   const b=[['▶ Devam et','pri',null]];
@@ -426,5 +426,5 @@ function hzExit(){const n=hDepth();try{window.close()}catch(e){}try{history.go(-
 try{history.replaceState(null,'',HB+'#ana');hPush();
   addEventListener('pointerdown',()=>{if(!hGest){hGest=true;hPush()}},true);
   addEventListener('popstate',()=>{hGest=false;hPush();
-    if($('ovInfo').classList.contains('show')&&$('iTitle').textContent.startsWith('⚠ Ne yapmak')){$('ovInfo').classList.remove('show');return}
+    if($('ovInfo').classList.contains('show')&&$('iTitle').textContent.startsWith('⚠ Ne yapmak')){$('ovInfo').classList.remove('show');askTurn();return}
     backAsk()});}catch(e){}

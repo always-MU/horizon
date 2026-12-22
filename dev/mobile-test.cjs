@@ -70,6 +70,19 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await p.locator('#mAccSub').textContent(),'Giriş yap');
  }
  console.log('Profile controls and simulated sign-in/out OK');
+ // Bu telefonda: dokunuş düğmenin içindeki simgeye de gelse renk değişir, bot yerine insan seçilir
+ await a.locator('#mLocal').click();
+ const row=a.locator('#plist .pl').nth(1),shade=()=>row.locator('.sw').getAttribute('style'),before=await shade();
+ await row.locator('.sw').click();assert.notEqual(await shade(),before);
+ await row.locator('[data-t]').click();assert.match(await row.locator('[data-t]').textContent(),/İnsan/);
+ // Geri tuşu sıra penceresini kapatınca oyun beklemede kalmaz
+ await a.locator('#segDeal [data-v="random"]').click();await a.locator('#segMode [data-v="turbo"]').click();
+ await a.locator('#bStart').click();await a.locator('#iTitle',{hasText:'Sıra:'}).waitFor();
+ await a.goBack();await a.locator('#iTitle',{hasText:'Ne yapmak'}).waitFor();
+ await a.locator('#iBtns button').first().click();await a.locator('#iTitle',{hasText:'Sıra:'}).waitFor();
+ await a.locator('#iBtns button').first().click();
+ await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
+ console.log('Shared phone setup and back button OK');
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
  await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
