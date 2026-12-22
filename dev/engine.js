@@ -237,15 +237,19 @@ $('endNew').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=
 function toSetup(){$('endBtn').hidden=true;$('ovEnd').classList.remove('show');const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
 
 // ---------- Kurallar: savaş ----------
-function roll(a,d){
+function battleFaces(a,d){
   const na=Math.min(3,st.armies[a]-1),nd=Math.min(2,st.armies[d]);
   const A=Array.from({length:na},()=>1+rnd(6)).sort((x,y)=>y-x),D=Array.from({length:nd},()=>1+rnd(6)).sort((x,y)=>y-x);
   const fort=REG[d][4]||(st.caps||[]).includes(d);const Deff=D.slice();if(fort)Deff[0]+=1;
   let la=0,ld=0;const win=[];
   for(let i=0;i<Math.min(na,nd);i++){if(A[i]>Deff[i]){ld++;win.push('a')}else{la++;win.push('d')}}
+  return {A,D,la,ld,win,na,fort};
+}
+function roll(a,d,prepared){
+  const {A,D,la,ld,win,na,fort}=prepared||battleFaces(a,d);
   st.armies[a]-=la;st.armies[d]-=ld;
   {const A2=SX(st.cur);A2.k+=ld;A2.d+=la;if(st.owner[d]>=0){const D2=SX(st.owner[d]);D2.k+=la;D2.d+=ld}}
-  if(!st.fast){HZA.S.dice();HZA.S.battle(la,ld,st.armies[d]===0);if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
+  if(!st.fast){if(!prepared)HZA.S.dice();HZA.S.battle(la,ld,st.armies[d]===0);if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
   return{A,D,la,ld,win,na,fort,conquered:st.armies[d]===0};
 }
 function conquer(a,d,move){
@@ -287,7 +291,9 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
   cancelAnimationFrame(rotAnim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st.fast?0:700;
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
 function render(){
-  if(!st)return;if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
+  if(!st)return;
+  if(frontDice.active()&&frontDice.stale()){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
+  if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
   const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
@@ -389,17 +395,162 @@ svg.addEventListener('click',e=>{
 });
 
 // ---------- Paneller ----------
-function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+function closeOv(){frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
 function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
+// Cephe: ekran boyutunda tek katman, sadece atış sırasında çizilir.
+const frontDice=(()=>{
+ const canvas=$('frontDice'),ctx=canvas.getContext('2d');
+ const pips=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],
+ [[-1,-1],[1,-1],[-1,1],[1,1]],[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]],
+ [[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]];
+ // Opposite faces add to seven. Rotate the same cube to expose the rolled face.
+ const faces=[1,2,3,6,5,4];
+ function cube(c,x,y,size,value,color,spin,lean,yaw,lit){
+   const idx=faces.indexOf(value),n=idx%3,sign=idx<3?1:-1;
+   const ax=Math.cos(spin),bx=Math.sin(spin),ay=Math.cos(lean),by=Math.sin(lean);
+   const az=Math.cos(yaw),bz=Math.sin(yaw);
+   const basis=[[ay,0,-by],[by*bx,ax,ay*bx],[by*ax,-bx,ay*ax]].map(([a,b,z])=>[a*az-b*bz,a*bz+b*az,z]);
+   const axes=[];
+   axes[n]=basis[2].map(v=>sign*v);axes[(n+1)%3]=basis[0];axes[(n+2)%3]=basis[1].map(v=>sign*v);
+   const r=size/2;
+   c.save();c.translate(x,y);c.scale(r,r);
+   const tone=(f,h)=>'rgb('+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*f+h))).join(',')+')';
+   for(let j=0;j<3;j++){
+     const N=axes[j],u=axes[(j+1)%3],v=axes[(j+2)%3],s=N[2]>0?1:-1;
+     if(Math.abs(N[2])<.001)continue;
+     const light=.43+.51*Math.abs(N[2])-.2*s*N[1]-.09*s*N[0];
+     c.save();c.transform(u[0],u[1],v[0],v[1],N[0]*s,N[1]*s);
+     const grad=c.createLinearGradient(-1,-1,1,1);
+     grad.addColorStop(0,tone(light,58));grad.addColorStop(.19,tone(light*1.17,7));
+     grad.addColorStop(.76,tone(light*.83,0));grad.addColorStop(1,tone(light*.56,0));
+     c.fillStyle=grad;c.beginPath();
+     if(c.roundRect)c.roundRect(-1,-1,2,2,.24);else c.rect(-1,-1,2,2);
+     c.fill();c.lineWidth=.072;c.strokeStyle=lit?'#ffdf86':'#fff6d973';c.stroke();
+     for(const [i,k] of pips[faces[j+(s<0?3:0)]]){
+       c.beginPath();c.arc(.53*i,.53*k,.176,0,Math.PI*2);c.fillStyle='#240f0a88';c.fill();
+       c.beginPath();c.arc(.53*i,.53*k+.02,.134,0,Math.PI*2);c.fillStyle='#fff4d6';c.fill();
+     }
+     c.restore();
+   }
+   c.restore();
+ }
+ let session=null;
+ function close(){
+   if(!session)return;
+   const old=session;session=null;
+   old.cancel?.();clearTimeout(old.fade);
+   box.classList.remove('duel');
+   for(const i of old.ids)regEl[i]?.classList.remove('duelLand');
+   canvas.width=canvas.height=1;
+   cancelAnimationFrame(camRaf);
+   if(st===old.game){zoom=old.zoom;V.x=old.x;V.y=old.y;applyV()}
+ }
+ function frameView(instant=false){
+   if(!session)return;
+   const bounds=box.getBoundingClientRect(),panel=$('ovBattle').querySelector('.sheet').getBoundingClientRect();
+   const usable=panel.left>=bounds.right?bounds.height:Math.max(1,Math.min(bounds.height,panel.top-bounds.top));
+   session.h=usable;session.w=bounds.width;
+   const ratio=Math.min(2,window.devicePixelRatio||1);
+   canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
+   ctx?.setTransform(ratio,0,0,ratio,0,0);
+   camTo(session.ids,{force:true,front:usable,instant});
+ }
+ function open(a,d){
+   close();
+   session={ready:performance.now()+290,ids:[a,d],game:st,zoom,x:V.x,y:V.y,colors:[a,d].map(i=>st.players[st.owner[i]].color)};
+   box.classList.add('duel');
+   session.ids.forEach((i,j)=>{
+     const tag=$(j?'frontD':'frontA');
+     tag.lastElementChild.textContent=REG[i][0];
+     tag.style.setProperty('--team',session.colors[j]);
+     regEl[i].style.setProperty('--team',session.colors[j]);
+     regEl[i].classList.add('duelLand');
+   });
+   frameView();
+ }
+ function paint(s,result,t,flag=false){
+   const c=ctx,w=s.w,h=s.h;
+   c.clearRect(0,0,w,box.clientHeight);
+   const pts=s.ids.map(i=>{const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]});
+   const [[x,y],[X,Y]]=pts,dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+   const size=Math.max(10,Math.min(38,w*.095,h*.1,L*.193)),midX=(x+X)/2,midY=(y+Y)/2;
+   for(let j=0;j<2;j++){
+     const [px,py]=pts[j],dir=j?1:-1;
+     const group=j?result.D:result.A;
+     group.forEach((value,i)=>{
+       const p=Math.min(1,Math.max(0,(t-i*.035)/.93));
+       const run=Math.min(1,p/.73),hit=Math.max(0,(p-.73)/.27);
+       const gap=size*(.61+.14*Math.sin(hit*Math.PI)),lane=(i-(group.length-1)/2)*size*1.36;
+       const travel=gap+(L/2-gap)*(1-run)**1.45;
+       const lift=size*(run*(1-run)*1.38+hit*(1-hit)*.42);
+       const xx=midX+ux*dir*travel-uy*lane,yy=midY+uy*dir*travel+ux*lane;
+       const won=result.win[i]===(j?'d':'a');
+       c.beginPath();c.ellipse(xx+2,yy+size*.24,size*.65,size*.44,0,0,Math.PI*2);
+       c.fillStyle='#02091177';c.fill();
+       const turn=(1-run)**1.35,settle=Math.sin(hit*Math.PI);
+       c.globalAlpha=(p>.93&&result.win[i]&&!won) ? .65 : 1;
+       cube(c,xx,yy-lift,size,value,s.colors[j],.16+dir*(turn*7.6+.21*settle),
+         -.17+dir*(turn*5.5+.14*settle),Math.atan2(uy,ux)+dir*(turn*2+.03+i*.024),p>.92&&won);
+       c.globalAlpha=1;
+     });
+   }
+   if(flag){
+     c.save();c.translate(X,Y);c.strokeStyle='#ffdd98';c.lineWidth=2;
+     c.beginPath();c.moveTo(0,0);c.lineTo(0,-43);c.stroke();
+     c.beginPath();c.moveTo(0,-43);c.quadraticCurveTo(14,-48,29,-40);c.lineTo(25,-23);c.quadraticCurveTo(12,-31,0,-25);c.closePath();
+     c.fillStyle=s.colors[0];c.fill();c.stroke();c.restore();
+   }
+ }
+ function play(result,quick){
+   const s=session;
+   if(!s||!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   clearTimeout(s.fade);
+   return new Promise(resolve=>{
+     const delay=Math.max(0,s.ready-performance.now()),start=performance.now()+delay,duration=quick?146:850;
+     let raf,done=false;
+     function finish(){
+       if(done)return;done=true;
+       clearTimeout(timer);cancelAnimationFrame(raf);s.cancel=null;
+       s.fade=setTimeout(()=>{if(s===session)ctx.clearRect(0,0,s.w,box.clientHeight)},quick?110:440);
+       resolve();
+     }
+     const timer=setTimeout(finish,duration+delay+100);
+     s.cancel=finish;
+     function tick(now){
+       const t=Math.max(0,Math.min(1,(now-start)/duration));
+       if(s!==session||document.hidden)return finish();
+       try{if(now>=start)paint(s,result,t,t===1&&result.conquered)}catch{finish();return}
+       if(t<1)raf=requestAnimationFrame(tick);else finish();
+     }
+     raf=requestAnimationFrame(tick);
+   });
+ }
+ function labels(){
+   if(!session||!st||session.game!==st)return;
+   const [a,d]=session.ids;
+   const points=[a,d].map(i=>{const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]});
+   session.ids.forEach((i,j)=>{
+     const tag=$(j?'frontD':'frontA'),[x,y]=points[j];
+     tag.style.left=x+'px';tag.style.top=y+'px';
+     tag.style.flexDirection=y<points[1-j][1]-38?'column-reverse':'column';
+     tag.style.transform=y<points[1-j][1]-38?'translate(-50%,calc(-100% + 17px))':'translate(-50%,-17px)';
+     tag.lastElementChild.style.transform='translateX('+Math.max(-15,Math.min(15,Math.max(0,55-x)-Math.max(0,x+55-session.w)))+'px)';
+     tag.firstElementChild.textContent=st.armies[i];
+   });
+ }
+ return {open,close,play,labels,frameView,active:()=>!!session,stale:()=>session?.game!==st};
+})();
+
 let bat=null;
-function openBattle(a,d){bat={a,d};fxRun(a,d);fxArrow(a,d);camTo([a,d],{force:true,sheet:true});$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
-  $('bRes').textContent=REG[d][4]?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show')}
+function openBattle(a,d){bat={a,d};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
+  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
   $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];
-  const can=st.armies[a]>1;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
+  frontDice.labels();
+  const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
 function showRoll(r){fxLoss(bat.a,bat.d,r);
   $('bAD').innerHTML=r.A.map((v,i)=>dieHTML(v,'att',r.win[i]==='d')).join('');
   $('bDD').innerHTML=r.D.map((v,i)=>dieHTML(v,'def',r.win[i]==='a',i===0&&r.fort)).join('');
@@ -411,8 +562,27 @@ async function doRoll(blitz){
   if(busy||!st||!bat||P().ai||!myTurn()||st.phase!=='attack'||st.owner[bat.a]!==st.cur||st.owner[bat.d]===st.cur||st.armies[bat.d]<=0)return;
   busy=true;const{a,d}=bat,game=st,turn=token;let r;
   try{
-  do{r=roll(a,d);showRoll(r);drawBattle();render();if(blitz&&!r.conquered&&st.armies[a]>1){await sleep(st.fast?60:260);if(game!==st||turn!==token)return}}while(blitz&&!r.conquered&&st.armies[a]>1);
-  if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;$('ovBattle').classList.remove('show');fxArrow(null);
+  do{
+    const faces=battleFaces(a,d);
+    $('bRoll').disabled=$('bBlitz').disabled=$('bBack').disabled=true;
+    if(!blitz||!r){
+      $('bRes').textContent='Zarlar yuvarlanıyor…';
+      $('bAD').innerHTML=$('bDD').innerHTML='';
+    }
+    if(!st.fast)HZA.S.dice();
+    await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz||st.fast);
+    if(game!==st||turn!==token||!$('ovBattle').classList.contains('show'))return;
+    r=roll(a,d,faces);showRoll(r);drawBattle();render();
+    if(blitz&&!r.conquered&&st.armies[a]>1){
+      $('bRoll').disabled=$('bBlitz').disabled=true;
+      await sleep(st.fast?60:110);if(game!==st||turn!==token)return;
+    }
+  }while(blitz&&!r.conquered&&st.armies[a]>1);
+  if(r.conquered){
+    regEl[d].style.setProperty('--team',P().color);
+    $('frontD').style.setProperty('--team',P().color);
+    $('frontD').firstElementChild.textContent='⚑';
+    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
@@ -420,10 +590,13 @@ async function doRoll(blitz){
     if(mx>mn)openMove(a,d,mn,mx,'conquer');
   }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);HZA.S.repel();st.sel=null}
   save();
-  }finally{busy=false}
+  }finally{
+    busy=false;$('bBack').disabled=false;
+    if(st!==game||turn!==token){frontDice.close();$('ovBattle').classList.remove('show')}
+  }
 }
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
-$('bBack').onclick=()=>{if(busy)return;fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
+$('bBack').onclick=()=>{if(busy)return;frontDice.close();fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
 function openMove(a,b,mn,mx,kind,def){mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='land'?'🧭 Sahipsiz adaya birlik gönder':kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
@@ -537,7 +710,7 @@ function positionSelection(i){
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
 function clampV(){const w=vw(),h=vh(),p=60,b=BB();
   V.x=w>=b.w+2*p?b.x0+(b.w-w)/2:Math.min(Math.max(V.x,b.x0-p),b.x1+p-w);V.y=h>=b.h+2*p?b.y0+(b.h-h)/2:Math.min(Math.max(V.y,b.y0-p),b.y1+p-h)}
-function applyV(){clampV();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);drawSea();svg.classList.toggle('names',base*zoom>=.75);
+function applyV(){if(!frontDice.active())clampV();else frontDice.labels();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);drawSea();svg.classList.toggle('names',base*zoom>=.75);
   if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
 }
 function fit(first){
@@ -550,7 +723,7 @@ function fit(first){
   const center=first||zoom===1;
   V.x=(center?bb.x0+bb.w/2:cx)-vw()/2;
   V.y=(center?bb.y0+bb.h/2:cy)-vh()/2;
-  applyV();
+  applyV();if(frontDice.active())frontDice.frameView(true);
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>fit()).observe(box);
 function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
@@ -577,15 +750,19 @@ box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault(
 box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();cancelAnimationFrame(camRaf);const r=box.getBoundingClientRect();
   if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*2&&!e.shiftKey&&e.deltaMode===0&&Math.abs(e.deltaY)>=50)zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top);
   else{V.x+=e.deltaX/(base*zoom);V.y+=e.deltaY/(base*zoom);queue()}},{passive:false});
-function camTo(ids,opt={}){if(!st||!ids?.length||ids.some(i=>!MAP?.[i]))return;if(!opt.force&&Date.now()-lastTouch<2500)return;
+function camTo(ids,opt={}){if(frontDice.active()&&!opt.front)return;if(!st||!ids?.length||ids.some(i=>!MAP?.[i]))return;if(!opt.force&&Date.now()-lastTouch<2500)return;
   const RP=ids.map(i=>rotp(MAP[i].c[0],MAP[i].c[1])),xs=RP.map(q=>q[0]),ys=RP.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   const bw=box.clientWidth,bh=box.clientHeight*(opt.sheet?.5:1);
   const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*bw/Math.max(1,bh));
   let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.keep)z1=Math.max(zoom,z1);
-  const fy=opt.sheet?.3:.5,z0=zoom,x0=V.x+vw()/2,y0=V.y+vh()*fy;cancelAnimationFrame(camRaf);
-  const dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st?.fast?0:420,t0=performance.now();
+  if(opt.front){
+    const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
+    z1=Math.min(36,Math.max(.35,Math.min((bw-92)/Math.max(1,dx),(opt.front-110)/Math.max(1,dy),Math.min(bw,opt.front)*.61/Math.max(1,Math.hypot(dx,dy)))/base));
+  }
+  const fy=opt.front?opt.front*.48/box.clientHeight:opt.sheet?.3:.5,z0=zoom,x0=V.x+vw()/2,y0=V.y+vh()*fy;cancelAnimationFrame(camRaf);
+  const dur=(matchMedia('(prefers-reduced-motion: reduce)').matches||st?.fast||opt.instant)?0:opt.front?285:420,t0=performance.now();
   const game=st;
-  const step=now=>{if(st!==game)return;const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;
+  const step=now=>{if(st!==game)return;const t=dur?Math.max(0,Math.min(1,(now-t0)/dur)):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;zoom=z0+(z1-z0)*e;
     const px=x0+(cx-x0)*e,py=y0+(cy-y0)*e;V.x=px-vw()/2;V.y=py-vh()*fy;applyV();if(t<1)camRaf=requestAnimationFrame(step)};camRaf=requestAnimationFrame(step)}
 function focusOn(i){camTo([i],{force:true})}
 

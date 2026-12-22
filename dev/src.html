@@ -570,6 +570,32 @@ input{background:#041417;border-color:#5c4a24}
  .mapgrid .mapc b{letter-spacing:0;font-size:13px}
  .mapgrid .mapc small{font-size:10px}
 }
+#frontDice,.frontTag{display:none;position:absolute;pointer-events:none}
+.duel #frontDice{display:block;inset:0;width:100%;height:100%;z-index:7}
+.duel .frontTag{display:flex;flex-direction:column;align-items:center;z-index:6;transform:translate(-50%,-17px);color:#fff;font:700 13px/1.15 system-ui;gap:3px}
+.frontTag strong{display:grid;place-items:center;width:34px;height:34px;font-size:17px;background:#081821;border:3px solid var(--team);border-radius:50%;box-shadow:0 0 0 1px #ffe2a0,0 2px 6px #000b}
+.frontTag span{max-width:min(110px,30vw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#04171cf2;padding:4px 7px;border-radius:6px;border:1px solid var(--team)}
+.duel #phStrip,.duel #chatDock,.duel .kplate,.duel .rtint,.duel .pnames,.duel .tip,.duel .badge,.duel #hiP,.duel .tline{visibility:hidden}
+.duel #map .reg{opacity:.32}
+.duel #map .reg.duelLand{opacity:1;fill:var(--team)!important;stroke:#ffdf87;stroke-width:3px;vector-effect:non-scaling-stroke}
+#app:has(.duel) :is(#zoom,#panel){visibility:hidden}
+#ovBattle{background:linear-gradient(0deg,#020e15 0%,transparent 31%)}
+#ovBattle .sheet{border-color:#ccaa62;background:linear-gradient(170deg,#11373b,#04171d 85%)}
+#ovBattle .side b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:37vw}
+#ovBattle .die{display:flex;align-items:center;justify-content:center;animation:none;width:24px;height:24px}
+#ovBattle .die sup{font-size:9px}
+#ovBattle .res{color:#ffe7b2;font:600 13px/1.35 system-ui;text-align:center}
+#ovBattle .btns button{font-size:clamp(12px,3.6vw,15px)}
+#ovBattle .btns button:disabled{opacity:.6}
+@media (orientation:landscape) and (max-height:540px){
+ #ovBattle{justify-content:flex-end;align-items:center}
+ #ovBattle .sheet{width:34vw;border-radius:15px;padding:7px}
+ #ovBattle .btns{display:grid;grid-template-columns:1fr 1fr}
+ #ovBattle #bBack{grid-column:1/-1;grid-row:2}
+ #ovBattle .side{display:flex;flex-direction:column;min-width:0}
+ #ovBattle .side b{max-width:13vw}
+ #ovBattle .die{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
@@ -596,6 +622,9 @@ input{background:#041417;border-color:#5c4a24}
   </div>
   <div id="players"></div>
   <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <canvas id="frontDice" width="1" height="1" aria-hidden="true"></canvas>
+    <div class="frontTag" id="frontA"><strong></strong><span></span></div>
+    <div class="frontTag" id="frontD"><strong></strong><span></span></div>
     <div id="chatDock" hidden><div id="chFeed"></div><div id="emoTray" hidden></div><div class="dbar"><button id="dChat" aria-label="Sohbet">💬<i id="chatN3" hidden></i></button><button id="dEmo" aria-label="Emoji">😀</button><button id="dMic" aria-label="Basılı tut, konuş">🎤</button><button id="dMute" aria-label="Sohbeti sessize al">🔔</button></div></div>
     <div id="phStrip" hidden></div><div id="bigEmo"></div><div id="recInd" hidden>📻 Konuşuyorsun… <b id="recS">0</b> sn · bırakınca biter</div></div>
   <div id="mhead"><h3>Başkentini seç</h3><div class="orn"><i></i>♜<i></i></div><p>Haritada boş bir bölgeye dokun.</p></div>
