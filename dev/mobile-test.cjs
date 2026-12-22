@@ -2,7 +2,9 @@
 const {chromium}=require('playwright'),http=require('node:http'),assert=require('node:assert/strict');
 const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
  .replace(/const BASE='https:[^']+firebasedatabase.app'/,'const BASE=location.origin')
- .replace(/<script type="module">[^]*?<\/script>/,'<script>window.__hzAuthRes(null)</script>')
+ .replace(/<script type="module">[^]*?<\/script>/,`<script>
+ const mock={session:{uid:'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',onAuth:f=>f(null)};
+ window.__hzAuthRes(window.HZAuthClient=mock)</script>`)
  .replace("if(window.claude?.hot?.data?.st){splashState=2",`
 window.testGame={
  host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},

@@ -109,8 +109,8 @@ $('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
 // --- davet linkiyle gelen: ?oda=KOD ---
 if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>600)return clearInterval(dl);
   if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);try{sessionStorage.removeItem('hz-oda')}catch(e){}
-  let rc=null;try{rc=vault.getItem('horizon-room')}catch(e){}
-  if(rc===DEEP)return enterRoom(DEEP);
+  let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
+  if(rc===DEEP)return $('mBack').click();
   if(st&&$('setup').style.display==='none'&&!NET.on)save();
   $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
   if(!$('jName').value)$('jName').value='Komutan'+(10+rnd(90));$('jGo').click()},500)}

@@ -15,7 +15,7 @@ const test=new Function('assert',`return (async()=>{
  for(const user of ['','b','a']){accountId=user;assert.equal(vault.getItem('save'),user)}
  let calls=0,fetch=async()=>{calls++};
  const read=privateRequest('/test','GET');accountEpoch++;await assert.rejects(read,/Oturum/);assert.equal(calls,0);
- const window={};
+ const window={HZAuthClient:{session:{uid:'a'},token:async()=>'local'}};
  ${part('webfb.html','async function endpoint','const req=')}
  const NET={code:'X',id:'a'},room={createdAt:42},addEventListener=()=>{},toast=()=>{};
  let st={gid:'game',log:[],turn:2},pushT=null,lastSeq=1;
@@ -23,7 +23,7 @@ const test=new Function('assert',`return (async()=>{
  let server={...room,seq:1,host:'a',g:{gid:'game'},pulse:3};
  const DB={doc:()=>({conditional:f=>conditional('/mock',f)})};
  fetch=async(url,opts)=>{
-   calls++;assert.equal(url,'/mock.json');
+   calls++;assert.equal(url,'/mock.json?auth=local');
    if(!opts.method){
      if(calls===1)throw Error('offline');
      return {ok:true,headers:{get:()=>'"v1"'},json:async()=>server};
