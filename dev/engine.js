@@ -176,11 +176,13 @@ function showPass(){
   const p=P();
   info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${p.color};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
 }
+// eski sürümden kalan 0 askerli iller saldırıya kapalıydı: 1 asker ver
+function healSt(){st.owner.forEach((o,i)=>{if(o>=0&&!(st.armies[i]>0))st.armies[i]=1})}
 function resume(){
   try{st=JSON.parse(localStorage.getItem('horizon1'))}catch(e){st=null}
   if(st&&(!MAPS[st.map||'tr']||!st.owner||st.owner.length!==MAPS[st.map||'tr'].P.length)){try{localStorage.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
   if(!st){$('setup').style.display='block';return}
-  loadMap(st.map||'tr');token++;fit(true);render();
+  healSt();loadMap(st.map||'tr');token++;fit(true);render();
   if(!st.ready)showPass();else if(P().ai)runAI();
 }
 // madalya kazanınca ekranda kısa, göze çarpan bildirim
@@ -406,15 +408,16 @@ function showRoll(r){fxLoss(bat.a,bat.d,r);
 function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'#ff6a4d')}if(r.ld){fxFloat(d,'−'+r.ld,'#ffd27a');fxBoom(d,false)}}
 function banner(t,sub,col){if(st&&st.fast)return;HZA.S.turn();const b=$('turnBan'),d=b.firstChild;d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
-  if(busy||!st||!bat||st.armies[bat.d]<=0)return;
+  if(busy||!st||!bat||P().ai||!myTurn()||st.phase!=='attack'||st.owner[bat.a]!==st.cur||st.owner[bat.d]===st.cur||st.armies[bat.d]<=0)return;
   busy=true;const{a,d}=bat,game=st,turn=token;let r;
   try{
   do{r=roll(a,d);showRoll(r);drawBattle();render();if(blitz&&!r.conquered&&st.armies[a]>1){await sleep(st.fast?60:260);if(game!==st||turn!==token)return}}while(blitz&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){$('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
-    if(mx<=mn){if(conquer(a,d,Math.max(1,mx)))return;st.sel=st.armies[a]>1?a:null;save();render()}
-    else openMove(a,d,mn,mx,'conquer');
+    // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
+    if(conquer(a,d,1))return;st.sel=st.armies[a]>1?a:null;render();
+    if(mx>mn)openMove(a,d,mn,mx,'conquer');
   }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);HZA.S.repel();st.sel=null}
   save();
   }finally{busy=false}
@@ -422,15 +425,19 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
 $('bBack').onclick=()=>{if(busy)return;fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
-function openMove(a,b,mn,mx,kind,def){mv={a,b,kind};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
+function openMove(a,b,mn,mx,kind,def){mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='land'?'🧭 Sahipsiz adaya birlik gönder':kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
   $('mSub').textContent=`${REG[a][0]} ➜ ${REG[b][0]}`;$('mCancel').style.display=kind==='conquer'?'none':'';$('ovMove').classList.add('show')}
 $('mR').oninput=e=>$('mN').textContent=e.target.value;
 $('mMin').onclick=()=>{$('mR').value=$('mR').min;$('mN').textContent=$('mR').value};
 $('mMax').onclick=()=>{$('mR').value=$('mR').max;$('mN').textContent=$('mR').value};
 $('mCancel').onclick=()=>{fxRoute(null);$('ovMove').classList.remove('show');render()};
-$('mOk').onclick=()=>{const n=+$('mR').value,{a,b,kind}=mv;$('ovMove').classList.remove('show');fxMarch(a,b,n);
-  if(kind==='conquer'||kind==='land'){if(conquer(a,b,n))return;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
+$('mOk').onclick=()=>{const {a,b,kind}=mv;let n=+$('mR').value;$('ovMove').classList.remove('show');
+  // ekran açıkken sıra geçmiş ya da harita değişmiş olabilir
+  if(!st||P().ai||!myTurn()||mv.cur!==st.cur||mv.turn!==st.turn||st.owner[a]!==st.cur||(kind!=='land'&&st.owner[b]!==st.cur)||st.armies[a]-(kind==='conquer'?n-1:n)<1){fxRoute(null);if(st)render();return}
+  fxMarch(a,b,n);
+  if(kind==='conquer'){st.armies[a]-=n-1;st.armies[b]+=n-1;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
+  else if(kind==='land'){if(conquer(a,b,n))return;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
   else{st.armies[a]-=n;st.armies[b]+=n;log(`${P().name}, ${n} birliği ${REG[a][0]} ➜ ${REG[b][0]} kaydırdı.`);st.sel=null;save();return nextPlayer()}
   save();render()};
 $('bLog').onclick=()=>{if(!st)return;info('📜 Harekât günlüğü',`<div id="logbox">${st.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`,[['Kapat','',null]])};
@@ -438,7 +445,7 @@ $('bMenu').onclick=()=>{if(!st)return;
   if(NET.on){const b=[['▶ Devam','pri',null],['⚙️ Ayarlar','',openSet]];
     if(NET.host&&!P().ai&&P().uid!==NET.id)b.push([`🤖 ${P().name} yerine bot oynasın`,'',()=>{P().ai=true;log(`${P().name} bağlantısı koptu, yerine bot geçti.`);save();render();runAI()}]);
     if(myTurn()&&!st.setup&&P().alive&&st.winner==null)b.push(['🏳 Teslim ol','red',askSurrender]);
-    b.push(['🏠 Ana menü','',netToMenu],['🚪 Odadan tamamen çık','red',()=>info('🚪 Odadan çık?','Bu oyuna bir daha dönemezsin. Yerine bot oynar.',[['Vazgeç','pri',null],['Evet, çık','red',toSetup]])]);
+    b.push(['🏠 Ana menü','',netToMenu],['🚪 Odadan tamamen çık','red',()=>info('🚪 Odadan çık?','Bu oyuna bir daha dönemezsin. Yerine bot oynar.',[['Vazgeç','pri',null],['Evet, çık','red',netQuit]])]);
     return info('☰ Menü',`Oda kodu: <b>${esc(NET.code)}</b>. Ana menüye dönsen de oyun sürer, oradan geri dönebilirsin.`,b)}
   info('☰ Menü','Oyun her hamlede otomatik kaydedilir 💾',[['▶ Devam','pri',null],['💾 Kaydet','',()=>askSave(false)],['⚙️ Ayarlar','',openSet],['🏠 Ana menü','',localToMenu],...(!st.setup&&!P().ai&&st.winner==null?[['🏳 Teslim ol','red',askSurrender]]:[]),['🗑 Oyunu bitir','red',()=>info('🗑 Oyunu bitir?','Kaydetmediysen bu oyun silinir.',[['Vazgeç','pri',null],['💾 Önce kaydet','',()=>askSave(true)],['Evet, bitir','red',toSetup]])]])};
 

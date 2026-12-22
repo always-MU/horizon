@@ -4,7 +4,7 @@ function showView(v){VIEWS.forEach(x=>$(x).hidden=x!==v);$('setup').dataset.v=v;
 $('mLocal').onclick=()=>showView('vLocal');
 document.querySelectorAll('#setup .back').forEach(b=>b.onclick=()=>showView('vMenu'));
 // ---------- Online oda ----------
-let DB=null,roomUnsub=null,plUnsub=null,room=null,lastSeq=0,writing=Promise.resolve(),pushT=null,shownWin=false,lastLog='';
+let DB=null,roomUnsub=null,plUnsub=null,room=null,lastSeq=0,pushT=null,shownWin=false,lastLog='';
 try{NET.id=localStorage.getItem('horizon-id')}catch(e){}
 if(!NET.id){NET.id='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('horizon-id',NET.id)}catch(e){}}
 let myName='';try{myName=localStorage.getItem('horizon-name')||''}catch(e){}
@@ -53,7 +53,7 @@ $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name
   $('jGo').disabled=true;
   try{const sn=await DB.doc('rooms/'+code).get();
     if(!sn.exists){toast('❌ Böyle bir oda yok. Kodu kontrol et.',2500)}
-    else{const r=sn.data();
+    else{const r=cleanRoom(sn.data());
       if(!r.slots.some(x=>x.id===NET.id)){
         if(r.status!=='lobby')toast('⛔ Bu odada oyun başlamış.',2500);
         else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,av:PROF.av||null,gid:myGid(),t:Date.now()});enterRoom(code)}
@@ -61,34 +61,63 @@ $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name
   }catch(e){toast('Katılamadın: '+(e.code||e.message||e),3000)}
   $('jGo').disabled=false};
 
+// Oda verisi başka telefonlardan gelir: sayılar sayı, renkler bilinen renk olmalı
+function toInt(v){return v==null?v:Number.isFinite(+v)?Math.trunc(+v):0}
+function cleanRoom(r){if(!r||typeof r!=='object')return r;if(r.slots&&!Array.isArray(r.slots))r.slots=Object.values(r.slots);
+  if(Array.isArray(r.slots))r.slots=r.slots.filter(Boolean).map((x,i)=>({...x,name:String(x.name??'').slice(0,14),c:COLORS[toInt(x.c)]?toInt(x.c):i%COLORS.length}));else r.slots=[];
+  r.n=toInt(r.n);r.seq=toInt(r.seq)||0;return r}
+function cleanSt(){const n=st.players.length;
+  st.owner=st.owner.map(o=>{o=toInt(o);return o>=0&&o<n?o:-1});st.armies=st.armies.map(a=>Math.max(0,toInt(a)||0));st.caps=st.caps.map(c=>toInt(c)??-1);st.placed=st.placed.map(toInt);
+  ['cur','turn','reserve','total','sel','pre','winner','t0'].forEach(k=>{if(st[k]!=null)st[k]=toInt(st[k])});if(!st.players[st.cur])st.cur=0;
+  st.log=st.log.map(String);
+  st.players.forEach((p,i)=>{p.name=String(p.name??'').slice(0,20);if(!COLORS.some(c=>c[0]===p.color))p.color=COLORS[i%COLORS.length][0];p.loot=toInt(p.loot)||0;if(p.out!=null)p.out=toInt(p.out);
+    if(p.sx){const x={};['cq','lt','k','d'].forEach(k=>x[k]=toInt(p.sx[k])||0);p.sx=x}});
+  if(st.hist)st.hist=Object.values(st.hist).filter(h=>h&&h.p).map(h=>({t:toInt(h.t),p:Object.values(h.p).map(v=>[toInt(v&&v[0])||0,toInt(v&&v[1])||0])}))}
 function fixSt(){st.placed=st.placed||[];st.log=st.log||[];st.caps=st.caps||[];if(!Array.isArray(st.players))st.players=Object.values(st.players);
   ['owner','armies','caps','placed','log'].forEach(k=>{if(st[k]&&!Array.isArray(st[k])){const o=st[k],a=[];for(const i in o)a[+i]=o[i];st[k]=a}});
-  st.players.forEach(p=>{p.loot=p.loot||0;p.alive=!!p.alive})}
+  st.players.forEach(p=>{p.loot=p.loot||0;p.alive=!!p.alive});cleanSt();healSt()}
 function enterRoom(code){
-  leaveSubs();NET.code=code;lastSeq=0;shownWin=false;lastLog='';
+  leaveSubs();NET.code=code;lastSeq=0;lastWid=null;shownWin=false;lastLog='';
   try{localStorage.setItem('horizon-room',code)}catch(e){}
   chatOn(code);
   $('lCode').textContent=code;showView('vLobby');$('lSlots').innerHTML='<div class="diffnote">Bağlanıyor…</div>';
   const lt=setTimeout(()=>{if(!room)$('lSlots').innerHTML='<div class="diffnote">Odaya ulaşılamıyor, bağlantını kontrol et.</div>'},10000);
   roomUnsub=DB.doc('rooms/'+code).onSnapshot(sn=>{clearTimeout(lt);
     if(!sn.exists){if(!sn.metadata.fromCache){toast('Oda kapatıldı.',2500);goMenu()}return}
-    room=sn.data();if(room.slots&&!Array.isArray(room.slots))room.slots=Object.values(room.slots);NET.host=room.host===NET.id;onRoom()},
+    room=cleanRoom(sn.data());NET.host=room.host===NET.id;onRoom()},
     e=>{clearTimeout(lt);toast('Bağlantı hatası: '+e.code,3000)});
 }
-function leaveSubs(){clearTimeout(pushT);chatOff();roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
+function leaveSubs(){flushPush();chatOff();roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
 function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{localStorage.removeItem('horizon-room')}catch(e){}
   token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu')}
 function netToMenu(){leaveSubs();NET.on=false;NET.code=null;token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu');toast('⚔ Oyun sürüyor. Menüdeki kırmızı şeritten geri dönebilirsin.',2800)}
-NET.leave=()=>{const was=NET.code;goMenu();if(was&&room===null){}};
+NET.leave=()=>goMenu();
+// Oyundan temelli çıkış. Sıra bendeyse botu ben geçiririm; değilse haber bırakırım, hamleyi yapan telefon işler.
+function toBot(q){q.ai=true;q.dropped=true;q.left=true;q.av0=q.av||'';q.av='🤖';log(`🚪 ${q.name} oyundan ayrıldı, yerine 🤖 bot geçti.`)}
+function netQuit(){const code=NET.code,me=NET.id;
+  if(code&&room&&st&&st.winner==null&&st.players.some(q=>q.uid===me&&q.alive&&!q.ai)){
+    const extra={['left/'+me]:true};
+    if(NET.host){const nx=st.players.find(q=>q.uid&&q.uid!==me&&q.alive&&!q.ai&&!(room.left&&room.left[q.uid]));if(nx)extra.host=nx.uid}
+    if(P().uid===me){token++;closeOv();toBot(P());st.sel=null;queueWrite(extra)}
+    else queueWrite(extra,true);
+  }
+  toSetup()}
+function applyLeft(){if(!NET.on||!st||st.winner!=null||!room||!room.left)return;const gone=q=>q.uid&&!q.ai&&q.alive&&room.left[q.uid];
+  if(!st.players.some(gone))return;if(!(P().ai||gone(P())?NET.host:P().uid===NET.id))return;
+  const L=st.players.filter(gone);L.forEach(toBot);save();render();dropNote(L[0]);if(P().ai&&NET.host)runAI()}
 function onRoom(){
   const r=room;
+  if(r.status==='playing'&&r.left&&r.left[NET.id]){toast('🚪 Bu oyundan ayrılmıştın, yerine bot oynuyor.',2800);return goMenu()}
   if(NET.host&&!plUnsub&&r.status==='lobby'){
     plUnsub=DB.collection(`rooms/${NET.code}/players`).onSnapshot(q=>assign(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{})}
-  if(r.status==='lobby'){drawLobby();return}
+  if(r.status==='lobby'){wasHost=NET.host;drawLobby();return}
   if(r.status==='playing'&&r.g){
     if(!r.slots.some(x=>x.id===NET.id)){toast('Bu odada yerin yok.',2500);return goMenu()}
-    if(r.seq<=lastSeq)return;
-    lastSeq=r.seq;seenAt=Date.now();warned=0;const first=!st||!NET.on;
+    // aynı numarayla başka bir telefon yazdıysa son yazılan geçerlidir; yoksa iki telefon farklı oyun gösterir
+    const other=r.seq===lastSeq&&r.wid&&lastWid&&r.wid!==lastWid;
+    if(r.seq<=lastSeq&&!other){applyLeft();if(NET.host&&!wasHost&&st&&P().ai&&st.winner==null)runAI();wasHost=NET.host;return}
+    wasHost=NET.host;clearTimeout(pushT);pushT=null;pend=null;busy=false;token++;
+    lastSeq=r.seq;lastWid=r.wid||null;seenAt=Date.now();warned=0;const first=!st||!NET.on;
     const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
     loadMap(st.map||'tr');
     if(prev&&prev.players)st.players.forEach((q,i)=>{const o=prev.players[i];if(o&&!o.dropped&&q.dropped)dropNote(q);if(o&&o.dropped&&!q.dropped)toast(`🎮 ${q.name} geri döndü!`,2500)});
@@ -102,6 +131,7 @@ function onRoom(){
     if(st.winner!=null&&!shownWin)showWin();
     else if(NET.host&&P().ai&&st.winner==null)runAI();
     else if(first&&myTurn()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
+    applyLeft();
   }
 }
 let assigning=Promise.resolve();
@@ -141,12 +171,39 @@ $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=tr
   room={...r,status:'playing'};
   newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
   $('lStart').disabled=false};
-NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P().uid===NET.id&&st.miss[st.cur])st.miss[st.cur]=0;seenAt=Date.now();warned=0;clearTimeout(pushT);pushT=setTimeout(()=>{
-  if(!st||!NET.on||!NET.code)return;
-  const code=NET.code,g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;
-  const seq=++lastSeq;
-  writing=writing.then(()=>DB.doc('rooms/'+code).update({status:'playing',g,seq,t:Date.now()})).catch(e=>toast('Gönderilemedi: '+(e.code||e),2000))},200)};
-function dropNote(q){HZA.S.boom();HZA.vib([90,60,90]);info(`<span class="av" style="width:44px;height:44px;font-size:26px;vertical-align:middle">🤖</span> ${esc(q.name)} düştü`,`📴 <b>${esc(q.name)}</b> uzun süredir hamle yapmadı ve oyundan düştü.<br>Yerine <b>bilgisayar</b> geçti, oyun devam ediyor ⚔`,[['Tamam','pri',null]])}
+// ---------- Hamle gönderme: bağlantı koparsa ulaşana kadar yeniden dener ----------
+let pend=null,sending=false,lastWid=null,wasHost=false,wake=null;
+function snapG(){const g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;return g}
+// extra: oda alanları (host, left/…). only: yalnız bu alanlar yazılır, oyun durumuna dokunulmaz
+function queueWrite(extra,only){if(!NET.code)return;const code=NET.code;
+  if(only){sendNote(code,extra);return}
+  clearTimeout(pushT);pushT=null;const wid=NET.id.slice(-6)+Math.random().toString(36).slice(2,8);lastWid=wid;
+  pend={code,seq:++lastSeq,wid,body:{status:'playing',g:snapG(),seq:lastSeq,wid,t:Date.now(),...extra}};pump()}
+const napNet=ms=>new Promise(r=>{const t=setTimeout(r,ms);wake=()=>{clearTimeout(t);r()}});
+addEventListener('online',()=>wake&&wake());
+const fatal=e=>(e&&e.code)==='invalid_argument';
+async function pump(){if(sending)return;sending=true;let fails=0;
+  while(pend){const x=pend;
+    try{
+      if(fails){// kopukluktan sonra: oyun bu arada ilerlemiş mi?
+        const sn=await DB.doc('rooms/'+x.code).get();if(pend!==x)continue;
+        if(!sn.exists){pend=null;break}
+        const r=cleanRoom(sn.data());
+        if(r.wid===x.wid){pend=null;toast('✅ Bağlantı geri geldi, hamlen ulaştı',2200);break}
+        if(r.seq>=x.seq){pend=null;if(NET.code===x.code){lastSeq=r.seq-1;room=r;NET.host=r.host===NET.id;onRoom();toast('📡 Bağlantın yokken oyun ilerledi, güncel hâli açıldı',3200)}break}
+      }
+      await DB.doc('rooms/'+x.code).update(x.body);
+      if(pend===x)pend=null;if(fails)toast('✅ Bağlantı geri geldi, hamlen ulaştı',2200);fails=0;
+    }catch(e){
+      if(fatal(e)){if(pend===x)pend=null;toast('Hamle gönderilemedi: '+(e.message||e.code),3000);break}
+      if(!fails)toast('📡 Bağlantı koptu. Hamlen saklandı, bağlantı gelince gönderilecek.',3500);
+      fails++;await napNet(Math.min(8000,1000*2**(fails-1)))}
+  }
+  sending=false}
+async function sendNote(code,body){for(let k=0;k<40;k++){try{await DB.doc('rooms/'+code).update(body);return}catch(e){if(fatal(e))return;await sleep(Math.min(8000,1000*2**k))}}}
+function flushPush(){if(!pushT)return;clearTimeout(pushT);pushT=null;if(st&&NET.on&&NET.code)queueWrite()}
+NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P().uid===NET.id&&st.miss[st.cur])st.miss[st.cur]=0;seenAt=Date.now();warned=0;clearTimeout(pushT);pushT=setTimeout(flushPush,200)};
+function dropNote(q){HZA.S.boom();HZA.vib([90,60,90]);info(`<span class="av" style="width:44px;height:44px;font-size:26px;vertical-align:middle">🤖</span> ${esc(q.name)} ${q.left?'ayrıldı':'düştü'}`,`${q.left?`🚪 <b>${esc(q.name)}</b> oyundan ayrıldı.`:`📴 <b>${esc(q.name)}</b> uzun süredir hamle yapmadı ve oyundan düştü.`}<br>Yerine <b>bilgisayar</b> geçti, oyun devam ediyor ⚔`,[['Tamam','pri',null]])}
 function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)return;const q=st.players[i];if(!q.dropped||!q.alive)return;
   info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',()=>{
     if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
@@ -171,7 +228,7 @@ setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hi
   const q=P(),idle=Date.now()-seenAt;if(!q)return;
   const humans=st.players.filter(x=>!x.ai&&x.uid&&x.alive).map(x=>x.uid);
   if(q.ai){if(NET.host)return;const c=[...new Set(humans)].filter(u=>u!==room.host),rk=c.indexOf(NET.id);
-    if(rk>=0&&idle>30000+rk*15000){seenAt=Date.now();room.host=NET.id;NET.host=true;DB.doc('rooms/'+NET.code).update({host:NET.id}).catch(()=>{});toast('🤖 Botları artık senin telefonun yönetiyor',2200);runAI()}
+    if(rk>=0&&idle>30000+rk*15000){seenAt=Date.now();room.host=NET.id;NET.host=wasHost=true;DB.doc('rooms/'+NET.code).update({host:NET.id}).catch(()=>{});toast('🤖 Botları artık senin telefonun yönetiyor',2200);runAI()}
     return}
   if(q.uid===NET.id){if(idle>IDLE-30000&&warned<2){warned=2;HZA.vib([120,80,120]);toast('⏳ 30 saniye içinde hamle yap, yoksa sıran geçecek!',3500)}return}
   if(idle>IDLE-60000&&!warned){warned=1;toast(`⏳ ${q.name} 1 dakikadır hamle yapmıyor. 1 dk sonra sırası geçilecek.`,3000)}

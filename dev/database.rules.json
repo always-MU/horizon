@@ -4,13 +4,28 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
-        "inbox": { "$m": { ".write": "auth != null" } }
+        "inbox": {
+          "$m": {
+            ".write": "auth != null && newData.child('from').val() === auth.uid && (!data.exists() || data.child('from').val() === auth.uid)"
+          }
+        }
       }
     },
     "pub": {
-      ".read": true,
-      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === $uid"
+      }
     },
-    "$other": { ".read": true, ".write": true }
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z0-9]{5}$/)",
+        ".write": "$code.matches(/^[A-Z0-9]{5}$/) && (newData.exists() || data.child('status').val() === 'lobby')"
+      }
+    },
+    "$other": {
+      ".read": "$other.matches(/^rooms~[A-Z0-9]{5}~(players|chat|ptt)$/)",
+      ".write": "$other.matches(/^rooms~[A-Z0-9]{5}~(players|chat|ptt)$/)"
+    }
   }
 }
