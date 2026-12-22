@@ -1,0 +1,90 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.always_mu.horizon'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.always_mu.horizon'
+        minSdk 24
+        targetSdk 36
+        versionCode 100
+        versionName '2.0'
+        // Firebase "horizon-oyun" projesinin herkese açık web istemci kimliği (gizli değildir).
+        buildConfigField 'String', 'WEB_CLIENT_ID', '"1012431820619-d4eflmq9d1t6ifdeif25as9g4135kk3o.apps.googleusercontent.com"'
+    }
+    buildFeatures { buildConfig true }
+    flavorDimensions = ['surum']
+    productFlavors {
+        // Eski uygulamanın yanına ayrı kurulan deneme sürümü
+        deneme {
+            dimension 'surum'
+            applicationIdSuffix '.deneme'
+            versionNameSuffix '-deneme'
+            resValue 'string', 'app_name', 'HORIZON Deneme'
+        }
+        // Eski uygulamanın yerine geçecek asıl sürüm
+        asil {
+            dimension 'surum'
+            resValue 'string', 'app_name', 'HORIZON'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.browser:browser:1.8.0'
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}
+
+// Yayındaki oyun dosyalarını (depo kökü) APK'nın içine koyar ve git blob özetleriyle bir liste üretir.
+// Güncelleyici aynı özetleri GitHub'daki listeyle karşılaştırıp yalnızca değişen dosyaları indirir.
+abstract class OyunuGom extends DefaultTask {
+    @Internal File kok
+    // Yalnızca güncelleme testi: gömülü oyunu yayındakinden farklı gösterir (-PeskiOyun)
+    @Input boolean eski
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+
+    @TaskAction void calis() {
+        File out = outputDir.get().asFile
+        out.deleteDir()
+        File oyun = new File(out, 'oyun')
+        def liste = [:]
+        def yollar = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-mask.png']
+        ['assets', 'relief'].each { d ->
+            new File(kok, d).eachFileRecurse { f -> if (f.isFile()) yollar << kok.toPath().relativize(f.toPath()).toString().replace('\\', '/') }
+        }
+        yollar.each { p ->
+            byte[] b = new File(kok, p).bytes
+            if (eski && p == 'index.html') b = (new String(b, 'UTF-8') + '<!--eski-->').getBytes('UTF-8')
+            def md = MessageDigest.getInstance('SHA-1')
+            md.update("blob ${b.length}\0".getBytes('UTF-8'))
+            liste[p] = md.digest(b).encodeHex().toString()
+            File hedef = new File(oyun, p)
+            hedef.parentFile.mkdirs()
+            hedef.bytes = b
+        }
+        new File(out, 'oyun.json').text = JsonOutput.toJson(liste)
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { v ->
+        def t = tasks.register("oyunuGom${v.name.capitalize()}", OyunuGom) {
+            kok = rootProject.projectDir.parentFile
+            eski = project.hasProperty('eskiOyun')
+            outputs.upToDateWhen { false }
+        }
+        v.sources.assets.addGeneratedSourceDirectory(t) { it.outputDir }
+    }
+}

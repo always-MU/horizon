@@ -1,0 +1,63 @@
+// Emülatörde kabuk testi: adb + WebView hata ayıklama köprüsü. Kullanım: node emu.mjs <debug.apk> <eski-debug.apk> <release-imzalı.apk>
+import {execFileSync as X} from 'node:child_process';import fs from 'node:fs';import zlib from 'node:zlib';
+const [,,APK,ESKI,REL]=process.argv,P='io.github.always_mu.horizon.deneme',A=P+'/io.github.always_mu.horizon.MainActivity';
+const adb=(...a)=>X('adb',a,{maxBuffer:1e8}).toString().trim(),sh=c=>adb('shell',c),bekle=ms=>new Promise(r=>setTimeout(r,ms));
+const out=[];let hata=0;const kayit=(ad,ok,d='')=>{if(!ok)hata++;const s=`${ok?'GECTI':'KALDI'} ${ad} ${typeof d==='string'?d:JSON.stringify(d)}`;out.push(s);console.log(s);fs.writeFileSync('sonuc.txt',out.join('\n'))};
+const foto=n=>fs.writeFileSync(`ekran-${n}.png`,X('adb',['exec-out','screencap','-p'],{maxBuffer:1e8}));
+let ws,no=0,bek={};
+async function baglan(){for(let i=0;i<40;i++){try{const pid=sh('pidof '+P);adb('forward','tcp:9333','localabstract:webview_devtools_remote_'+pid);
+  const l=await(await fetch('http://127.0.0.1:9333/json')).json(),t=l.find(x=>x.type==='page'&&/horizon/.test(x.url));if(!t)throw 0;
+  ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise((o,h)=>{ws.onopen=o;ws.onerror=h});bek={};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(bek[m.id]){bek[m.id](m);delete bek[m.id]}};return}catch(e){await bekle(1000)}}throw Error('sayfaya bağlanılamadı')}
+const js=(expression,g=true)=>new Promise((o,h)=>{const id=++no,t=setTimeout(()=>h(Error('zaman aşımı '+expression.slice(0,60))),30000);bek[id]=m=>{clearTimeout(t);const r=m.result;r?.exceptionDetails?h(Error(JSON.stringify(r.exceptionDetails).slice(0,400))):o(r?.result?.value)};ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true,userGesture:g}}))});
+const olana=async(e,s=30)=>{for(let i=0;i<s*2;i++){try{if(await js(e))return true}catch(x){}await bekle(500)}return false};
+const ac=async()=>{sh('am start -n '+A);await bekle(2500);await baglan()};
+const kapa=()=>sh('am force-stop '+P);
+const menu=async()=>{await olana("!!document.getElementById('kbSurum')?.textContent");await js("document.getElementById('splash').style.display==='none'||document.getElementById('splash').click()");await bekle(900);await js("document.getElementById('login').classList.contains('show')&&document.getElementById('bGuest').click()");await bekle(500)};
+const $='document.getElementById';
+async function dene(ad,f){try{await f()}catch(e){kayit(ad,false,String(e));try{foto('hata-'+ad)}catch(_){}}}
+adb('install','-r',APK);adb('logcat','-c');
+
+await dene('acilis',async()=>{await ac();
+  kayit('köken',await js("location.origin+location.pathname")==='https://always-mu.github.io/horizon/');
+  kayit('oyun hazır',await olana("!!document.getElementById('kbSurum')?.textContent"),await js($+"('kbSurum').textContent"));
+  kayit('jenerik oynuyor',await olana($+"('hzFilm').currentTime>0.5",12),await js(`({t:${$}('hzFilm').currentTime,sessiz:${$}('hzFilm').muted})`));foto('1-jenerik');
+  kayit('Firebase girişi yüklendi',await js("HZAUTHP.then(a=>!!a)"));
+  kayit('yazı tipleri',await js("document.fonts.load('700 16px \"Barlow Condensed\"','Ağ').then(f=>f.length>0)"));
+  await menu();foto('2-menu')});
+await dene('ayarlar',async()=>{await js($+"('ovSet').classList.add('show');"+$+"('kbAktar').scrollIntoView()");await bekle(500);foto('3-ayarlar');await js($+"('ovSet').classList.remove('show')")});
+await dene('kabartma',async()=>kayit('harita resmi içeriden',await js("fetch('relief/tr.jpg?v=1').then(r=>r.ok&&r.blob()).then(b=>b.size>1000)")));
+await dene('aktarma',async()=>{await js($+"('kbAktar').click()");await js("[...document.querySelectorAll('#kbSor button')][0].click()");await bekle(4000);foto('4-aktar-sayfasi');
+  const n=/aktarNo">([\w-]+)</.exec(sh(`run-as ${P} cat shared_prefs/kabuk.xml`))[1];
+  const st={owner:[],players:[],savedAt:5},v={horizon1:JSON.stringify(st),'horizon-saves':JSON.stringify([{id:'t1',name:'Deneme',t:9,st}]),'horizon-stats':'{"p":7,"w":3}','horizon-set':'{"mus":false}',kotu:'x'};
+  const d=zlib.gzipSync(JSON.stringify(v)).toString('base64url');
+  sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d horizonoyun://aktar -p ${P} --es n YANLIS --es d ${d}`);await bekle(2500);await baglan();
+  kayit('yanlış numara reddedildi',await js("localStorage.getItem('horizon-saves')")===null);
+  sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d horizonoyun://aktar -p ${P} --es n ${n} --es d ${d}`);await bekle(3000);await baglan();await olana("!!document.getElementById('kbSurum')?.textContent");await bekle(500);
+  const r=await js("({s:JSON.parse(localStorage.getItem('horizon-saves')||'[]').length,p:JSON.parse(localStorage.getItem('horizon-stats')).p,set:localStorage.getItem('horizon-set'),kotu:localStorage.getItem('kotu')})");
+  kayit('kayıtlar geldi',r.s===1&&r.p===7&&/false/.test(r.set)&&r.kotu===null,r);await menu();foto('5-aktarildi');
+  await js("[...document.querySelectorAll('#kbSor.show button')].forEach(b=>b.click())")});
+await dene('giris',async()=>{await js("window.__g=null;HZAUTHP.then(a=>a.signIn()).then(()=>__g='ok',e=>__g=e.code||String(e));0");await bekle(6000);foto('6-giris');
+  if(!await js('__g'))sh('input keyevent 4');kayit('giriş penceresi çökmedi',await olana('!!__g',15),await js('__g'))});
+await dene('geri-cikis',async()=>{sh('am start -n '+A);await bekle(1000);await menu();sh('input keyevent 4');
+  kayit('geri tuşu soruyor',await olana($+"('ovInfo').classList.contains('show')",6));foto('7-geri');
+  await js("setTimeout(()=>[...document.querySelectorAll('#iBtns button')].find(b=>/çık/.test(b.textContent)).click(),50);0");await bekle(2500);
+  kayit('Çık düğmesi kapattı',!sh('dumpsys activity activities').split('\n').some(l=>/ResumedActivity/.test(l)&&l.includes(P))&&!sh('dumpsys activity recents').split('\n').some(l=>/^\s*\* Recent/.test(l)&&l.includes(P)));foto('8-cikti')});
+await dene('internetsiz',async()=>{kapa();sh('svc wifi disable');sh('svc data disable');await bekle(4000);await ac();await menu();foto('9-internetsiz');
+  kayit('internetsiz açıldı',await js("!navigator.onLine&&"+$+"('setup').dataset.v==='vMenu'"));
+  kayit('kayıt duruyor',await js("JSON.parse(localStorage.getItem('horizon-saves')||'[]').length")===1);
+  kayit('internetsiz yazı tipi',await js("document.fonts.load('700 16px Barlow','Ağ').then(f=>f.length>0)"));
+  await js($+"('mLocal').click()");await bekle(1500);foto('10-internetsiz-kurulum');
+  kapa();sh('svc wifi enable');sh('svc data enable');await bekle(12000)});
+await dene('guncelleme',async()=>{adb('uninstall',P);adb('install','-r',ESKI);await ac();await menu();
+  kayit('eski sürümle açıldı',/ apk$/.test(await js($+"('kbSurum').textContent")));
+  kayit('yeni sürüm indi',await olana("!"+$+"('kbYeni').hidden",60));foto('11-guncelleme');
+  await js("setTimeout(()=>"+$+"('kbYeni').click(),50);0");await bekle(3000);await baglan();await olana("!!document.getElementById('kbSurum')?.textContent");
+  const s=await js($+"('kbSurum').textContent");kayit('yenilenince yeni sürüm',/sürümü [0-9a-f]{7}$/.test(s),s);
+  const x=()=>sh(`run-as ${P} cat shared_prefs/guncelleme.xml`);kayit('sağlam işaretlendi',/saglam/.test(x())&&!/deneme/.test(x()));
+  // Bozuk sürüm: iki başarısız açılıştan sonra APK sürümüne dönmeli
+  kapa();sh(`run-as ${P} sed -i -e '/saglam/d' -e 's#</map>#<int name="deneme" value="2" /></map>#' shared_prefs/guncelleme.xml`);await ac();await olana("!!document.getElementById('kbSurum')?.textContent");
+  kayit('bozuk sürümden geri dönüş',/ apk$/.test(await js($+"('kbSurum').textContent")))});
+await dene('yayin',async()=>{adb('uninstall',P);adb('install','-r',REL);sh('am start -n '+A);await bekle(14000);foto('12-yayin-surumu');kayit('imzalı sürüm açıldı',!!sh('pidof '+P))});
+const c=adb('logcat','-d','-b','crash');fs.writeFileSync('cokme.txt',c);fs.writeFileSync('logcat.txt',adb('logcat','-d'));
+kayit('çökme yok',!c.includes('always_mu'));console.log(hata?hata+' test kaldı':'hepsi geçti');process.exit(hata?1:0);
