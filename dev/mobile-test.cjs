@@ -20,11 +20,13 @@ window.testGame={
  }
 };
 if(true){splashState=2`);
+const maps=require('node:fs').readFileSync(__dirname+'/../maps.js');
 const state={},streams=new Map(),errors=[];
 let seq=1,offline=false,failedWrites=0;
 const server=http.createServer(async(req,res)=>{
  const path=req.url.split('?')[0];
  if(path==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
+ if(path==='/maps.js'){res.writeHead(200,{'Content-Type':'text/javascript'});return res.end(maps)}
  if(!path.endsWith('.json')){res.writeHead(404);return res.end()}
  const keys=path.slice(1,-5).split('/');
  const read=()=>keys.reduce((v,k)=>v?.[k],state)??null;

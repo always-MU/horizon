@@ -1,7 +1,7 @@
 // ---------- Görünümler ----------
 const VIEWS=['vMenu','vHost','vJoin','vLobby','vLocal','vSaves'];
 function showView(v){VIEWS.forEach(x=>$(x).hidden=x!==v);$('setup').dataset.v=v;$('setup').scrollTop=0;if(v==='vMenu')refreshMenu()}
-$('mLocal').onclick=()=>showView('vLocal');
+$('mLocal').onclick=()=>{segGrid.build();drawSetup();showView('vLocal')};
 document.querySelectorAll('#setup .back').forEach(b=>b.onclick=()=>showView('vMenu'));
 // ---------- Online oda ----------
 let DB=null,roomUnsub=null,plUnsub=null,room=null,lastSeq=0,pushT=null,shownWin=false,lastLog='';
@@ -61,7 +61,7 @@ $('hSlots').onclick=e=>{const hc=e.target.dataset.hc;if(hc!==undefined){keepName
   const k=e.target.dataset.k;if(k){keepName();hKind[k]=hKind[k]==='friend'?'bot':'friend';drawHost()}};
 segPick('hDiff',v=>hDiff=v);segPick('hMode',v=>hMode=v);segPick('hDeal',v=>hDeal=v);const hGrid=mapGrid('hMap','tr',v=>{hMap=v;keepName();const n=plFit(v,hN);if(n!==hN){hN=n;const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}}drawHost()},()=>hN);
 function keepName(){const v=$('hName')?.value.trim();if(v!=null)myName=v}
-$('mOnline').onclick=()=>{if(!needDB())return;chooseIdle(0);drawHost();showView('vHost')};
+$('mOnline').onclick=()=>{if(!needDB())return;chooseIdle(0);hGrid.build();drawHost();showView('vHost')};
 $('mJoin').onclick=()=>{if(!needDB())return;$('jName').value=myName;showView('vJoin')};
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını yaz ✍');

@@ -5,4 +5,4 @@ Türkiye'nin 81 iliyle sıra tabanlı strateji oyunu. 2–6 oyuncu: aynı telefo
 **Oyna:** https://always-mu.github.io/horizon/
 Android'de Chrome, iPhone'da Safari ile aç, "Ana ekrana ekle" ile uygulama gibi kullan.
 
-`dev/` klasörü oyunun kaynak dosyalarını içerir (`dev/build.js` ile kökteki `index.html` üretilir).
+`dev/` klasörü oyunun kaynak dosyalarını içerir (`node dev/build.js` ile kökteki `index.html` ve `maps.js` üretilir).
