@@ -35,6 +35,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
 .card h2{margin-bottom:10px}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+#hIdle button{padding:0 2px;min-height:44px;min-width:0;font-size:clamp(13px,3.6vw,16px)}
 .seg button{background:transparent;border:0;min-height:38px;padding:0 8px;flex:1;font-size:15px;white-space:nowrap}
 .seg button.on{background:var(--acc);color:var(--accd)}
 #hDeal button,#segDeal button,#hMode button,#segMode button{white-space:normal;line-height:1.15;padding:6px}
@@ -695,7 +696,9 @@ input{background:#041417;border-color:#5c4a24}
             <p>Çıkış noktasında en az 1 birlik bırak. Taşımayı onaylayınca turun biter. Taşıma yapmayacaksan <b>Turu bitir</b> seçeneğine dokun.</p>
           </details>
           <details>
-            <summary>Çevrim içi oyundan ayrılma</summary>
+            <summary>Hamle süresi ve odadan ayrılma</summary>
+            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez ve yerine bot gelmez.</p>
+            <p>Süreli odalarda her hamle süreyi yeniler. Süre dolarsa sıran geçer. Bu durum üst üste üç kez yaşanırsa bot devralır.</p>
             <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
             <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
             <p><b>Teslim ol</b> seçeneğiyle yenilgiyi kabul edersin. Kalan birliklerin topraklarını savunur.</p>
@@ -729,6 +732,16 @@ input{background:#041417;border-color:#5c4a24}
         <h2>3 · Zorluk ve zafer</h2>
         <div class="seg" id="hDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
         <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button><button data-v="turbo">🚀 TURBO</button></div><small class="modenote">🚀 <b>Turbo:</b> Başkent ve il seçimi yok, ordular otomatik yerleşir, takviyeler 2 kat. Kazanmak için yine haritanın tamamını almalısın, ama çok daha hızlı!</small>
+      </div>
+      <div class="card">
+        <h2 id="hIdleTitle">4 · Hamle süresi</h2>
+        <div class="seg" id="hIdle" role="group" aria-labelledby="hIdleTitle">
+          <button data-v="0" class="on" aria-pressed="true">Süresiz</button>
+          <button data-v="2" aria-pressed="false">2 dk</button>
+          <button data-v="5" aria-pressed="false">5 dk</button>
+          <button data-v="10" aria-pressed="false">10 dk</button>
+        </div>
+        <small class="modenote" id="hIdleHint" aria-live="polite"></small>
       </div>
       <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">🏠 Odayı kur</button></div>
     </div>
@@ -2382,6 +2395,24 @@ const needDB=()=>{if(WEB&&DB&&!FB.signedIn){toast('🔒 Online için önce Googl
   if(!DB){toast('🔴 Online bağlantı yok. Bu sayfaya claude.ai hesabınla girip tekrar dene.',3000);return false}return true};
 
 // oda kurma ekranı
+// Süre ayarı olmayan eski odalarda iki dakikalık kural korunur.
+function idleMinutes(r){return [0,2,5,10].includes(r?.idleMinutes)?r.idleMinutes:2}
+function idleLabel(r){const m=idleMinutes(r);return m?m+' dk':'Süresiz'}
+function chooseIdle(value){
+  const minutes=Number(value);
+  if(![0,2,5,10].includes(minutes))return;
+  hIdle=minutes;
+  for(const b of $('hIdle').children){
+    const selected=Number(b.dataset.v)===minutes;
+    b.classList.toggle('on',selected);
+    b.setAttribute('aria-pressed',String(selected));
+  }
+  $('hIdleHint').textContent=minutes
+    ?minutes+' dakika hamle yapmazsan sıran geçer. Üst üste üç kez süre dolarsa yerine bot geçer.'
+    :'Sohbet ederken sıran sende kalır. Süre uyarısı veya otomatik sıra geçişi yok.';
+}
+let hIdle=0;
+segPick('hIdle',chooseIdle);
 let hN=4,hDiff='normal',hMode='full',hMap='tr',hDeal='draft';const hKind=['host','friend','bot','bot','bot','bot'],hCol=[0,1,2,3,4,5];
 function drawHost(){
   showArena('h',hMap,hN);
@@ -2395,7 +2426,7 @@ $('hSlots').onclick=e=>{const hc=e.target.dataset.hc;if(hc!==undefined){keepName
   const k=e.target.dataset.k;if(k){keepName();hKind[k]=hKind[k]==='friend'?'bot':'friend';drawHost()}};
 segPick('hDiff',v=>hDiff=v);segPick('hMode',v=>hMode=v);segPick('hDeal',v=>hDeal=v);const hGrid=mapGrid('hMap','tr',v=>{hMap=v;keepName();const n=plFit(v,hN);if(n!==hN){hN=n;const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}}drawHost()},()=>hN);
 function keepName(){const v=$('hName')?.value.trim();if(v!=null)myName=v}
-$('mOnline').onclick=()=>{if(!needDB())return;drawHost();showView('vHost')};
+$('mOnline').onclick=()=>{if(!needDB())return;chooseIdle(0);drawHost();showView('vHost')};
 $('mJoin').onclick=()=>{if(!needDB())return;$('jName').value=myName;showView('vJoin')};
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını yaz ✍');
@@ -2404,7 +2435,7 @@ $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını
   try{let code;for(let k=0;k<5;k++){code=Array.from({length:5},()=>ALPH[rnd(ALPH.length)]).join('');const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}
     const bots=DEFNAMES.slice(1);let bi=0;
     const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0],av:PROF.av||null,gid:myGid()}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
-    await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:arenaId(hMap,hN),deal:MAPS[hMap].caps?'fixed':hDeal,n:hN,diff:hDiff,mode:hMode,status:'lobby',slots,seq:0,g:null,t:Date.now()});
+    await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:arenaId(hMap,hN),deal:MAPS[hMap].caps?'fixed':hDeal,n:hN,diff:hDiff,mode:hMode,idleMinutes:hIdle,status:'lobby',slots,seq:0,g:null,t:Date.now()});
     enterRoom(code);
   }catch(e){toast('Oda kurulamadı: '+(e.code||e.message||e),3000)}
   $('hCreate').disabled=false};
@@ -2506,7 +2537,7 @@ function assign(list){assigning=assigning.then(async()=>{
   if(ch)await DB.doc('rooms/'+NET.code).update({slots}).catch(()=>{})})}
 function drawLobby(){
   const r=room;
-  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'}`;
+  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`;
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
     const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`);
     const can=me||(NET.host&&x.k==='bot');return `<div class="slot" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
@@ -2570,16 +2601,16 @@ function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)retu
     if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
     q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(st.miss)st.miss[i]=0;log(`🎮 ${q.name} geri döndü ve kontrolü aldı.`);save();render();toast('🎮 Kontrol sende!')}],['İzlemeye devam','',null]])}
 function showWin(){shownWin=true;recordResult();endSound();showEnd('','Menüye dön',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()})}
-// ---------- Düşen oyuncu: 2 dk hamle yoksa tur geçer, 3 kez üst üste = elenir ----------
-let seenAt=Date.now(),warned=0;const IDLE=window.__hzIdle||120000;
+// ---------- Düşen oyuncu: süreli odalarda üst üste üç kez süre dolarsa bot devralır ----------
+let seenAt=Date.now(),warned=0;
 function autoPlace(p){const o=owned(p);if(!o.length){st.reserve=0;return}const fr=o.filter(i=>enemyAdj(i).length);const L=fr.length?fr:o;let k=0;while(st.reserve>0){st.armies[L[k++%L.length]]++;st.reserve--}}
-function skipIdle(){const p=st.cur,q=P();st.miss=st.miss||[];st.miss[p]=(st.miss[p]||0)+1;const m=st.miss[p];
+function skipIdle(){if(!idleMinutes(room))return;const p=st.cur,q=P();st.miss=st.miss||[];st.miss[p]=(st.miss[p]||0)+1;const m=st.miss[p];
   NET.skipping=true;token++;fxRoute(null);fxArrow(null);
   try{
     if(m>=3){
       q.ai=true;q.dropped=true;q.av0=q.av||'';q.av='🤖';st.miss[p]=0;log(`📴 ${q.name} oyundan düştü, yerine 🤖 bot geçti.`);
       save();render();dropNote(q);if(NET.host)runAI();return}
-    log(`⏳ ${q.name} 2 dakika hamle yapmadı, sırası geçildi (${m}/3).`);toast(`⏳ ${q.name} sırası geçildi (${m}/3)`,2400);
+    log(`⏳ ${q.name} ${idleMinutes(room)} dakika hamle yapmadı, sırası geçildi (${m}/3).`);toast(`⏳ ${q.name} sırası geçildi (${m}/3)`,2400);
     if(st.phase==='capital'||st.phase==='claim')return claim(aiPick(p));
     autoPlace(p);st.sel=null;
     if(st.setup)return endDeploy();
@@ -2591,8 +2622,11 @@ setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hi
   if(q.ai){if(NET.host)return;const c=[...new Set(humans)].filter(u=>u!==room.host),rk=c.indexOf(NET.id);
     if(rk>=0&&idle>30000+rk*15000){seenAt=Date.now();room.host=NET.id;NET.host=wasHost=true;DB.doc('rooms/'+NET.code).update({host:NET.id}).catch(()=>{});toast('🤖 Botları artık senin telefonun yönetiyor',2200);runAI()}
     return}
+  const minutes=idleMinutes(room);
+  if(!minutes)return;
+  const IDLE=window.__hzIdle||minutes*60000;
   if(q.uid===NET.id){if(idle>IDLE-30000&&warned<2){warned=2;HZA.vib([120,80,120]);toast('⏳ 30 saniye içinde hamle yap, yoksa sıran geçecek!',3500)}return}
-  if(idle>IDLE-60000&&!warned){warned=1;toast(`⏳ ${q.name} 1 dakikadır hamle yapmıyor. 1 dk sonra sırası geçilecek.`,3000)}
+  if(idle>IDLE-60000&&!warned){warned=1;toast(`⏳ ${q.name} ${minutes-1} dakikadır hamle yapmıyor. Son 1 dakika.`,3000)}
   const c=[...new Set([room.host,...humans])].filter(u=>u&&u!==q.uid),rk=c.indexOf(NET.id);
   if(rk>=0&&idle>IDLE+rk*20000){seenAt=Date.now();skipIdle()}},3000);
 // ---------- Geri tuşu koruması ----------
@@ -2604,7 +2638,7 @@ function backAsk(){
   if(inGame&&NET.on)b.push(['🏠 Ana menüye dön','',netToMenu]);
   else if(inGame)b.push(['💾 Kaydet','',()=>askSave(true)],['🏠 Ana menüye dön','',localToMenu]);
   b.push(['🚪 Oyundan çık','red',()=>{if(inGame&&!NET.on)save();hzExit()}]);
-  info('⚠ Ne yapmak istiyorsun?',inGame?(NET.on?'Çıksan da oyun sürer, menüden geri dönebilirsin. 2 dk hamle yapmazsan sıran geçer ⏳':'Oyunun otomatik kaydedildi 💾 Menüdeki <b>Devam et</b> ile dönebilirsin.'):'Oyundan çıkmak mı istiyorsun?',b);
+  info('⚠ Ne yapmak istiyorsun?',inGame?(NET.on?`Oyun sürer, menüden geri dönebilirsin. ${idleMinutes(room)?idleLabel(room)+' hamle yapmazsan sıran geçer.':'Bu oda süresiz. Sıran otomatik geçmez.'}`:'Oyunun otomatik kaydedildi 💾 Menüdeki <b>Devam et</b> ile dönebilirsin.'):'Oyundan çıkmak mı istiyorsun?',b);
 }
 // Android Chrome, dokunuş olmadan eklenen geçmiş kayıtlarını geri tuşunda atlayabiliyor: korumayı her dokunuşta tazele
 let DEEP=(new URLSearchParams(location.search).get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);try{if(DEEP)sessionStorage.setItem('hz-oda',DEEP);else DEEP=sessionStorage.getItem('hz-oda')||''}catch(e){}const HB=location.pathname;let hGest=false;

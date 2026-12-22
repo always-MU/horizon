@@ -35,6 +35,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
 .card h2{margin-bottom:10px}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+#hIdle button{padding:0 2px;min-height:44px;min-width:0;font-size:clamp(13px,3.6vw,16px)}
 .seg button{background:transparent;border:0;min-height:38px;padding:0 8px;flex:1;font-size:15px;white-space:nowrap}
 .seg button.on{background:var(--acc);color:var(--accd)}
 #hDeal button,#segDeal button,#hMode button,#segMode button{white-space:normal;line-height:1.15;padding:6px}
@@ -695,7 +696,9 @@ input{background:#041417;border-color:#5c4a24}
             <p>Çıkış noktasında en az 1 birlik bırak. Taşımayı onaylayınca turun biter. Taşıma yapmayacaksan <b>Turu bitir</b> seçeneğine dokun.</p>
           </details>
           <details>
-            <summary>Çevrim içi oyundan ayrılma</summary>
+            <summary>Hamle süresi ve odadan ayrılma</summary>
+            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez ve yerine bot gelmez.</p>
+            <p>Süreli odalarda her hamle süreyi yeniler. Süre dolarsa sıran geçer. Bu durum üst üste üç kez yaşanırsa bot devralır.</p>
             <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
             <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
             <p><b>Teslim ol</b> seçeneğiyle yenilgiyi kabul edersin. Kalan birliklerin topraklarını savunur.</p>
@@ -729,6 +732,16 @@ input{background:#041417;border-color:#5c4a24}
         <h2>3 · Zorluk ve zafer</h2>
         <div class="seg" id="hDiff"><button data-v="easy">🙂 Kolay</button><button data-v="normal" class="on">😐 Normal</button><button data-v="hard">😈 Zor</button></div>
         <div class="seg" id="hMode" style="margin-top:8px"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button><button data-v="turbo">🚀 TURBO</button></div><small class="modenote">🚀 <b>Turbo:</b> Başkent ve il seçimi yok, ordular otomatik yerleşir, takviyeler 2 kat. Kazanmak için yine haritanın tamamını almalısın, ama çok daha hızlı!</small>
+      </div>
+      <div class="card">
+        <h2 id="hIdleTitle">4 · Hamle süresi</h2>
+        <div class="seg" id="hIdle" role="group" aria-labelledby="hIdleTitle">
+          <button data-v="0" class="on" aria-pressed="true">Süresiz</button>
+          <button data-v="2" aria-pressed="false">2 dk</button>
+          <button data-v="5" aria-pressed="false">5 dk</button>
+          <button data-v="10" aria-pressed="false">10 dk</button>
+        </div>
+        <small class="modenote" id="hIdleHint" aria-live="polite"></small>
       </div>
       <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">🏠 Odayı kur</button></div>
     </div>
