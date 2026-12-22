@@ -1349,7 +1349,7 @@ async function terrainTex(id,layer){
   const SHD=await loadRel(id,'-s',w,h,-.35*w,-.45*h,1.7*w,1.9*h);if(!layer.parentNode)return;
   const hm=new Float32Array(w*h),step=1/(sc*72);
   let last=performance.now();
-  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.44+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=Math.min(122,Math.abs(light))}
+  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=Math.min(150,Math.abs(light))}
   else{
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
@@ -1370,7 +1370,7 @@ async function terrainTex(id,layer){
     const light=(-dx-dy)*sc*740+(hm[i]-.36)*44+(R()-.5)*20;
     const j=i*4;
     D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;
-    D[j+3]=Math.min(119,Math.abs(light));
+    D[j+3]=Math.min(139,Math.abs(light));
   }}
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
@@ -1408,7 +1408,7 @@ function loadMap(id){
   const shipG=el('g',{'pointer-events':'none',class:'ships'});
   (MD.ships||[]).forEach(([x1,y1,x2,y2],k)=>{const L=Math.hypot(x2-x1,y2-y1),g=el('g',{},shipG);
     g.innerHTML=`<g transform="scale(1.5)"><path d="M-9 -2.2L-24 -6M-9 2.2L-24 6" stroke="#e9fbf7" stroke-opacity=".55" stroke-width="1.2" fill="none"/><path d="M10 0L4 -3.4H-8L-9.5 0L-8 3.4H4Z" fill="#efe2c2" stroke="#3b2a12" stroke-width=".9"/><rect x="-5" y="-1.8" width="6" height="3.6" rx=".8" fill="#8b5a2b"/><circle cx="4" cy="0" r="1" fill="#c0392b"/></g><animateMotion dur="${(L/9).toFixed(1)}s" begin="-${(k*7)%23}s" repeatCount="indefinite" rotate="auto" path="M${x1} ${y1}L${x2} ${y2}L${x1} ${y1}"/>`});
-  el('path',{d:ALLD,fill:'#000','fill-opacity':.28,transform:'translate(4 14)','pointer-events':'none'});
+  el('path',{d:ALLD,fill:'#020711','fill-opacity':.52,transform:'translate(4 14)','pointer-events':'none'});
   el('path',{d:ALLD,fill:'#453721',stroke:'#151f19','stroke-width':2,transform:'translate(0 6)','fill-rule':'evenodd','pointer-events':'none'});
   el('path',{d:ALLD,fill:'#8e7140',stroke:'#ffe4a0','stroke-width':3,transform:'translate(0 2)','fill-rule':'evenodd','pointer-events':'none'});
   // deniz yolları
