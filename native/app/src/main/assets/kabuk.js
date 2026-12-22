@@ -39,7 +39,7 @@ if(window.HZAUTHP)window.HZAUTHP.then(a=>{if(!a)return;
 
 // ---------- Küçük pencere ----------
 document.body.insertAdjacentHTML('beforeend',`<div class="ov center" id="kbSor" style="z-index:70"><div class="sheet"><h2></h2><p style="line-height:1.5;margin-bottom:14px"></p><div class="btns" style="flex-wrap:wrap"></div></div></div>
-<button id="kbYeni" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;background:linear-gradient(#f3d58a,#b98a35);color:#1b1407;border:0;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px #000a;white-space:nowrap">🆕 Yeni sürüm hazır, dokun ve yenile</button>`);
+<button id="kbYeni" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:25;background:linear-gradient(#f3d58a,#b98a35);color:#1b1407;border:0;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px #000a;white-space:nowrap">🆕 Yeni sürüm hazır, dokun ve yenile</button>`);
 function pencere(b,m,ds){const o=$('kbSor');o.querySelector('h2').textContent=b;o.querySelector('p').textContent=m;const k=o.querySelector('.btns');k.textContent='';
   ds.forEach(([y,c,f])=>{const d=document.createElement('button');d.textContent=y;d.className=c;d.onclick=()=>{o.classList.remove('show');f&&f()};k.append(d)});o.classList.add('show')}
 

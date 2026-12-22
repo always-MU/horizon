@@ -32,7 +32,9 @@ jobs:
           cp app/build/outputs/apk/deneme/release/app-deneme-release-unsigned.apk ../out/deneme-imzasiz.apk
           cp app/build/outputs/apk/asil/release/app-asil-release-unsigned.apk ../out/asil-imzasiz.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --out ../out/rel.apk ../out/deneme-imzasiz.apk
+          # Yalnızca emülatör testi için tek kullanımlık anahtar
+          keytool -genkeypair -keystore /tmp/test.jks -storepass android -alias test -keyalg RSA -validity 30 -dname CN=test
+          $BT/apksigner sign --ks /tmp/test.jks --ks-pass pass:android --out ../out/rel.apk ../out/deneme-imzasiz.apk
       - name: Emulator test
         uses: reactivecircus/android-emulator-runner@v2
         with:
