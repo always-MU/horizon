@@ -1,11 +1,16 @@
-const fs=require('fs');
-let s=fs.readFileSync('/home/user/horizon/src.html','utf8');
-s=s.replace('/*MAPDATA*/',()=>fs.readFileSync('/home/user/build/maps.json','utf8'));
-s=s.replace('/*ENGINE*/',()=>fs.readFileSync('/home/user/build/audio.js','utf8')+'\n'+fs.readFileSync('/home/user/build/engine.js','utf8')+'\n'+fs.readFileSync('/home/user/build/net.js','utf8')+'\n'+fs.readFileSync('/home/user/build/menu.js','utf8')+'\n'+fs.readFileSync('/home/user/build/social.js','utf8'));
-const icon=fs.existsSync('/home/user/build/icon.b64')?fs.readFileSync('/home/user/build/icon.b64','utf8').trim():'data:image/svg+xml,'+encodeURIComponent(fs.readFileSync('/home/user/build/icon.svg','utf8'));
-s=s.split('/*ICON*/').join(icon);
-s=s.split('/*BG*/').join('data:image/jpeg;base64,'+fs.readFileSync('/home/user/build/bg.jpg').toString('base64'));
-fs.writeFileSync('/home/user/horizon/index.html',s.replace('<!--WEBFB-->',''));
-const cfg=fs.existsSync('/home/user/build/fbconfig.json')?fs.readFileSync('/home/user/build/fbconfig.json','utf8'):'{}';
-fs.mkdirSync('/home/user/web',{recursive:true});
-fs.writeFileSync('/home/user/web/index.html',s.replace('<!--WEBFB-->',fs.readFileSync('/home/user/build/webfb.html','utf8').replace('/*FBCONFIG*/',cfg)).replace('</body>','<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}</script></body>').replace('<link rel="icon"','<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d0f0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-512.png?v=3"><link rel="icon"'));console.log('ok',s.length);
+// node dev/build.js: dev/ kaynaklarından index.html ve maps.js üretir.
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.join(__dirname,'..'),src=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const maps=require('./pack.js')(JSON.parse(src('maps.json')));
+fs.writeFileSync(path.join(root,'maps.js'),maps);
+const cfg=fs.readFileSync(path.join(__dirname,'fbconfig.json'),'utf8').trim();
+const put=(s,mark,text)=>{if(!s.includes(mark))throw Error('Bulunamadı: '+mark);return s.replace(mark,()=>text)};
+let s=src('src.html');
+s=put(s,'/*ENGINE*/',['audio.js','engine.js','net.js','menu.js','social.js'].map(src).join('\n'));
+s=put(s,'/*ICON*/','data:image/jpeg;base64,'+fs.readFileSync(path.join(__dirname,'icon.jpg')).toString('base64'));
+s=put(s,'/*MAPV*/',crypto.createHash('sha1').update(maps).digest('hex').slice(0,10));
+s=put(s,'<!--WEBFB-->',put(src('webfb.html'),'/*FBCONFIG*/',cfg));
+s=put(s,'</body>','<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}</script></body>');
+s=put(s,'<link rel="icon"','<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d0f0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-512.png?v=3"><link rel="icon"');
+fs.writeFileSync(path.join(root,'index.html'),s);
+console.log('index.html',s.length>>10,'KB, maps.js',maps.length>>10,'KB');

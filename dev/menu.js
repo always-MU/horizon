@@ -142,7 +142,8 @@ window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigne
   }
   if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{vault.setItem('horizon-name',fn)}catch(e){}}if(!PROF.name){PROF.name=myName;try{vault.setItem('horizon-prof',JSON.stringify(PROF))}catch(e){}}
     if($('login').classList.contains('show')){$('login').classList.remove('show');$('login').style.display='none';toast('🎖 Hoş geldin '+fn+'!',2000)}
-    syncCloud(true)}
+    // Eşitleme jeneriğin karelerini bölmesin
+    if(splashState===2)syncCloud(true);else addEventListener('hz-intro-end',()=>setTimeout(()=>syncCloud(true),600),{once:true})}
   setupP[0].name=myName||DEFNAMES[0];$('jName').value=myName;drawSetup();refreshMenu()})});
 $('mAcc').onclick=openProf;
 // müzik: menüde menü müziği, oyunda harekât marşı (başlarken borazanla)
