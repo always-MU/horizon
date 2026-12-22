@@ -22,11 +22,11 @@ const starPath=(x,y,r)=>'M'+Array.from({length:10},(_,i)=>{const a=(i*36-90)*Mat
 const spin=(n,f)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360/n*i})">${f(i)}</g>`).join('');
 // Eyyubi kartalı: önden, kanatları yanlarda dik duran Kahire Kalesi kartalı
 const SALADIN=(()=>{
-  const wing='<path d="M-7 -20C-16 -34 -30 -36 -40 -27C-45 -8 -44 16 -36 40L-32 28L-28 42L-24 27L-20 37L-17 20L-11 24L-7 6Z"/><path d="M-39 -14L-12 -8M-41 0L-12 2M-40 14L-15 12" fill="none" stroke="#deb044" stroke-width="2.4"/>';
+  const wing='<path d="M-7 -20C-16 -34 -30 -36 -40 -27C-45 -8 -44 16 -36 40L-32 28L-28 42L-24 27L-20 37L-17 20L-11 24L-7 6Z"/><path d="M-39 -14L-12 -8M-41 0L-12 2M-40 14L-15 12" fill="none" stroke="#f0bd2b" stroke-width="2.4"/>';
   return `<g fill="#1b1410">${wing}<g transform="scale(-1 1)">${wing}</g>
   <path d="M0 -47C9 -47 12 -40 10 -33C9 -27 12 -22 12 -12C13 4 9 16 5 24L14 46L5 42L0 48L-5 42L-14 46L-5 24C-9 16 -13 4 -12 -12C-12 -22 -8 -26 -8 -31L-19 -30C-19 -35 -13 -38 -9 -38C-9 -44 -5 -47 0 -47Z"/>
   <path d="M-10 26L-20 33M-10 26L-22 28M-10 26L-14 36M10 26L20 33M10 26L22 28M10 26L14 36" stroke="#1b1410" stroke-width="3.4" stroke-linecap="round"/></g>
-  <circle cx="-3" cy="-38" r="1.9" fill="#deb044"/><path d="M-6 -12H6V2C6 7 3 10 0 12C-3 10 -6 7 -6 2Z" fill="#deb044"/>`;
+  <circle cx="-3" cy="-38" r="1.9" fill="#f0bd2b"/><path d="M-6 -12H6V2C6 7 3 10 0 12C-3 10 -6 7 -6 2Z" fill="#f0bd2b"/>`;
 })();
 // Tuğ: gümüş alev uçlu direk ve beyaz at kılı
 const TUG=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-1.6 -26H1.6V50H-1.6Z" fill="#b98a3c"/>
@@ -55,13 +55,13 @@ const DRAGON=`<g transform="translate(-46 -50) scale(.78)"><path fill="#7fb0e8" 
 const dots=(()=>{let s='';for(let x=7;x<150;x+=8)s+=`<circle cx="${x+.5}" cy="6" r="1.8"/><circle cx="${x+.5}" cy="94" r="1.8"/>`;for(let y=14;y<90;y+=8)s+=`<circle cx="7" cy="${y}" r="1.8"/><circle cx="143" cy="${y}" r="1.8"/>`;return`<g fill="#f0c04c">${s}</g>`})();
 // bg: zemin rengi. deco: yalnız dikdörtgen bayrakta görünen süs. art: 100 birimlik simge. at: bayraktaki yeri [x,y,ölçek]
 const CIVS={
-  osmanli:{ad:'Osmanlı İmparatorluğu',bg:'#be1933',at:[68,50,.92],not:'1844 devlet bayrağı',
+  osmanli:{ad:'Osmanlı İmparatorluğu',bg:'#d21f2b',at:[68,50,.92],not:'1844 devlet bayrağı',
     art:`<path fill="#fff" fill-rule="evenodd" d="M-12 -38A38 38 0 1 0 11 30A31 31 0 1 1 11 -30A38 38 0 0 0 -12 -38Z"/><path fill="#fff" transform="rotate(-18 26 0)" d="${starPath(26,0,19)}"/>`},
-  gokturk:{ad:'Göktürkler',bg:'#1889bf',not:'Altın kurt başlı sancak (Çin kaynakları)',art:glyph('wolf','#f4cc77',88)},
-  hun:{ad:'Hun İmparatorluğu',bg:'#cc922e',not:"Atilla'nın taçlı doğanı (Macar kronikleri)",
+  gokturk:{ad:'Göktürkler',bg:'#2f9fd6',not:'Altın kurt başlı sancak (Çin kaynakları)',art:glyph('wolf','#ffd25c',88)},
+  hun:{ad:'Hun İmparatorluğu',bg:'#d99a1e',not:"Atilla'nın taçlı doğanı (Macar kronikleri)",
     deco:'<path fill="#8e1717" d="M0 0H150V7L143 14L136 7L129 14L122 7L115 14L108 7L101 14L94 7L87 14L80 7L73 14L66 7L59 14L52 7L45 14L38 7L31 14L24 7L17 14L10 7L3 14L0 11ZM0 100H150V93L143 86L136 93L129 86L122 93L115 86L108 93L101 86L94 93L87 86L80 93L73 86L66 93L59 86L52 93L45 86L38 93L31 86L24 93L17 86L10 93L3 86L0 89Z"/>',
     at:[75,51,.72],art:glyph('hawk','#7d1010',88,0,6)+glyph('crown','#7d1010',26,3,-40)},
-  eyyubi:{ad:'Eyyubiler',bg:'#deb044',not:'Selahaddin kartalı (geleneksel atıf)',at:[75,50,.84],art:SALADIN},
+  eyyubi:{ad:'Eyyubiler',bg:'#f0bd2b',not:'Selahaddin kartalı (geleneksel atıf)',at:[75,50,.84],art:SALADIN},
   mogol:{ad:'Moğol İmparatorluğu',bg:'#1d2733',not:'Beyaz at kılından tuğlar',at:[75,50,.92],
     art:TUG(-33,9,.72)+TUG(33,9,.72)+TUG(0,0,1)},
   roma:{ad:'Roma İmparatorluğu',bg:'#8f1024',not:'Lejyon kartalı. Bayrak düzeni sembolik',at:[75,50,.94],
@@ -77,32 +77,25 @@ const CIVS={
   tapinak:{ad:'Tapınak Şövalyeleri',bg:'#f8f6f0',not:'Beyaz pelerindeki kızıl haç',
     deco:'<path d="M0 0H150V9H0Z" fill="#17171a"/>',at:[75,54,.8],
     art:'<path d="M-9 -9Q-10 -30 -19 -46H19Q10 -30 9 -9Q30 -10 46 -19V19Q30 10 9 9Q10 30 19 46H-19Q-10 30 -9 9Q-30 10 -46 19V-19Q-30 -10 -9 -9Z" fill="#c0141f"/>'},
-  misir:{ad:'Antik Mısır',bg:'#163979',not:"Horus'un Gözü. Bayrakları yoktu",
+  misir:{ad:'Antik Mısır',bg:'#183f91',not:"Horus'un Gözü. Bayrakları yoktu",
     deco:'<path d="M0 0H150V6H0ZM0 94H150V100H0Z" fill="#f1bf46"/>',at:[75,50,.92],art:glyph('eye','#ffcf57',108)},
   pers:{ad:'Pers İmparatorluğu',bg:'#7a1420',not:'Ahameniş altın kartalı (Ksenofon)',deco:dots,at:[75,50,.76],art:glyph('condor','#f6c550',100)},
   samuray:{ad:'Samuray Japonyası',bg:'#f7f4ec',not:'Güneş diski ve samuray miğferi',at:[75,50,.88],
     art:'<circle r="47" fill="#c4152c"/>'+glyph('kabuto','#f7f4ec',58,0,1)},
-  aztek:{ad:'Aztekler',bg:'#107479',not:'Güneş Taşı. Bayrak düzeni sembolik',
+  aztek:{ad:'Aztekler',bg:'#0f7f86',not:'Güneş Taşı. Bayrak düzeni sembolik',
     deco:'<path d="M0 0H150V6H0ZM0 94H150V100H0Z" fill="#d8472c"/>',at:[75,50,.86],art:SUNSTONE},
   maya:{ad:'Mayalar',bg:'#12603a',not:'Kukulkan Piramidi. Tek devletleri yoktu',
     at:[75,50,.88],art:'<circle cy="-8" r="38" fill="#e7ae37"/>'+glyph('pyramid','#fbf0d2',92,0,3,'stroke="#0b3a23" stroke-width="16" paint-order="stroke"')},
-  cin:{ad:'Çin İmparatorluğu',bg:'#e4ae38',not:'Sarı Ejder bayrağı (1889)',at:[78,50,.94],art:DRAGON},
+  cin:{ad:'Çin İmparatorluğu',bg:'#f6c21c',not:'Sarı Ejder bayrağı (1889)',at:[78,50,.94],art:DRAGON},
   inka:{ad:'İnkalar',bg:'#4c1a5e',not:'Güneş tanrısı İnti. Bayrak düzeni sembolik',at:[75,52,.94],art:INTI},
-  sscb:{ad:'SSCB',bg:'#b51f28',not:'1955 devlet bayrağı',at:[36,37,.58],
+  sscb:{ad:'SSCB',bg:'#cc1110',not:'1955 devlet bayrağı',at:[36,37,.58],
     art:glyph('sickle','#ffd21f',76,0,11)+`<path d="${starPath(0,-39,11)}" fill="none" stroke="#ffd21f" stroke-width="3" stroke-linejoin="round"/>`},
-  almanya:{ad:'Almanya (2. Dünya Savaşı)',bg:'#647671',not:'Demir Haç',at:[75,50,.86],
+  almanya:{ad:'Almanya (2. Dünya Savaşı)',bg:'#7b8278',not:'Demir Haç',at:[75,50,.86],
     art:'<path d="M-20 -44H20Q11 -26 9 -9Q26 -11 44 -20V20Q26 11 9 9Q11 26 20 44H-20Q-11 26 -9 9Q-26 11 -44 20V-20Q-26 -11 -9 -9Q-11 -26 -20 -44Z" fill="#0f1011" stroke="#f0f0ea" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/>'}
 };
 const civOf=id=>Object.hasOwn(CIVS,String(id))?CIVS[id]:null;
 const svgURI=s=>'data:image/svg+xml,'+encodeURIComponent(s);
-const flagSVG=c=>{const [x,y,k]=c.at||[75,50,1];return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 100" width="300" height="200"><path fill="${c.bg}" d="M0 0H150V100H0Z"/>${c.deco||''}<g transform="translate(${x} ${y}) scale(${k})">${c.art}</g>
-<defs><linearGradient id="silk" x2="1" y2=".12">
-<stop stop-color="#07102c" stop-opacity=".29"/><stop offset=".16" stop-color="#fff4d9" stop-opacity=".15"/>
-<stop offset=".38" stop-color="#120d25" stop-opacity=".17"/><stop offset=".66" stop-color="#fff7df" stop-opacity=".12"/>
-<stop offset=".9" stop-color="#040b23" stop-opacity=".18"/><stop offset="1" stop-color="#fff5e0" stop-opacity=".06"/>
-</linearGradient></defs>
-<path fill="url(#silk)" d="M0 0H150V100H0Z"/>
-<rect x="2" y="2" width="146" height="96" fill="none" stroke="#ffe9b4" stroke-opacity=".56" stroke-width=".85" stroke-dasharray="3 1.5"/></svg>`};
+const flagSVG=c=>{const [x,y,k]=c.at||[75,50,1];return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 100" width="300" height="200"><path fill="${c.bg}" d="M0 0H150V100H0Z"/>${c.deco||''}<g transform="translate(${x} ${y}) scale(${k})">${c.art}</g></svg>`};
 const flagURL=id=>{const c=civOf(id);return c.url??=svgURI(flagSVG(c))};
 const flagIMG=(id,cls='')=>civOf(id)?`<img class="flag ${cls}" src="${flagURL(id)}" alt="" title="${CIVS[id].ad}">`:'';
 const civName=id=>civOf(id)?.ad||'';
@@ -150,7 +143,7 @@ async function fxFlag(i,id){
   const fold=g.createLinearGradient(b.x,b.y,b.x+b.width,b.y+b.height*.25);
   for(let q=0;q<=6;q++)fold.addColorStop(q/6,q%2?'rgba(0,0,0,.2)':'rgba(255,255,255,.16)');
   g.fillStyle=fold;g.fillRect(b.x,b.y,b.width,b.height);g.restore();
-  g.lineWidth=1.6;g.lineJoin='round';g.strokeStyle='#f5d49a';g.stroke(shape);
+  g.lineWidth=1.6;g.lineJoin='round';g.strokeStyle='#ffe6a2';g.stroke(shape);
   if(flagFx.length>5)dropFlag(flagFx[0]);
   const f={cv,k,x:b.x-pad,y:b.y-pad};flagFx.push(f);placeFlag(f);$('flagLayer').append(cv);
   // bir anda gelir, kısa süre durur, yumuşakça söner
@@ -158,22 +151,24 @@ async function fxFlag(i,id){
   a.onfinish=()=>dropFlag(f);
 }
 // ---------- Topraklara yayılan silik simge ----------
-// Bitişik topraklar tek parça sayılır. Yalnız sahiplik değişince tek resim olarak çizilir, yakınlaştırmada yeniden hesaplanmaz.
-const MARK_ALPHA=.38,marks={};let markKey='',markT=0;
-// Simgenin gölgesi: zeminden açık yerler ordunun açık tonu, koyu yerler siyah olur
-async function markArt(id,color){
-  const key=id+color,ink=parseInt(glint(color).slice(1),16);if(marks[key])return marks[key];
-  const im=loadArt(id);if(!im.complete)await new Promise((ok,no)=>{im.addEventListener('load',ok);im.addEventListener('error',no)});
-  const S=448,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d',{willReadFrequently:true});
-  g.drawImage(im,0,0,S,S);
-  const p=g.getImageData(0,0,S,S),D=p.data,lum=(r,v,b)=>.3*r+.59*v+.11*b,n=parseInt(CIVS[id].bg.slice(1),16),bg=lum(n>>16,n>>8&255,n&255);
-  let ax=S,ay=S,bx=0,by=0;
-  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const x=i/4%S,y=i/4/S|0;ax=Math.min(ax,x);bx=Math.max(bx,x+1);ay=Math.min(ay,y);by=Math.max(by,y+1);const d=lum(D[i],D[i+1],D[i+2])-bg;const up=d>0;D[i]=up?ink>>16:0;D[i+1]=up?ink>>8&255:0;D[i+2]=up?ink&255:0;D[i+3]*=Math.min(1,Math.abs(d)/70)*(up?.8:.74)}
-  // boş kenarları at: geniş simge geniş toprağa tam yayılsın
-  const w=bx-ax,h=by-ay;cv.width=w;cv.height=h;g.putImageData(p,-ax,-ay);return marks[key]=cv}
+// Bitişik topraklar tek parça sayılır, yalnız sahiplik değişince yeniden kurulur.
+// Simge resim değil vektördür: haritaya konan büyük resim bazı telefonlarda hiç çıkmıyor ya da ekranı karıncalandırıyordu.
+const MARK_ALPHA=.27,marks={};let markLayer=null,markKey='',markT=0;
+const rgbOf=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16,n>>8&255,n&255]},lumOf=([r,g,b])=>.3*r+.59*g+.11*b;
+// Bayrak zemininden açık yerler beyaza, koyu yerler siyaha, zeminle aynı yerler toprağın kendi rengine boyanır.
+// Hepsi tek grupta saydamlaştığı için toprak renginde olan yerler görünmez.
+function markArt(id,color){
+  const land=rgbOf(color),bg=lumOf(rgbOf(CIVS[id].bg));
+  const ink=h=>{const d=lumOf(rgbOf(h))-bg,k=Math.min(1,Math.abs(d)/70),to=d>0?255:0;return'#'+land.map(v=>Math.round(v+(to-v)*k).toString(16).padStart(2,'0')).join('')};
+  return`<g fill="${ink('#000')}">${CIVS[id].art.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,ink)}</g>`}
+// Simgenin kendi sınırları: geniş simge geniş toprağa tam yayılsın
+function markBox(id){
+  if(marks[id])return marks[id];
+  const g=el('g',{visibility:'hidden'},svg);g.innerHTML=CIVS[id].art;const b=g.getBBox();g.remove();
+  return b.width&&b.height?marks[id]=b:{x:-50,y:-50,width:100,height:100}}
 // Çatışmada simge çekilir: saldırı oku varken ve bot saldırı aşamasındayken görünmez
 let fighting=false;
-const markCalm=()=>mapCls('fight',fighting||!!st&&!st.setup&&st.phase==='attack'&&!!P()?.ai);
+const markCalm=()=>svg.classList.toggle('fight',fighting||!!st&&!st.setup&&st.phase==='attack'&&!!P()?.ai);
 function markGroups(){
   const sea=new Set((MD.sea||[]).map(([a,b])=>Math.min(a,b)+'-'+Math.max(a,b))),seen=new Set(),out=[];
   st.owner.forEach((o,i)=>{if(o<0||seen.has(i))return;const ids=[i];seen.add(i);
@@ -181,9 +176,9 @@ function markGroups(){
     out.push({o,ids})});
   return out}
 function updateMarks(){
-  const job=LAND;if(!job||!st)return;
+  const layer=markLayer;if(!layer||!st)return;
   const key=[CUR,ROT,st.owner.join(),st.players.map(p=>p.civ).join()].join('|');if(key===markKey)return;markKey=key;
-  clearTimeout(markT);markT=setTimeout(()=>drawMarks(job,key).catch(e=>{console.warn('Silik simge çizilemedi',e);if(key===markKey)markKey=''}),st.fast?600:120)}
+  clearTimeout(markT);markT=setTimeout(()=>drawMarks(layer,key),st.fast?600:120)}
 // Simgenin tanınacak kadar içeride kaldığı en geniş yeri bulur. Toprak kaba bir ızgarada taranır.
 // Dağınık ve uzun topraklarda boş kalan yerlere de konur, böylece yakınlaşınca da görünür.
 const spotCv=document.createElement('canvas');
@@ -195,7 +190,7 @@ function markSpots(ids,path,ratio){
   g.scale(1/q,1/q);g.translate(-x0,-y0);g.fill(path,'evenodd');
   const D=g.getImageData(0,0,n,m).data,N=n+1,sum=new Float32Array(N*(m+1)),spots=[];
   if(ROT%180)ratio=1;
-  while(spots.length<4){
+  while(spots.length<3){
     for(let y=0;y<m;y++)for(let x=0,row=0;x<n;x++){row+=D[(y*n+x)*4+3]/255;sum[(y+1)*N+x+1]=sum[y*N+x+1]+row}
     let best=null,top=-1;
     for(let k=1;k>.2;k*=.9){
@@ -207,23 +202,20 @@ function markSpots(ids,path,ratio){
     // ızgara yuvarlaması oranı bozmasın
     const {x,y,bw,bh}=best,s=Math.min(bw*q/ratio,bh*q)*1.08;
     if(spots.length&&(s<spots[0].h*.5||best.inside<.78))break;
-    spots.push({x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,w:s*ratio,h:s});
+    spots.push({x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,h:s});
     for(let v=Math.max(0,y-1);v<Math.min(m,y+bh+1);v++)for(let u=Math.max(0,x-1);u<Math.min(n,x+bw+1);u++)D[(v*n+u)*4+3]=0;
   }
   return spots}
-async function drawMarks(job,key){
-  const art=[];for(const p of st.players)art.push(civOf(p.civ)?await markArt(p.civ,p.color):null);
-  if(key!==markKey||!st||LAND!==job)return;
-  const k=Math.min(1,Math.sqrt(900000/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
-  const g=cv.getContext('2d');g.scale(cv.width/W,cv.height/H);g.globalAlpha=MARK_ALPHA;
-  for(const {o,ids} of markGroups()){
-    const im=art[o];if(!im)continue;
-    const path=new Path2D(ids.map(i=>MAP[i].d).join('')),spots=markSpots(ids,path,im.width/im.height);
-    g.save();g.clip(path,'evenodd');
-    for(const q of spots){g.save();g.translate(q.x,q.y);g.rotate(-ROT*Math.PI/180);g.drawImage(im,-q.w/2,-q.h/2,q.w,q.h);g.restore()}
-    g.restore();
-  }
-  job.mark=cv;drawLand();
+function drawMarks(layer,key){
+  if(key!==markKey||!st||!layer.parentNode)return;
+  let defs='',body='';
+  st.players.forEach((p,o)=>{if(civOf(p.civ))defs+=`<g id="mk${o}">${markArt(p.civ,p.color)}</g>`});
+  markGroups().forEach(({o,ids},n)=>{
+    const p=st.players[o];if(!civOf(p?.civ))return;
+    const d=ids.map(i=>MAP[i].d).join(''),b=markBox(p.civ);
+    defs+=`<clipPath id="mc${n}"><path clip-rule="evenodd" d="${d}"/></clipPath>`;
+    body+=`<g clip-path="url(#mc${n})">`+markSpots(ids,new Path2D(d),b.width/b.height).map(q=>`<use href="#mk${o}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${-ROT}) scale(${(q.h/b.height).toFixed(4)}) translate(${-b.x-b.width/2} ${-b.y-b.height/2})"/>`).join('')+'</g>'});
+  layer.innerHTML=`<defs>${defs}</defs><g opacity="${MARK_ALPHA}">${body}</g>`;
 }
 let boxes={m:null,b:[]};
 function regBox(i){if(boxes.m!==CUR)boxes={m:CUR,b:[]};return boxes.b[i]??=regEl[i].getBBox()}
