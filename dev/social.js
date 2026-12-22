@@ -16,7 +16,7 @@ function recordResult(){try{if(!st||st.winner==null)return;const gid=st.gid||('x
   const won=st.winner===me;STATS.p++;if(won)STATS.w++;if(NET.on){STATS.op++;if(won)STATS.ow++}
   STATS.k=(STATS.k||0)+st.owner.filter(o=>o===me).length;saveStats();
   setTimeout(()=>toast(won?'🏆 Galibiyet profiline işlendi!':'📊 Oyun profiline işlendi',2200),1200)}catch(e){}}
-const statHTML=s=>{s=s||{};const p=s.p||0,w=s.w||0;return`<div><b>${p}</b><small>Oyun</small></div><div><b>${w}</b><small>Galibiyet</small></div><div><b>${p?Math.round(w/p*100):0}%</b><small>Kazanma</small></div><div><b>${s.op||0}</b><small>Online oyun</small></div><div><b>${s.ow||0}</b><small>Online zafer</small></div><div><b>${s.k||0}</b><small>Fethedilen</small></div>`};
+const statHTML=o=>{const s={};['p','w','op','ow','k'].forEach(k=>s[k]=toInt(o&&o[k])||0);const p=s.p,w=s.w;return`<div><b>${p}</b><small>Oyun</small></div><div><b>${w}</b><small>Galibiyet</small></div><div><b>${p?Math.round(w/p*100):0}%</b><small>Kazanma</small></div><div><b>${s.op||0}</b><small>Online oyun</small></div><div><b>${s.ow||0}</b><small>Online zafer</small></div><div><b>${s.k||0}</b><small>Fethedilen</small></div>`};
 // --- herkese açık profil (pub/{uid}) ---
 let pubT=null;
 function pubPush(){if(!myGid()||!okWeb())return;clearTimeout(pubT);pubT=setTimeout(()=>fbReq('PUT','pub/'+myGid(),{name:PROF.name||myName||'Komutan',av:String(PROF.av||'').length<12000?PROF.av||'':'',st:STATS,t:Date.now()}).catch(()=>{}),800)}
@@ -42,7 +42,7 @@ async function openFriends(invite){
   await loadFriends();const ids=Object.keys(FRIENDS);
   const pubs=await Promise.all(ids.map(id=>fbReq('GET','pub/'+id).catch(()=>null)));
   const canInv=NET.code&&room&&room.status==='lobby';
-  const rows=ids.map((id,k)=>{const p=pubs[k]||{};const s=p.st||{};return`<div class="fr">${avHTML(p.av)}<div><b>${esc(p.name||'Komutan')}</b><small>${s.p||0} oyun · ${s.w||0} galibiyet</small></div><button class="dm" data-dm="${id}">💬${DMU[id]?`<i class="un">${DMU[id]}</i>`:''}</button>${canInv?`<button class="pri" data-inv="${id}">📨 Davet</button>`:`<button data-see="${id}">👁</button>`}</div>`}).join('');
+  const rows=ids.map((id,k)=>{const p=pubs[k]||{};const s=p.st||{};return`<div class="fr">${avHTML(p.av)}<div><b>${esc(p.name||'Komutan')}</b><small>${toInt(s.p)||0} oyun · ${toInt(s.w)||0} galibiyet</small></div><button class="dm" data-dm="${id}">💬${DMU[id]?`<i class="un">${DMU[id]}</i>`:''}</button>${canInv?`<button class="pri" data-inv="${id}">📨 Davet</button>`:`<button data-see="${id}">👁</button>`}</div>`}).join('');
   $('iTitle').innerHTML='👥 Arkadaşlar';$('iBody').innerHTML=ids.length?`<div class="frl" id="frl">${rows}</div>`:'<div class="diffnote">Henüz arkadaşın yok 🙂<br><br>Oyunda ya da lobide bir oyuncunun kartına dokun, <b>➕ Arkadaş ekle</b> de. (O da Google ile girmiş olmalı.)</div>';
   const L=$('frl');if(L)L.onclick=e=>{const iv=e.target.closest('[data-inv]'),se=e.target.closest('[data-see]'),dm=e.target.closest('[data-dm]');if(dm){const p=pubs[ids.indexOf(dm.dataset.dm)]||{};$('ovInfo').classList.remove('show');openDm(dm.dataset.dm,p.name,p.av);return}
     if(iv){sendInvite(iv.dataset.inv);iv.disabled=true;iv.textContent='✔ Gitti'}if(se){const p=pubs[ids.indexOf(se.dataset.see)]||{};showPub(se.dataset.see,p.name,p.av)}}}

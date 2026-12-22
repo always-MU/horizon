@@ -2,7 +2,9 @@ const menuCrown=$('mAccIc').innerHTML;
 // ---------- Profil: kullanıcı adı + avatar ----------
 var PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
-function avHTML(av,cls){av=av||'🎖️';return`<span class="av ${cls||''}">${String(av).startsWith('data:image/')?`<img src="${av}" alt="">`:esc(av)}</span>`}
+// Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
+const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';return`<span class="av ${cls||''}">${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{localStorage.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)localStorage.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
