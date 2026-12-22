@@ -159,18 +159,18 @@ async function fxFlag(i,id){
 }
 // ---------- Topraklara yayılan silik simge ----------
 // Bitişik topraklar tek parça sayılır. Yalnız sahiplik değişince tek resim olarak çizilir, yakınlaştırmada yeniden hesaplanmaz.
-const MARK_ALPHA=.33,marks={};let markLayer=null,markURL=null,markKey='',markT=0;
-// Simgenin gölgesi: zeminden açık yerler beyaz, koyu yerler siyah olur
-async function markArt(id){
-  if(marks[id])return marks[id];
+const MARK_ALPHA=.32,marks={};let markLayer=null,markURL=null,markKey='',markT=0;
+// Simgenin gölgesi: zeminden açık yerler ordunun açık tonu, koyu yerler siyah olur
+async function markArt(id,color){
+  const key=id+color,ink=parseInt(glint(color).slice(1),16);if(marks[key])return marks[key];
   const im=loadArt(id);if(!im.complete)await im.decode();
   const S=448,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d',{willReadFrequently:true});
   g.drawImage(im,0,0,S,S);
   const p=g.getImageData(0,0,S,S),D=p.data,lum=(r,v,b)=>.3*r+.59*v+.11*b,n=parseInt(CIVS[id].bg.slice(1),16),bg=lum(n>>16,n>>8&255,n&255);
   let ax=S,ay=S,bx=0,by=0;
-  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const x=i/4%S,y=i/4/S|0;ax=Math.min(ax,x);bx=Math.max(bx,x+1);ay=Math.min(ay,y);by=Math.max(by,y+1);const d=lum(D[i],D[i+1],D[i+2])-bg;D[i]=D[i+1]=D[i+2]=d>0?255:0;D[i+3]*=Math.min(1,Math.abs(d)/70)}
+  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const x=i/4%S,y=i/4/S|0;ax=Math.min(ax,x);bx=Math.max(bx,x+1);ay=Math.min(ay,y);by=Math.max(by,y+1);const d=lum(D[i],D[i+1],D[i+2])-bg;const up=d>0;D[i]=up?ink>>16:0;D[i+1]=up?ink>>8&255:0;D[i+2]=up?ink&255:0;D[i+3]*=Math.min(1,Math.abs(d)/70)*(up?.8:1)}
   // boş kenarları at: geniş simge geniş toprağa tam yayılsın
-  const w=bx-ax,h=by-ay;cv.width=w;cv.height=h;g.putImageData(p,-ax,-ay);return marks[id]=cv}
+  const w=bx-ax,h=by-ay;cv.width=w;cv.height=h;g.putImageData(p,-ax,-ay);return marks[key]=cv}
 // Çatışmada simge çekilir: saldırı oku varken ve bot saldırı aşamasındayken görünmez
 let fighting=false;
 const markCalm=()=>svg.classList.toggle('fight',fighting||!!st&&!st.setup&&st.phase==='attack'&&!!P()?.ai);
@@ -183,36 +183,45 @@ function markGroups(){
 function updateMarks(){
   const layer=markLayer;if(!layer||!st)return;
   const key=[CUR,ROT,st.owner.join(),st.players.map(p=>p.civ).join()].join('|');if(key===markKey)return;markKey=key;
-  clearTimeout(markT);markT=setTimeout(()=>drawMarks(layer,key).catch(()=>{}),st.fast?600:120)}
+  clearTimeout(markT);markT=setTimeout(()=>drawMarks(layer,key).catch(e=>{console.warn('Silik simge çizilemedi',e);if(key===markKey)markKey=''}),st.fast?600:120)}
 // Simgenin tanınacak kadar içeride kaldığı en geniş yeri bulur. Toprak kaba bir ızgarada taranır.
+// Dağınık ve uzun topraklarda boş kalan yerlere de konur, böylece yakınlaşınca da görünür.
 const spotCv=document.createElement('canvas');
-function markSpot(ids,path,ratio){
+function markSpots(ids,path,ratio){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const i of ids){const b=regBox(i);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
   const w=x1-x0,h=y1-y0,q=Math.max(w,h)/44,n=Math.max(2,Math.ceil(w/q)),m=Math.max(2,Math.ceil(h/q));
   spotCv.width=n;spotCv.height=m;const g=spotCv.getContext('2d',{willReadFrequently:true});
   g.scale(1/q,1/q);g.translate(-x0,-y0);g.fill(path,'evenodd');
-  const D=g.getImageData(0,0,n,m).data,N=n+1,sum=new Float32Array(N*(m+1));
-  for(let y=0;y<m;y++)for(let x=0,row=0;x<n;x++){row+=D[(y*n+x)*4+3]/255;sum[(y+1)*N+x+1]=sum[y*N+x+1]+row}
+  const D=g.getImageData(0,0,n,m).data,N=n+1,sum=new Float32Array(N*(m+1)),spots=[];
   if(ROT%180)ratio=1;
-  let best=null,top=-1;
-  for(let k=1;k>.2;k*=.9){
-    const bw=Math.max(1,Math.round(Math.min(n,m*ratio)*k)),bh=Math.max(1,Math.round(Math.min(m,n/ratio)*k));
-    for(let y=0;y+bh<=m;y++)for(let x=0;x+bw<=n;x++){
-      const inside=(sum[(y+bh)*N+x+bw]-sum[y*N+x+bw]-sum[(y+bh)*N+x]+sum[y*N+x])/(bw*bh),score=bw*bh*inside**4;
-      if(score>top){top=score;best={x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,w:bw*q,h:bh*q}}}
+  while(spots.length<4){
+    for(let y=0;y<m;y++)for(let x=0,row=0;x<n;x++){row+=D[(y*n+x)*4+3]/255;sum[(y+1)*N+x+1]=sum[y*N+x+1]+row}
+    let best=null,top=-1;
+    for(let k=1;k>.2;k*=.9){
+      const bw=Math.max(1,Math.round(Math.min(n,m*ratio)*k)),bh=Math.max(1,Math.round(Math.min(m,n/ratio)*k));
+      for(let y=0;y+bh<=m;y++)for(let x=0;x+bw<=n;x++){
+        const inside=(sum[(y+bh)*N+x+bw]-sum[y*N+x+bw]-sum[(y+bh)*N+x]+sum[y*N+x])/(bw*bh),score=bw*bh*inside**4;
+        if(score>top){top=score;best={x,y,bw,bh,inside}}}
+    }
+    // ızgara yuvarlaması oranı bozmasın
+    const {x,y,bw,bh}=best,s=Math.min(bw*q/ratio,bh*q)*1.08;
+    if(spots.length&&(s<spots[0].h*.5||best.inside<.78))break;
+    spots.push({x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,w:s*ratio,h:s});
+    for(let v=Math.max(0,y-1);v<Math.min(m,y+bh+1);v++)for(let u=Math.max(0,x-1);u<Math.min(n,x+bw+1);u++)D[(v*n+u)*4+3]=0;
   }
-  // ızgara yuvarlaması oranı bozmasın
-  const s=Math.min(best.w/ratio,best.h)*1.08;return{...best,w:s*ratio,h:s}}
+  return spots}
 async function drawMarks(layer,key){
-  const art={};for(const p of st.players)if(civOf(p.civ))art[p.civ]=await markArt(p.civ);
+  const art=[];for(const p of st.players)art.push(civOf(p.civ)?await markArt(p.civ,p.color):null);
   if(key!==markKey||!st||!layer.parentNode)return;
   const k=Math.min(1,Math.sqrt(900000/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
   const g=cv.getContext('2d');g.scale(cv.width/W,cv.height/H);g.globalAlpha=MARK_ALPHA;
   for(const {o,ids} of markGroups()){
-    const im=art[st.players[o]?.civ];if(!im)continue;
-    const path=new Path2D(ids.map(i=>MAP[i].d).join('')),spot=markSpot(ids,path,im.width/im.height);
-    g.save();g.clip(path,'evenodd');g.translate(spot.x,spot.y);g.rotate(-ROT*Math.PI/180);g.drawImage(im,-spot.w/2,-spot.h/2,spot.w,spot.h);g.restore();
+    const im=art[o];if(!im)continue;
+    const path=new Path2D(ids.map(i=>MAP[i].d).join('')),spots=markSpots(ids,path,im.width/im.height);
+    g.save();g.clip(path,'evenodd');
+    for(const q of spots){g.save();g.translate(q.x,q.y);g.rotate(-ROT*Math.PI/180);g.drawImage(im,-q.w/2,-q.h/2,q.w,q.h);g.restore()}
+    g.restore();
   }
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   if(!blob||key!==markKey||!layer.parentNode)return;

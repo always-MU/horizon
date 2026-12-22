@@ -55,7 +55,7 @@ function drawSetup(){
   if(!setupP[0].ai)setupP[0].civ??=myCiv();fillCivs(setupP.slice(0,setupN),p=>p.ai);
   showArena('seg',setupMap,setupN);
   $('segN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" ${plFit(setupMap,n)!==n?'disabled':''} class="${n===setupN?'on':''}">${n}</button>`).join('');
-  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı">${civButton(p.civ,`data-v="${i}"`,true)}<button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
+  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${ENAMEL[p.c]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı">${civButton(p.civ,`data-v="${i}"`,true)}<button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
 $('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup();typeof segGridN==='function'&&segGridN(n)}};
 $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
@@ -73,8 +73,7 @@ function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m
 function arenaId(id,n){return /^tac[456]v2$/.test(id)?'tac'+n+'v2':/^tac[456]$/.test(id)?'tac'+n:id}
 // Önizlemede her diyar tek bir SVG yolu. Asıl harita ve birlik renklerine dokunulmaz.
 function playerTint(index){
-  const c=ENAMEL[index];
-  return `--player:${c};--wash:${c}70`;
+  return `--player:${TRIM[index]};--wash:${ENAMEL[index]}b0`;
 }
 function arenaArt(m){
   const inks=[...ENAMEL,'#56b7bc','#e2d695','#bd7981'];
@@ -183,7 +182,7 @@ function beginTurn(){
   const p=P();
   st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;
   const ks=kingdomsOf(st.cur);
-  banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,p.color);
+  banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,trim(p.color));
   log(`${p.name} turuna başladı: +${st.reserve} birlik${ks.length?' ('+ks.map(k=>KING[k].ad).join(', ')+' bonusu)':''}.`);
   const humans=st.players.filter(q=>!q.ai&&q.alive).length;
   st.ready=NET.on||!(humans>1&&!p.ai);
@@ -194,7 +193,7 @@ function beginTurn(){
 }
 function showPass(){
   const p=P();
-  info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${p.color};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
+  info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${trim(p.color)};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
 }
 // eski sürümden kalan 0 askerli iller saldırıya kapalıydı: 1 asker ver
 function healSt(){st.owner.forEach((o,i)=>{if(o>=0&&!(st.armies[i]>0))st.armies[i]=1})}
@@ -236,19 +235,19 @@ function endChart(k){const h=(st.hist||[]).filter(r=>r.p.length===st.players.len
   for(let q=0;q<=4;q++){const v=Math.round(mx*q/4),y=Y(v);g+=`<line x1="${L}" y1="${y}" x2="${Wc-R}" y2="${y}" stroke="#ffffff1a"/><text x="${L-5}" y="${y+3.5}" text-anchor="end">${v}</text>`}
   const tk=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=tk)g+=`<text x="${X(i)}" y="${Hc-6}" text-anchor="middle">${h[i].t}</text>`;
   const lines=st.players.map((q,pi)=>{const pts=h.map((r,i)=>[X(i),Y(r.p[pi][k])]);const e=pts[pts.length-1];
-    return`<path d="${smoothPath(pts)}" fill="none" stroke="${enamel(q.color)}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${enamel(q.color)}" stroke="#000" stroke-width="1"/>`}).join('');
+    return`<path d="${smoothPath(pts)}" fill="none" stroke="${trim(q.color)}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${trim(q.color)}" stroke="#000" stroke-width="1"/>`}).join('');
   return`<svg class="endChart" viewBox="0 0 ${Wc} ${Hc}">${g}${lines}</svg>`}
 function endMap(){const cs=new Set(st.caps||[]);return`<svg class="endMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${MAP.map((m,i)=>{const q=st.players[st.owner[i]];return`<path d="${m.d}" fill="${q?enamel(q.color):'#b8c6c9'}" fill-rule="evenodd" stroke="#0b1210" stroke-width="${Math.max(1,W/700)}"/>`}).join('')}${[...cs].filter(i=>i>=0&&MAP[i]).map(i=>`<circle cx="${MAP[i].c[0]}" cy="${MAP[i].c[1]}" r="${W/90}" fill="#ffe08a" stroke="#000" stroke-width="${W/600}"/>`).join('')}</svg>`}
 let endCb=null;
 function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$("endBody").dataset.sub=sub||"";const w=st.players[st.winner],rk=endRank();
   const mins=st.t0?Math.max(1,Math.round((Date.now()-st.t0)/60000)):null;const medal=['🥇','🥈','🥉'];
-  const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${r.q.color}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
+  const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${trim(r.q.color)}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
   $('endBody').innerHTML=`<div class="endHead"><div class="endCrown">👑</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
     ${endMap()}
     <h3>🏆 Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
     <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
-    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${enamel(q.color)}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${trim(q.color)}"></i>${esc(q.name)}</span>`).join('')}</div>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
 $('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
@@ -324,7 +323,7 @@ function render(){
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    badges[i].c.setAttribute('stroke',enamel(pl.color));const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
+    badges[i].c.setAttribute('stroke',trim(pl.color));const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
   updateMarks();markCalm();
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
@@ -338,7 +337,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);
-  const cards=st.players.map((q,i)=>`<div style="--army:${enamel(q.color)};--tint:${enamel(q.color)}45" data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic">${pcIcon(q)}${flagIMG(q.civ,'mini')}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div style="--army:${trim(q.color)};--tint:${enamel(q.color)}a6" data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic">${pcIcon(q)}${flagIMG(q.civ,'mini')}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -419,7 +418,8 @@ svg.addEventListener('click',e=>{
 });
 
 // ---------- Paneller ----------
-function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+// Yarım kalan saldırının oku da silinir. Yoksa sıradaki oyunda silik simgeler gizli kalıyordu.
+function closeOv(){stopWatch();frontDice.close();if(MAP)fxArrow(null);document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
 function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
@@ -667,11 +667,11 @@ async function doRoll(blitz){
   }while(blitz&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){
     if(bat.animated){
-      regEl[d].style.setProperty('--team',P().color);
-      $('frontD').style.setProperty('--team',P().color);
+      regEl[d].style.setProperty('--team',enamel(P().color));
+      $('frontD').style.setProperty('--team',enamel(P().color));
       $('frontD').firstElementChild.textContent='⚑';
     }
-    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');if(bat.animated)fxCapture(d,P().color);fxFlag(d,P().civ);await sleep(bat.animated?500:160);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
+    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');if(bat.animated)fxCapture(d,trim(P().color));fxFlag(d,P().civ);await sleep(bat.animated?500:160);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
@@ -765,7 +765,7 @@ async function runAI(){
       const rest=st.armies[a]-1,stillFront=enemyAdj(a).length>0;
       let mvN=stillFront&&t!==MD.hub&&!(st.balance===2&&MD.hub!=null)?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
       if(conquer(a,t,mvN))return;
-      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,P().color);fxFlag(t,P().civ);if(st.fast||!r.A)toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
+      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,trim(P().color));fxFlag(t,P().civ);if(st.fast||!r.A)toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
     }else log(`${P().name}, ${REG[t][0]} saldırısında püskürtüldü.`);
     fxArrow(null);st.sel=null;render();save();await wait(hit?1100:500);
   }

@@ -1221,10 +1221,13 @@ function upright(){if(!MG)return;const r=-ROT;
 function setRot(a){if(!MG)return;ROT=((a%360)+360)%360;if(Math.abs(ROT)<.01||Math.abs(ROT-360)<.01)ROT=0;MG.setAttribute('transform',ROT?`rotate(${ROT.toFixed(2)} ${W/2} ${H/2})`:'');upright();}
 const el=(t,a,p=MG||svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 // Kayıt ve oda renk kodlarını değiştirmeden harita boyası ve okunaklı vurgu tonları.
-const ENAMEL=['#bc3451','#307dd6','#169875','#eac34d','#9262cc','#e77231'];
+// ENAMEL: haritadaki koyu, tok zemin. TRIM: halka, çizgi ve nokta gibi ince yerlerde aynı rengin açığı. GLINT: yazı.
+const ENAMEL=['#8e1428','#174a94','#0d6344','#c0922a','#5b2c8c','#c05c1c'];
+const TRIM=['#cf3b50','#3f86dd','#2aa777','#e6bd55','#9a67d6','#ea7f3b'];
 const GLINT=['#ff93a4','#90caff','#72dfb7','#ffe08b','#d3b1ff','#ffb47d'];
 const heraldry=new Map(COLORS.map(([id],i)=>[id,i]));
 const enamel=id=>ENAMEL[heraldry.get(id)]??id;
+const trim=id=>TRIM[heraldry.get(id)]??id;
 const glint=id=>GLINT[heraldry.get(id)]??id;
 const LANDC=['#b1ae88','#93ab96','#caba91','#aaa17d','#849c88','#acb492','#d5c39e','#97ab90'];
 const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
@@ -1349,7 +1352,7 @@ async function terrainTex(id,layer){
   const SHD=await loadRel(id,'-s',w,h,-.35*w,-.45*h,1.7*w,1.9*h);if(!layer.parentNode)return;
   const hm=new Float32Array(w*h),step=1/(sc*72);
   let last=performance.now();
-  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=Math.min(150,Math.abs(light))}
+  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=light>0?Math.min(74,light*.62):Math.min(168,-light*1.12)}
   else{
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
@@ -1370,11 +1373,20 @@ async function terrainTex(id,layer){
     const light=(-dx-dy)*sc*740+(hm[i]-.36)*44+(R()-.5)*20;
     const j=i*4;
     D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;
-    D[j+3]=Math.min(139,Math.abs(light));
+    D[j+3]=light>0?Math.min(70,light*.62):Math.min(150,-light*1.1);
   }}
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
   cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  // İllerin kenarına içe doğru koyulaşan gölge, sol üst kenara ince ışık. Bir kez çizilir, oyunda ek yük getirmez.
+  cx.globalCompositeOperation='source-over';cx.lineJoin='round';
+  for(const m of MAP){
+    const p=new Path2D(m.d),r=Math.max(7,Math.min(26,(m.r||14)*.95));
+    cx.save();cx.clip(p,'evenodd');cx.strokeStyle='rgba(3,6,18,.1)';
+    for(let q=6;q>0;q--){cx.lineWidth=r*2*q/6;cx.stroke(p)}
+    cx.translate(1.6,2);cx.strokeStyle='rgba(255,236,196,.2)';cx.lineWidth=2.2;cx.stroke(p);
+    cx.restore();
+  }
   cv.toBlob(blob=>{
     if(!blob||!layer.parentNode)return;
     terrainURL=URL.createObjectURL(blob);
@@ -1475,7 +1487,7 @@ const CHUTE=c=>`<path d="M-12 -24a12 9 0 0 1 24 0q-3-2.2-6 0q-3-2.2-6 0q-3-2.2-6
 const TANK=c=>`<ellipse cy="5" rx="12" ry="2.2" fill="#000" opacity=".35"/><rect x="-10" y="-3.5" width="20" height="7.5" rx="3" fill="#3e4a2c" stroke="#151a0f" stroke-width=".7"/><path d="M-10 2.6h20" stroke="#111" stroke-width="2.6" stroke-dasharray="2.2 1.3"/><rect x="-5.5" y="-7.5" width="10" height="4.6" rx="1.8" fill="#56663c" stroke="#151a0f" stroke-width=".6"/><path d="M3.5 -5.4h10" stroke="#151a0f" stroke-width="1.8" stroke-linecap="round"/><rect x="-4" y="-6.6" width="3" height="1.4" fill="${c}"/>`;
 let GUARD=null;
 function sprite(i,dx,dy){const[x,y]=MAP[i].c,k=sprK();const g=el('g',{transform:`translate(${x} ${y})${ROT?` rotate(${-ROT})`:''} translate(${dx*k} ${dy*k}) scale(${k*2})`,'pointer-events':'none'},MG);return g}
-function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.drop();const col=(st&&st.players[st.owner[i]]||{}).color||'#c33';
+function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.drop();const col=trim((st&&st.players[st.owner[i]]||{}).color)||'#c33';
   const dx=opt.dx??(-30+Math.random()*20),dy=opt.dy??(8+Math.random()*10),g=sprite(i,dx,dy);
   g.innerHTML=`<g class="drop"><g class="chute">${CHUTE(col)}</g><g class="man">${SOLD(col)}</g></g>`;
   const drop=g.firstChild,chute=drop.firstChild,man=drop.lastChild;
@@ -1490,7 +1502,7 @@ function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.d
 function guardAt(i){if(i==null){if(GUARD&&GUARD.g)GUARD.g.remove();GUARD=null;return}
   if(GUARD&&GUARD.i===i)return;if(GUARD&&GUARD.g)GUARD.g.remove();GUARD={i,g:fxPara(i,{stay:1,dx:-30,dy:12})}}
 function fxRun(a,d){let g=GUARD&&GUARD.i===a?GUARD.g:null;if(g)GUARD={i:a,g:null};if(!MAP[a]||!MAP[d])return;
-  const col=(st&&st.players[st.owner[a]]||{}).color||'#c33';if(!g){g=sprite(a,-10,8);g.innerHTML=`<g class="man">${SOLD(col)}</g>`}
+  const col=trim((st&&st.players[st.owner[a]]||{}).color)||'#c33';if(!g){g=sprite(a,-10,8);g.innerHTML=`<g class="man">${SOLD(col)}</g>`}
   g.getAnimations({subtree:true}).forEach(x=>x.cancel());const man=g.querySelector('.man');const k=sprK()*2;
   const[vx,vy]=rv((MAP[d].c[0]-MAP[a].c[0])*.6/k,(MAP[d].c[1]-MAP[a].c[1])*.6/k),f=vx<0?-1:1;
   man.style.transform=`scaleX(${f})`;
@@ -1502,7 +1514,7 @@ function fxRoute(a,b){if(ROUTE){ROUTE.remove();ROUTE=null}if(a==null||!MAP[a]||!
   const mx=(x1+x2)/2-uy*L*.12,my=(y1+y2)/2+ux*L*.12,d=`M${x1+ux*16} ${y1+uy*16}Q${mx} ${my} ${x2-ux*20} ${y2-uy*20}`;
   ROUTE=el('g',{'pointer-events':'none'},MG);el('path',{d,fill:'none',stroke:'#000','stroke-opacity':.45,'stroke-width':7*Math.min(k,2),'stroke-linecap':'round'},ROUTE);
   el('path',{d,fill:'none',stroke:'#ffe08a','stroke-width':3.6*Math.min(k,2),'stroke-linecap':'round','stroke-dasharray':'12 8','marker-end':'url(#arrG)',class:'route'},ROUTE)}
-function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fast))HZA.S.march();if(reduceM())return;const col=(st&&st.players[st.owner[b]]||{}).color||"#c33",k=sprK()*2;
+function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fast))HZA.S.march();if(reduceM())return;const col=trim((st&&st.players[st.owner[b]]||{}).color)||'#c33',k=sprK()*2;
   const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c,[vx,vy]=rv((x2-x1)*.65/k,(y2-y1)*.65/k),f=vx<0?-1:1;
   const g=sprite(a,0,4),col2=el('g',{},g);const units=[[0,0,'t'],[-16,-6,'s'],[-14,7,'s'],[-28,1,'s']].slice(0,Math.min(4,1+Math.ceil((n||2)/3)));
   col2.innerHTML=units.map(([ox,oy,t])=>`<g transform="translate(${ox*f} ${oy})"><g class="${t}" style="transform:scaleX(${f})">${t==='t'?TANK(col):SOLD(col)}</g></g>`).join('');
