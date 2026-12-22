@@ -421,6 +421,16 @@ input{background:#041417;border-color:#5c4a24}
 #mapbox:has(#watchBanner:not([hidden])) #phStrip{visibility:hidden}
 #ovProf .sheet,#ovInfo .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #ovProf .pfGrid button{max-height:60px}
+#ovProf .sheet{min-width:0}
+#pfAcc{border:1px solid #ac8b4b88;border-radius:15px;padding:11px;margin:0 0 14px;background:linear-gradient(145deg,#123e42,#081d22)}
+#pfAcc .pfStatus{font-size:16px;color:#ffe1a0;font-weight:700}
+#pfAcc .pfEmail{overflow-wrap:anywhere;font-size:14px;color:#e0ecea;margin-top:3px}
+#pfAcc button{min-height:44px;font-size:16px}
+#pfAcc .btns{margin-top:8px}
+#pfIn,#pfOut{width:100%;margin-top:9px}
+#pfOut{color:#fff2dc;background:linear-gradient(#973f34,#62241f);border:1px solid #e6a277}
+#pfIn{background:linear-gradient(#ffe9ac,#e1b356);color:#2b1a0b}
+#ovProf .pfTop>div:last-child{min-width:0}
 #ovSet .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #sDiceHint{display:block;text-align:left;font-size:12px;color:var(--dim)}
 #ovBattle .vs{gap:4px}
@@ -849,12 +859,12 @@ input{background:#041417;border-color:#5c4a24}
 </div></div>
 
 <div class="ov center" id="ovProf"><div class="sheet">
-  <h2>🪖 Komutan profili</h2>
+  <h2>Komutan profili</h2>
+  <div id="pfAcc" aria-label="Hesap"></div>
   <div class="pfTop"><div id="pfAv" class="pfAv"></div><div style="flex:1"><input id="pfName" maxlength="14" placeholder="Kullanıcı adın" aria-label="Kullanıcı adı"><button id="pfUp" style="width:100%;margin-top:8px">📷 Fotoğraf yükle</button><input type="file" id="pfFile" accept="image/*" hidden></div></div>
   <div class="stg" id="pfStats"></div>
   <div class="pfGrid" id="pfGrid"></div>
   <div class="btns" style="margin-top:14px"><button id="pfCancel">Vazgeç</button><button class="pri" id="pfOk">✔ Kaydet</button></div>
-  <div id="pfAcc" style="margin-top:10px"></div>
 </div></div>
 
 <div class="ov" id="ovDm"><div class="sheet chatSh">

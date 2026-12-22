@@ -12,9 +12,15 @@ if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup(
 let pfAvSel='';
 function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${a}</button>`).join('')}
 function openProf(){pfAvSel=PROF.av||'🪖';$('pfName').value=PROF.name||myName||'';drawProf();$('pfStats').innerHTML=statHTML(STATS);
-  const u=AU&&AU.user;$('pfAcc').innerHTML=u?`<div class="diffnote" style="text-align:center">☁️ ${esc(u.email||u.displayName||'')} ile girildi. Profilin ve kayıtların hesabına yedekleniyor.</div><div class="btns" style="margin-top:8px"><button class="pri" id="pfFr">👥 Arkadaşlar</button><button id="pfSync">☁️ Eşitle</button><button class="red" id="pfOut">Çıkış</button></div>`:
-   `<div class="diffnote" style="text-align:center">Misafirsin. Google ile girersen profilin ve kayıtların hesabına yedeklenir 🔒</div><div class="btns" style="margin-top:8px"><button id="pfIn">🔑 Google ile giriş</button></div>`;
-  $('ovProf').classList.add('show')}
+  const u=AU?.user;
+  $('pfAcc').innerHTML=u?
+    `<div class="pfStatus">Google hesabı bağlı</div><div class="pfEmail">${esc(u.email||u.displayName||'Komutan')}</div>
+    <button id="pfOut">Hesaptan çıkış yap</button>
+    <div class="btns"><button id="pfFr">Arkadaşlar</button><button id="pfSync">Eşitle</button></div>`:
+    `<div class="pfStatus">Misafir olarak oynuyorsun</div>
+    <button id="pfIn" class="pri">Google ile giriş yap</button>`;
+  $('ovProf').classList.add('show');
+  $('pfAcc').parentElement.scrollTop=0}
 $('pfGrid').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;pfAvSel=b.dataset.av;drawProf()};
 $('pfUp').onclick=()=>$('pfFile').click();
 $('pfFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();
@@ -24,7 +30,11 @@ $('pfFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
 $('pfCancel').onclick=()=>$('ovProf').classList.remove('show');
 $('pfOk').onclick=()=>{const n=$('pfName').value.trim();if(!n)return toast('Bir kullanıcı adı yaz ✍');PROF.name=n.slice(0,14);PROF.av=pfAvSel;saveProf(true);$('ovProf').classList.remove('show');toast('🪖 Profil kaydedildi')};
 $('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classList.remove('show');hzGoogle()}if(id==='pfSync'){syncCloud(false);statsSync()}if(id==='pfFr'){$('ovProf').classList.remove('show');openFriends()}
-  if(id==='pfOut')AU.signOut().then(()=>{$('ovProf').classList.remove('show');toast('👋 Çıkış yapıldı');refreshMenu()})};
+  if(id==='pfOut'){
+    const btn=e.target;btn.disabled=true;
+    AU.signOut().then(()=>{$('ovProf').classList.remove('show');toast('Çıkış yapıldı. Misafir modundasın.');refreshMenu()})
+      .catch(()=>{btn.disabled=false;toast('Çıkış yapılamadı. Tekrar dene.',2600)})
+  }};
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
 function getSaves(){try{return JSON.parse(vault.getItem('horizon-saves')||'[]')}catch(e){return[]}}
 function putSaves(l){try{vault.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
@@ -36,7 +46,7 @@ function refreshMenu(){
   let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  if(PROF){$('mAccSub').textContent=(PROF.name||'Ad ve avatar');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
+  if(PROF){$('mAccSub').textContent=(AU?.user?'Google bağlı':'Giriş yap');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);try{await onlineSeat();enterRoom(rc)}catch{toast('Oturum başlatılamadı. Tekrar dene.')}};
