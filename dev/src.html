@@ -245,7 +245,7 @@ input{background:#041417;border-color:#5c4a24}
 .pnames text{font-family:Barlow,sans-serif}
 
 #mapbox{contain:layout paint}
-#app #mapbox{background:#082842}
+#app #mapbox{background:#081e32}
 #app .crest{filter:drop-shadow(0 2px 2px #0007)}
 #app #players .pc.cur{background:linear-gradient(145deg,#302d1d,#0c2326 70%)}
 #app #acts .pri{box-shadow:inset 0 0 0 3px #79500e44,inset 0 1px 3px #fff6d7,0 0 14px #e9b74938}
@@ -517,7 +517,7 @@ input{background:#041417;border-color:#5c4a24}
 #ovEnd{z-index:40}#ovEnd .sheet{max-height:calc(var(--appH,100dvh) - 24px);overflow:auto;padding:14px 14px 12px;text-align:center}
 .endHead h2{margin:0;font-size:24px;color:#ffe28a}.endHead p{margin:4px 0 8px;color:#cfdcd6;font-size:13px}
 .endCrown{font-size:40px;line-height:1;animation:crownIn .8s cubic-bezier(.3,1.7,.5,1)}@keyframes crownIn{from{transform:scale(0) rotate(-30deg)}}
-.endMap{display:block;width:100%;max-height:200px;background:#082842;border:1px solid #8a6d33;border-radius:12px;margin:4px 0 8px}
+.endMap{display:block;width:100%;max-height:200px;background:#081e32;border:1px solid #8a6d33;border-radius:12px;margin:4px 0 8px}
 #ovEnd h3{margin:12px 0 6px;font-size:15px;color:#f6e3ad;text-align:left}
 .endTbl{width:100%;border-collapse:collapse;font-size:13px}.endTbl th{font-weight:600;color:#a8b9b2;padding:3px 2px}.endTbl td{padding:6px 2px;border-top:1px solid #ffffff14;text-align:center}
 .endTbl td.nm{text-align:left;font-weight:700;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}.endTbl td.nm i,.endLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;border:1px solid #000}
@@ -552,12 +552,12 @@ input{background:#041417;border-color:#5c4a24}
 #phStrip.mini .steps+.t{display:none}
 #phStrip.mini.wait .steps{display:none}#phStrip.mini.wait .steps+.t{display:inline}
 /* HORIZON — emaye menü yüzeyleri, ortak altın kenar */
-#vMenu #mOnline{--shine:#b63234;--body:#771c24;--foot:#360c16}
-#vMenu #mJoin{--shine:#17649a;--body:#0a406a;--foot:#071c38}
-#vMenu #mLocal{--shine:#18845a;--body:#095333;--foot:#06281c}
-#vMenu #mSaves{--shine:#a25b21;--body:#643518;--foot:#30190c}
+#vMenu #mOnline{--shine:#ae3953;--body:#721f39;--foot:#310f21}
+#vMenu #mJoin{--shine:#286aaa;--body:#153e70;--foot:#091c38}
+#vMenu #mLocal{--shine:#208c77;--body:#0b554b;--foot:#052825}
+#vMenu #mSaves{--shine:#aa5a2b;--body:#71361e;--foot:#341b16}
 #vMenu #mSet{--shine:#496477;--body:#273d4b;--foot:#101e2a}
-#vMenu #mAcc{--shine:#794686;--body:#4b295e;--foot:#24152f}
+#vMenu #mAcc{--shine:#7855a0;--body:#472e6a;--foot:#211730}
 #vMenu .tile{
  background:linear-gradient(112deg,#fff2c314,transparent 42%),radial-gradient(ellipse 90% 100% at 50% -15%,var(--shine),transparent),linear-gradient(var(--body) 20%,var(--foot));
  border-color:#d0a75e;box-shadow:inset 0 1px #ffedb27d,inset 0 -3px 6px #0006,0 3px 6px #0009}
@@ -642,6 +642,31 @@ input{background:#041417;border-color:#5c4a24}
  #ovBattle .side b{max-width:13vw}
  #ovBattle .die{width:20px;height:20px}
 }
+/* v58 • mat lacivert zemin, saten pirinç kenarlar */
+:root{--bg:#071524;--s1:#0c2030;--s2:#152f40;--line:#584938;--ink:#faf1df;--dim:#b8c9cf;--gold:#e7c688;--goldL:#fff0c5;--goldD:#967040;--acc:#ebcb91;--accd:#241707;
+ --satin:linear-gradient(112deg,transparent 18%,#fff9de40 34%,transparent 55%),linear-gradient(#fbe6b3,#e3bd79 57%,#c79754);
+ --navy:linear-gradient(163deg,#193542,#102535 46%,#091723)}
+body{font-variant-numeric:tabular-nums}
+button:focus-visible{outline:2px solid #ffe9ad;outline-offset:2px}
+button.pri,.seg button.on,#vMenu .resume:not(#mBack){background:var(--satin);color:var(--accd);border-color:#ffe2a6;text-shadow:0 1px #fff5d569;box-shadow:inset 0 1px #fff9d9,inset 0 -2px #986633,0 3px 6px #0006}
+button.pri:hover{background:var(--satin);filter:brightness(1.06)}
+#vMenu .tile{border:1px solid #be9e68;background:linear-gradient(120deg,#fff4d515,transparent 38%),radial-gradient(ellipse 90% 103% at 50% -14%,var(--shine),transparent),linear-gradient(var(--body),var(--foot));box-shadow:inset 0 1px #fff2bf66,inset 0 -3px 4px #03041161,0 3px 6px #0008}
+#vMenu .tile::after{border-color:#ffe4ab38;border-top-color:#fff0c459}
+#vMenu .tile b{color:#fff4dc;letter-spacing:.015em}
+#vMenu .tile small{color:#e1e6ea;font-weight:500}
+.card,.sheet,#top,#panel,#phStrip:not(.mini){background:var(--navy);border-color:#987d50;box-shadow:inset 0 1px #ffdf9c27,0 4px 14px #01081266}
+.card h2,.sheet h2{color:#f1d29a;letter-spacing:.045em}
+#app #players .pc{background:linear-gradient(110deg,var(--tint),transparent 59%),#0b1928;border-color:#435060;box-shadow:inset 2px 0 var(--army),0 2px 4px #0005}
+#app #players .pc.cur{border-color:#ffdb94;box-shadow:inset 2px 0 var(--army),inset 0 1px #fff5d63d,0 0 0 1px #a87e47}
+#players .pc .st{color:#d6e1e6}
+#map .badge text{fill:#fff9e9;font-weight:700;font-variant-numeric:tabular-nums}
+#map .pnames text{paint-order:stroke;stroke:#061524;stroke-width:2.1;stroke-linejoin:round;fill:#fff7e3}
+#civGrid button{background:var(--navy);border-color:#726047}
+#civGrid .on{border-color:#ffe5ae;box-shadow:0 0 0 2px #c19958}
+#civGrid b{color:#ffebc4;letter-spacing:.015em}
+.flag{box-shadow:0 0 0 1px #a88652,0 2px 4px #0007}
+#lSlots .slot.ready{background:linear-gradient(110deg,#115449,#0a282e);border-color:#5fbb9a;box-shadow:inset 0 1px #ffffff25}
+#lReady.on{background:linear-gradient(#167560,#104b43);border-color:#79c9a6;box-shadow:inset 0 1px #d4fff33b}
 </style>
 </head>
 <body>
@@ -688,7 +713,7 @@ input{background:#041417;border-color:#5c4a24}
   <div class="wrap">
     <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>12 harita · 2–6 komutan</small></div></div>
     <div id="vMenu">
-      <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff0ba"/><stop offset=".6" stop-color="#f4cf82"/><stop offset="1" stop-color="#d89f46"/></linearGradient></defs></svg>
+      <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff6d6"/><stop offset=".38" stop-color="#f1d199"/><stop offset=".7" stop-color="#c89652"/><stop offset="1" stop-color="#ffe7b1"/></linearGradient></defs></svg>
       <div class="hero"><img id="heroImg" src="assets/horizon-gold.png?v=1" alt="HORIZON"></div>
       <button class="resume on" id="mBack" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l5 2 15 16-3 3L5 8zM18 26l8-8m-4 4 6 6m-2 1 3-3M19 10l5-5 5-2-2 5-5 5M12 19l-5 5m6 2-7-7m4 4-6 6m-1-3 3 3"/></svg></span><span><b>Çevrimiçi oyuna dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button>
       <button class="resume" id="mCont" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M9 5l17 11L9 27z"/></svg></span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button>
@@ -1195,7 +1220,13 @@ function upright(){if(!MG)return;const r=-ROT;
   scaleLabels()}
 function setRot(a){if(!MG)return;ROT=((a%360)+360)%360;if(Math.abs(ROT)<.01||Math.abs(ROT-360)<.01)ROT=0;MG.setAttribute('transform',ROT?`rotate(${ROT.toFixed(2)} ${W/2} ${H/2})`:'');upright();}
 const el=(t,a,p=MG||svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-const LANDC=['#a7ad72','#acc082','#c7b783','#a8a16e','#92a66c','#bbc487','#d5c392','#99ad77'];
+// Kayıt ve oda renk kodlarını değiştirmeden harita boyası ve okunaklı vurgu tonları.
+const ENAMEL=['#bc3451','#307dd6','#169875','#eac34d','#9262cc','#e77231'];
+const GLINT=['#ff93a4','#90caff','#72dfb7','#ffe08b','#d3b1ff','#ffb47d'];
+const heraldry=new Map(COLORS.map(([id],i)=>[id,i]));
+const enamel=id=>ENAMEL[heraldry.get(id)]??id;
+const glint=id=>GLINT[heraldry.get(id)]??id;
+const LANDC=['#b1ae88','#93ab96','#caba91','#aaa17d','#849c88','#acb492','#d5c39e','#97ab90'];
 const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
  <path fill="#725122" stroke="#ffe6a4" stroke-width=".7" d="M-14 7L0 3 14 7 14 9 0 12-14 9Z"/>
  <path fill="url(#gC)" stroke="#51310c" stroke-width=".8" d="M-10 7V-4h20V7L0 9Z"/>
@@ -1217,7 +1248,7 @@ function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=documen
   try{if(!SEA||SEA.m!==CUR||!base||!V)return}catch(e){return}const k=base*zoom*dpr;
   for(const [q,img] of [[c,SEA.img],[wc,SEA.wave]]){
     q.setTransform(k,0,0,k,-V.x*k,-V.y*k);if(ROT){q.translate(W/2,H/2);q.rotate(ROT*Math.PI/180);q.translate(-W/2,-H/2)}
-    q.imageSmoothingEnabled=true;q.drawImage(img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}}const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
+    q.imageSmoothingEnabled=true;q.drawImage(img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}}const SEA_RGB=[8,30,50],SEA_EDGE='rgb(8,30,50)';
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
 function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
@@ -1257,7 +1288,7 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
   const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(p,q)=>gr[((q&63)*G)+(p&63)];return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v};
   // derinlik renkleri: kıyı turkuazı → açık deniz → okyanus laciverti
-  const ST=[[0,[104,196,186]],[.003,[46,150,160]],[.01,[22,104,132]],[.03,[12,72,104]],[.075,[8,48,80]],[.18,[5,30,54]]];
+  const ST=[[0,[124,195,185]],[.003,[44,136,144]],[.01,[18,87,111]],[.03,[12,57,82]],[.075,[8,38,62]],[.18,[6,23,42]]];
   const col=t=>{for(let k=1;k<ST.length;k++)if(t<=ST[k][0]){const[t0,c0]=ST[k-1],[t1,c1]=ST[k],f=(t-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return ST[ST.length-1][1]};
   const im=cx.createImageData(w,h),D=im.data,unit=1/(sc*Math.max(W,H)),fq=1/(sc*26);
   let last=performance.now();
@@ -1318,7 +1349,7 @@ async function terrainTex(id,layer){
   const SHD=await loadRel(id,'-s',w,h,-.35*w,-.45*h,1.7*w,1.9*h);if(!layer.parentNode)return;
   const hm=new Float32Array(w*h),step=1/(sc*72);
   let last=performance.now();
-  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7;D[j]=light>0?255:25;D[j+1]=light>0?243:37;D[j+2]=light>0?196:33;D[j+3]=Math.min(150,Math.abs(light))}
+  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.44+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=Math.min(122,Math.abs(light))}
   else{
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
@@ -1338,8 +1369,8 @@ async function terrainTex(id,layer){
     const i=y*w+x,dx=hm[i+1]-hm[i-1],dy=hm[i+w]-hm[i-w];
     const light=(-dx-dy)*sc*740+(hm[i]-.36)*44+(R()-.5)*20;
     const j=i*4;
-    D[j]=light>0?255:25;D[j+1]=light>0?243:37;D[j+2]=light>0?196:33;
-    D[j+3]=Math.min(139,Math.abs(light));
+    D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;
+    D[j+3]=Math.min(119,Math.abs(light));
   }}
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
@@ -1362,6 +1393,8 @@ function loadMap(id){
   MG=null;ROT=0;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const ALLD=MAP.map(m=>m.d).join('');
   el('defs',{}).innerHTML=`
+<radialGradient id="armyInk" cx=".35" cy=".15" r=".85"><stop stop-color="#304458"/><stop offset=".58" stop-color="#142333"/><stop offset="1" stop-color="#050e1a"/></radialGradient>
+<linearGradient id="brass" x2=".25" y2="1"><stop stop-color="#fff1bf"/><stop offset=".4" stop-color="#d3ad6d"/><stop offset=".69" stop-color="#876038"/><stop offset="1" stop-color="#f5d495"/></linearGradient>
 <radialGradient id="capitalGold"><stop stop-color="#fff1a2"/><stop offset=".55" stop-color="#ffbf32"/><stop offset="1" stop-color="#cb6917"/></radialGradient>
 <marker id="arrG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
@@ -1382,7 +1415,7 @@ function loadMap(id){
   MD.sea.forEach(([a,b])=>{const A=MAP[a].o||MAP[a].c,B=MAP[b].o||MAP[b].c,o={stroke:'#cfe3ea','stroke-width':2.5,'stroke-dasharray':'5 5','stroke-opacity':.7,class:'seal'};
     if(!MD.caps&&Math.abs(A[0]-B[0])>W/2){const[L,R]=A[0]<B[0]?[A,B]:[B,A];el('line',{x1:L[0],y1:L[1],x2:-20,y2:L[1],...o});el('line',{x1:R[0],y1:R[1],x2:W+20,y2:R[1],...o})}
     else el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],...o})});
-  regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#2a2312','stroke-opacity':.7,'stroke-width':.9,'stroke-linejoin':'round'}));
+  regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#141c2b','stroke-opacity':.82,'stroke-width':1.12,'stroke-linejoin':'round'}));
   const layer=el('image',{x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});
   terrainTex(id,layer);
   markLayer=el('image',{class:'marks',x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});markKey='';fighting=false;
@@ -1408,7 +1441,7 @@ function loadMap(id){
   const nameG=el('g',{class:'pnames','pointer-events':'none'});
   MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(MD.caps?29:m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
   badges=MAP.map((m,i)=>{const [x,y]=m.c;const G0=el('g',{class:'badge'}),G=el('g',{},G0);
-    el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},G);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},G);
+    el('circle',{cx:x,cy:y,r:15.7,fill:'#09121f',stroke:'url(#brass)','stroke-width':1.45},G);const c=el('circle',{cx:x,cy:y,r:13.25,fill:'url(#armyInk)',stroke:'#fff','stroke-width':2.35},G);
     const t=el('text',{x,y:y+.5,fill:'#fff'},G);
     if(REG[i][4])el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
     const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=MD.caps?CITADEL:CASTLE;
