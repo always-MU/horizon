@@ -413,6 +413,14 @@ input{background:#041417;border-color:#5c4a24}
 #ovBattle,#ovMove{background:linear-gradient(180deg,transparent 60%,#0007)}
 #ovBattle .sheet{padding:8px 12px max(10px,env(safe-area-inset-bottom))}
 #ovBattle h2{font-size:18px!important;margin:0 0 2px!important;text-align:center}
+#watchBanner{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:min(94%,330px);padding:6px 9px;z-index:14;background:linear-gradient(#12363bf7,#061a21fa);border:1px solid #d4af69;border-radius:14px;text-align:center;pointer-events:none;box-shadow:0 4px 15px #0007;color:#fff1d2;font:600 14px/1.35 system-ui}
+#watchBanner>:not([hidden]){display:block;margin:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#watchCanvas{width:min(246px,100%);height:auto}
+#watchText{font-size:18px;word-spacing:5px;color:#ffdb90}
+#watchLoss{font-size:12px}
+#mapbox:has(#watchBanner:not([hidden])) #phStrip{visibility:hidden}
+#ovProf .sheet,#ovInfo .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#ovProf .pfGrid button{max-height:60px}
 #ovSet .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #sDiceHint{display:block;text-align:left;font-size:12px;color:var(--dim)}
 #ovBattle .vs{gap:4px}
@@ -625,6 +633,11 @@ input{background:#041417;border-color:#5c4a24}
   </div>
   <div id="players"></div>
   <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="watchBanner" hidden>
+      <strong id="watchTitle"></strong>
+      <canvas width="492" height="84" id="watchCanvas"></canvas>
+      <b id="watchText" hidden></b><span id="watchLoss"></span>
+    </div>
     <canvas id="frontDice" width="1" height="1" aria-hidden="true"></canvas>
     <div class="frontTag" id="frontA"><strong></strong><span></span></div>
     <div class="frontTag" id="frontD"><strong></strong><span></span></div>
@@ -672,9 +685,9 @@ input{background:#041417;border-color:#5c4a24}
           </details>
           <details>
             <summary>VS, TRİA ve TAÇ</summary>
-            <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. Ortayı tutarken kanatları açık bırakma.</p>
+            <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. İlk oynayan yalnızca ilk turda 2 eksik takviye alır.</p>
             <p><b>TRİA · 3 kişi</b> · Her rakibine üç ayrı yoldan ulaşabilirsin. Uçlardaki tek birlikli topraklar da birbirine bağlı. Saldırmak için önce ikinci birliği yerleştir.</p>
-            <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
+            <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Tur başında adayı tutan oyuncu 2 ek birlik alır. Turbo’da bu bonuslar da iki katına çıkar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
           </details>
           <details>
             <summary>Takviye ve madalyalar</summary>
@@ -699,7 +712,7 @@ input{background:#041417;border-color:#5c4a24}
           </details>
           <details>
             <summary>Hamle süresi ve odadan ayrılma</summary>
-            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez ve yerine bot gelmez.</p>
+            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez. Oda sahibi kendi sırasında bağlantıyı kaybederse yaklaşık 2 dakika sonra menüden yönetimi devralabilirsin.</p>
             <p>Süreli odalarda her hamle süreyi yeniler. Süre dolarsa sıran geçer. Bu durum üst üste üç kez yaşanırsa bot devralır.</p>
             <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
             <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
@@ -821,7 +834,7 @@ input{background:#041417;border-color:#5c4a24}
 
 <div class="ov center" id="ovSet"><div class="sheet">
   <h2>⚙️ Ayarlar</h2>
-  <div class="setrow"><span>🎲 Zar animasyonu<small id="sDiceHint">Kapalıyken sonuçlar altta gösterilir.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
+  <div class="setrow"><span>🎲 Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
   <div class="setrow"><span>🎵 Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>🔉</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
   <div class="setrow"><span>👆 Tuş sesleri</span><button class="tg" id="sTap"></button></div>
@@ -1153,7 +1166,7 @@ function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
 let seaURL=null,SEA=null,seaCv=null;
 function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=document.createElement('canvas');seaCv.id='seaCv';box.insertBefore(seaCv,box.firstChild)}
-  const dpr=Math.min(2,window.devicePixelRatio||1),cw=box.clientWidth,ch=box.clientHeight;if(!cw||!ch)return;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
+  const cw=box.clientWidth,ch=box.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1600000/Math.max(1,cw*ch)));if(!cw||!ch)return;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
   if(seaCv.width!==pw||seaCv.height!==ph){seaCv.width=pw;seaCv.height=ph}
   const c=seaCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle=SEA_EDGE;c.fillRect(0,0,pw,ph);
   try{if(!SEA||SEA.m!==CUR||!base||!V)return}catch(e){return}const k=base*zoom*dpr;

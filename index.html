@@ -413,6 +413,14 @@ input{background:#041417;border-color:#5c4a24}
 #ovBattle,#ovMove{background:linear-gradient(180deg,transparent 60%,#0007)}
 #ovBattle .sheet{padding:8px 12px max(10px,env(safe-area-inset-bottom))}
 #ovBattle h2{font-size:18px!important;margin:0 0 2px!important;text-align:center}
+#watchBanner{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:min(94%,330px);padding:6px 9px;z-index:14;background:linear-gradient(#12363bf7,#061a21fa);border:1px solid #d4af69;border-radius:14px;text-align:center;pointer-events:none;box-shadow:0 4px 15px #0007;color:#fff1d2;font:600 14px/1.35 system-ui}
+#watchBanner>:not([hidden]){display:block;margin:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#watchCanvas{width:min(246px,100%);height:auto}
+#watchText{font-size:18px;word-spacing:5px;color:#ffdb90}
+#watchLoss{font-size:12px}
+#mapbox:has(#watchBanner:not([hidden])) #phStrip{visibility:hidden}
+#ovProf .sheet,#ovInfo .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#ovProf .pfGrid button{max-height:60px}
 #ovSet .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #sDiceHint{display:block;text-align:left;font-size:12px;color:var(--dim)}
 #ovBattle .vs{gap:4px}
@@ -625,6 +633,11 @@ input{background:#041417;border-color:#5c4a24}
   </div>
   <div id="players"></div>
   <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="watchBanner" hidden>
+      <strong id="watchTitle"></strong>
+      <canvas width="492" height="84" id="watchCanvas"></canvas>
+      <b id="watchText" hidden></b><span id="watchLoss"></span>
+    </div>
     <canvas id="frontDice" width="1" height="1" aria-hidden="true"></canvas>
     <div class="frontTag" id="frontA"><strong></strong><span></span></div>
     <div class="frontTag" id="frontD"><strong></strong><span></span></div>
@@ -672,9 +685,9 @@ input{background:#041417;border-color:#5c4a24}
           </details>
           <details>
             <summary>VS, TRİA ve TAÇ</summary>
-            <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. Ortayı tutarken kanatları açık bırakma.</p>
+            <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. İlk oynayan yalnızca ilk turda 2 eksik takviye alır.</p>
             <p><b>TRİA · 3 kişi</b> · Her rakibine üç ayrı yoldan ulaşabilirsin. Uçlardaki tek birlikli topraklar da birbirine bağlı. Saldırmak için önce ikinci birliği yerleştir.</p>
-            <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
+            <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Tur başında adayı tutan oyuncu 2 ek birlik alır. Turbo’da bu bonuslar da iki katına çıkar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
           </details>
           <details>
             <summary>Takviye ve madalyalar</summary>
@@ -699,7 +712,7 @@ input{background:#041417;border-color:#5c4a24}
           </details>
           <details>
             <summary>Hamle süresi ve odadan ayrılma</summary>
-            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez ve yerine bot gelmez.</p>
+            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez. Oda sahibi kendi sırasında bağlantıyı kaybederse yaklaşık 2 dakika sonra menüden yönetimi devralabilirsin.</p>
             <p>Süreli odalarda her hamle süreyi yeniler. Süre dolarsa sıran geçer. Bu durum üst üste üç kez yaşanırsa bot devralır.</p>
             <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
             <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
@@ -821,7 +834,7 @@ input{background:#041417;border-color:#5c4a24}
 
 <div class="ov center" id="ovSet"><div class="sheet">
   <h2>⚙️ Ayarlar</h2>
-  <div class="setrow"><span>🎲 Zar animasyonu<small id="sDiceHint">Kapalıyken sonuçlar altta gösterilir.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
+  <div class="setrow"><span>🎲 Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
   <div class="setrow"><span>🎵 Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>🔉</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
   <div class="setrow"><span>👆 Tuş sesleri</span><button class="tg" id="sTap"></button></div>
@@ -864,22 +877,49 @@ input{background:#041417;border-color:#5c4a24}
 // HORIZON çevrimiçi katman: Firebase Realtime Database (REST + canlı akış)
 window.HZFBP=(async()=>{
   const BASE='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app';
-  const loc=p=>{const s=p.split('/');const id=s.pop();return BASE+'/'+s.join('~')+'/'+id};
-  const cloc=p=>BASE+'/'+p.split('/').join('~');
-  const req=async(m,u,b)=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);let r;try{r=await fetch(u+'.json',{method:m,signal:ac.signal,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)})}finally{clearTimeout(to)}if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',message:'HTTP '+r.status};return r.json()};
+  function loc(p){
+    const [type,code,kind,id]=p.split('/');
+    if(type!=='rooms'||!/^[A-Z0-9]{5}$/.test(code)||kind&&!['players','chat','ptt'].includes(kind))throw Error('Oda adresi geçersiz');
+    return BASE+'/'+(kind||'matches')+'/'+code+(id?'/'+id:'');
+  }
+  const cloc=loc;
+  async function endpoint(u){
+    const auth=window.HZAuthClient,user=auth?.session;
+    if(!user)throw Error('Oturum gerekli');
+    const token=await auth.token();
+    if(!token||auth.session!==user)throw Error('Oturum değişti');
+    return u+'.json?auth='+encodeURIComponent(token);
+  }
+  // Firebase REST: koşullu PUT. Sunucudaki oda değişirse üzerine yazma.
+  async function conditional(u,change){
+    const url=await endpoint(u),ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+    try{
+      const opts={signal:ac.signal,cache:'no-store'};
+      const res=await fetch(url,{...opts,headers:{'X-Firebase-ETag':'true'}});
+      const check=r=>{if(!r.ok)throw{code:[400,401,403].includes(r.status)?'invalid_argument':'unavailable',message:'HTTP '+r.status}};
+      check(res);
+      const etag=res.headers.get('etag'),data=await res.json(),next=change(data);
+      if(!next)return {ok:false,data};
+      if(!etag)throw {code:'invalid_argument',message:'Sürüm doğrulanamadı'};
+      const put=await fetch(url,{...opts,method:'PUT',headers:{'If-Match':etag,'Content-Type':'application/json'},body:JSON.stringify(next)});
+      if(put.status===412)return {ok:false,data:await put.json()};
+      check(put);return {ok:true,data:next}
+    }finally{clearTimeout(timer)}
+  }
+  const req=async(m,u,b)=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);let r;try{r=await fetch(await endpoint(u),{method:m,signal:ac.signal,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)})}finally{clearTimeout(to)}if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',message:'HTTP '+r.status};return r.json()};
   const snap=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:d,metadata:{fromCache:false,hasPendingWrites:false}});
   const setAt=(o,path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length)return v;o=o&&typeof o==='object'?{...o}:{};let c=o;for(let i=0;i<k.length-1;i++){c[k[i]]=c[k[i]]&&typeof c[k[i]]==='object'?{...c[k[i]]}:{};c=c[k[i]]}if(v===null)delete c[k[k.length-1]];else c[k[k.length-1]]=v;return o};
-  function stream(u,cb){let data=null,es=null,closed=false,poll=null;
-    const start=()=>{try{es=new EventSource(u+'.json');
+  function stream(u,cb,fail){let data=null,es=null,closed=false,poll=null;
+    const start=async()=>{try{const url=await endpoint(u);if(closed)return;es=new EventSource(url);
       es.addEventListener('put',e=>{const m=JSON.parse(e.data);data=setAt(data,m.path,m.data);cb(data)});
       es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)data=setAt(data,(m.path+'/'+k).replace(/\/+/g,'/'),m.data[k]);cb(data)});
-      es.addEventListener('cancel',()=>fallback());es.onerror=()=>{if(es.readyState===2)fallback()}}catch(e){fallback()}};
-    const fallback=()=>{if(closed||poll)return;es&&es.close();let last='@';const t=async()=>{if(closed)return;try{const d=await req('GET',u);const j=JSON.stringify(d);if(j!==last){last=j;data=d;cb(d)}}catch(e){}poll=setTimeout(t,1200)};t()};
+      es.addEventListener('auth_revoked',()=>fallback());es.addEventListener('cancel',()=>fallback());es.onerror=()=>{fallback()}}catch(e){fallback()}};
+    const fallback=()=>{if(closed||poll)return;es&&es.close();let last='@';const t=async()=>{if(closed)return;try{const d=await req('GET',u);const j=JSON.stringify(d);if(!closed&&j!==last){last=j;data=d;cb(d)}}catch(e){if(!closed&&e.code==="invalid_argument"){closed=true;fail?.(e);return}}if(!closed)poll=setTimeout(t,2100)};t()};
     start();return()=>{closed=true;es&&es.close();clearTimeout(poll)}}
-  const dref=p=>{const u=loc(p),id=p.split('/').pop();return{path:p,id,
+  const dref=p=>{const u=loc(p),id=p.split('/').pop();return{path:p,id,conditional:change=>conditional(u,change),
     get:async()=>snap(id,await req('GET',u)),set:d=>req('PUT',u,d),update:d=>req('PATCH',u,d),delete:()=>req('DELETE',u),
-    onSnapshot:(n,e)=>stream(u,d=>n(snap(id,d)))}};
-  const cref=p=>({path:p,doc:id=>dref(p+'/'+id),onSnapshot:(n,e)=>stream(cloc(p),d=>{const docs=Object.entries(d||{}).map(([k,v])=>snap(k,v));n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})})});
+    onSnapshot:(n,e)=>stream(u,d=>n(snap(id,d)),e)}};
+  const cref=p=>({path:p,doc:id=>dref(p+'/'+id),onSnapshot:(n,e)=>stream(cloc(p),d=>{const docs=Object.entries(d||{}).map(([k,v])=>snap(k,v));n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})},e)});
   return{db:{doc:dref,collection:cref},onAuth:f=>f(null),signIn:async()=>{throw{code:'google-yakinda'}},signedIn:true,rtdb:true};
 })();
 </script>
@@ -889,17 +929,27 @@ window.HZFBP=(async()=>{
 try{
 const V='11.0.2';
 const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const {getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
 const app=initializeApp({"apiKey":"AIzaSyCVB4HeOzzthC9T-VeiyjER9VsvtC917k4","authDomain":"horizon-oyun.firebaseapp.com","databaseURL":"https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app","projectId":"horizon-oyun","storageBucket":"horizon-oyun.firebasestorage.app","messagingSenderId":"1012431820619","appId":"1:1012431820619:web:c3731dc31a57598f0a3ace"}
 );const auth=getAuth(app);auth.languageCode='tr';
 await setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
 getRedirectResult(auth).catch(()=>{});
-const L=[];let user=null,known=false;
-onAuthStateChanged(auth,u=>{user=u;known=true;L.forEach(f=>f(u))});
-window.__hzAuthRes({
-  onAuth:f=>{L.push(f);if(known)f(user)},
-  get user(){return user},
+const L=[];let user=null,known=false,guestLogin=null;
+const profile=()=>user?.isAnonymous?null:user;
+async function online(){
+  await auth.authStateReady();
+  if(!auth.currentUser){
+    if(!guestLogin)guestLogin=signInAnonymously(auth).finally(()=>{guestLogin=null});
+    await guestLogin;
+  }
+  if(!user||user.uid!==auth.currentUser?.uid)throw Error('Oturum değişti');
+  return user.uid;
+}
+onAuthStateChanged(auth,u=>{user=u;known=true;L.forEach(f=>f(profile()))});
+window.__hzAuthRes(window.HZAuthClient={
+  onAuth:f=>{L.push(f);if(known)f(profile())},
+  online,get session(){return user},get user(){return profile()},
   token:()=>user?user.getIdToken():Promise.resolve(null),
   signIn:async()=>{try{await signInWithPopup(auth,prov)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await signInWithRedirect(auth,prov);else throw e}},
   signOut:()=>signOut(auth)});
@@ -1198,7 +1248,7 @@ function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
 let seaURL=null,SEA=null,seaCv=null;
 function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=document.createElement('canvas');seaCv.id='seaCv';box.insertBefore(seaCv,box.firstChild)}
-  const dpr=Math.min(2,window.devicePixelRatio||1),cw=box.clientWidth,ch=box.clientHeight;if(!cw||!ch)return;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
+  const cw=box.clientWidth,ch=box.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1600000/Math.max(1,cw*ch)));if(!cw||!ch)return;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
   if(seaCv.width!==pw||seaCv.height!==ph){seaCv.width=pw;seaCv.height=ph}
   const c=seaCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle=SEA_EDGE;c.fillRect(0,0,pw,ph);
   try{if(!SEA||SEA.m!==CUR||!base||!V)return}catch(e){return}const k=base*zoom*dpr;
@@ -1599,6 +1649,17 @@ const HZA=(()=>{
 // her düğmeye dokunuşta kısa tık sesi
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,summary,.svgo');if(b&&!b.disabled){HZA.ctx();HZA.S.tap()}},true);
 
+// Eski yerel kayıtlar bu cihazın misafir bölümünde kalır. Otomatik içe aktarılmaz.
+let accountId='',accountEpoch=0;
+const scopedKey=k=>accountId?'hz:'+encodeURIComponent(accountId)+':'+k:k;
+const vault={
+ getItem:k=>localStorage.getItem(scopedKey(k)),
+ setItem:(k,v)=>localStorage.setItem(scopedKey(k),v),
+ removeItem:k=>localStorage.removeItem(scopedKey(k))
+};
+function readLocal(key,otherwise){
+ try{return JSON.parse(vault.getItem(key))||otherwise}catch{return otherwise}
+}
 // ---------- Oyun durumu ----------
 let st=null,busy=false,token=0,zoom=1;
 const NET={on:false,host:false,id:null,code:null};
@@ -1610,10 +1671,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const P=()=>st.players[st.cur];
 const owned=p=>st.owner.reduce((a,o,i)=>(o===p&&a.push(i),a),[]);
 const kingdomsOf=p=>KING.map((k,ki)=>REG.every((g,i)=>g[1]!==ki||st.owner[i]===p)?ki:-1).filter(k=>k>=0);
-const income=p=>{let b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);if(st.mode==='turbo')b*=2;return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
+const income=p=>{let b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);if(st.balance===2){
+    if(st.map==='vsv2'&&st.turn===1&&p===0)b=Math.max(1,b-2);
+    if(MD.hub!=null&&st.owner[MD.hub]===p)b+=2;
+  }
+  if(st.mode==='turbo')b*=2;return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
 const quickN=()=>Math.ceil(REG.length*.62);
 
-function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();localStorage.setItem('horizon1',JSON.stringify(st))}else localStorage.removeItem('horizon1')}catch(e){}window.hzCloudCur&&hzCloudCur()}
+function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else vault.removeItem('horizon1')}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
@@ -1674,7 +1739,7 @@ function showArena(pre,id,n){
   const m=MAPS[arenaId(id,n)]||MAPS.tr,note=$(pre+'Note'),deal=$(pre+'Deal');
   if(deal)deal.style.display=deal.previousElementSibling.style.display=m.caps?'none':'';
   if(!note)return;note.hidden=!m.caps;if(!m.caps)return;
-  const route=m.id==='vsv2'?'İki göl, üç kara geçidi ve iki deniz yolu.':m.id==='triav2'?'Her rakibe üç ayrı yol var. Uçtaki tek birlikli bölgeler birbirine saldırabilir.':'İç kıyıdan sahipsiz adaya çık. Adadan her bölgeye saldırabilir, kendi bölgelerine birlik taşıyabilirsin.';
+  const route=m.id==='vsv2'?'Üç kara geçidi ve iki deniz yolu. İlk oynayan ilk turda 2 eksik takviye alır.':m.id==='triav2'?'Her rakibe üç ayrı yol var. Uçtaki tek birlikli bölgeler birbirine saldırabilir.':'Adayı tur başında tutarsan +2 birlik alırsın. Adadan her bölgeye saldırabilir, kendi bölgelerine birlik taşıyabilirsin.';
   const card=$(pre+'Map').querySelector('[data-m="tac4v2"]');
   if(card&&m.hub!=null)card.querySelector('svg').outerHTML=arenaArt(m);
   note.innerHTML=`⭐ <b>Sabit başkentler:</b> ${m.caps.map(i=>m.P[i].n).join(' · ')}<br>Herkes hazır ordularla, eşit cephelerle başlar. ${route}`;
@@ -1705,7 +1770,7 @@ function newGame(cfg){
   loadMap(mapId);
   const owner=REG.map(()=>-1),armies=REG.map(()=>0);
   const N=REG.length,total=Math.max(Math.ceil(N/n)+6,Math.round({2:56,3:42,4:34,5:28,6:25}[n]*N/81));
-  st={gid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false,t0:Date.now(),hist:[]};
+  st={balance:2,gid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),players,owner,armies,cur:0,turn:1,phase:'capital',setup:true,caps:players.map(()=>-1),total,reserve:0,placed:[],sel:null,won:false,fort:false,mode:cfg.mode,diff:cfg.diff,map:CUR,log:[],winner:null,ready:false,t0:Date.now(),hist:[]};
   $('setup').style.display='none';
   if(MD.caps){// sabit başkentler: her diyar bir oyuncunun, orduları hazır
     st.caps=MD.caps.slice();st.setup=false;st.phase='reinforce';
@@ -1780,8 +1845,8 @@ function showPass(){
 // eski sürümden kalan 0 askerli iller saldırıya kapalıydı: 1 asker ver
 function healSt(){st.owner.forEach((o,i)=>{if(o>=0&&!(st.armies[i]>0))st.armies[i]=1})}
 function resume(){
-  try{st=JSON.parse(localStorage.getItem('horizon1'))}catch(e){st=null}
-  if(st&&(!MAPS[st.map||'tr']||!st.owner||st.owner.length!==MAPS[st.map||'tr'].P.length)){try{localStorage.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
+  try{st=JSON.parse(vault.getItem('horizon1'))}catch(e){st=null}
+  if(st&&(!MAPS[st.map||'tr']||!st.owner||st.owner.length!==MAPS[st.map||'tr'].P.length)){try{vault.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
   if(!st){$('setup').style.display='block';return}
   healSt();loadMap(st.map||'tr');token++;fit(true);render();
   if(!st.ready)showPass();else if(P().ai)runAI();
@@ -1851,6 +1916,7 @@ function roll(a,d,prepared){
   st.armies[a]-=la;st.armies[d]-=ld;
   {const A2=SX(st.cur);A2.k+=ld;A2.d+=la;if(st.owner[d]>=0){const D2=SX(st.owner[d]);D2.k+=la;D2.d+=ld}}
   if(!st.fast){if(!prepared)HZA.S.dice();HZA.S.battle(la,ld,st.armies[d]===0);if(st.armies[d]===0){HZA.S.boom();HZA.vib(60)}}
+  if(NET.on||P().ai)rememberRoll(a,d,A,D,la,ld,fort);
   return{A,D,la,ld,win,na,fort,conquered:st.armies[d]===0};
 }
 function conquer(a,d,move){
@@ -1996,7 +2062,7 @@ svg.addEventListener('click',e=>{
 });
 
 // ---------- Paneller ----------
-function closeOv(){frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
 function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
@@ -2053,7 +2119,7 @@ const frontDice=(()=>{
    const bounds=box.getBoundingClientRect(),panel=$('ovBattle').querySelector('.sheet').getBoundingClientRect();
    const usable=panel.left>=bounds.right?bounds.height:Math.max(1,Math.min(bounds.height,panel.top-bounds.top));
    session.h=usable;session.w=bounds.width;
-   const ratio=Math.min(2,window.devicePixelRatio||1);
+   const ratio=Math.min(1.6,window.devicePixelRatio||1,Math.sqrt(1100000/Math.max(1,bounds.width*bounds.height)));
    canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
    ctx?.setTransform(ratio,0,0,ratio,0,0);
    camTo(session.ids,{force:true,front:usable,instant});
@@ -2141,11 +2207,65 @@ const frontDice=(()=>{
      tag.firstElementChild.textContent=st.armies[i];
    });
  }
- return {open,close,play,labels,frameView,active:()=>!!session,stale:()=>session?.game!==st};
+ return {open,close,play,labels,cube,frameView,active:()=>!!session,stale:()=>session?.game!==st};
 })();
 
+// Bir atışın sonucu yalnızca hamleyi yapan cihazda hesaplanır.
+let watchFrame=0,watchTimer=0,watchQueue=[],watchBusy=false;
+function stopWatch(){
+  cancelAnimationFrame(watchFrame);clearTimeout(watchTimer);
+  watchQueue=[];watchBusy=false;$('watchBanner').hidden=true;
+}
+function rememberRoll(a,d,A,D,la,ld,fort){
+  const entry={i:(Number(st.shotNo)||0)+1,a,d,A,D,la,ld,fort:!!fort,
+    from:st.owner[a],to:st.owner[d],taken:st.armies[d]===0};
+  st.shotNo=entry.i;
+  st.shots=(Array.isArray(st.shots)?st.shots:[]).slice(-11).concat(entry);
+  if(P().ai&&!st.fast)enqueueWatch(entry);
+}
+function watchRolls(prev){
+  if(!prev||st.gid!==prev.gid||!Array.isArray(st.shots))return;
+  for(const r of st.shots.slice(-12))if(r&&r.i>(prev.shotNo||0))enqueueWatch(r);
+}
+function enqueueWatch(r){
+  if(document.hidden||!Number.isInteger(r.a)||!Number.isInteger(r.d)||!REG[r.a]||!REG[r.d])return;
+  const dice=(v,max)=>Array.isArray(v)&&v.length&&v.length<=max&&v.every(x=>Number.isInteger(x)&&x>0&&x<7);
+  if(!dice(r.A,3)||!dice(r.D,2)||!Number.isInteger(r.from)||!Number.isInteger(r.to))return;
+  const pa=st.players[r.from],pd=st.players[r.to];if(!pa||!pd)return;
+  watchQueue.push({r,pa,pd,title:REG[r.a][0]+' → '+REG[r.d][0],gid:st.gid});
+  if(watchQueue.length>12)watchQueue.shift();
+  if(!watchBusy)nextWatch();
+}
+function nextWatch(){
+  const item=watchQueue.shift();
+  if(!item||!st||st.gid!==item.gid||document.hidden||$('ovBattle').classList.contains('show'))return stopWatch();
+  watchBusy=true;
+  const {r,pa,pd,title}=item,b=$('watchBanner'),cv=$('watchCanvas');
+  b.hidden=false;
+  $('watchTitle').textContent=title+(r.taken?' · Fethedildi':'');
+  $('watchLoss').textContent=pa.name+' −'+r.la+'   ·   '+pd.name+' −'+r.ld+(r.fort?'   🛡 +1':'');
+  const fast=watchQueue.length>0,anim=SET.diceAnim!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c=anim?cv.getContext('2d'):null;
+  cv.hidden=!c;$('watchText').hidden=!!c;
+  $('watchText').textContent=r.A.join('  ')+'   /   '+r.D.join('  ');
+  const t0=performance.now();
+  function frame(now){
+    if(!st||st.gid!==item.gid||document.hidden)return stopWatch();
+    const p=Math.max(0,Math.min(1,(now-t0)/(fast?110:345)));
+    if(c){
+      c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,246,42);
+      for(const [side,group,color] of [[-1,r.A,pa.color],[1,r.D,pd.color]]){
+        group.forEach((v,i)=>frontDice.cube(c,123+side*(22+i*33+24*(1-p)**2),22-5*Math.sin(Math.PI*p),23,v,color,.13+(1-p)**2*6,-.1,side*(1-p),false));
+      }
+      if(p<1){watchFrame=requestAnimationFrame(frame);return}
+    }
+    watchTimer=setTimeout(nextWatch,watchQueue.length?90:850)
+  }
+  frame(t0)
+}
+
 let bat=null;
-function openBattle(a,d){bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
+function openBattle(a,d){stopWatch();bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
   $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
   $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
@@ -2219,7 +2339,8 @@ $('mOk').onclick=()=>{const {a,b,kind}=mv;let n=+$('mR').value;$('ovMove').class
 $('bLog').onclick=()=>{if(!st)return;info('📜 Harekât günlüğü',`<div id="logbox">${st.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`,[['Kapat','',null]])};
 $('bMenu').onclick=()=>{if(!st)return;
   if(NET.on){const b=[['▶ Devam','pri',null],['⚙️ Ayarlar','',openSet]];
-    if(NET.host&&!P().ai&&P().uid!==NET.id)b.push([`🤖 ${P().name} yerine bot oynasın`,'',()=>{P().ai=true;log(`${P().name} bağlantısı koptu, yerine bot geçti.`);save();render();runAI()}]);
+    if(canRescue())b.push(['Yönetimi devral','',rescue]);
+    if(NET.host&&!P().ai&&P().uid!==NET.id)b.push([`🤖 ${P().name} yerine bot oynasın`,'',()=>{P().ai=true;P().dropped=true;P().av0=P().av||'';P().av='🤖';log(`${P().name} bağlantısı koptu, yerine bot geçti.`);save();render();runAI()}]);
     if(myTurn()&&!st.setup&&P().alive&&st.winner==null)b.push(['🏳 Teslim ol','red',askSurrender]);
     b.push(['🏠 Ana menü','',netToMenu],['🚪 Odadan tamamen çık','red',()=>info('🚪 Odadan çık?','Bu oyuna bir daha dönemezsin. Yerine bot oynar.',[['Vazgeç','pri',null],['Evet, çık','red',netQuit]])]);
     return info('☰ Menü',`Oda kodu: <b>${esc(NET.code)}</b>. Ana menüye dönsen de oyun sürer, oradan geri dönebilirsin.`,b)}
@@ -2228,7 +2349,7 @@ $('bMenu').onclick=()=>{if(!st)return;
 // ---------- Bilgisayar ----------
 const kfrac=(p,k)=>{let t=0,m=0;REG.forEach((g,i)=>{if(g[1]===k){t++;if(st.owner[i]===p)m++}});return m/t};
 const enemyAdj=i=>ADJA[i].filter(j=>st.owner[j]!==st.owner[i]);
-function targetValue(p,t){if(t===MD.hub)return 6;const k=REG[t][1];let v=1+kfrac(p,k)*4;
+function targetValue(p,t){if(t===MD.hub)return st.balance===2?2:6;const k=REG[t][1];let v=1+kfrac(p,k)*4;
   const o=st.owner[t];if(kingdomsOf(o).includes(k))v+=3; // bonusu kır
   if(owned(o).length<=2)v+=3;
   if(st.diff==='hard'){const lead=st.players.map((q,i)=>owned(i).length);if(o!==p&&lead[o]===Math.max(...lead.filter((_,i)=>i!==p)))v+=1.5;if(kfrac(p,k)>.6)v+=2}
@@ -2249,7 +2370,7 @@ async function runAI(){
       s+=Math.min(threat,8)*.25-st.armies[i]*.15;if(diff==='easy')s+=Math.random()*4;
       if(s>bs){bs=s;best=i}});
     if(best==null)best=owned(p)[0];
-    const chunk=diff==='hard'?st.reserve:Math.min(st.reserve,diff==='easy'?1:Math.max(1,Math.ceil(st.reserve/2)));
+    const chunk=(diff==='hard'||(st.balance===2&&MD.hub!=null))?st.reserve:Math.min(st.reserve,diff==='easy'?1:Math.max(1,Math.ceil(st.reserve/2)));
     st.armies[best]+=chunk;st.reserve-=chunk;st.sel=best;camTo([best],{keep:true});render();fxPara(best);fxFloat(best,'+'+chunk,'#bfe08a');await wait(320);if(!alive())return;
   }
   if(st.setup){st.sel=null;return endDeploy()}
@@ -2270,7 +2391,7 @@ async function runAI(){
     else do{r=roll(a,t);fxLoss(a,t,r);render();await wait(260);if(!alive())return}while(!r.conquered&&st.armies[a]>stop&&st.armies[a]-1>=st.armies[t]-1);
     if(r.conquered){
       const rest=st.armies[a]-1,stillFront=enemyAdj(a).length>0;
-      let mvN=stillFront&&t!==MD.hub?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
+      let mvN=stillFront&&t!==MD.hub&&!(st.balance===2&&MD.hub!=null)?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
       if(conquer(a,t,mvN))return;
       fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,P().color);toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
     }else log(`${P().name}, ${REG[t][0]} saldırısında püskürtüldü.`);
@@ -2384,9 +2505,18 @@ $('mLocal').onclick=()=>showView('vLocal');
 document.querySelectorAll('#setup .back').forEach(b=>b.onclick=()=>showView('vMenu'));
 // ---------- Online oda ----------
 let DB=null,roomUnsub=null,plUnsub=null,room=null,lastSeq=0,pushT=null,shownWin=false,lastLog='';
-try{NET.id=localStorage.getItem('horizon-id')}catch(e){}
-if(!NET.id){NET.id='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('horizon-id',NET.id)}catch(e){}}
-let myName='';try{myName=localStorage.getItem('horizon-name')||''}catch(e){}
+try{NET.id=vault.getItem('horizon-id')}catch(e){}
+if(!NET.id){NET.id='p'+Math.random().toString(36).slice(2,12);try{vault.setItem('horizon-id',NET.id)}catch(e){}}
+const guestSeat=NET.id;
+async function onlineSeat(){
+ const epoch=accountEpoch;
+ const auth=await window.HZAUTHP;
+ if(!auth)throw Error('Çevrim içi giriş yüklenemedi. İnternetini kontrol et.');
+ const uid=await auth.online();
+ if(epoch!==accountEpoch||!uid||uid!==auth.session?.uid||accountId&&uid!==accountId)throw Error('Oturum değişti, tekrar dene.');
+ NET.id=uid;
+}
+let myName='';try{myName=vault.getItem('horizon-name')||''}catch(e){}
 const netNote=s=>$('netNote').textContent=s;
 netNote('🔌 Online bağlantı hazırlanıyor…');
 const WEB=!!window.HZFBP;let FB=null;
@@ -2435,27 +2565,27 @@ $('mOnline').onclick=()=>{if(!needDB())return;chooseIdle(0);drawHost();showView(
 $('mJoin').onclick=()=>{if(!needDB())return;$('jName').value=myName;showView('vJoin')};
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını yaz ✍');
-  try{localStorage.setItem('horizon-name',myName)}catch(e){}
+  try{vault.setItem('horizon-name',myName)}catch(e){}
   $('hCreate').disabled=true;
-  try{let code;for(let k=0;k<5;k++){code=Array.from({length:5},()=>ALPH[rnd(ALPH.length)]).join('');const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}
+  try{await onlineSeat();let code;for(let k=0;k<5;k++){code=Array.from(crypto.getRandomValues(new Uint32Array(5)),v=>ALPH[v%ALPH.length]).join('');try{const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}catch(e){if(e.code!=='invalid_argument')throw e}code=null}if(!code)throw Error('Yeni kod alınamadı')
     const bots=DEFNAMES.slice(1);let bi=0;
     const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0],av:PROF.av||null,gid:myGid()}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
-    await DB.doc('rooms/'+code).set({v:1,host:NET.id,map:arenaId(hMap,hN),deal:MAPS[hMap].caps?'fixed':hDeal,n:hN,diff:hDiff,mode:hMode,idleMinutes:hIdle,status:'lobby',slots,seq:0,g:null,t:Date.now()});
+    await DB.doc('rooms/'+code).set({v:2,createdAt:Date.now(),host:NET.id,map:arenaId(hMap,hN),deal:MAPS[hMap].caps?'fixed':hDeal,n:hN,diff:hDiff,mode:hMode,idleMinutes:hIdle,status:'lobby',slots,seq:0,g:null,t:Date.now()});
     enterRoom(code);
   }catch(e){toast('Oda kurulamadı: '+(e.code||e.message||e),3000)}
   $('hCreate').disabled=false};
 $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name=$('jName').value.trim();
   if(code.length<5)return toast('5 haneli oda kodunu yaz');if(!name)return toast('Adını yaz ✍');
-  myName=name;try{localStorage.setItem('horizon-name',name)}catch(e){}
+  myName=name;try{vault.setItem('horizon-name',name)}catch(e){}
   $('jGo').disabled=true;
-  try{const sn=await DB.doc('rooms/'+code).get();
+  try{await onlineSeat();const sn=await DB.doc('rooms/'+code).get();
     if(!sn.exists){toast('❌ Böyle bir oda yok. Kodu kontrol et.',2500)}
     else{const r=cleanRoom(sn.data());
       if(!r.slots.some(x=>x.id===NET.id)){
         if(r.status!=='lobby')toast('⛔ Bu odada oyun başlamış.',2500);
         else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,av:PROF.av||null,gid:myGid(),t:Date.now()});enterRoom(code)}
       }else enterRoom(code)}
-  }catch(e){toast('Katılamadın: '+(e.code||e.message||e),3000)}
+  }catch(e){toast(e.code==='invalid_argument'?'Oda kapalı veya bu hesap oyunda yer almıyor.':'Katılamadın: '+(e.code||e.message||e),3000)}
   $('jGo').disabled=false};
 
 // Oda verisi başka telefonlardan gelir: sayılar sayı, renkler bilinen renk olmalı
@@ -2474,18 +2604,22 @@ function fixSt(){st.placed=st.placed||[];st.log=st.log||[];st.caps=st.caps||[];i
   ['owner','armies','caps','placed','log'].forEach(k=>{if(st[k]&&!Array.isArray(st[k])){const o=st[k],a=[];for(const i in o)a[+i]=o[i];st[k]=a}});
   st.players.forEach(p=>{p.loot=p.loot||0;p.alive=!!p.alive});cleanSt();healSt()}
 function enterRoom(code){
-  leaveSubs();NET.code=code;lastSeq=0;lastWid=null;shownWin=false;lastLog='';
-  try{localStorage.setItem('horizon-room',code)}catch(e){}
-  chatOn(code);
+  leaveSubs();hostSeen=Date.now();NET.code=code;lastSeq=0;lastWid=null;shownWin=false;lastLog='';
+  try{vault.setItem('horizon-v2-room',code)}catch(e){}
+
   $('lCode').textContent=code;showView('vLobby');$('lSlots').innerHTML='<div class="diffnote">Bağlanıyor…</div>';
-  const lt=setTimeout(()=>{if(!room)$('lSlots').innerHTML='<div class="diffnote">Odaya ulaşılamıyor, bağlantını kontrol et.</div>'},10000);
+  const lt=setTimeout(()=>{if(NET.code===code&&!room)$('lSlots').innerHTML='<div class="diffnote">Odaya ulaşılamıyor, bağlantını kontrol et.</div>'},10000);
   roomUnsub=DB.doc('rooms/'+code).onSnapshot(sn=>{clearTimeout(lt);
-    if(!sn.exists){if(!sn.metadata.fromCache){toast('Oda kapatıldı.',2500);goMenu()}return}
-    room=cleanRoom(sn.data());NET.host=room.host===NET.id;onRoom()},
-    e=>{clearTimeout(lt);toast('Bağlantı hatası: '+e.code,3000)});
+    if(NET.code!==code)return;if(!sn.exists){if(!sn.metadata.fromCache){toast('Oda kapatıldı.',2500);goMenu()}return}
+    room=cleanRoom(sn.data());NET.host=room.host===NET.id;
+    if(room.status==='closed'){toast('Oda kapatıldı.');goMenu();return}
+    if(chCode!==code&&room.slots.some(x=>x.id===NET.id))chatOn(code);
+    if(!NET.on&&room.slots.some(x=>x.id===NET.id)&&restoreWrite(room))return;
+    onRoom()},
+    e=>{clearTimeout(lt);if(NET.code===code){goMenu();toast('Odaya erişilemiyor. Kodu ve oyuncu hesabını kontrol et.',3200)}});
 }
-function leaveSubs(){flushPush();chatOff();roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
-function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{localStorage.removeItem('horizon-room')}catch(e){}
+function leaveSubs(){stopWatch();flushPush();chatOff();roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
+function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{vault.removeItem('horizon-v2-room')}catch(e){}
   token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu')}
 function netToMenu(){leaveSubs();NET.on=false;NET.code=null;token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu');toast('⚔ Oyun sürüyor. Menüdeki kırmızı şeritten geri dönebilirsin.',2800)}
 NET.leave=()=>goMenu();
@@ -2502,18 +2636,40 @@ function netQuit(){const code=NET.code,me=NET.id;
 function applyLeft(){if(!NET.on||!st||st.winner!=null||!room||!room.left)return;const gone=q=>q.uid&&!q.ai&&q.alive&&room.left[q.uid];
   if(!st.players.some(gone))return;if(!(P().ai||gone(P())?NET.host:P().uid===NET.id))return;
   const L=st.players.filter(gone);L.forEach(toBot);save();render();dropNote(L[0]);if(P().ai&&NET.host)runAI()}
+// Otomatik sıra atlama yok. Yönetici yoksa bir oyuncu elle devralabilir.
+let hostSeen=0,hostPulse=0;
+function canRescue(){
+ return NET.on&&room&&!NET.host&&st&&st.winner==null&&Date.now()-hostSeen>95000&&
+  P().uid===room.host&&st.players.some(q=>q.alive&&q.uid===NET.id&&!q.ai);
+}
+async function rescue(){
+ if(!canRescue())return toast('Oda sahibi geri döndü.');
+ const code=NET.code,pulse=room.pulse,base=versionOf(room);
+ try{
+  const x=await DB.doc('rooms/'+code).conditional(r=>r&&NET.code===code&&canRescue()&&r.host===room.host&&r.pulse===pulse&&sameVersion(versionOf(r),base)?{...r,host:NET.id,pulse:Date.now()}:null);
+  if(NET.code===code)toast(x.ok?'Yönetim sende. Menüden bot atayabilirsin.':'Oda güncellendi.');
+ }catch{toast('Bağlantını kontrol et.')}
+}
+setInterval(()=>{
+ if(NET.host&&NET.on&&room&&st?.winner==null&&!document.hidden&&navigator.onLine!==false)
+   DB.doc('rooms/'+NET.code).update({pulse:Date.now()}).catch(()=>{});
+},25000);
 function onRoom(){
   const r=room;
+  if(!hostSeen||r.pulse!==hostPulse){hostSeen=Date.now();hostPulse=r.pulse}
   if(r.status==='playing'&&r.left&&r.left[NET.id]){toast('🚪 Bu oyundan ayrılmıştın, yerine bot oynuyor.',2800);return goMenu()}
   if(NET.host&&!plUnsub&&r.status==='lobby'){
     plUnsub=DB.collection(`rooms/${NET.code}/players`).onSnapshot(q=>assign(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{})}
+  if(r.status==='lobby'&&NET.on&&pend?.code===NET.code)return;
   if(r.status==='lobby'){wasHost=NET.host;drawLobby();return}
   if(r.status==='playing'&&r.g){
     if(!r.slots.some(x=>x.id===NET.id)){toast('Bu odada yerin yok.',2500);return goMenu()}
     // aynı numarayla başka bir telefon yazdıysa son yazılan geçerlidir; yoksa iki telefon farklı oyun gösterir
     const other=r.seq===lastSeq&&r.wid&&lastWid&&r.wid!==lastWid;
     if(r.seq<=lastSeq&&!other){applyLeft();if(NET.host&&!wasHost&&st&&P().ai&&st.winner==null)runAI();wasHost=NET.host;return}
-    wasHost=NET.host;clearTimeout(pushT);pushT=null;pend=null;busy=false;token++;
+    wasHost=NET.host;clearTimeout(pushT);pushT=null;
+    if(pend?.code===NET.code&&r.wid!==pend.wid){keepWrite(pend,true);pend=null}
+    busy=false;token++;
     lastSeq=r.seq;lastWid=r.wid||null;seenAt=Date.now();warned=0;const first=!st||!NET.on;
     const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
     loadMap(st.map||'tr');
@@ -2524,6 +2680,7 @@ function onRoom(){
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn())toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
     render();
+    if(prev)watchRolls(prev);
     if(first){const me=st.players.find(q=>q.uid===NET.id);if(me&&me.gone)toast('⛔ Uzun süre hamle yapmadığın için elendin. İzleyici olarak bakabilirsin.',3500);if(me&&me.dropped&&me.alive)setTimeout(()=>offerBack(),600)}
     if(st.winner!=null&&!shownWin)showWin();
     else if(NET.host&&P().ai&&st.winner==null)runAI();
@@ -2534,7 +2691,11 @@ function onRoom(){
 let assigning=Promise.resolve();
 function assign(list){assigning=assigning.then(async()=>{
   if(!room||room.status!=='lobby')return;
-  const slots=room.slots.map(x=>({...x}));let ch=false;
+  let ch=false;
+  const slots=room.slots.map(x=>{
+    if(x.k==='friend'&&x.id&&!list.some(p=>p.id===x.id)){ch=true;return {k:'friend',c:x.c,name:''}}
+    return {...x}
+  });
   list.sort((a,b)=>a.t-b.t).forEach(p=>{
     const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}if(p.av&&have.av!==p.av&&String(p.av).length<12000){have.av=p.av;ch=true}if(p.gid&&have.gid!==p.gid){have.gid=p.gid;ch=true}
       if(Number.isInteger(p.c)&&p.c>=0&&p.c<COLORS.length&&p.c!==have.c&&!slots.some(y=>y!==have&&y.c===p.c)){have.c=p.c;ch=true}return}
@@ -2557,9 +2718,10 @@ $('lSlots').onclick=async e=>{const sg=e.target.closest('[data-sg]');if(sg&&room
   else if(x.id===NET.id){await DB.doc(`rooms/${NET.code}/players/${NET.id}`).update({c:nc}).catch(()=>{});toast('🎨 Renk isteği gönderildi')}};
 $('lCopy').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code);toast('📋 Kod kopyalandı')}catch(e){toast('Kodu elle yaz: '+NET.code)}};
 $('lLeave').onclick=async()=>{const code=NET.code,host=NET.host;
-  if(host&&room&&room.status==='lobby')await DB.doc('rooms/'+code).delete().catch(()=>{});
-  else if(room&&room.status==='lobby'){await DB.doc(`rooms/${code}/players/${NET.id}`).delete().catch(()=>{});
-    const slots=room.slots.map(x=>x.id===NET.id&&x.k==='friend'?{...x,id:null,name:''}:x);await DB.doc('rooms/'+code).update({slots}).catch(()=>{})}
+  if(room?.status==='lobby')try{
+    if(host)await DB.doc('rooms/'+code).update({status:'closed'});
+    else await DB.doc(`rooms/${code}/players/${NET.id}`).delete();
+  }catch{return toast('Çıkış kaydedilemedi. Bağlantını kontrol et.')}
   goMenu()};
 $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=true;
   const r=room;let bi=0;const spare=DEFNAMES.slice(1).filter(n=>!r.slots.some(x=>x.name===n));
@@ -2569,43 +2731,101 @@ $('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=tr
   newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
   $('lStart').disabled=false};
 // ---------- Hamle gönderme: bağlantı koparsa ulaşana kadar yeniden dener ----------
+// Her bekleyen kayıt, üzerine kurulduğu sunucu sürümüne bağlıdır.
 let pend=null,sending=false,lastWid=null,wasHost=false,wake=null;
-function snapG(){const g=JSON.parse(JSON.stringify(st));if(g.log.length>40)g.log.length=40;delete g.fast;return g}
-// extra: oda alanları (host, left/…). only: yalnız bu alanlar yazılır, oyun durumuna dokunulmaz
-function queueWrite(extra,only){if(!NET.code)return;const code=NET.code;
+const versionOf=r=>[Number(r?.seq)||0,r?.wid||''];
+const sameVersion=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+function snapG(){const g=JSON.parse(JSON.stringify(st));g.log=g.log.slice(0,40);delete g.fast;return g}
+function keepWrite(x,clear=false){
+  if(x.epoch!==accountEpoch)return;
+  const key='pending/'+x.code;
+  try{
+    if(!clear)vault.setItem(key,JSON.stringify(x));
+    else if(readLocal(key,null)?.wid===x.wid)vault.removeItem(key);
+  }catch{if(!clear)toast('Bekleyen hamle cihazda saklanamadı.',2500)}
+}
+function queueWrite(extra,only){
+  const code=NET.code;if(!code)return;
   if(only){sendNote(code,extra);return}
-  clearTimeout(pushT);pushT=null;const wid=NET.id.slice(-6)+Math.random().toString(36).slice(2,8);lastWid=wid;
-  pend={code,seq:++lastSeq,wid,body:{status:'playing',g:snapG(),seq:lastSeq,wid,t:Date.now(),...extra}};pump()}
+  clearTimeout(pushT);pushT=null;
+  const parent=pend?.code===code&&pend.epoch===accountEpoch?pend:null;
+  const bases=parent?[parent.bases[0],...parent.bases.slice(1).filter(b=>b[1]===inFlight),[parent.seq,parent.wid]]:[[lastSeq,lastWid||'']];
+  const wid=NET.id.slice(-6)+Math.random().toString(36).slice(2,10);
+  lastWid=wid;
+  pend={code,bases,createdAt:room?.createdAt,epoch:accountEpoch,seq:++lastSeq,wid,body:{status:'playing',g:snapG(),seq:lastSeq,wid,t:Date.now(),...extra}};
+  keepWrite(pend);pump();
+}
+let inFlight=null;
 const napNet=ms=>new Promise(r=>{const t=setTimeout(r,ms);wake=()=>{clearTimeout(t);r()}});
 addEventListener('online',()=>wake&&wake());
-const fatal=e=>(e&&e.code)==='invalid_argument';
-async function pump(){if(sending)return;sending=true;let fails=0;
-  while(pend){const x=pend;
-    try{
-      if(fails){// kopukluktan sonra: oyun bu arada ilerlemiş mi?
-        const sn=await DB.doc('rooms/'+x.code).get();if(pend!==x)continue;
-        if(!sn.exists){pend=null;break}
-        const r=cleanRoom(sn.data());
-        if(r.wid===x.wid){pend=null;toast('✅ Bağlantı geri geldi, hamlen ulaştı',2200);break}
-        if(r.seq>=x.seq){pend=null;if(NET.code===x.code){lastSeq=r.seq-1;room=r;NET.host=r.host===NET.id;onRoom();toast('📡 Bağlantın yokken oyun ilerledi, güncel hâli açıldı',3200)}break}
-      }
-      await DB.doc('rooms/'+x.code).update(x.body);
-      if(pend===x)pend=null;if(fails)toast('✅ Bağlantı geri geldi, hamlen ulaştı',2200);fails=0;
-    }catch(e){
-      if(fatal(e)){if(pend===x)pend=null;toast('Hamle gönderilemedi: '+(e.message||e.code),3000);break}
-      if(!fails)toast('📡 Bağlantı koptu. Hamlen saklandı, bağlantı gelince gönderilecek.',3500);
-      fails++;await napNet(Math.min(8000,1000*2**(fails-1)))}
+const fatal=e=>e?.code==='invalid_argument';
+function mergedRoom(x,r){
+  if(!r||!x.bases.some(b=>sameVersion(b,versionOf(r))))return null;
+  if(x.createdAt!==r.createdAt||(!r.g&&(r.host!==NET.id||r.status!=='lobby')))return null;
+  if(r.g&&r.g.gid!==x.body.g.gid)return null;
+  if(r.left?.[NET.id]||r.g?.winner!=null)return null;
+  const next={...r};
+  for(const [key,val] of Object.entries(x.body)){
+    if(key.startsWith('left/'))next.left={...next.left,[key.slice(5)]:val};
+    else next[key]=val;
   }
-  sending=false}
-async function sendNote(code,body){for(let k=0;k<40;k++){try{await DB.doc('rooms/'+code).update(body);return}catch(e){if(fatal(e))return;await sleep(Math.min(8000,1000*2**k))}}}
+  return next;
+}
+function restoreWrite(r){
+  const x=readLocal('pending/'+NET.code,null);
+  if(!x||x.code!==NET.code||!x.body?.g||!Array.isArray(x.bases))return false;
+  x.epoch=accountEpoch;
+  const next=mergedRoom(x,r);
+  if(!next){
+    keepWrite(x,true);
+    if(r.wid!==x.wid)toast('Oda ilerledi. Güncel oyun açıldı.',2500);
+    return false;
+  }
+  pend=x;room=cleanRoom(next);onRoom();pump();return true;
+}
+async function pump(){
+ if(sending)return;
+ sending=true;let fails=0;
+ try{
+  while(pend){
+    const x=pend;inFlight=x.wid;
+    if(x.epoch!==accountEpoch){pend=null;continue}
+    try{
+      const ref=DB.doc('rooms/'+x.code);
+      const res=await ref.conditional(r=>pend===x&&accountEpoch===x.epoch?mergedRoom(x,r):null);
+      if(pend!==x||accountEpoch!==x.epoch)continue;
+      if(!res.ok&&res.data?.wid!==x.wid){
+        if(mergedRoom(x,res.data)){await napNet(200);continue}
+        pend=null;keepWrite(x,true);
+        if(NET.code===x.code){
+          if(!res.data){goMenu();toast('Oda kapandı.');continue}
+          lastSeq=-1;lastWid=null;room=cleanRoom(res.data);NET.host=room.host===NET.id;onRoom();
+          toast('Oyun ilerledi. Diğer hamleleri korumak için güncel durum açıldı.',3500);
+        }
+        continue;
+      }
+      pend=null;keepWrite(x,true);
+      if(fails)toast('Bağlantı geri geldi. Hamlen kaydedildi.',2000);fails=0;
+    }catch(e){
+      if(pend!==x)continue;
+      if(fatal(e)){pend=null;toast('Hamle kaydedilemedi. Odaya yeniden bağlan.',3500);continue}
+      if(!fails)toast('Bağlantı bekleniyor. Hamle tekrar gönderilecek.',3000);
+      await napNet(Math.min(8000,1000*2**Math.min(3,fails++)));
+    }
+  }
+ }finally{inFlight=null;sending=false}
+}
+async function sendNote(code,body){const epoch=accountEpoch;for(let k=0;k<40&&epoch===accountEpoch;k++){try{await DB.doc('rooms/'+code).update(body);return}catch(e){if(fatal(e))return;await sleep(Math.min(8000,1000*2**k))}}}
 function flushPush(){if(!pushT)return;clearTimeout(pushT);pushT=null;if(st&&NET.on&&NET.code)queueWrite()}
 NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P().uid===NET.id&&st.miss[st.cur])st.miss[st.cur]=0;seenAt=Date.now();warned=0;clearTimeout(pushT);pushT=setTimeout(flushPush,200)};
+addEventListener('pagehide',flushPush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopWatch();flushPush()}});
 function dropNote(q){HZA.S.boom();HZA.vib([90,60,90]);info(`<span class="av" style="width:44px;height:44px;font-size:26px;vertical-align:middle">🤖</span> ${esc(q.name)} ${q.left?'ayrıldı':'düştü'}`,`${q.left?`🚪 <b>${esc(q.name)}</b> oyundan ayrıldı.`:`📴 <b>${esc(q.name)}</b> uzun süredir hamle yapmadı ve oyundan düştü.`}<br>Yerine <b>bilgisayar</b> geçti, oyun devam ediyor ⚔`,[['Tamam','pri',null]])}
 function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)return;const q=st.players[i];if(!q.dropped||!q.alive)return;
   info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',()=>{
     if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
     q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(st.miss)st.miss[i]=0;log(`🎮 ${q.name} geri döndü ve kontrolü aldı.`);save();render();toast('🎮 Kontrol sende!')}],['İzlemeye devam','',null]])}
-function showWin(){shownWin=true;recordResult();endSound();showEnd('','Menüye dön',()=>{try{localStorage.removeItem('horizon-room')}catch(e){}toSetup()})}
+function showWin(){shownWin=true;recordResult();endSound();showEnd('','Menüye dön',()=>{try{vault.removeItem('horizon-v2-room')}catch(e){}toSetup()})}
 // ---------- Düşen oyuncu: süreli odalarda üst üste üç kez süre dolarsa bot devralır ----------
 let seenAt=Date.now(),warned=0;
 function autoPlace(p){const o=owned(p);if(!o.length){st.reserve=0;return}const fr=o.filter(i=>enemyAdj(i).length);const L=fr.length?fr:o;let k=0;while(st.reserve>0){st.armies[L[k++%L.length]]++;st.reserve--}}
@@ -2625,7 +2845,9 @@ setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hi
   const q=P(),idle=Date.now()-seenAt;if(!q)return;
   const humans=st.players.filter(x=>!x.ai&&x.uid&&x.alive).map(x=>x.uid);
   if(q.ai){if(NET.host)return;const c=[...new Set(humans)].filter(u=>u!==room.host),rk=c.indexOf(NET.id);
-    if(rk>=0&&idle>30000+rk*15000){seenAt=Date.now();room.host=NET.id;NET.host=wasHost=true;DB.doc('rooms/'+NET.code).update({host:NET.id}).catch(()=>{});toast('🤖 Botları artık senin telefonun yönetiyor',2200);runAI()}
+    if(rk>=0&&idle>30000+rk*15000){seenAt=Date.now();const code=NET.code,base=versionOf(room),host=room.host;
+      DB.doc('rooms/'+code).conditional(r=>NET.code===code&&NET.on&&r&&r.host===host&&sameVersion(versionOf(r),base)&&r.g?.players?.[r.g.cur]?.ai?{...r,host:NET.id,pulse:Date.now()}:null)
+        .then(x=>{if(x.ok&&NET.code===code)toast('🤖 Botları artık senin telefonun yönetiyor',2200)}).catch(()=>{})}
     return}
   const minutes=idleMinutes(room);
   if(!minutes)return;
@@ -2658,13 +2880,13 @@ try{history.replaceState(null,'',HB+'#ana');hPush();
 
 const menuCrown=$('mAccIc').innerHTML;
 // ---------- Profil: kullanıcı adı + avatar ----------
-var PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
+var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';return`<span class="av ${cls||''}">${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
-function saveProf(cloudToo){PROF.t=Date.now();try{localStorage.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)localStorage.setItem('horizon-name',PROF.name)}catch(e){}
+function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
 if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
 let pfAvSel='';
@@ -2684,28 +2906,28 @@ $('pfOk').onclick=()=>{const n=$('pfName').value.trim();if(!n)return toast('Bir 
 $('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classList.remove('show');hzGoogle()}if(id==='pfSync'){syncCloud(false);statsSync()}if(id==='pfFr'){$('ovProf').classList.remove('show');openFriends()}
   if(id==='pfOut')AU.signOut().then(()=>{$('ovProf').classList.remove('show');toast('👋 Çıkış yapıldı');refreshMenu()})};
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
-function getSaves(){try{return JSON.parse(localStorage.getItem('horizon-saves')||'[]')}catch(e){return[]}}
-function putSaves(l){try{localStorage.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
+function getSaves(){try{return JSON.parse(vault.getItem('horizon-saves')||'[]')}catch(e){return[]}}
+function putSaves(l){try{vault.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
 function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad}${m.base?" ("+SZN[m.sz]+")":""} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
 function refreshMenu(){
-  let g=null;try{g=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
+  let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}
   if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g).slice(((MAPS[g.map]||MAPS.tr).fl||'').length).trim();
-  let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
+  let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
   if(PROF){$('mAccSub').textContent=(PROF.name||'Ad ve avatar');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
-$('mBack').onclick=()=>{let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
+$('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);try{await onlineSeat();enterRoom(rc)}catch{toast('Oturum başlatılamadı. Tekrar dene.')}};
 function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
   const b=e.target.closest('.svgo');if(!b)return;const x=getSaves().find(y=>y.id===b.dataset.id);if(!x)return;
-  const go=()=>{try{localStorage.setItem('horizon1',JSON.stringify(x.st))}catch(e){}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
-  let cur=null;try{cur=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
+  const go=()=>{try{vault.setItem('horizon1',JSON.stringify(x.st))}catch(e){return toast('Kayıt yüklenemedi. Depolama alanını kontrol et.')}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
+  let cur=null;try{cur=JSON.parse(vault.getItem('horizon1'))}catch(e){}
   if(cur&&cur.winner==null&&cur.saveId!==x.id)info('▶ Kayıtlı oyunu aç?','Şu an <b>Devam et</b>te bekleyen oyunun yerine bu kayıt açılacak. Onu da saklamak istersen önce kaydet.',[['Aç','pri',go],['Vazgeç','',null]]);else go()};
 function askSave(thenMenu){if(!st||NET.on)return;const m=MAPS[st.map]||MAPS.tr,def=st.saveName||`${m.ad} · ${st.setup?'hazırlık':st.turn+'. tur'}`;
   info('💾 Oyunu kaydet',`<div style="color:var(--dim);margin-bottom:8px">Kayda bir ad ver:</div><input id="svName" maxlength="28" value="${esc(def)}" aria-label="Kayıt adı" style="text-align:center">`,[
@@ -2741,11 +2963,22 @@ $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};
 // ---------- Google hesabı + bulut yedek ----------
 var AU=null;const CB='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/users/';
-async function cloud(m,path,body){if(!AU||!AU.user)return null;const tk=await AU.token().catch(()=>null);
-  const r=await fetch(CB+AU.user.uid+'/'+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function privateRequest(url,m,body){
+  const id=accountId,epoch=accountEpoch;
+  const valid=()=>id&&id===AU?.user?.uid&&epoch===accountEpoch;
+  if(!valid())throw Error('Oturum değişti');
+  const tk=await AU.token();
+  if(!tk||!valid())throw Error('Oturum değişti');
+  const r=await fetch(url+'.json?auth='+encodeURIComponent(tk),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const data=await r.json();
+  if(!valid())throw Error('Oturum değişti');
+  return data;
+}
+async function cloud(m,path,body){return privateRequest(CB+accountId+'/'+path,m,body)}
 window.cloudPut=cloudPut;function cloudPut(path,v){if(AU&&AU.user)cloud(v==null?'DELETE':'PUT',path,v==null?undefined:v).catch(()=>{})}
 let curT=0,curQ=null;
-window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=localStorage.getItem('horizon1')}catch(e){}
+window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=vault.getItem('horizon1')}catch(e){}
   cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
 async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const cs=await cloud('GET','saves')||{};const loc=getSaves(),map={};
@@ -2753,8 +2986,8 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
   const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
   if(Object.keys(up).length)await cloud('PATCH','saves',up);
-  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
-  if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){localStorage.setItem('horizon1',cc.s)}}
+  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(vault.getItem('horizon1'))}catch(e){}
+  if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){vault.setItem('horizon1',cc.s)}}
   else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
   const cp=await cloud('GET','profile');if(cp&&cp.name&&(cp.t||0)>(PROF.t||0)){PROF.name=cp.name;PROF.av=cp.av||'';PROF.t=cp.t;saveProf(false)}else if(PROF.name&&(!cp||(cp.t||0)<PROF.t))await cloud('PUT','profile',PROF);
   refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
@@ -2765,10 +2998,22 @@ function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google
     if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
     toast('Giriş olmadı: '+(c||e.message||e),3000)})}
 window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
-  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{localStorage.setItem('horizon-name',fn)}catch(e){}}if(!PROF.name){PROF.name=myName;try{localStorage.setItem('horizon-prof',JSON.stringify(PROF))}catch(e){}}
+  if(accountId!==(u?.uid||'')){
+    clearTimeout(curQ);clearTimeout(pubT);clearInterval(dmPoll);
+    if(NET.code||st){if(!NET.on&&st&&$('setup').style.display==='none')save();clearTimeout(curQ);goMenu()}
+    accountEpoch++;accountId=u?.uid||'';NET.id=accountId||guestSeat;
+    PROF=readLocal('horizon-prof',{name:'',av:'',t:0});
+    STATS=Object.assign({p:0,w:0,op:0,ow:0,k:0},readLocal('horizon-stats',{}));
+    DMU=readLocal('horizon-dmu',{});FRIENDS={};dmWith=null;dmMsgs=[];dmName='';pfAvSel='';
+    myName=PROF.name||'';try{myName=myName||vault.getItem('horizon-name')||''}catch{}
+    for(const id of ['dmList','svList','pfAcc','pfStats','chList','chFeed'])$(id).textContent='';
+    $('dmText').value='';$('dmT').textContent='💬';
+    closeOv();showView('vMenu');saveDmu();
+  }
+  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{vault.setItem('horizon-name',fn)}catch(e){}}if(!PROF.name){PROF.name=myName;try{vault.setItem('horizon-prof',JSON.stringify(PROF))}catch(e){}}
     if($('login').classList.contains('show')){$('login').classList.remove('show');$('login').style.display='none';toast('🎖 Hoş geldin '+fn+'!',2000)}
     syncCloud(true)}
-  refreshMenu()})});
+  setupP[0].name=myName||DEFNAMES[0];$('jName').value=myName;drawSetup();refreshMenu()})});
 $('mAcc').onclick=openProf;
 // müzik: menüde menü müziği, oyunda harekât marşı (başlarken borazanla)
 var musWhere=null;
@@ -2778,19 +3023,17 @@ refreshMenu();showView('vMenu');
 
 // ---------- Sosyal: sohbet, istatistik, herkese açık profil, arkadaşlar, davet ----------
 const FBU='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/';
-function myGid(){return AU&&AU.user?AU.user.uid:null}
-async function fbReq(m,path,body){const tk=AU&&AU.user?await AU.token().catch(()=>null):null;
-  const r=await fetch(FBU+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
-  if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function myGid(){return accountId&&accountId===AU?.user?.uid?accountId:null}
+async function fbReq(m,path,body){return privateRequest(FBU+path,m,body)}
 const okWeb=()=>!!window.HZFBP;
 // --- istatistik ---
-var STATS=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-stats')||'{}')}catch(e){}return Object.assign({p:0,w:0,op:0,ow:0,k:0},s)})();
-function saveStats(){try{localStorage.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}pubPush()}
+var STATS=(()=>{let s={};try{s=JSON.parse(vault.getItem('horizon-stats')||'{}')}catch(e){}return Object.assign({p:0,w:0,op:0,ow:0,k:0},s)})();
+function saveStats(){try{vault.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}pubPush()}
 function recordResult(){try{if(!st||st.winner==null)return;const gid=st.gid||('x'+st.map+st.turn+st.players.map(p=>p.name).join());
-  let rec=[];try{rec=JSON.parse(localStorage.getItem('horizon-rec')||'[]')}catch(e){}if(rec.includes(gid))return;
+  let rec=[];try{rec=JSON.parse(vault.getItem('horizon-rec')||'[]')}catch(e){}if(rec.includes(gid))return;
   const me=NET.on?st.players.findIndex(q=>q.uid===NET.id):st.players.findIndex(q=>!q.ai);if(me<0)return;
   const humans=st.players.filter(q=>!q.ai).length;if(!NET.on&&humans>1&&me!==0)return;
-  rec.push(gid);if(rec.length>200)rec=rec.slice(-200);try{localStorage.setItem('horizon-rec',JSON.stringify(rec))}catch(e){}
+  rec.push(gid);if(rec.length>200)rec=rec.slice(-200);try{vault.setItem('horizon-rec',JSON.stringify(rec))}catch(e){}
   const won=st.winner===me;STATS.p++;if(won)STATS.w++;if(NET.on){STATS.op++;if(won)STATS.ow++}
   STATS.k=(STATS.k||0)+st.owner.filter(o=>o===me).length;saveStats();
   setTimeout(()=>toast(won?'🏆 Galibiyet profiline işlendi!':'📊 Oyun profiline işlendi',2200),1200)}catch(e){}}
@@ -2798,7 +3041,7 @@ const statHTML=o=>{const s={};['p','w','op','ow','k'].forEach(k=>s[k]=toInt(o&&o
 // --- herkese açık profil (pub/{uid}) ---
 let pubT=null;
 function pubPush(){if(!myGid()||!okWeb())return;clearTimeout(pubT);pubT=setTimeout(()=>fbReq('PUT','pub/'+myGid(),{name:PROF.name||myName||'Komutan',av:String(PROF.av||'').length<12000?PROF.av||'':'',st:STATS,t:Date.now()}).catch(()=>{}),800)}
-async function statsSync(){if(!myGid())return;try{const c=await fbReq('GET','users/'+myGid()+'/stats');if(c){let ch=false;for(const k in STATS)if((c[k]||0)>STATS[k]){STATS[k]=c[k];ch=true}if(ch)try{localStorage.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}}
+async function statsSync(){if(!myGid())return;try{const c=await fbReq('GET','users/'+myGid()+'/stats');if(c){let ch=false;for(const k in STATS)if((c[k]||0)>STATS[k]){STATS[k]=c[k];ch=true}if(ch)try{vault.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}}
   await fbReq('PUT','users/'+myGid()+'/stats',STATS);pubPush()}catch(e){}}
 let FRIENDS={};
 async function loadFriends(){if(!myGid())return FRIENDS={};try{FRIENDS=await fbReq('GET','users/'+myGid()+'/friends')||{}}catch(e){}return FRIENDS}
@@ -2869,8 +3112,8 @@ $('lInv').onclick=()=>openFriends(true);
 $('players').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c||!st)return;const q=st.players[+c.dataset.pi];if(!q)return;
   if(q.ai)return toast(`🤖 ${q.name} bir bilgisayar komutanı`);showPub(q.gid,q.name,q.av)});
 // --- teslim ol ---
-function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(localStorage.getItem('horizon-rec')||'[]')}catch(e){}
-  if(gid&&rec.includes(gid))return;if(gid)rec.push(gid);try{localStorage.setItem('horizon-rec',JSON.stringify(rec.slice(-200)))}catch(e){}
+function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(vault.getItem('horizon-rec')||'[]')}catch(e){}
+  if(gid&&rec.includes(gid))return;if(gid)rec.push(gid);try{vault.setItem('horizon-rec',JSON.stringify(rec.slice(-200)))}catch(e){}
   STATS.p++;if(NET.on)STATS.op++;saveStats()}catch(e){}}
 function askSurrender(){info('🏳 Teslim ol?','Bu oyunu kaybetmiş sayılırsın. İllerin haritada sahipsiz bir ordu gibi kalır, diğerleri savaşa devam eder.',[['Vazgeç','pri',null],['🏳 Evet, teslim ol','red',surrender]])}
 function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.ai||(NET.on&&!myTurn()))return;
@@ -2889,8 +3132,8 @@ $('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
 // --- davet linkiyle gelen: ?oda=KOD ---
 if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>600)return clearInterval(dl);
   if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);try{sessionStorage.removeItem('hz-oda')}catch(e){}
-  let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
-  if(rc===DEEP)return enterRoom(DEEP);
+  let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
+  if(rc===DEEP)return $('mBack').click();
   if(st&&$('setup').style.display==='none'&&!NET.on)save();
   $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
   if(!$('jName').value)$('jName').value='Komutan'+(10+rnd(90));$('jGo').click()},500)}
@@ -2925,7 +3168,7 @@ function pttOn(code){pttOff();pttCode=code;pttPlayed=new Set();pttHead={};let fi
   try{pttUnsub=DB.collection(`rooms/${code}/ptt`).onSnapshot(q=>{const docs=q.docs.map(d=>({id:d.id,...d.data()}));
     if(first){first=false;docs.forEach(d=>pttPlayed.add(d.id));return}
     docs.filter(d=>!pttPlayed.has(d.id)).sort((a,b)=>(a.k||'').localeCompare(b.k||'')||a.s-b.s).forEach(d=>{pttPlayed.add(d.id);if(d.u===NET.id)return;pttPlay(d)})},()=>{})}catch(e){}}
-function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttCode=null;pttStop()}
+function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttStop();pttCode=null}
 function pttPlay(d){if(d.end){talkInd(d,false);return}if(!SET.voice||!d.d)return;const ac=HZA.ctx();if(!ac)return;talkInd(d,true);
   const u=b64d(d.d),buf=ac.createBuffer(1,u.length,8000),ch=buf.getChannelData(0);for(let i=0;i<u.length;i++)ch[i]=ulawDec(u[i]);
   const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(HZA.chat||ac.destination);
@@ -2953,8 +3196,8 @@ const mic=$('dMic');mic.addEventListener('pointerdown',e=>{e.preventDefault();tr
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pttStop()});
 
 // --- arkadaşa oyun dışı mesaj: alıcının gelen kutusuna düşer, iki tarafta da users/{uid}/dms/{arkadaş} altında saklanır ---
-var DMU=(()=>{try{return JSON.parse(localStorage.getItem('horizon-dmu')||'{}')}catch(e){return{}}})();
-function saveDmu(){try{localStorage.setItem('horizon-dmu',JSON.stringify(DMU))}catch(e){}const n=Object.values(DMU).reduce((a,b)=>a+b,0),b=$('dmN');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
+var DMU=(()=>{try{return JSON.parse(vault.getItem('horizon-dmu')||'{}')}catch(e){return{}}})();
+function saveDmu(){try{vault.setItem('horizon-dmu',JSON.stringify(DMU))}catch(e){}const n=Object.values(DMU).reduce((a,b)=>a+b,0),b=$('dmN');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
 let dmWith=null,dmMsgs=[],dmName='',dmPoll=null;
 async function gotDm(m){const id='m'+m.t+(m.r||'');await fbReq('PUT',`users/${myGid()}/dms/${m.from}/${id}`,{f:m.from,x:m.x,t:m.t}).catch(()=>{});
   fbReq('PUT',`users/${myGid()}/dmn/${m.from}`,{name:m.name||'',t:m.t}).catch(()=>{});

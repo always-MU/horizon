@@ -1,18 +1,16 @@
 // ---------- Sosyal: sohbet, istatistik, herkese açık profil, arkadaşlar, davet ----------
 const FBU='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/';
-function myGid(){return AU&&AU.user?AU.user.uid:null}
-async function fbReq(m,path,body){const tk=AU&&AU.user?await AU.token().catch(()=>null):null;
-  const r=await fetch(FBU+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
-  if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function myGid(){return accountId&&accountId===AU?.user?.uid?accountId:null}
+async function fbReq(m,path,body){return privateRequest(FBU+path,m,body)}
 const okWeb=()=>!!window.HZFBP;
 // --- istatistik ---
-var STATS=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-stats')||'{}')}catch(e){}return Object.assign({p:0,w:0,op:0,ow:0,k:0},s)})();
-function saveStats(){try{localStorage.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}pubPush()}
+var STATS=(()=>{let s={};try{s=JSON.parse(vault.getItem('horizon-stats')||'{}')}catch(e){}return Object.assign({p:0,w:0,op:0,ow:0,k:0},s)})();
+function saveStats(){try{vault.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}pubPush()}
 function recordResult(){try{if(!st||st.winner==null)return;const gid=st.gid||('x'+st.map+st.turn+st.players.map(p=>p.name).join());
-  let rec=[];try{rec=JSON.parse(localStorage.getItem('horizon-rec')||'[]')}catch(e){}if(rec.includes(gid))return;
+  let rec=[];try{rec=JSON.parse(vault.getItem('horizon-rec')||'[]')}catch(e){}if(rec.includes(gid))return;
   const me=NET.on?st.players.findIndex(q=>q.uid===NET.id):st.players.findIndex(q=>!q.ai);if(me<0)return;
   const humans=st.players.filter(q=>!q.ai).length;if(!NET.on&&humans>1&&me!==0)return;
-  rec.push(gid);if(rec.length>200)rec=rec.slice(-200);try{localStorage.setItem('horizon-rec',JSON.stringify(rec))}catch(e){}
+  rec.push(gid);if(rec.length>200)rec=rec.slice(-200);try{vault.setItem('horizon-rec',JSON.stringify(rec))}catch(e){}
   const won=st.winner===me;STATS.p++;if(won)STATS.w++;if(NET.on){STATS.op++;if(won)STATS.ow++}
   STATS.k=(STATS.k||0)+st.owner.filter(o=>o===me).length;saveStats();
   setTimeout(()=>toast(won?'🏆 Galibiyet profiline işlendi!':'📊 Oyun profiline işlendi',2200),1200)}catch(e){}}
@@ -20,7 +18,7 @@ const statHTML=o=>{const s={};['p','w','op','ow','k'].forEach(k=>s[k]=toInt(o&&o
 // --- herkese açık profil (pub/{uid}) ---
 let pubT=null;
 function pubPush(){if(!myGid()||!okWeb())return;clearTimeout(pubT);pubT=setTimeout(()=>fbReq('PUT','pub/'+myGid(),{name:PROF.name||myName||'Komutan',av:String(PROF.av||'').length<12000?PROF.av||'':'',st:STATS,t:Date.now()}).catch(()=>{}),800)}
-async function statsSync(){if(!myGid())return;try{const c=await fbReq('GET','users/'+myGid()+'/stats');if(c){let ch=false;for(const k in STATS)if((c[k]||0)>STATS[k]){STATS[k]=c[k];ch=true}if(ch)try{localStorage.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}}
+async function statsSync(){if(!myGid())return;try{const c=await fbReq('GET','users/'+myGid()+'/stats');if(c){let ch=false;for(const k in STATS)if((c[k]||0)>STATS[k]){STATS[k]=c[k];ch=true}if(ch)try{vault.setItem('horizon-stats',JSON.stringify(STATS))}catch(e){}}
   await fbReq('PUT','users/'+myGid()+'/stats',STATS);pubPush()}catch(e){}}
 let FRIENDS={};
 async function loadFriends(){if(!myGid())return FRIENDS={};try{FRIENDS=await fbReq('GET','users/'+myGid()+'/friends')||{}}catch(e){}return FRIENDS}
@@ -91,8 +89,8 @@ $('lInv').onclick=()=>openFriends(true);
 $('players').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c||!st)return;const q=st.players[+c.dataset.pi];if(!q)return;
   if(q.ai)return toast(`🤖 ${q.name} bir bilgisayar komutanı`);showPub(q.gid,q.name,q.av)});
 // --- teslim ol ---
-function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(localStorage.getItem('horizon-rec')||'[]')}catch(e){}
-  if(gid&&rec.includes(gid))return;if(gid)rec.push(gid);try{localStorage.setItem('horizon-rec',JSON.stringify(rec.slice(-200)))}catch(e){}
+function recordLoss(){try{const gid=st.gid;let rec=[];try{rec=JSON.parse(vault.getItem('horizon-rec')||'[]')}catch(e){}
+  if(gid&&rec.includes(gid))return;if(gid)rec.push(gid);try{vault.setItem('horizon-rec',JSON.stringify(rec.slice(-200)))}catch(e){}
   STATS.p++;if(NET.on)STATS.op++;saveStats()}catch(e){}}
 function askSurrender(){info('🏳 Teslim ol?','Bu oyunu kaybetmiş sayılırsın. İllerin haritada sahipsiz bir ordu gibi kalır, diğerleri savaşa devam eder.',[['Vazgeç','pri',null],['🏳 Evet, teslim ol','red',surrender]])}
 function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.ai||(NET.on&&!myTurn()))return;
@@ -111,8 +109,8 @@ $('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
 // --- davet linkiyle gelen: ?oda=KOD ---
 if(DEEP&&DEEP.length===5){let tries=0;const dl=setInterval(()=>{if(++tries>600)return clearInterval(dl);
   if(splashState!==2||$('login').classList.contains('show')||!DB)return;clearInterval(dl);try{sessionStorage.removeItem('hz-oda')}catch(e){}
-  let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
-  if(rc===DEEP)return enterRoom(DEEP);
+  let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
+  if(rc===DEEP)return $('mBack').click();
   if(st&&$('setup').style.display==='none'&&!NET.on)save();
   $('setup').style.display='block';showView('vJoin');$('jCode').value=DEEP;$('jName').value=myName||PROF.name||'';
   if(!$('jName').value)$('jName').value='Komutan'+(10+rnd(90));$('jGo').click()},500)}
@@ -147,7 +145,7 @@ function pttOn(code){pttOff();pttCode=code;pttPlayed=new Set();pttHead={};let fi
   try{pttUnsub=DB.collection(`rooms/${code}/ptt`).onSnapshot(q=>{const docs=q.docs.map(d=>({id:d.id,...d.data()}));
     if(first){first=false;docs.forEach(d=>pttPlayed.add(d.id));return}
     docs.filter(d=>!pttPlayed.has(d.id)).sort((a,b)=>(a.k||'').localeCompare(b.k||'')||a.s-b.s).forEach(d=>{pttPlayed.add(d.id);if(d.u===NET.id)return;pttPlay(d)})},()=>{})}catch(e){}}
-function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttCode=null;pttStop()}
+function pttOff(){pttUnsub&&pttUnsub();pttUnsub=null;pttStop();pttCode=null}
 function pttPlay(d){if(d.end){talkInd(d,false);return}if(!SET.voice||!d.d)return;const ac=HZA.ctx();if(!ac)return;talkInd(d,true);
   const u=b64d(d.d),buf=ac.createBuffer(1,u.length,8000),ch=buf.getChannelData(0);for(let i=0;i<u.length;i++)ch[i]=ulawDec(u[i]);
   const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(HZA.chat||ac.destination);
@@ -175,8 +173,8 @@ const mic=$('dMic');mic.addEventListener('pointerdown',e=>{e.preventDefault();tr
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pttStop()});
 
 // --- arkadaşa oyun dışı mesaj: alıcının gelen kutusuna düşer, iki tarafta da users/{uid}/dms/{arkadaş} altında saklanır ---
-var DMU=(()=>{try{return JSON.parse(localStorage.getItem('horizon-dmu')||'{}')}catch(e){return{}}})();
-function saveDmu(){try{localStorage.setItem('horizon-dmu',JSON.stringify(DMU))}catch(e){}const n=Object.values(DMU).reduce((a,b)=>a+b,0),b=$('dmN');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
+var DMU=(()=>{try{return JSON.parse(vault.getItem('horizon-dmu')||'{}')}catch(e){return{}}})();
+function saveDmu(){try{vault.setItem('horizon-dmu',JSON.stringify(DMU))}catch(e){}const n=Object.values(DMU).reduce((a,b)=>a+b,0),b=$('dmN');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
 let dmWith=null,dmMsgs=[],dmName='',dmPoll=null;
 async function gotDm(m){const id='m'+m.t+(m.r||'');await fbReq('PUT',`users/${myGid()}/dms/${m.from}/${id}`,{f:m.from,x:m.x,t:m.t}).catch(()=>{});
   fbReq('PUT',`users/${myGid()}/dmn/${m.from}`,{name:m.name||'',t:m.t}).catch(()=>{});

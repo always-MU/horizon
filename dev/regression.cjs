@@ -1,0 +1,53 @@
+// node dev/regression.cjs — offline, uses no real accounts or rooms.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const src=file=>fs.readFileSync(__dirname+'/'+file,'utf8');
+function part(file,start,end){
+ const s=src(file),i=s.indexOf(start),j=s.indexOf(end,i);
+ assert(i>=0&&j>i,start);return s.slice(i,j);
+}
+const engine=(a,b)=>part('engine.js',a,b);
+const test=new Function('assert',`return (async()=>{
+ const store=new Map(),localStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ ${engine('let accountId','// ---------- Oyun durumu')}
+ ${part('menu.js','async function privateRequest','async function cloud(')}
+ const AU={user:{uid:'a'},token:async()=>'test'};
+ for(const user of ['','a','b']){accountId=user;vault.setItem('save',user)}
+ for(const user of ['','b','a']){accountId=user;assert.equal(vault.getItem('save'),user)}
+ let calls=0,fetch=async()=>{calls++};
+ const read=privateRequest('/test','GET');accountEpoch++;await assert.rejects(read,/Oturum/);assert.equal(calls,0);
+ const window={HZAuthClient:{session:{uid:'a'},token:async()=>'local'}};
+ ${part('webfb.html','async function endpoint','const req=')}
+ const NET={code:'X',id:'a'},room={createdAt:42},addEventListener=()=>{},toast=()=>{};
+ let st={gid:'game',log:[],turn:2},pushT=null,lastSeq=1;
+ ${part('net.js','let pend=null','async function sendNote')}
+ let server={...room,seq:1,host:'a',g:{gid:'game'},pulse:3};
+ const DB={doc:()=>({conditional:f=>conditional('/mock',f)})};
+ fetch=async(url,opts)=>{
+   calls++;assert.equal(url,'/mock.json?auth=local');
+   if(!opts.method){
+     if(calls===1)throw Error('offline');
+     return {ok:true,headers:{get:()=>'"v1"'},json:async()=>server};
+   }
+   assert.equal(opts.headers['If-Match'],'"v1"');
+   if(calls===3){server.pulse++;return {status:412,json:async()=>server}}
+   server=JSON.parse(opts.body);return {ok:true};
+ };
+ queueWrite();await new Promise(r=>setTimeout(r,5));
+ assert.equal(readLocal('pending/X').body.g.turn,2);
+ st.turn=3;queueWrite();wake();
+ for(let i=0;sending&&i<100;i++)await new Promise(r=>setTimeout(r,10));
+ assert(!sending);assert.equal(server.g.turn,3);assert.equal(server.pulse,4);assert(!vault.getItem('pending/X'));
+ const x={...room,bases:[versionOf(server)],body:{g:st}};
+ assert(!mergedRoom(x,{...server,wid:'another'}));assert(!mergedRoom(x,{...server,createdAt:43}));
+ assert(!mergedRoom(x,{...server,g:{gid:'other'}}));
+ const el={},$=id=>el[id]??={classList:{contains:()=>false},getContext:()=>null};
+ const document={hidden:false},SET={diceAnim:false},REG=[['A'],['B']],P=()=>st.players[0],cancelAnimationFrame=()=>{};
+ st.players=[{name:'U'},{name:'K'}];st.owner=[0,1];st.armies=[3,0];
+ ${engine('let watchFrame','let bat=null')}
+ rememberRoll(0,1,[6,5],[3],0,1,false);watchRolls({gid:st.gid});
+ assert.equal($('watchTitle').textContent,'A → B · Fethedildi');
+ assert.equal($('watchText').textContent,'6  5   /   3');
+ stopWatch();watchRolls({...st});assert.equal($('watchBanner').hidden,true);
+ console.log('OK: account isolation, retry, conflict, spectator dice');
+})()`);
+test(assert).catch(e=>{console.error(e);process.exitCode=1});
