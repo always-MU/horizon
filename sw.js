@@ -1,7 +1,7 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v51',MEDIA='horizon-media',WAIT=1200;
+const C='horizon-v53',MEDIA='horizon-media',WAIT=1200;
 const fresh=u=>fetch(u,{cache:'no-cache'});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
   const page=await fresh('./');if(!page.ok)throw Error('Sayfa indirilemedi');

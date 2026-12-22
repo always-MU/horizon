@@ -44,6 +44,7 @@ const test=new Function('assert',`return (async()=>{
  const document={hidden:false},SET={diceAnim:false},REG=[['A'],['B']],P=()=>st.players[0],cancelAnimationFrame=()=>{};
  st.players=[{name:'U'},{name:'K'}];st.owner=[0,1];st.armies=[3,0];
  ${engine('let watchFrame','let bat=null')}
+ const fxHit=()=>{};
  rememberRoll(0,1,[6,5],[3],0,1,false);watchRolls({gid:st.gid});
  assert.equal($('watchTitle').textContent,'A → B · Fethedildi');
  assert.equal($('watchText').textContent,'6  5   /   3');
