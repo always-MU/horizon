@@ -1302,10 +1302,13 @@ function upright(){if(!MG)return;const r=-ROT;
 function setRot(a){if(!MG)return;ROT=((a%360)+360)%360;if(Math.abs(ROT)<.01||Math.abs(ROT-360)<.01)ROT=0;MG.setAttribute('transform',ROT?`rotate(${ROT.toFixed(2)} ${W/2} ${H/2})`:'');upright();}
 const el=(t,a,p=MG||svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 // Kayıt ve oda renk kodlarını değiştirmeden harita boyası ve okunaklı vurgu tonları.
-const ENAMEL=['#bc3451','#307dd6','#169875','#eac34d','#9262cc','#e77231'];
+// ENAMEL: haritadaki koyu, tok zemin. TRIM: halka, çizgi ve nokta gibi ince yerlerde aynı rengin açığı. GLINT: yazı.
+const ENAMEL=['#8e1428','#174a94','#0d6344','#c0922a','#5b2c8c','#c05c1c'];
+const TRIM=['#cf3b50','#3f86dd','#2aa777','#e6bd55','#9a67d6','#ea7f3b'];
 const GLINT=['#ff93a4','#90caff','#72dfb7','#ffe08b','#d3b1ff','#ffb47d'];
 const heraldry=new Map(COLORS.map(([id],i)=>[id,i]));
 const enamel=id=>ENAMEL[heraldry.get(id)]??id;
+const trim=id=>TRIM[heraldry.get(id)]??id;
 const glint=id=>GLINT[heraldry.get(id)]??id;
 const LANDC=['#b1ae88','#93ab96','#caba91','#aaa17d','#849c88','#acb492','#d5c39e','#97ab90'];
 const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
@@ -1430,7 +1433,7 @@ async function terrainTex(id,layer){
   const SHD=await loadRel(id,'-s',w,h,-.35*w,-.45*h,1.7*w,1.9*h);if(!layer.parentNode)return;
   const hm=new Float32Array(w*h),step=1/(sc*72);
   let last=performance.now();
-  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=Math.min(150,Math.abs(light))}
+  if(SHD)for(let i=0;i<w*h;i++){const j=i*4,light=(SHD[j]-128)*1.7+(R()-.5)*13;D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;D[j+3]=light>0?Math.min(74,light*.62):Math.min(168,-light*1.12)}
   else{
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
@@ -1451,11 +1454,20 @@ async function terrainTex(id,layer){
     const light=(-dx-dy)*sc*740+(hm[i]-.36)*44+(R()-.5)*20;
     const j=i*4;
     D[j]=light>0?255:13;D[j+1]=light>0?241:23;D[j+2]=light>0?216:43;
-    D[j+3]=Math.min(139,Math.abs(light));
+    D[j+3]=light>0?Math.min(70,light*.62):Math.min(150,-light*1.1);
   }}
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
   cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  // İllerin kenarına içe doğru koyulaşan gölge, sol üst kenara ince ışık. Bir kez çizilir, oyunda ek yük getirmez.
+  cx.globalCompositeOperation='source-over';cx.lineJoin='round';
+  for(const m of MAP){
+    const p=new Path2D(m.d),r=Math.max(7,Math.min(26,(m.r||14)*.95));
+    cx.save();cx.clip(p,'evenodd');cx.strokeStyle='rgba(3,6,18,.1)';
+    for(let q=6;q>0;q--){cx.lineWidth=r*2*q/6;cx.stroke(p)}
+    cx.translate(1.6,2);cx.strokeStyle='rgba(255,236,196,.2)';cx.lineWidth=2.2;cx.stroke(p);
+    cx.restore();
+  }
   cv.toBlob(blob=>{
     if(!blob||!layer.parentNode)return;
     terrainURL=URL.createObjectURL(blob);
@@ -1556,7 +1568,7 @@ const CHUTE=c=>`<path d="M-12 -24a12 9 0 0 1 24 0q-3-2.2-6 0q-3-2.2-6 0q-3-2.2-6
 const TANK=c=>`<ellipse cy="5" rx="12" ry="2.2" fill="#000" opacity=".35"/><rect x="-10" y="-3.5" width="20" height="7.5" rx="3" fill="#3e4a2c" stroke="#151a0f" stroke-width=".7"/><path d="M-10 2.6h20" stroke="#111" stroke-width="2.6" stroke-dasharray="2.2 1.3"/><rect x="-5.5" y="-7.5" width="10" height="4.6" rx="1.8" fill="#56663c" stroke="#151a0f" stroke-width=".6"/><path d="M3.5 -5.4h10" stroke="#151a0f" stroke-width="1.8" stroke-linecap="round"/><rect x="-4" y="-6.6" width="3" height="1.4" fill="${c}"/>`;
 let GUARD=null;
 function sprite(i,dx,dy){const[x,y]=MAP[i].c,k=sprK();const g=el('g',{transform:`translate(${x} ${y})${ROT?` rotate(${-ROT})`:''} translate(${dx*k} ${dy*k}) scale(${k*2})`,'pointer-events':'none'},MG);return g}
-function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.drop();const col=(st&&st.players[st.owner[i]]||{}).color||'#c33';
+function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.drop();const col=trim((st&&st.players[st.owner[i]]||{}).color)||'#c33';
   const dx=opt.dx??(-30+Math.random()*20),dy=opt.dy??(8+Math.random()*10),g=sprite(i,dx,dy);
   g.innerHTML=`<g class="drop"><g class="chute">${CHUTE(col)}</g><g class="man">${SOLD(col)}</g></g>`;
   const drop=g.firstChild,chute=drop.firstChild,man=drop.lastChild;
@@ -1571,7 +1583,7 @@ function fxPara(i,opt={}){if(!MAP||!MAP[i])return null;if(!(st&&st.fast))HZA.S.d
 function guardAt(i){if(i==null){if(GUARD&&GUARD.g)GUARD.g.remove();GUARD=null;return}
   if(GUARD&&GUARD.i===i)return;if(GUARD&&GUARD.g)GUARD.g.remove();GUARD={i,g:fxPara(i,{stay:1,dx:-30,dy:12})}}
 function fxRun(a,d){let g=GUARD&&GUARD.i===a?GUARD.g:null;if(g)GUARD={i:a,g:null};if(!MAP[a]||!MAP[d])return;
-  const col=(st&&st.players[st.owner[a]]||{}).color||'#c33';if(!g){g=sprite(a,-10,8);g.innerHTML=`<g class="man">${SOLD(col)}</g>`}
+  const col=trim((st&&st.players[st.owner[a]]||{}).color)||'#c33';if(!g){g=sprite(a,-10,8);g.innerHTML=`<g class="man">${SOLD(col)}</g>`}
   g.getAnimations({subtree:true}).forEach(x=>x.cancel());const man=g.querySelector('.man');const k=sprK()*2;
   const[vx,vy]=rv((MAP[d].c[0]-MAP[a].c[0])*.6/k,(MAP[d].c[1]-MAP[a].c[1])*.6/k),f=vx<0?-1:1;
   man.style.transform=`scaleX(${f})`;
@@ -1583,7 +1595,7 @@ function fxRoute(a,b){if(ROUTE){ROUTE.remove();ROUTE=null}if(a==null||!MAP[a]||!
   const mx=(x1+x2)/2-uy*L*.12,my=(y1+y2)/2+ux*L*.12,d=`M${x1+ux*16} ${y1+uy*16}Q${mx} ${my} ${x2-ux*20} ${y2-uy*20}`;
   ROUTE=el('g',{'pointer-events':'none'},MG);el('path',{d,fill:'none',stroke:'#000','stroke-opacity':.45,'stroke-width':7*Math.min(k,2),'stroke-linecap':'round'},ROUTE);
   el('path',{d,fill:'none',stroke:'#ffe08a','stroke-width':3.6*Math.min(k,2),'stroke-linecap':'round','stroke-dasharray':'12 8','marker-end':'url(#arrG)',class:'route'},ROUTE)}
-function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fast))HZA.S.march();if(reduceM())return;const col=(st&&st.players[st.owner[b]]||{}).color||"#c33",k=sprK()*2;
+function fxMarch(a,b,n){fxRoute(null);if(!MAP[a]||!MAP[b])return;if(!(st&&st.fast))HZA.S.march();if(reduceM())return;const col=trim((st&&st.players[st.owner[b]]||{}).color)||'#c33',k=sprK()*2;
   const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c,[vx,vy]=rv((x2-x1)*.65/k,(y2-y1)*.65/k),f=vx<0?-1:1;
   const g=sprite(a,0,4),col2=el('g',{},g);const units=[[0,0,'t'],[-16,-6,'s'],[-14,7,'s'],[-28,1,'s']].slice(0,Math.min(4,1+Math.ceil((n||2)/3)));
   col2.innerHTML=units.map(([ox,oy,t])=>`<g transform="translate(${ox*f} ${oy})"><g class="${t}" style="transform:scaleX(${f})">${t==='t'?TANK(col):SOLD(col)}</g></g>`).join('');
@@ -1896,18 +1908,18 @@ async function fxFlag(i,id){
 }
 // ---------- Topraklara yayılan silik simge ----------
 // Bitişik topraklar tek parça sayılır. Yalnız sahiplik değişince tek resim olarak çizilir, yakınlaştırmada yeniden hesaplanmaz.
-const MARK_ALPHA=.33,marks={};let markLayer=null,markURL=null,markKey='',markT=0;
-// Simgenin gölgesi: zeminden açık yerler beyaz, koyu yerler siyah olur
-async function markArt(id){
-  if(marks[id])return marks[id];
+const MARK_ALPHA=.32,marks={};let markLayer=null,markURL=null,markKey='',markT=0;
+// Simgenin gölgesi: zeminden açık yerler ordunun açık tonu, koyu yerler siyah olur
+async function markArt(id,color){
+  const key=id+color,ink=parseInt(glint(color).slice(1),16);if(marks[key])return marks[key];
   const im=loadArt(id);if(!im.complete)await im.decode();
   const S=448,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d',{willReadFrequently:true});
   g.drawImage(im,0,0,S,S);
   const p=g.getImageData(0,0,S,S),D=p.data,lum=(r,v,b)=>.3*r+.59*v+.11*b,n=parseInt(CIVS[id].bg.slice(1),16),bg=lum(n>>16,n>>8&255,n&255);
   let ax=S,ay=S,bx=0,by=0;
-  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const x=i/4%S,y=i/4/S|0;ax=Math.min(ax,x);bx=Math.max(bx,x+1);ay=Math.min(ay,y);by=Math.max(by,y+1);const d=lum(D[i],D[i+1],D[i+2])-bg;D[i]=D[i+1]=D[i+2]=d>0?255:0;D[i+3]*=Math.min(1,Math.abs(d)/70)}
+  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const x=i/4%S,y=i/4/S|0;ax=Math.min(ax,x);bx=Math.max(bx,x+1);ay=Math.min(ay,y);by=Math.max(by,y+1);const d=lum(D[i],D[i+1],D[i+2])-bg;const up=d>0;D[i]=up?ink>>16:0;D[i+1]=up?ink>>8&255:0;D[i+2]=up?ink&255:0;D[i+3]*=Math.min(1,Math.abs(d)/70)*(up?.8:1)}
   // boş kenarları at: geniş simge geniş toprağa tam yayılsın
-  const w=bx-ax,h=by-ay;cv.width=w;cv.height=h;g.putImageData(p,-ax,-ay);return marks[id]=cv}
+  const w=bx-ax,h=by-ay;cv.width=w;cv.height=h;g.putImageData(p,-ax,-ay);return marks[key]=cv}
 // Çatışmada simge çekilir: saldırı oku varken ve bot saldırı aşamasındayken görünmez
 let fighting=false;
 const markCalm=()=>svg.classList.toggle('fight',fighting||!!st&&!st.setup&&st.phase==='attack'&&!!P()?.ai);
@@ -1920,36 +1932,45 @@ function markGroups(){
 function updateMarks(){
   const layer=markLayer;if(!layer||!st)return;
   const key=[CUR,ROT,st.owner.join(),st.players.map(p=>p.civ).join()].join('|');if(key===markKey)return;markKey=key;
-  clearTimeout(markT);markT=setTimeout(()=>drawMarks(layer,key).catch(()=>{}),st.fast?600:120)}
+  clearTimeout(markT);markT=setTimeout(()=>drawMarks(layer,key).catch(e=>{console.warn('Silik simge çizilemedi',e);if(key===markKey)markKey=''}),st.fast?600:120)}
 // Simgenin tanınacak kadar içeride kaldığı en geniş yeri bulur. Toprak kaba bir ızgarada taranır.
+// Dağınık ve uzun topraklarda boş kalan yerlere de konur, böylece yakınlaşınca da görünür.
 const spotCv=document.createElement('canvas');
-function markSpot(ids,path,ratio){
+function markSpots(ids,path,ratio){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const i of ids){const b=regBox(i);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
   const w=x1-x0,h=y1-y0,q=Math.max(w,h)/44,n=Math.max(2,Math.ceil(w/q)),m=Math.max(2,Math.ceil(h/q));
   spotCv.width=n;spotCv.height=m;const g=spotCv.getContext('2d',{willReadFrequently:true});
   g.scale(1/q,1/q);g.translate(-x0,-y0);g.fill(path,'evenodd');
-  const D=g.getImageData(0,0,n,m).data,N=n+1,sum=new Float32Array(N*(m+1));
-  for(let y=0;y<m;y++)for(let x=0,row=0;x<n;x++){row+=D[(y*n+x)*4+3]/255;sum[(y+1)*N+x+1]=sum[y*N+x+1]+row}
+  const D=g.getImageData(0,0,n,m).data,N=n+1,sum=new Float32Array(N*(m+1)),spots=[];
   if(ROT%180)ratio=1;
-  let best=null,top=-1;
-  for(let k=1;k>.2;k*=.9){
-    const bw=Math.max(1,Math.round(Math.min(n,m*ratio)*k)),bh=Math.max(1,Math.round(Math.min(m,n/ratio)*k));
-    for(let y=0;y+bh<=m;y++)for(let x=0;x+bw<=n;x++){
-      const inside=(sum[(y+bh)*N+x+bw]-sum[y*N+x+bw]-sum[(y+bh)*N+x]+sum[y*N+x])/(bw*bh),score=bw*bh*inside**4;
-      if(score>top){top=score;best={x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,w:bw*q,h:bh*q}}}
+  while(spots.length<4){
+    for(let y=0;y<m;y++)for(let x=0,row=0;x<n;x++){row+=D[(y*n+x)*4+3]/255;sum[(y+1)*N+x+1]=sum[y*N+x+1]+row}
+    let best=null,top=-1;
+    for(let k=1;k>.2;k*=.9){
+      const bw=Math.max(1,Math.round(Math.min(n,m*ratio)*k)),bh=Math.max(1,Math.round(Math.min(m,n/ratio)*k));
+      for(let y=0;y+bh<=m;y++)for(let x=0;x+bw<=n;x++){
+        const inside=(sum[(y+bh)*N+x+bw]-sum[y*N+x+bw]-sum[(y+bh)*N+x]+sum[y*N+x])/(bw*bh),score=bw*bh*inside**4;
+        if(score>top){top=score;best={x,y,bw,bh,inside}}}
+    }
+    // ızgara yuvarlaması oranı bozmasın
+    const {x,y,bw,bh}=best,s=Math.min(bw*q/ratio,bh*q)*1.08;
+    if(spots.length&&(s<spots[0].h*.5||best.inside<.78))break;
+    spots.push({x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,w:s*ratio,h:s});
+    for(let v=Math.max(0,y-1);v<Math.min(m,y+bh+1);v++)for(let u=Math.max(0,x-1);u<Math.min(n,x+bw+1);u++)D[(v*n+u)*4+3]=0;
   }
-  // ızgara yuvarlaması oranı bozmasın
-  const s=Math.min(best.w/ratio,best.h)*1.08;return{...best,w:s*ratio,h:s}}
+  return spots}
 async function drawMarks(layer,key){
-  const art={};for(const p of st.players)if(civOf(p.civ))art[p.civ]=await markArt(p.civ);
+  const art=[];for(const p of st.players)art.push(civOf(p.civ)?await markArt(p.civ,p.color):null);
   if(key!==markKey||!st||!layer.parentNode)return;
   const k=Math.min(1,Math.sqrt(900000/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
   const g=cv.getContext('2d');g.scale(cv.width/W,cv.height/H);g.globalAlpha=MARK_ALPHA;
   for(const {o,ids} of markGroups()){
-    const im=art[st.players[o]?.civ];if(!im)continue;
-    const path=new Path2D(ids.map(i=>MAP[i].d).join('')),spot=markSpot(ids,path,im.width/im.height);
-    g.save();g.clip(path,'evenodd');g.translate(spot.x,spot.y);g.rotate(-ROT*Math.PI/180);g.drawImage(im,-spot.w/2,-spot.h/2,spot.w,spot.h);g.restore();
+    const im=art[o];if(!im)continue;
+    const path=new Path2D(ids.map(i=>MAP[i].d).join('')),spots=markSpots(ids,path,im.width/im.height);
+    g.save();g.clip(path,'evenodd');
+    for(const q of spots){g.save();g.translate(q.x,q.y);g.rotate(-ROT*Math.PI/180);g.drawImage(im,-q.w/2,-q.h/2,q.w,q.h);g.restore()}
+    g.restore();
   }
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   if(!blob||key!==markKey||!layer.parentNode)return;
@@ -2017,7 +2038,7 @@ function drawSetup(){
   if(!setupP[0].ai)setupP[0].civ??=myCiv();fillCivs(setupP.slice(0,setupN),p=>p.ai);
   showArena('seg',setupMap,setupN);
   $('segN').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" ${plFit(setupMap,n)!==n?'disabled':''} class="${n===setupN?'on':''}">${n}</button>`).join('');
-  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı">${civButton(p.civ,`data-v="${i}"`,true)}<button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
+  $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${ENAMEL[p.c]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı">${civButton(p.civ,`data-v="${i}"`,true)}<button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
 $('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup();typeof segGridN==='function'&&segGridN(n)}};
 $('plist').onclick=e=>{const ci=e.target.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
@@ -2035,8 +2056,7 @@ function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m
 function arenaId(id,n){return /^tac[456]v2$/.test(id)?'tac'+n+'v2':/^tac[456]$/.test(id)?'tac'+n:id}
 // Önizlemede her diyar tek bir SVG yolu. Asıl harita ve birlik renklerine dokunulmaz.
 function playerTint(index){
-  const c=ENAMEL[index];
-  return `--player:${c};--wash:${c}70`;
+  return `--player:${TRIM[index]};--wash:${ENAMEL[index]}b0`;
 }
 function arenaArt(m){
   const inks=[...ENAMEL,'#56b7bc','#e2d695','#bd7981'];
@@ -2145,7 +2165,7 @@ function beginTurn(){
   const p=P();
   st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;
   const ks=kingdomsOf(st.cur);
-  banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,p.color);
+  banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,trim(p.color));
   log(`${p.name} turuna başladı: +${st.reserve} birlik${ks.length?' ('+ks.map(k=>KING[k].ad).join(', ')+' bonusu)':''}.`);
   const humans=st.players.filter(q=>!q.ai&&q.alive).length;
   st.ready=NET.on||!(humans>1&&!p.ai);
@@ -2156,7 +2176,7 @@ function beginTurn(){
 }
 function showPass(){
   const p=P();
-  info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${p.color};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
+  info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${trim(p.color)};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
 }
 // eski sürümden kalan 0 askerli iller saldırıya kapalıydı: 1 asker ver
 function healSt(){st.owner.forEach((o,i)=>{if(o>=0&&!(st.armies[i]>0))st.armies[i]=1})}
@@ -2198,19 +2218,19 @@ function endChart(k){const h=(st.hist||[]).filter(r=>r.p.length===st.players.len
   for(let q=0;q<=4;q++){const v=Math.round(mx*q/4),y=Y(v);g+=`<line x1="${L}" y1="${y}" x2="${Wc-R}" y2="${y}" stroke="#ffffff1a"/><text x="${L-5}" y="${y+3.5}" text-anchor="end">${v}</text>`}
   const tk=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=tk)g+=`<text x="${X(i)}" y="${Hc-6}" text-anchor="middle">${h[i].t}</text>`;
   const lines=st.players.map((q,pi)=>{const pts=h.map((r,i)=>[X(i),Y(r.p[pi][k])]);const e=pts[pts.length-1];
-    return`<path d="${smoothPath(pts)}" fill="none" stroke="${enamel(q.color)}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${enamel(q.color)}" stroke="#000" stroke-width="1"/>`}).join('');
+    return`<path d="${smoothPath(pts)}" fill="none" stroke="${trim(q.color)}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${trim(q.color)}" stroke="#000" stroke-width="1"/>`}).join('');
   return`<svg class="endChart" viewBox="0 0 ${Wc} ${Hc}">${g}${lines}</svg>`}
 function endMap(){const cs=new Set(st.caps||[]);return`<svg class="endMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${MAP.map((m,i)=>{const q=st.players[st.owner[i]];return`<path d="${m.d}" fill="${q?enamel(q.color):'#b8c6c9'}" fill-rule="evenodd" stroke="#0b1210" stroke-width="${Math.max(1,W/700)}"/>`}).join('')}${[...cs].filter(i=>i>=0&&MAP[i]).map(i=>`<circle cx="${MAP[i].c[0]}" cy="${MAP[i].c[1]}" r="${W/90}" fill="#ffe08a" stroke="#000" stroke-width="${W/600}"/>`).join('')}</svg>`}
 let endCb=null;
 function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$("endBody").dataset.sub=sub||"";const w=st.players[st.winner],rk=endRank();
   const mins=st.t0?Math.max(1,Math.round((Date.now()-st.t0)/60000)):null;const medal=['🥇','🥈','🥉'];
-  const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${r.q.color}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
+  const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${trim(r.q.color)}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
   $('endBody').innerHTML=`<div class="endHead"><div class="endCrown">👑</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
     ${endMap()}
     <h3>🏆 Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
     <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
-    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${enamel(q.color)}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${trim(q.color)}"></i>${esc(q.name)}</span>`).join('')}</div>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
 $('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
@@ -2286,7 +2306,7 @@ function render(){
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    badges[i].c.setAttribute('stroke',enamel(pl.color));const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
+    badges[i].c.setAttribute('stroke',trim(pl.color));const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
   updateMarks();markCalm();
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
@@ -2300,7 +2320,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);
-  const cards=st.players.map((q,i)=>`<div style="--army:${enamel(q.color)};--tint:${enamel(q.color)}45" data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic">${pcIcon(q)}${flagIMG(q.civ,'mini')}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div style="--army:${trim(q.color)};--tint:${enamel(q.color)}a6" data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic">${pcIcon(q)}${flagIMG(q.civ,'mini')}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -2381,7 +2401,8 @@ svg.addEventListener('click',e=>{
 });
 
 // ---------- Paneller ----------
-function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+// Yarım kalan saldırının oku da silinir. Yoksa sıradaki oyunda silik simgeler gizli kalıyordu.
+function closeOv(){stopWatch();frontDice.close();if(MAP)fxArrow(null);document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
 function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
@@ -2629,11 +2650,11 @@ async function doRoll(blitz){
   }while(blitz&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){
     if(bat.animated){
-      regEl[d].style.setProperty('--team',P().color);
-      $('frontD').style.setProperty('--team',P().color);
+      regEl[d].style.setProperty('--team',enamel(P().color));
+      $('frontD').style.setProperty('--team',enamel(P().color));
       $('frontD').firstElementChild.textContent='⚑';
     }
-    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');if(bat.animated)fxCapture(d,P().color);fxFlag(d,P().civ);await sleep(bat.animated?500:160);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
+    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');if(bat.animated)fxCapture(d,trim(P().color));fxFlag(d,P().civ);await sleep(bat.animated?500:160);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
@@ -2727,7 +2748,7 @@ async function runAI(){
       const rest=st.armies[a]-1,stillFront=enemyAdj(a).length>0;
       let mvN=stillFront&&t!==MD.hub&&!(st.balance===2&&MD.hub!=null)?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
       if(conquer(a,t,mvN))return;
-      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,P().color);fxFlag(t,P().civ);if(st.fast||!r.A)toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
+      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,trim(P().color));fxFlag(t,P().civ);if(st.fast||!r.A)toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
     }else log(`${P().name}, ${REG[t][0]} saldırısında püskürtüldü.`);
     fxArrow(null);st.sel=null;render();save();await wait(hit?1100:500);
   }
@@ -3021,8 +3042,8 @@ function onRoom(){
     const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
     loadMap(st.map||'tr');
     if(prev&&prev.players)st.players.forEach((q,i)=>{const o=prev.players[i];if(o&&!o.dropped&&q.dropped)dropNote(q);if(o&&o.dropped&&!q.dropped)toast(`🎮 ${q.name} geri döndü!`,2500)});
-    if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
-    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){watchCam(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color);fxFlag(i,st.players[st.owner[i]].civ)}else if(st.owner[i]!==prev.owner[i]&&!st.setup)fxFlag(i,st.players[st.owner[i]]?.civ);else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
+    if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,trim(q.color))}
+    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){watchCam(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,trim(st.players[st.owner[i]].color));fxFlag(i,st.players[st.owner[i]].civ)}else if(st.owner[i]!==prev.owner[i]&&!st.setup)fxFlag(i,st.players[st.owner[i]]?.civ);else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn()&&!(prev&&(st.shotNo||0)>(prev.shotNo||0)))toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
@@ -3073,7 +3094,7 @@ function drawLobby(){
     const state=x.k==='bot'?'':`<small class="lst">${!x.id?'Bekleniyor':x.k==='host'?'✔ Oda sahibi':ready?'✔ Hazır':'Henüz hazır değil'}</small>`;
     const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1}</span>`)+state;
     const can=me||(NET.host&&x.k==='bot'),civ=me&&!NET.host?mine?.civ:x.civ;
-    return `<div class="slot ${ready&&x.k!=='bot'?'ready':''}" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span>${civButton(civ,`data-lv="${i}"`,can)}<span class="lamp ${x.k==='bot'?'bot':ready?'on':here?'wait':''}" title="${ready?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
+    return `<div class="slot ${ready&&x.k!=='bot'?'ready':''}" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+ENAMEL[x.c??i]+'"'} style="background:${ENAMEL[x.c??i]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span>${civButton(civ,`data-lv="${i}"`,can)}<span class="lamp ${x.k==='bot'?'bot':ready?'on':here?'wait':''}" title="${ready?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
   const off=r.slots.filter(x=>!isReady(x)),empty=off.filter(x=>!x.id).length,names=off.filter(x=>x.id).map(x=>x.name);
   $('lStart').hidden=!NET.host;
   const b=$('lReady');b.hidden=NET.host||!seat;b.classList.toggle('on',!!mine?.rdy);b.textContent=mine?.rdy?'✔ Hazırsın (geri al)':'✋ Hazırım';b.setAttribute('aria-pressed',String(!!mine?.rdy));
@@ -3282,7 +3303,7 @@ const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','�
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';return`<span class="av ${cls||''}">${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
-function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
+function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${trim(q.color)}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
 if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
