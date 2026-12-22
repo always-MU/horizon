@@ -282,7 +282,7 @@ input{background:#041417;border-color:#5c4a24}
 .glints path{fill:none;stroke:#e9fffb;stroke-width:2.2;stroke-linecap:round;opacity:0;animation:gl 5s steps(10) infinite}
 @keyframes gl{0%,70%,100%{opacity:0}80%{opacity:.75}90%{opacity:.25}}
 @keyframes wv{0%,100%{opacity:.05}50%{opacity:.32}}
-.rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
+#map .marks{transition:opacity .3s}#map.fight .marks,.duel #map .marks,#mapbox:has(#watchBanner:not([hidden])) .marks{opacity:0}#map.regs .marks{display:none}.rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
 #zoom #zreg{margin-right:10px;font-size:17px}#map.regs~*{}
 #zreg.on{background:radial-gradient(circle at 50% 35%,#fbe3a0,#c9973f);color:#2b1c03}
 @media(prefers-reduced-motion:reduce){#waveCv,.glints path{animation:none}}
@@ -1385,6 +1385,7 @@ function loadMap(id){
   regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#2a2312','stroke-opacity':.7,'stroke-width':.9,'stroke-linejoin':'round'}));
   const layer=el('image',{x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});
   terrainTex(id,layer);
+  markLayer=el('image',{class:'marks',x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});markKey='';fighting=false;
   el('path',{d:ALLD,fill:'none',stroke:'#24281c','stroke-width':2.2,'stroke-linejoin':'round','pointer-events':'none'});
   el('path',{d:ALLD,fill:'none',stroke:'#ffe6a2','stroke-opacity':.68,'stroke-width':1.2,transform:'translate(0 1.6)','pointer-events':'none'});
   const RCOL=['#e8574a','#4f8fe0','#57b86a','#e0b13e','#a46fd8','#e68a3a','#3fc0b4','#d9609b','#9fb84a'];
@@ -1419,7 +1420,7 @@ function loadMap(id){
   fit(true);scaleLabels();
 }
 // efektler: saldırı oku ve uçan yazılar
-function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+function fxArrow(a,b){fxG.innerHTML='';fighting=a!=null;markCalm();if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
   if(!MD.caps&&L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-18:18)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
   const mx=(x1+x2)/2-uy*L*.18,my=(y1+y2)/2+ux*L*.18;
   el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#000','stroke-opacity':.5,'stroke-width':8,'stroke-linecap':'round'},fxG);
