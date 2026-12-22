@@ -316,9 +316,16 @@ input{background:#041417;border-color:#5c4a24}
 .rulesd{padding:0}.rulesd summary{list-style:none;cursor:pointer;padding:15px 16px;font:700 17px var(--serif,serif);color:var(--goldL,#f6d58c);display:flex;align-items:center;gap:8px}
 .rulesd summary::-webkit-details-marker{display:none}
 .rulesd summary span{margin-left:auto;font:600 12px Barlow,sans-serif;color:var(--dim)}
-.rulesd summary::after{content:'▾';font-size:18px;transition:transform .2s}.rulesd[open] summary::after{transform:rotate(180deg)}
-.rulesd[open] summary span{display:none}
-.rulesd .rules{padding:0 16px 16px 34px}
+.rulesd summary::after{content:'▾';font-size:18px;transition:transform .2s}.rulesd[open]>summary::after,.hzGuide details[open]>summary::after{transform:rotate(180deg)}
+.rulesd[open]>summary span{display:none}
+.rulesd .hzGuide{padding:0 16px 10px;color:#d8e6e5;font:400 15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+.rulesd .hzGuide p{margin:0 0 12px}
+.rulesd .hzGuide b{color:#ffdf98;font-weight:650}
+.rulesd .hzGuide .hzTurn{background:#061c24;border:1px solid #ad915950;border-radius:10px;padding:10px 4px;text-align:center;font-size:clamp(11px,3.3vw,15px)}
+.rulesd .hzGuide details{border-top:1px solid #cda95b42}
+.rulesd .hzGuide summary{padding:12px 0;min-height:46px;gap:8px;font:600 15px/1.4 system-ui,sans-serif;color:#f7f2df}
+.rulesd .hzGuide summary::after{margin-left:auto;color:#dfba6e}
+.rulesd .hzGuide details[open]>summary{color:#ffda87}
 .svi{display:flex;gap:8px;align-items:stretch;margin-top:8px}
 .svgo{flex:1;text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:6px 12px;border-radius:14px}
 .svgo b{font:700 16px var(--serif,serif);color:#fff2c4}.svgo small{color:var(--dim);font:500 12.5px Barlow,sans-serif}
@@ -614,16 +621,62 @@ input{background:#041417;border-color:#5c4a24}
       </div>
       <button id="mWa" class="wa"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 28l2-7a13 13 0 1 1 5 5z"/><path fill="currentColor" stroke="none" d="M10 9q2-1 3 1l1 3-2 2q2 4 6 5l2-2 4 2q0 4-4 4-9-2-12-11 0-3 2-4"/></svg> WhatsApp ile davet et</button>
       <small id="netNote" class="netnote"></small>
-      <details class="card rulesd"><summary>📜 Kurallar <span>dokun, aç</span></summary>
-      <ul class="rules">
-        <li><b>Takviye:</b> Her tur il sayının üçte biri kadar birlik alırsın (en az 3). Bir coğrafi bölgenin tamamı sendeyse ek bonus.</li>
-        <li><b>Saldırı:</b> En az 2 birlikli ilinden komşu düşman iline saldır. Saldıran en çok 3, savunan en çok 2 zar atar. Büyük zarlar eşleşir, beraberlikte savunan kazanır.</li>
-        <li><b>⭐ Başlangıç:</b> İller dağıtılmaz. Herkes sırayla bir başkent seçer, sonra sırayla sınırına komşu boş illeri alarak yayılır. Komşunda boş il kalmazsa istediğin boş ili alırsın. Sonra herkes başlangıç birliklerini yerleştirir.</li>
-        <li><b>🛡 Askerî üsler ve başkentler:</b> Üs olan ili savunanın en yüksek zarına +1 eklenir.</li>
-        <li><b>⚓ Deniz hattı:</b> İstanbul ile Yalova arasında deniz yoluyla saldırı yapılabilir.</li>
-        <li><b>🎖 Madalya:</b> Bir turda en az bir il alırsan 1 madalya. 3 madalya = 5 ekstra birlik. Bir rakibi yok edersen madalyaları senin olur.</li>
-        <li><b>Kaydırma:</b> Tur sonunda bir kez, kendi illerinle bağlı iki il arasında birlik taşıyabilirsin.</li>
-      </ul>
+      <details class="card rulesd">
+        <summary>Kurallar <span>Nasıl oynanır?</span></summary>
+        <div class="hzGuide">
+          <p class="hzTurn"><b>Takviye</b> → <b>Saldırı</b> → <b>Sevkiyat</b></p>
+          <p>Önce birliklerini yerleştir. Sonra istediğin kadar saldır veya doğrudan sevkiyata geç. Son toprağını kaybedersen elenirsin.</p>
+          <details open>
+            <summary>Nasıl kazanırım?</summary>
+            <p><b>Haritanın tamamı</b> · Tüm rakiplerini ele. Başkentini kaybeden bir komutanın başka toprağı varsa oyun devam eder.</p>
+            <p><b>Hızlı</b> · Toprakların en az %62’sini ele geçir. Örneğin 20 topraklı VS haritasında 13 toprak yeter.</p>
+            <p><b>Turbo</b> · Ordular hazır başlar. Bölge bonusları dahil tur takviyesi iki katına çıkar. Son kalan komutan kazanır.</p>
+          </details>
+          <details>
+            <summary>Başkent ve ilk birlikler</summary>
+            <p><b>Başkent seç ve yayıl</b> · Sırayla birer başkent seçin. Sonra her sırada sınırındaki bir boş toprağı al. Sınırında yer kalmadıysa herhangi bir boş toprağı seçebilirsin.</p>
+            <p><b>Rastgele dağıt</b> · Oyun toprakları dağıtır ve başkentleri belirler. Başlangıç birliklerini sen yerleştirirsin. Turbo’da yerleşim de otomatiktir.</p>
+            <p>VS, TRİA ve TAÇ’ta başkentler sabittir. İlk tur doğrudan takviyeyle başlar.</p>
+          </details>
+          <details>
+            <summary>VS, TRİA ve TAÇ</summary>
+            <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. Ortayı tutarken kanatları açık bırakma.</p>
+            <p><b>TRİA · 3 kişi</b> · Her rakibine üç ayrı yoldan ulaşabilirsin. Uçlardaki tek birlikli topraklar da birbirine bağlı. Saldırmak için önce ikinci birliği yerleştir.</p>
+            <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
+          </details>
+          <details>
+            <summary>Takviye ve madalyalar</summary>
+            <p>Her 3 toprak için 1 birlik alırsın. En az 3 birlik gelir. Tamamını elinde tuttuğun bölgelerin bonusu buna eklenir.</p>
+            <p><b>Örnek</b> · 14 toprak ve +2 bonuslu bir bölge sana 4 + 2 = 6 birlik kazandırır. Turbo’da bu sayı 12 olur.</p>
+            <p>Bir turda kaç toprak alırsan al, en az bir fetih yaptıysan tur sonunda <b>1 madalya</b> kazanırsın. Elediğin rakibin madalyaları da sana geçer.</p>
+            <p>Takviye aşamasında <b>Madalya boz</b> ile 3 madalyayı 5 birliğe çevirebilirsin.</p>
+            <p>Zor seviyede botlar %25 fazla tur takviyesi alır. Kesirler yukarı yuvarlanır.</p>
+          </details>
+          <details>
+            <summary>Saldırı ve zarlar</summary>
+            <p>En az <b>2 birlik</b> bulunan toprağına, ardından komşu düşman toprağına dokun. Deniz hattıyla bağlı topraklar da komşudur.</p>
+            <p>Geride 1 birlik kalır. Savaşa katılan her birlik 1 zar atar. Saldıran en çok 3, savunan en çok 2 zar atabilir.</p>
+            <p>En yüksek zarlar, ardından varsa ikinci en yüksekler karşılaştırılır. Her eşleşmede kaybeden 1 birlik yitirir. <b>Eşitlikte savunan kazanır.</b></p>
+            <p>Başkent veya askerî üs savunulurken en yüksek savunma zarına <b>+1</b> eklenir. İki özellik aynı yerdeyse bonus yine +1’dir.</p>
+            <p><b>Sonuna kadar</b> seçeneği, hedefi alana veya geride tek birliğin kalana kadar zar atar. Fethettiğin yere en az 1 birlik geçirirsin.</p>
+          </details>
+          <details>
+            <summary>Sevkiyat ve tur sonu</summary>
+            <p>Sevkiyata geçince o tur tekrar saldıramazsın. Yalnızca kendi topraklarından geçen bir yol varsa iki toprağın arasında <b>bir kez</b> birlik taşıyabilirsin.</p>
+            <p>Çıkış noktasında en az 1 birlik bırak. Taşımayı onaylayınca turun biter. Taşıma yapmayacaksan <b>Turu bitir</b> seçeneğine dokun.</p>
+          </details>
+          <details>
+            <summary>Çevrim içi oyundan ayrılma</summary>
+            <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
+            <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
+            <p><b>Teslim ol</b> seçeneğiyle yenilgiyi kabul edersin. Kalan birliklerin topraklarını savunur.</p>
+          </details>
+          <details>
+            <summary>Oyun sonu puanı</summary>
+            <p>Elindeki her toprak <b>10</b>, kalan her birlik <b>1</b>, her fetih <b>5</b> ve yok ettiğin her düşman birliği <b>2</b> puan getirir.</p>
+            <p>Seçtiğin modun zafer koşulunu sağlayan komutan birinci olur ve <b>250 puan</b> kazanır.</p>
+          </details>
+        </div>
       </details>
     </div>
     <div id="vSaves" hidden>
