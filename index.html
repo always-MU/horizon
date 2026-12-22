@@ -413,6 +413,8 @@ input{background:#041417;border-color:#5c4a24}
 #ovBattle,#ovMove{background:linear-gradient(180deg,transparent 60%,#0007)}
 #ovBattle .sheet{padding:8px 12px max(10px,env(safe-area-inset-bottom))}
 #ovBattle h2{font-size:18px!important;margin:0 0 2px!important;text-align:center}
+#ovSet .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#sDiceHint{display:block;text-align:left;font-size:12px;color:var(--dim)}
 #ovBattle .vs{gap:4px}
 #ovBattle .side{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px}
 #ovBattle .side b{grid-column:1/3;font-size:13px}
@@ -819,6 +821,7 @@ input{background:#041417;border-color:#5c4a24}
 
 <div class="ov center" id="ovSet"><div class="sheet">
   <h2>⚙️ Ayarlar</h2>
+  <div class="setrow"><span>🎲 Zar animasyonu<small id="sDiceHint">Kapalıyken sonuçlar altta gösterilir.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
   <div class="setrow"><span>🎵 Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>🔉</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
   <div class="setrow"><span>👆 Tuş sesleri</span><button class="tg" id="sTap"></button></div>
@@ -1890,7 +1893,7 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
 function render(){
   if(!st)return;
-  if(frontDice.active()&&frontDice.stale()){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
+  if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
   const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
@@ -2142,14 +2145,14 @@ const frontDice=(()=>{
 })();
 
 let bat=null;
-function openBattle(a,d){bat={a,d};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
-  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');frontDice.open(a,d)}
+function openBattle(a,d){bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
+  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
   $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];
   frontDice.labels();
   const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
-function showRoll(r){fxLoss(bat.a,bat.d,r);
+function showRoll(r){if(bat.animated)fxLoss(bat.a,bat.d,r);
   $('bAD').innerHTML=r.A.map((v,i)=>dieHTML(v,'att',r.win[i]==='d')).join('');
   $('bDD').innerHTML=r.D.map((v,i)=>dieHTML(v,'def',r.win[i]==='a',i===0&&r.fort)).join('');
   $('bRes').textContent=(r.ld?`💥 Savunan ${r.ld} kaybetti. `:'')+(r.la?`🩸 Saldıran ${r.la} kaybetti.`:'');
@@ -2163,12 +2166,12 @@ async function doRoll(blitz){
   do{
     const faces=battleFaces(a,d);
     $('bRoll').disabled=$('bBlitz').disabled=$('bBack').disabled=true;
-    if(!blitz||!r){
+    if(bat.animated&&(!blitz||!r)){
       $('bRes').textContent='Zarlar yuvarlanıyor…';
       $('bAD').innerHTML=$('bDD').innerHTML='';
     }
     if(!st.fast)HZA.S.dice();
-    await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz||st.fast);
+    if(bat.animated)await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz||st.fast);
     if(game!==st||turn!==token||!$('ovBattle').classList.contains('show'))return;
     r=roll(a,d,faces);showRoll(r);drawBattle();render();
     if(blitz&&!r.conquered&&st.armies[a]>1){
@@ -2177,10 +2180,12 @@ async function doRoll(blitz){
     }
   }while(blitz&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){
-    regEl[d].style.setProperty('--team',P().color);
-    $('frontD').style.setProperty('--team',P().color);
-    $('frontD').firstElementChild.textContent='⚑';
-    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
+    if(bat.animated){
+      regEl[d].style.setProperty('--team',P().color);
+      $('frontD').style.setProperty('--team',P().color);
+      $('frontD').firstElementChild.textContent='⚑';
+    }
+    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');if(bat.animated)fxCapture(d,P().color);await sleep(bat.animated?500:160);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
@@ -2713,6 +2718,7 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
+  tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
   $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%';
@@ -2726,6 +2732,7 @@ $('sTv').oninput=e=>{SET.tv=e.target.value/100;$('sTvN').textContent=e.target.va
 $('sCv').oninput=e=>{SET.cv=e.target.value/100;$('sCvN').textContent=e.target.value+'%';HZA.vol()};$('sCv').onchange=()=>{saveSet();HZA.S.msg()};
 $('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
+$('sDice').onclick=()=>{SET.diceAnim=SET.diceAnim===false;saveSet();drawSet()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(40)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.value+'%';HZA.vol()};

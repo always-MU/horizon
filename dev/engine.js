@@ -292,7 +292,7 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
 function render(){
   if(!st)return;
-  if(frontDice.active()&&frontDice.stale()){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
+  if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
   const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
@@ -544,14 +544,14 @@ const frontDice=(()=>{
 })();
 
 let bat=null;
-function openBattle(a,d){bat={a,d};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
-  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');frontDice.open(a,d)}
+function openBattle(a,d){bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
+  $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
   $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];
   frontDice.labels();
   const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
-function showRoll(r){fxLoss(bat.a,bat.d,r);
+function showRoll(r){if(bat.animated)fxLoss(bat.a,bat.d,r);
   $('bAD').innerHTML=r.A.map((v,i)=>dieHTML(v,'att',r.win[i]==='d')).join('');
   $('bDD').innerHTML=r.D.map((v,i)=>dieHTML(v,'def',r.win[i]==='a',i===0&&r.fort)).join('');
   $('bRes').textContent=(r.ld?`💥 Savunan ${r.ld} kaybetti. `:'')+(r.la?`🩸 Saldıran ${r.la} kaybetti.`:'');
@@ -565,12 +565,12 @@ async function doRoll(blitz){
   do{
     const faces=battleFaces(a,d);
     $('bRoll').disabled=$('bBlitz').disabled=$('bBack').disabled=true;
-    if(!blitz||!r){
+    if(bat.animated&&(!blitz||!r)){
       $('bRes').textContent='Zarlar yuvarlanıyor…';
       $('bAD').innerHTML=$('bDD').innerHTML='';
     }
     if(!st.fast)HZA.S.dice();
-    await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz||st.fast);
+    if(bat.animated)await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz||st.fast);
     if(game!==st||turn!==token||!$('ovBattle').classList.contains('show'))return;
     r=roll(a,d,faces);showRoll(r);drawBattle();render();
     if(blitz&&!r.conquered&&st.armies[a]>1){
@@ -579,10 +579,12 @@ async function doRoll(blitz){
     }
   }while(blitz&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){
-    regEl[d].style.setProperty('--team',P().color);
-    $('frontD').style.setProperty('--team',P().color);
-    $('frontD').firstElementChild.textContent='⚑';
-    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');fxCapture(d,P().color);await sleep(500);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
+    if(bat.animated){
+      regEl[d].style.setProperty('--team',P().color);
+      $('frontD').style.setProperty('--team',P().color);
+      $('frontD').firstElementChild.textContent='⚑';
+    }
+    $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;fxFloat(d,'🏳 Alındı','#fff');if(bat.animated)fxCapture(d,P().color);await sleep(bat.animated?500:160);if(game!==st||turn!==token)return;frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
