@@ -1,12 +1,12 @@
 const menuCrown=$('mAccIc').innerHTML;
 // ---------- Profil: kullanıcı adı + avatar ----------
-var PROF=(()=>{let p={};try{p=JSON.parse(localStorage.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
+var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';return`<span class="av ${cls||''}">${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
-function saveProf(cloudToo){PROF.t=Date.now();try{localStorage.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)localStorage.setItem('horizon-name',PROF.name)}catch(e){}
+function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
 if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
 let pfAvSel='';
@@ -26,28 +26,28 @@ $('pfOk').onclick=()=>{const n=$('pfName').value.trim();if(!n)return toast('Bir 
 $('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classList.remove('show');hzGoogle()}if(id==='pfSync'){syncCloud(false);statsSync()}if(id==='pfFr'){$('ovProf').classList.remove('show');openFriends()}
   if(id==='pfOut')AU.signOut().then(()=>{$('ovProf').classList.remove('show');toast('👋 Çıkış yapıldı');refreshMenu()})};
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
-function getSaves(){try{return JSON.parse(localStorage.getItem('horizon-saves')||'[]')}catch(e){return[]}}
-function putSaves(l){try{localStorage.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
+function getSaves(){try{return JSON.parse(vault.getItem('horizon-saves')||'[]')}catch(e){return[]}}
+function putSaves(l){try{vault.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
 function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad}${m.base?" ("+SZN[m.sz]+")":""} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
 function refreshMenu(){
-  let g=null;try{g=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
+  let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}
   if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g).slice(((MAPS[g.map]||MAPS.tr).fl||'').length).trim();
-  let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}
+  let rc=null;try{rc=vault.getItem('horizon-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
   if(PROF){$('mAccSub').textContent=(PROF.name||'Ad ve avatar');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
-$('mBack').onclick=()=>{let rc=null;try{rc=localStorage.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
+$('mBack').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);enterRoom(rc)};
 function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
   const b=e.target.closest('.svgo');if(!b)return;const x=getSaves().find(y=>y.id===b.dataset.id);if(!x)return;
-  const go=()=>{try{localStorage.setItem('horizon1',JSON.stringify(x.st))}catch(e){}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
-  let cur=null;try{cur=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
+  const go=()=>{try{vault.setItem('horizon1',JSON.stringify(x.st))}catch(e){return toast('Kayıt yüklenemedi. Depolama alanını kontrol et.')}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
+  let cur=null;try{cur=JSON.parse(vault.getItem('horizon1'))}catch(e){}
   if(cur&&cur.winner==null&&cur.saveId!==x.id)info('▶ Kayıtlı oyunu aç?','Şu an <b>Devam et</b>te bekleyen oyunun yerine bu kayıt açılacak. Onu da saklamak istersen önce kaydet.',[['Aç','pri',go],['Vazgeç','',null]]);else go()};
 function askSave(thenMenu){if(!st||NET.on)return;const m=MAPS[st.map]||MAPS.tr,def=st.saveName||`${m.ad} · ${st.setup?'hazırlık':st.turn+'. tur'}`;
   info('💾 Oyunu kaydet',`<div style="color:var(--dim);margin-bottom:8px">Kayda bir ad ver:</div><input id="svName" maxlength="28" value="${esc(def)}" aria-label="Kayıt adı" style="text-align:center">`,[
@@ -83,11 +83,22 @@ $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};
 // ---------- Google hesabı + bulut yedek ----------
 var AU=null;const CB='https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app/users/';
-async function cloud(m,path,body){if(!AU||!AU.user)return null;const tk=await AU.token().catch(()=>null);
-  const r=await fetch(CB+AU.user.uid+'/'+path+'.json'+(tk?'?auth='+tk:''),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function privateRequest(url,m,body){
+  const id=accountId,epoch=accountEpoch;
+  const valid=()=>id&&id===AU?.user?.uid&&epoch===accountEpoch;
+  if(!valid())throw Error('Oturum değişti');
+  const tk=await AU.token();
+  if(!tk||!valid())throw Error('Oturum değişti');
+  const r=await fetch(url+'.json?auth='+encodeURIComponent(tk),{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const data=await r.json();
+  if(!valid())throw Error('Oturum değişti');
+  return data;
+}
+async function cloud(m,path,body){return privateRequest(CB+accountId+'/'+path,m,body)}
 window.cloudPut=cloudPut;function cloudPut(path,v){if(AU&&AU.user)cloud(v==null?'DELETE':'PUT',path,v==null?undefined:v).catch(()=>{})}
 let curT=0,curQ=null;
-window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=localStorage.getItem('horizon1')}catch(e){}
+window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=vault.getItem('horizon1')}catch(e){}
   cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
 async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const cs=await cloud('GET','saves')||{};const loc=getSaves(),map={};
@@ -95,8 +106,8 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
   const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
   if(Object.keys(up).length)await cloud('PATCH','saves',up);
-  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(localStorage.getItem('horizon1'))}catch(e){}
-  if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){localStorage.setItem('horizon1',cc.s)}}
+  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(vault.getItem('horizon1'))}catch(e){}
+  if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){vault.setItem('horizon1',cc.s)}}
   else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
   const cp=await cloud('GET','profile');if(cp&&cp.name&&(cp.t||0)>(PROF.t||0)){PROF.name=cp.name;PROF.av=cp.av||'';PROF.t=cp.t;saveProf(false)}else if(PROF.name&&(!cp||(cp.t||0)<PROF.t))await cloud('PUT','profile',PROF);
   refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
@@ -107,10 +118,22 @@ function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google
     if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
     toast('Giriş olmadı: '+(c||e.message||e),3000)})}
 window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
-  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{localStorage.setItem('horizon-name',fn)}catch(e){}}if(!PROF.name){PROF.name=myName;try{localStorage.setItem('horizon-prof',JSON.stringify(PROF))}catch(e){}}
+  if(accountId!==(u?.uid||'')){
+    clearTimeout(curQ);clearTimeout(pubT);clearInterval(dmPoll);
+    if(NET.code||st){if(!NET.on&&st&&$('setup').style.display==='none')save();clearTimeout(curQ);goMenu()}
+    accountEpoch++;accountId=u?.uid||'';NET.id=accountId||guestSeat;
+    PROF=readLocal('horizon-prof',{name:'',av:'',t:0});
+    STATS=Object.assign({p:0,w:0,op:0,ow:0,k:0},readLocal('horizon-stats',{}));
+    DMU=readLocal('horizon-dmu',{});FRIENDS={};dmWith=null;dmMsgs=[];dmName='';pfAvSel='';
+    myName=PROF.name||'';try{myName=myName||vault.getItem('horizon-name')||''}catch{}
+    for(const id of ['dmList','svList','pfAcc','pfStats','chList','chFeed'])$(id).textContent='';
+    $('dmText').value='';$('dmT').textContent='💬';
+    closeOv();showView('vMenu');saveDmu();
+  }
+  if(u){const fn=(u.displayName||'Komutan').split(' ')[0].slice(0,14);if(!myName){myName=fn;try{vault.setItem('horizon-name',fn)}catch(e){}}if(!PROF.name){PROF.name=myName;try{vault.setItem('horizon-prof',JSON.stringify(PROF))}catch(e){}}
     if($('login').classList.contains('show')){$('login').classList.remove('show');$('login').style.display='none';toast('🎖 Hoş geldin '+fn+'!',2000)}
     syncCloud(true)}
-  refreshMenu()})});
+  setupP[0].name=myName||DEFNAMES[0];$('jName').value=myName;drawSetup();refreshMenu()})});
 $('mAcc').onclick=openProf;
 // müzik: menüde menü müziği, oyunda harekât marşı (başlarken borazanla)
 var musWhere=null;
