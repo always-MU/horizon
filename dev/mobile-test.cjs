@@ -3,7 +3,9 @@ const {chromium}=require('playwright'),http=require('node:http'),assert=require(
 const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
  .replace(/const BASE='https:[^']+firebasedatabase.app'/,'const BASE=location.origin')
  .replace(/<script type="module">[^]*?<\/script>/,`<script>
- const mock={session:{uid:'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',onAuth:f=>f(null)};
+ const mock={session:{uid:'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',listeners:[],onAuth(f){this.listeners.push(f);f(this.user)},
+ async signIn(){this.user={uid:this.session.uid,email:'test@example.invalid',displayName:'Test'};this.listeners.forEach(f=>f(this.user))},
+ async signOut(){this.user=null;this.listeners.forEach(f=>f(null))}};
  window.__hzAuthRes(window.HZAuthClient=mock)</script>`)
  .replace("if(window.claude?.hot?.data?.st){splashState=2",`
 window.testGame={
@@ -55,6 +57,17 @@ const server=http.createServer(async(req,res)=>{
  await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  await p.goto(url);return p;
  }));
+ for(const p of [a,b]){
+   for(const id of ['pfIn','pfOut']){
+     await p.locator('#mAcc').click();
+     const el=p.locator('#'+id);await el.waitFor();
+     const rect=await el.boundingBox();assert(rect.y>=0&&rect.y+rect.height<400&&rect.height>=43);
+     assert.equal(await el.textContent(),id==='pfIn'?'Google ile giriş yap':'Hesaptan çıkış yap');
+     await el.click();await p.locator('#ovProf').waitFor({state:'hidden'});
+   }
+   assert.equal(await p.locator('#mAccSub').textContent(),'Giriş yap');
+ }
+ console.log('Profile controls and simulated sign-in/out OK');
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
  await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
