@@ -175,9 +175,9 @@ function onRoom(){
     loadMap(st.map||'tr');
     if(prev&&prev.players)st.players.forEach((q,i)=>{const o=prev.players[i];if(o&&!o.dropped&&q.dropped)dropNote(q);if(o&&o.dropped&&!q.dropped)toast(`🎮 ${q.name} geri döndü!`,2500)});
     if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
-    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){camTo(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color)}else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
+    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){watchCam(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color)}else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
-    if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn())toast(st.log[0].replace(/^T\d+ · /,''),1800);
+    if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn()&&!(prev&&(st.shotNo||0)>(prev.shotNo||0)))toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
     render();
     if(prev)watchRolls(prev);

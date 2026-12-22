@@ -323,8 +323,10 @@ function render(){
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   svg.classList.toggle('capital',st.phase==='capital');
+  // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
+  svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
   guardAt(st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
-  positionSelection(hs);
+  positionSelection(watching()?null:hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
   const ph=st.setup?{capital:'Başkent seçimi',claim:'İl seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
@@ -560,10 +562,14 @@ const frontDice=(()=>{
 })();
 
 // Bir atışın sonucu yalnızca hamleyi yapan cihazda hesaplanır.
-let watchFrame=0,watchTimer=0,watchQueue=[],watchBusy=false;
+// Sana atılan zarın dönme süresi; kayıplar zar durunca görünür.
+const HIT_ROLL=500;
+let watchFrame=0,watchTimer=0,watchQueue=[],watchBusy=false,watchRest=false;
+// Bu telefondaki oyuncu mu? Aynı telefonda birden çok kişi varsa hepsi sayılır.
+const isMine=q=>!!q&&!q.ai&&(!NET.on||q.uid===NET.id);
 function stopWatch(){
   cancelAnimationFrame(watchFrame);clearTimeout(watchTimer);
-  watchQueue=[];watchBusy=false;$('watchBanner').hidden=true;
+  watchQueue=[];watchBusy=watchRest=false;$('watchBanner').hidden=true;
 }
 function rememberRoll(a,d,A,D,la,ld,fort){
   const entry={i:(Number(st.shotNo)||0)+1,a,d,A,D,la,ld,fort:!!fort,
@@ -583,24 +589,28 @@ function enqueueWatch(r){
   const pa=st.players[r.from],pd=st.players[r.to];if(!pa||!pd)return;
   watchQueue.push({r,pa,pd,title:REG[r.a][0]+' → '+REG[r.d][0],gid:st.gid});
   if(watchQueue.length>12)watchQueue.shift();
-  if(!watchBusy)nextWatch();
+  if(watchRest)clearTimeout(watchTimer);
+  if(!watchBusy||watchRest)nextWatch();
 }
 function nextWatch(){
   const item=watchQueue.shift();
   if(!item||!st||st.gid!==item.gid||document.hidden||$('ovBattle').classList.contains('show'))return stopWatch();
-  watchBusy=true;
+  watchBusy=true;watchRest=false;
   const {r,pa,pd,title}=item,b=$('watchBanner'),cv=$('watchCanvas');
-  b.hidden=false;
+  const hit=isMine(pd)&&!isMine(pa),slow=hit&&watchQueue.length<3,who=$('watchWho');
+  b.hidden=false;b.className=hit?'hit':'';
+  who.hidden=!hit;
+  if(hit){who.textContent='⚔ '+pa.name+(st.players.filter(isMine).length>1?' saldırıyor · Savunan: '+pd.name:' sana saldırıyor!');fxHit(r.d)}
   $('watchTitle').textContent=title+(r.taken?' · Fethedildi':'');
   $('watchLoss').textContent=pa.name+' −'+r.la+'   ·   '+pd.name+' −'+r.ld+(r.fort?'   🛡 +1':'');
-  const fast=watchQueue.length>0,anim=SET.diceAnim!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fast=!slow&&watchQueue.length>0,anim=SET.diceAnim!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const c=anim?cv.getContext('2d'):null;
   cv.hidden=!c;$('watchText').hidden=!!c;
   $('watchText').textContent=r.A.join('  ')+'   /   '+r.D.join('  ');
   const t0=performance.now();
   function frame(now){
     if(!st||st.gid!==item.gid||document.hidden)return stopWatch();
-    const p=Math.max(0,Math.min(1,(now-t0)/(fast?110:345)));
+    const p=Math.max(0,Math.min(1,(now-t0)/(slow?HIT_ROLL:fast?110:345)));
     if(c){
       c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,246,42);
       for(const [side,group,color] of [[-1,r.A,pa.color],[1,r.D,pd.color]]){
@@ -608,7 +618,8 @@ function nextWatch(){
       }
       if(p<1){watchFrame=requestAnimationFrame(frame);return}
     }
-    watchTimer=setTimeout(nextWatch,watchQueue.length?90:850)
+    watchRest=!watchQueue.length;
+    watchTimer=setTimeout(nextWatch,watchRest?(hit?1300:850):slow?550:90)
   }
   frame(t0)
 }
@@ -627,7 +638,7 @@ function showRoll(r){if(bat.animated)fxLoss(bat.a,bat.d,r);
   $('bRes').textContent=(r.ld?`💥 Savunan ${r.ld} kaybetti. `:'')+(r.la?`🩸 Saldıran ${r.la} kaybetti.`:'');
 }
 function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'#ff6a4d')}if(r.ld){fxFloat(d,'−'+r.ld,'#ffd27a');fxBoom(d,false)}}
-function banner(t,sub,col){if(st&&st.fast)return;HZA.S.turn();const b=$('turnBan'),d=b.firstChild;d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
+function banner(t,sub,col){if(st&&st.fast)return;HZA.S.turn();const b=$('turnBan'),d=b.firstChild;b.classList.toggle('sm',watching());d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
   if(busy||!st||!bat||P().ai||!myTurn()||st.phase!=='attack'||st.owner[bat.a]!==st.cur||st.owner[bat.d]===st.cur||st.armies[bat.d]<=0)return;
   busy=true;const{a,d}=bat,game=st,turn=token;let r;
@@ -720,7 +731,7 @@ async function runAI(){
       if(s>bs){bs=s;best=i}});
     if(best==null)best=owned(p)[0];
     const chunk=(diff==='hard'||(st.balance===2&&MD.hub!=null))?st.reserve:Math.min(st.reserve,diff==='easy'?1:Math.max(1,Math.ceil(st.reserve/2)));
-    st.armies[best]+=chunk;st.reserve-=chunk;st.sel=best;camTo([best],{keep:true});render();fxPara(best);fxFloat(best,'+'+chunk,'#bfe08a');await wait(320);if(!alive())return;
+    st.armies[best]+=chunk;st.reserve-=chunk;st.sel=best;watchCam([best]);render();fxPara(best);fxFloat(best,'+'+chunk,'#bfe08a');await wait(320);if(!alive())return;
   }
   if(st.setup){st.sel=null;return endDeploy()}
   st.sel=null;st.phase='attack';render();await wait(350);
@@ -734,17 +745,23 @@ async function runAI(){
         const s=adv*.7+targetValue(p,t)*1.2+(diff==='easy'?Math.random()*3:0);if(s>bs){bs=s;best=[a,t]}})});
     if(!best)break;
     if(diff==='easy'&&Math.random()<.2)break;
-    const[a,t]=best;st.sel=a;render();fxArrow(a,t);fxRun(a,t);camTo([a,t]);await wait(450);if(!alive())return;
+    const[a,t]=best;st.sel=a;render();fxArrow(a,t);fxRun(a,t);watchCam([a,t]);
+    // insana saldırırken yavaşla: önce kim nereye belli olsun, sonra zarlar tek tek görünsün
+    const hit=st.owner[t]>=0&&!st.players[st.owner[t]].ai;let shot=0;
+    if(hit&&!st.fast){fxHit(t);if(isMine(st.players[st.owner[t]]))HZA.vib(80)}
+    await wait(hit?1100:600);if(!alive())return;
     let r;const stop=diff==='hard'?3:2;
     if(t===MD.hub&&st.owner[t]===-1)r={conquered:true,na:1};
-    else do{r=roll(a,t);fxLoss(a,t,r);render();await wait(260);if(!alive())return}while(!r.conquered&&st.armies[a]>stop&&st.armies[a]-1>=st.armies[t]-1);
+    else do{r=roll(a,t);shot++;
+      if(hit){await wait(shot>8?150:HIT_ROLL);if(!alive())return}
+      fxLoss(a,t,r);render();await wait(!hit?300:shot>8?150:shot>3?250:650);if(!alive())return}while(!r.conquered&&st.armies[a]>stop&&st.armies[a]-1>=st.armies[t]-1);
     if(r.conquered){
       const rest=st.armies[a]-1,stillFront=enemyAdj(a).length>0;
       let mvN=stillFront&&t!==MD.hub&&!(st.balance===2&&MD.hub!=null)?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
       if(conquer(a,t,mvN))return;
-      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,P().color);toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
+      fxFloat(t,'🏳 Alındı','#fff');fxCapture(t,P().color);if(st.fast||!r.A)toast(`🤖 ${P().name}: ${REG[t][0]} alındı`,1000);
     }else log(`${P().name}, ${REG[t][0]} saldırısında püskürtüldü.`);
-    fxArrow(null);st.sel=null;render();save();await wait(380);
+    fxArrow(null);st.sel=null;render();save();await wait(hit?1100:500);
   }
   if(!alive())return;
   // kaydırma
@@ -767,7 +784,7 @@ function positionSelection(i){
   preview.style.display=capital?'':'none';
   nameT.style.display=active?'':'none';
   if(!active)return;
-  const [x,y]=rotp(MAP[i].c[0],MAP[i].c[1]),k=Math.max(.01,base*zoom),scale=Math.max(1,.86/k),bb=BB();
+  const [x,y]=rotp(MAP[i].c[0],MAP[i].c[1]),k=Math.max(.01,base*zoom),scale=Math.max(1,(capital?.86:.68)/k),bb=BB();
   const label=REG[i][0],tw=Math.min(bb.w/scale-4,Math.max(60,label.length*9+24));
   const r=nameT.querySelector('rect');
   nameT.querySelector('text').textContent=label;
@@ -802,10 +819,22 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>fit()).observe(box
 function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
   const mx=V.x+cx/(base*zoom),my=V.y+cy/(base*zoom);zoom=Math.min(6,Math.max(1,z));V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);applyV()}
 addEventListener('resize',()=>fit());
-$('zin').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom*1.4)};
-$('zout').onclick=()=>{cancelAnimationFrame(camRaf);zoomAt(zoom/1.4)};
+$('zin').onclick=()=>{holdCam(true);cancelAnimationFrame(camRaf);zoomAt(zoom*1.4)};
+$('zout').onclick=()=>{holdCam();cancelAnimationFrame(camRaf);zoomAt(zoom/1.4)};
 $('zreg').onclick=()=>{const on=svg.classList.toggle('regs');$('zreg').classList.toggle('on',on);if(on)toast('🗺 Bölgeler renkli gösteriliyor. Bir bölgenin tamamını alan, yazan bonusu her tur alır.',2600)};
-$('zfit').onclick=()=>{cancelAnimationFrame(camRaf);lastTouch=Date.now();zoom=1;fit()};
+$('zfit').onclick=()=>{cancelAnimationFrame(camRaf);lastTouch=Date.now();if(!SET.far){SET.far=true;saveSet();toast('🔭 Rakipler uzaktan izlenecek',2000)}camKey='';drawFar();zoom=1;fit()};
+// Rakip sırasında kamera: ⌖ seçiliyse bütün harita, değilse hafif yakın. Elle ayarlanan görüntüye o tur dokunulmaz.
+let camKey='';
+const watching=()=>!!st&&(P().ai||!myTurn()),turnKey=()=>st.gid+'/'+st.turn+'/'+st.cur;
+const drawFar=()=>$('zfit').classList.toggle('on',!!SET.far);drawFar();
+function holdCam(closer){if(!watching())return;camKey=turnKey();if(closer&&SET.far){SET.far=false;saveSet();drawFar()}}
+function watchCam(ids){
+  if(!st||camKey===turnKey())return;
+  if(SET.far){if(zoom>1.001)camTo(ids,{far:true});return}
+  const cap=Math.max(1,.6/base),m=36/(base*zoom);
+  const seen=ids.every(i=>{const [x,y]=rotp(...MAP[i].c);return x>V.x+m&&x<V.x+vw()-m&&y>V.y+m*2&&y<V.y+vh()-m});
+  if(!seen||zoom>cap*1.02)camTo(ids,{cap:Math.min(zoom,cap)});
+}
 // dokunma: tek parmak kaydırır, iki parmak yakınlaştırır
 const ptrs=new Map();let drag=null,moved=false,lastTouch=0,camRaf=0,rafQ=0;
 const queue=()=>{if(!rafQ)rafQ=requestAnimationFrame(()=>{rafQ=0;applyV()})};
@@ -815,19 +844,19 @@ box.addEventListener('pointerdown',e=>{lastTouch=Date.now();cancelAnimationFrame
 let pin=null;
 box.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastTouch=Date.now();
   if(pin&&ptrs.size>=2){const[a,b]=[...ptrs.values()],r=box.getBoundingClientRect();const z=Math.min(6,Math.max(1,pin.z*Math.hypot(a.x-b.x,a.y-b.y)/pin.d));
-    const mx=pin.vx+pin.cx/(base*pin.z),my=pin.vy+pin.cy/(base*pin.z),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;zoom=z;V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);moved=true;queue();return}
-  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=true;V.x=drag.vx-dx/(base*zoom);V.y=drag.vy-dy/(base*zoom);queue()}});
+    const mx=pin.vx+pin.cx/(base*pin.z),my=pin.vy+pin.cy/(base*pin.z),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;if(!moved||z>pin.z*1.1)holdCam(z>pin.z*1.1);zoom=z;V.x=mx-cx/(base*zoom);V.y=my-cy/(base*zoom);moved=true;queue();return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<7)return;if(!moved)holdCam();moved=true;V.x=drag.vx-dx/(base*zoom);V.y=drag.vy-dy/(base*zoom);queue()}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pin=null;if(ptrs.size===1){const[a]=[...ptrs.values()];drag={x:a.x,y:a.y,vx:V.x,vy:V.y}}else if(!ptrs.size)drag=null};
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);box.addEventListener('pointerleave',up);
 box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
-box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();cancelAnimationFrame(camRaf);const r=box.getBoundingClientRect();
+box.addEventListener('wheel',e=>{e.preventDefault();lastTouch=Date.now();holdCam();cancelAnimationFrame(camRaf);const r=box.getBoundingClientRect();
   if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*2&&!e.shiftKey&&e.deltaMode===0&&Math.abs(e.deltaY)>=50)zoomAt(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top);
   else{V.x+=e.deltaX/(base*zoom);V.y+=e.deltaY/(base*zoom);queue()}},{passive:false});
 function camTo(ids,opt={}){if(frontDice.active()&&!opt.front)return;if(!st||!ids?.length||ids.some(i=>!MAP?.[i]))return;if(!opt.force&&Date.now()-lastTouch<2500)return;
-  const RP=ids.map(i=>rotp(MAP[i].c[0],MAP[i].c[1])),xs=RP.map(q=>q[0]),ys=RP.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const RP=ids.map(i=>rotp(MAP[i].c[0],MAP[i].c[1])),xs=RP.map(q=>q[0]),ys=RP.map(q=>q[1]);let cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   const bw=box.clientWidth,bh=box.clientHeight*(opt.sheet?.5:1);
   const span=Math.max(Math.max(...xs)-Math.min(...xs)+120,(Math.max(...ys)-Math.min(...ys)+120)*bw/Math.max(1,bh));
-  let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.keep)z1=Math.max(zoom,z1);
+  let z1=Math.min(6,Math.max(1,Math.min(bw/span/base,(opt.z||.95)/base)));if(opt.cap)z1=Math.min(opt.cap,z1);if(opt.far){const b=BB();z1=1;cx=b.x0+b.w/2;cy=b.y0+b.h/2}
   if(opt.front){
     const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
     z1=Math.min(36,Math.max(.35,Math.min((bw-92)/Math.max(1,dx),(opt.front-110)/Math.max(1,dy),Math.min(bw,opt.front)*.61/Math.max(1,Math.hypot(dx,dy)))/base));
