@@ -327,9 +327,9 @@ function render(){
   updateMarks();markCalm();
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
-  svg.classList.toggle('capital',st.phase==='capital');
+  mapCls('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
-  svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
+  mapCls('quiet',!st.setup&&(watching()||st.phase==='attack'));
   guardAt(st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
   positionSelection(watching()?null:hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
@@ -806,7 +806,7 @@ function positionSelection(i){
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
 function clampV(){const w=vw(),h=vh(),p=60,b=BB();
   V.x=w>=b.w+2*p?b.x0+(b.w-w)/2:Math.min(Math.max(V.x,b.x0-p),b.x1+p-w);V.y=h>=b.h+2*p?b.y0+(b.h-h)/2:Math.min(Math.max(V.y,b.y0-p),b.y1+p-h)}
-function applyV(){if(!frontDice.active())clampV();else frontDice.labels();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);drawSea();flagFx.forEach(placeFlag);svg.classList.toggle('names',base*zoom>=.75);
+function applyV(){if(!frontDice.active())clampV();else frontDice.labels();scaleLabels();const view=`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`;svg.setAttribute('viewBox',view);topSvg.setAttribute('viewBox',view);drawSea();drawLand();flagFx.forEach(placeFlag);mapCls('names',base*zoom>=.75);
   if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
 }
 function fit(first){
@@ -827,7 +827,7 @@ function zoomAt(z,cx,cy){cx=cx??box.clientWidth/2;cy=cy??box.clientHeight/2;
 addEventListener('resize',()=>fit());
 $('zin').onclick=()=>{holdCam(true);cancelAnimationFrame(camRaf);zoomAt(zoom*1.4)};
 $('zout').onclick=()=>{holdCam();cancelAnimationFrame(camRaf);zoomAt(zoom/1.4)};
-$('zreg').onclick=()=>{const on=svg.classList.toggle('regs');$('zreg').classList.toggle('on',on);if(on)toast('🗺 Bölgeler renkli gösteriliyor. Bir bölgenin tamamını alan, yazan bonusu her tur alır.',2600)};
+$('zreg').onclick=()=>{const on=!svg.classList.contains('regs');mapCls('regs',on);$('zreg').classList.toggle('on',on);if(on)toast('🗺 Bölgeler renkli gösteriliyor. Bir bölgenin tamamını alan, yazan bonusu her tur alır.',2600)};
 $('zfit').onclick=()=>{cancelAnimationFrame(camRaf);lastTouch=Date.now();if(!SET.far){SET.far=true;saveSet();toast('🔭 Rakipler uzaktan izlenecek',2000)}camKey='';drawFar();zoom=1;fit()};
 // Rakip sırasında kamera: ⌖ seçiliyse bütün harita, değilse hafif yakın. Elle ayarlanan görüntüye o tur dokunulmaz.
 let camKey='';
