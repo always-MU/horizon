@@ -7,7 +7,7 @@
 <meta name="claude:search" content="HORIZON is a turn-based territory conquest strategy game on a map of Turkey's 81 provinces, grouped into seven geographic regions that give bonus troops. Players pick colours and capitals, then take turns claiming neighbouring provinces. Two to six players, online rooms with a join code and a lobby, humans passing one phone, or computer opponents at three difficulty levels, deploy troops, roll dice to attack neighbouring provinces and move forces. Dark tactical military look with coloured provinces, military bases and medals. A board-game style war strategy game in Turkish.">
 <link rel="icon" id="favi" href="/*ICON*/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@1,500&family=Libre+Baskerville:wght@700&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Cinzel:wght@600&family=Libre+Baskerville:wght@700&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0d0f0c;--sea:#0b0d0a;--s1:#151913;--s2:#1c2119;--line:#2a3125;--ink:#e9ece4;--dim:#8f978a;--acc:#a7bc6e;--accd:#11150b;--gold:#d8c48a;--bad:#d0533e;--r:12px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -148,8 +148,9 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc);padding:0;borde
 #splash.sign #hzSign{opacity:1}
 #hzSign .w{text-align:center;opacity:0;filter:blur(6px);transform:scale(.94)}
 #splash.sign #hzSign .w{animation:sgIn 1.6s .35s cubic-bezier(.2,.7,.2,1) forwards}
-#hzSign .by{display:block;font:italic 500 22px 'Cormorant Garamond',Georgia,serif;color:#a3a6a8;letter-spacing:.12em;margin-bottom:2px}
-#hzSign .nm{position:relative;display:inline-block;font:600 46px Cinzel,'Libre Baskerville',Georgia,serif;letter-spacing:.32em;padding-left:.32em;background:#96999b url(assets/mermer.jpg?v=1) center/380px auto;-webkit-background-clip:text;background-clip:text;color:transparent}
+#hzSign .by,#hzSign .nm{font:600 46px Cinzel,'Libre Baskerville',Georgia,serif;letter-spacing:.32em;padding-left:.32em;background:#96999b url(assets/mermer.jpg?v=1) center/380px auto;-webkit-background-clip:text;background-clip:text;color:transparent}
+#hzSign .by{display:table;margin:0 auto 4px;font-size:30px}
+#hzSign .nm{position:relative;display:inline-block}
 #hzSign .ln{display:block;height:1px;width:0;margin:12px auto 0;background:linear-gradient(90deg,transparent,#8f9395,transparent)}
 #splash.sign #hzSign .ln{animation:sgLn 1.2s 1s ease-out forwards}
 @keyframes sgIn{to{opacity:1;filter:none;transform:none}}
