@@ -282,7 +282,7 @@ input{background:#041417;border-color:#5c4a24}
 .glints path{fill:none;stroke:#e9fffb;stroke-width:2.2;stroke-linecap:round;opacity:0;animation:gl 5s steps(10) infinite}
 @keyframes gl{0%,70%,100%{opacity:0}80%{opacity:.75}90%{opacity:.25}}
 @keyframes wv{0%,100%{opacity:.05}50%{opacity:.32}}
-#map .marks{transition:opacity .3s}#map.fight .marks,.duel #map .marks,#mapbox:has(#watchBanner:not([hidden])) .marks{opacity:0}#map.regs .marks{display:none}.rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
+.rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
 #zoom #zreg{margin-right:10px;font-size:17px}#map.regs~*{}
 #zreg.on{background:radial-gradient(circle at 50% 35%,#fbe3a0,#c9973f);color:#2b1c03}
 @media(prefers-reduced-motion:reduce){#waveCv,.glints path{animation:none}}
@@ -1391,7 +1391,7 @@ async function terrainTex(id,layer){
   if(!layer.parentNode)return;
   const sc=Math.min(1,Math.sqrt(260000/(W*H))),w=Math.round(W*sc),h=Math.round(H*sc);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const cx=cv.getContext('2d',{willReadFrequently:true}),im=cx.createImageData(w,h),D=im.data;
+  const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data;
   let seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const R=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
   const G=64,gr=new Float32Array(G*G);for(let i=0;i<G*G;i++)gr[i]=R();
   const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(a,b)=>gr[((b&63)*G)+(a&63)];return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v};
@@ -1466,7 +1466,6 @@ function loadMap(id){
   regEl=MAP.map((m,i)=>el('path',{d:m.d,class:'reg','data-i':i,fill:LANDC[i%LANDC.length],'fill-rule':'evenodd',stroke:'#2a2312','stroke-opacity':.7,'stroke-width':.9,'stroke-linejoin':'round'}));
   const layer=el('image',{x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'});
   terrainTex(id,layer);
-  markLayer=el('g',{class:'marks','pointer-events':'none'});markKey='';fighting=false;
   el('path',{d:ALLD,fill:'none',stroke:'#24281c','stroke-width':2.2,'stroke-linejoin':'round','pointer-events':'none'});
   el('path',{d:ALLD,fill:'none',stroke:'#ffe6a2','stroke-opacity':.68,'stroke-width':1.2,transform:'translate(0 1.6)','pointer-events':'none'});
   const RCOL=['#e8574a','#4f8fe0','#57b86a','#e0b13e','#a46fd8','#e68a3a','#3fc0b4','#d9609b','#9fb84a'];
@@ -1501,7 +1500,7 @@ function loadMap(id){
   fit(true);scaleLabels();
 }
 // efektler: saldırı oku ve uçan yazılar
-function fxArrow(a,b){fxG.innerHTML='';fighting=a!=null;markCalm();if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
   if(!MD.caps&&L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-18:18)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
   const mx=(x1+x2)/2-uy*L*.18,my=(y1+y2)/2+ux*L*.18;
   el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#000','stroke-opacity':.5,'stroke-width':8,'stroke-linecap':'round'},fxG);
@@ -1854,75 +1853,6 @@ async function fxFlag(i,id){
   const a=cv.animate([{opacity:0},{opacity:1,offset:.05},{opacity:1,offset:.42,easing:'cubic-bezier(.4,0,.5,1)'},{opacity:0}],{duration:2100,fill:'forwards'});
   a.onfinish=()=>dropFlag(f);
 }
-// ---------- Topraklara yayılan silik simge ----------
-// Bitişik topraklar tek parça sayılır, yalnız sahiplik değişince yeniden kurulur.
-// Simge resim değil vektördür: haritaya konan büyük resim bazı telefonlarda hiç çıkmıyor ya da ekranı karıncalandırıyordu.
-const MARK_ALPHA=.27,marks={};let markLayer=null,markKey='',markT=0;
-const rgbOf=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16,n>>8&255,n&255]},lumOf=([r,g,b])=>.3*r+.59*g+.11*b;
-// Bayrak zemininden açık yerler beyaza, koyu yerler siyaha, zeminle aynı yerler toprağın kendi rengine boyanır.
-// Hepsi tek grupta saydamlaştığı için toprak renginde olan yerler görünmez.
-function markArt(id,color){
-  const land=rgbOf(color),bg=lumOf(rgbOf(CIVS[id].bg));
-  const ink=h=>{const d=lumOf(rgbOf(h))-bg,k=Math.min(1,Math.abs(d)/70),to=d>0?255:0;return'#'+land.map(v=>Math.round(v+(to-v)*k).toString(16).padStart(2,'0')).join('')};
-  return`<g fill="${ink('#000')}">${CIVS[id].art.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,ink)}</g>`}
-// Simgenin kendi sınırları: geniş simge geniş toprağa tam yayılsın
-function markBox(id){
-  if(marks[id])return marks[id];
-  const g=el('g',{visibility:'hidden'},svg);g.innerHTML=CIVS[id].art;const b=g.getBBox();g.remove();
-  return b.width&&b.height?marks[id]=b:{x:-50,y:-50,width:100,height:100}}
-// Çatışmada simge çekilir: saldırı oku varken ve bot saldırı aşamasındayken görünmez
-let fighting=false;
-const markCalm=()=>svg.classList.toggle('fight',fighting||!!st&&!st.setup&&st.phase==='attack'&&!!P()?.ai);
-function markGroups(){
-  const sea=new Set((MD.sea||[]).map(([a,b])=>Math.min(a,b)+'-'+Math.max(a,b))),seen=new Set(),out=[];
-  st.owner.forEach((o,i)=>{if(o<0||seen.has(i))return;const ids=[i];seen.add(i);
-    for(let q=0;q<ids.length;q++)ADJA[ids[q]].forEach(j=>{if(!seen.has(j)&&st.owner[j]===o&&!sea.has(Math.min(ids[q],j)+'-'+Math.max(ids[q],j))){seen.add(j);ids.push(j)}});
-    out.push({o,ids})});
-  return out}
-function updateMarks(){
-  const layer=markLayer;if(!layer||!st)return;
-  const key=[CUR,ROT,st.owner.join(),st.players.map(p=>p.civ).join()].join('|');if(key===markKey)return;markKey=key;
-  clearTimeout(markT);markT=setTimeout(()=>drawMarks(layer,key),st.fast?600:120)}
-// Simgenin tanınacak kadar içeride kaldığı en geniş yeri bulur. Toprak kaba bir ızgarada taranır.
-// Dağınık ve uzun topraklarda boş kalan yerlere de konur, böylece yakınlaşınca da görünür.
-const spotCv=document.createElement('canvas');
-function markSpots(ids,path,ratio){
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const i of ids){const b=regBox(i);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
-  const w=x1-x0,h=y1-y0,q=Math.max(w,h)/44,n=Math.max(2,Math.ceil(w/q)),m=Math.max(2,Math.ceil(h/q));
-  spotCv.width=n;spotCv.height=m;const g=spotCv.getContext('2d',{willReadFrequently:true});
-  g.scale(1/q,1/q);g.translate(-x0,-y0);g.fill(path,'evenodd');
-  const D=g.getImageData(0,0,n,m).data,N=n+1,sum=new Float32Array(N*(m+1)),spots=[];
-  if(ROT%180)ratio=1;
-  while(spots.length<3){
-    for(let y=0;y<m;y++)for(let x=0,row=0;x<n;x++){row+=D[(y*n+x)*4+3]/255;sum[(y+1)*N+x+1]=sum[y*N+x+1]+row}
-    let best=null,top=-1;
-    for(let k=1;k>.2;k*=.9){
-      const bw=Math.max(1,Math.round(Math.min(n,m*ratio)*k)),bh=Math.max(1,Math.round(Math.min(m,n/ratio)*k));
-      for(let y=0;y+bh<=m;y++)for(let x=0;x+bw<=n;x++){
-        const inside=(sum[(y+bh)*N+x+bw]-sum[y*N+x+bw]-sum[(y+bh)*N+x]+sum[y*N+x])/(bw*bh),score=bw*bh*inside**4;
-        if(score>top){top=score;best={x,y,bw,bh,inside}}}
-    }
-    // ızgara yuvarlaması oranı bozmasın
-    const {x,y,bw,bh}=best,s=Math.min(bw*q/ratio,bh*q)*1.08;
-    if(spots.length&&(s<spots[0].h*.5||best.inside<.78))break;
-    spots.push({x:x0+(x+bw/2)*q,y:y0+(y+bh/2)*q,h:s});
-    for(let v=Math.max(0,y-1);v<Math.min(m,y+bh+1);v++)for(let u=Math.max(0,x-1);u<Math.min(n,x+bw+1);u++)D[(v*n+u)*4+3]=0;
-  }
-  return spots}
-function drawMarks(layer,key){
-  if(key!==markKey||!st||!layer.parentNode)return;
-  let defs='',body='';
-  st.players.forEach((p,o)=>{if(civOf(p.civ))defs+=`<g id="mk${o}">${markArt(p.civ,p.color)}</g>`});
-  markGroups().forEach(({o,ids},n)=>{
-    const p=st.players[o];if(!civOf(p?.civ))return;
-    const d=ids.map(i=>MAP[i].d).join(''),b=markBox(p.civ);
-    defs+=`<clipPath id="mc${n}"><path clip-rule="evenodd" d="${d}"/></clipPath>`;
-    body+=`<g clip-path="url(#mc${n})">`+markSpots(ids,new Path2D(d),b.width/b.height).map(q=>`<use href="#mk${o}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${-ROT}) scale(${(q.h/b.height).toFixed(4)}) translate(${-b.x-b.width/2} ${-b.y-b.height/2})"/>`).join('')+'</g>'});
-  layer.innerHTML=`<defs>${defs}</defs><g opacity="${MARK_ALPHA}">${body}</g>`;
-}
-let boxes={m:null,b:[]};
-function regBox(i){if(boxes.m!==CUR)boxes={m:CUR,b:[]};return boxes.b[i]??=regEl[i].getBBox()}
 
 // Eski yerel kayıtlar bu cihazın misafir bölümünde kalır. Otomatik içe aktarılmaz.
 let accountId='',accountEpoch=0;
@@ -2236,7 +2166,7 @@ function homeAngle(p){const k=KING[p];if(!k)return 0;let x=0,y=0;k.m.forEach(i=>
 function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===rotSeat&&MG.dataset.r===CUR)return;rotSeat=p;MG.dataset.r=CUR;
   const to=homeAngle(p),from=ROT;let d=((to-from)%360+540)%360-180;if(Math.abs(d)<.5){setRot(to);fit(true);return}
   cancelAnimationFrame(rotAnim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st.fast?0:700;
-  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step);else updateMarks()};rotAnim=requestAnimationFrame(step)}
+  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
 function render(){
   if(!st)return;
   if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
@@ -2251,7 +2181,6 @@ function render(){
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
     badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
-  updateMarks();markCalm();
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   svg.classList.toggle('capital',st.phase==='capital');
@@ -2345,8 +2274,7 @@ svg.addEventListener('click',e=>{
 });
 
 // ---------- Paneller ----------
-// Yarım kalan saldırının oku da silinir. Yoksa sıradaki oyunda silik simgeler gizli kalıyordu.
-function closeOv(){stopWatch();frontDice.close();if(MAP)fxArrow(null);document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
 function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
