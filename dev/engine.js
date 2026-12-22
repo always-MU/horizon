@@ -45,7 +45,7 @@ const CRESTE=[
  'M17 8l9 10-9 11-9-11z M17 13l-4 5 4 6 4-6z',
  'M7 12l6 5 4-8 4 8 6-5-4 12H11z M11 25h12v2H11z'
 ];
-function crest(col){const ci=Math.max(0,COLORS.findIndex(c=>c[0]===col));return`<svg class="crest" viewBox="0 0 34 40"><defs><linearGradient id="cg${ci}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="${col}"/><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="url(#cg${ci})" stroke="#e8c46c" stroke-width="2.2"/><path d="M6.5 7h21v11c0 8-5 12.5-10.5 15.5C11.5 30.5 6.5 26 6.5 18z" fill="none" stroke="#ffe7a8" stroke-opacity=".35" stroke-width=".8"/><path d="${CRESTE[ci]}" fill="#ffe4a2" fill-rule="evenodd" stroke="#3c230e" stroke-width=".55" stroke-linejoin="round"/></svg>`}
+function crest(col){const ci=heraldry.get(col)??0;col=enamel(col);return`<svg class="crest" viewBox="0 0 34 40"><defs><linearGradient id="cg${ci}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1ce" stop-opacity=".29"/><stop offset=".34" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="#070c21" stop-opacity=".58"/></linearGradient></defs><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="${col}"/><path d="M3 4h28v14c0 10-7 16-14 20C10 34 3 28 3 18z" fill="url(#cg${ci})" stroke="#e8c46c" stroke-width="2.2"/><path d="M4.3 5H17v31Q4.3 29 4.3 18Z" fill="#ffefce" opacity=".11"/><path d="M6.5 7h21v11c0 8-5 12.5-10.5 15.5C11.5 30.5 6.5 26 6.5 18z" fill="none" stroke="#ffe7a8" stroke-opacity=".35" stroke-width=".8"/><path d="${CRESTE[ci]}" fill="#ffe4a2" fill-rule="evenodd" stroke="#3c230e" stroke-width=".55" stroke-linejoin="round"/></svg>`}
 const CASTLE_BIG=`<svg viewBox="0 0 64 64"><path d="M8 6h48v22c0 16-12 26-24 32C20 54 8 44 8 28z" fill="#c9973f" stroke="#ffe3a0" stroke-width="2"/><path d="M8 6h48v22c0 16-12 26-24 32C20 54 8 44 8 28z" fill="url(#gC)" opacity=".6"/><g transform="translate(18 14) scale(1.15)">${CASTLE.replace(/#e3b85a/g,'#5a3f12').replace('#3a2a0e','#f3d488')}</g></svg>`;
 // ---------- Kurulum ekranı ----------
 let setupN=3,setupMode='full',setupDiff='normal',setupMap='tr',setupDeal='draft';
@@ -73,11 +73,11 @@ function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m
 function arenaId(id,n){return /^tac[456]v2$/.test(id)?'tac'+n+'v2':/^tac[456]$/.test(id)?'tac'+n:id}
 // Önizlemede her diyar tek bir SVG yolu. Asıl harita ve birlik renklerine dokunulmaz.
 function playerTint(index){
-  const c=COLORS[index][0];
+  const c=ENAMEL[index];
   return `--player:${c};--wash:${c}70`;
 }
 function arenaArt(m){
-  const inks=['#d96048','#57a5c6','#79ae63','#e6b54c','#a982b5','#e88843','#4fb79b','#d7cd7a','#be7860'];
+  const inks=[...ENAMEL,'#56b7bc','#e2d695','#bd7981'];
   const offset=({tr:0,in:2,jp:5,af:3,us:1,ru:6,cn:0,eu:4,wd:2})[m.id]??0;
   const land=m.K.map((k,j)=>{
     const ink=inks[(j+offset)%inks.length];
@@ -236,9 +236,9 @@ function endChart(k){const h=(st.hist||[]).filter(r=>r.p.length===st.players.len
   for(let q=0;q<=4;q++){const v=Math.round(mx*q/4),y=Y(v);g+=`<line x1="${L}" y1="${y}" x2="${Wc-R}" y2="${y}" stroke="#ffffff1a"/><text x="${L-5}" y="${y+3.5}" text-anchor="end">${v}</text>`}
   const tk=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=tk)g+=`<text x="${X(i)}" y="${Hc-6}" text-anchor="middle">${h[i].t}</text>`;
   const lines=st.players.map((q,pi)=>{const pts=h.map((r,i)=>[X(i),Y(r.p[pi][k])]);const e=pts[pts.length-1];
-    return`<path d="${smoothPath(pts)}" fill="none" stroke="${q.color}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${q.color}" stroke="#000" stroke-width="1"/>`}).join('');
+    return`<path d="${smoothPath(pts)}" fill="none" stroke="${enamel(q.color)}" stroke-width="${pi===st.winner?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${q.alive?1:.75}"/><circle cx="${e[0]}" cy="${e[1]}" r="3.6" fill="${enamel(q.color)}" stroke="#000" stroke-width="1"/>`}).join('');
   return`<svg class="endChart" viewBox="0 0 ${Wc} ${Hc}">${g}${lines}</svg>`}
-function endMap(){const cs=new Set(st.caps||[]);return`<svg class="endMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${MAP.map((m,i)=>{const q=st.players[st.owner[i]];return`<path d="${m.d}" fill="${q?q.color:'#b8c6c9'}" fill-rule="evenodd" stroke="#0b1210" stroke-width="${Math.max(1,W/700)}"/>`}).join('')}${[...cs].filter(i=>i>=0&&MAP[i]).map(i=>`<circle cx="${MAP[i].c[0]}" cy="${MAP[i].c[1]}" r="${W/90}" fill="#ffe08a" stroke="#000" stroke-width="${W/600}"/>`).join('')}</svg>`}
+function endMap(){const cs=new Set(st.caps||[]);return`<svg class="endMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${MAP.map((m,i)=>{const q=st.players[st.owner[i]];return`<path d="${m.d}" fill="${q?enamel(q.color):'#b8c6c9'}" fill-rule="evenodd" stroke="#0b1210" stroke-width="${Math.max(1,W/700)}"/>`}).join('')}${[...cs].filter(i=>i>=0&&MAP[i]).map(i=>`<circle cx="${MAP[i].c[0]}" cy="${MAP[i].c[1]}" r="${W/90}" fill="#ffe08a" stroke="#000" stroke-width="${W/600}"/>`).join('')}</svg>`}
 let endCb=null;
 function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$("endBody").dataset.sub=sub||"";const w=st.players[st.winner],rk=endRank();
   const mins=st.t0?Math.max(1,Math.round((Date.now()-st.t0)/60000)):null;const medal=['🥇','🥈','🥉'];
@@ -248,7 +248,7 @@ function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$
     <h3>🏆 Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
     <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
-    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${enamel(q.color)}"></i>${esc(q.name)}</span>`).join('')}</div>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
 $('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
@@ -319,12 +319,12 @@ function render(){
   const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
   REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};const neutral=i===MD.hub&&st.owner[i]<0;
-    const fill=neutral?'#b8c6c9':st.owner[i]<0?LANDC[i%LANDC.length]:pl.color;
+    const fill=neutral?'#b8c6c9':st.owner[i]<0?LANDC[i%LANDC.length]:enamel(pl.color);
     if(regEl[i].getAttribute('fill')!==fill)regEl[i].setAttribute('fill',fill);
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
+    badges[i].c.setAttribute('stroke',enamel(pl.color));const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&!st.fast){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
   updateMarks();markCalm();
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
@@ -338,7 +338,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic">${pcIcon(q)}${flagIMG(q.civ,'mini')}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div style="--army:${enamel(q.color)};--tint:${enamel(q.color)}45" data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic">${pcIcon(q)}${flagIMG(q.civ,'mini')}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -483,7 +483,7 @@ const frontDice=(()=>{
  }
  function open(a,d){
    close();
-   session={ready:performance.now()+290,ids:[a,d],game:st,zoom,x:V.x,y:V.y,colors:[a,d].map(i=>st.players[st.owner[i]].color)};
+   session={ready:performance.now()+290,ids:[a,d],game:st,zoom,x:V.x,y:V.y,colors:[a,d].map(i=>enamel(st.players[st.owner[i]].color))};
    box.classList.add('duel');
    session.ids.forEach((i,j)=>{
      const tag=$(j?'frontD':'frontA');
@@ -619,7 +619,7 @@ function nextWatch(){
     const p=Math.max(0,Math.min(1,(now-t0)/(slow?HIT_ROLL:fast?110:345)));
     if(c){
       c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,246,42);
-      for(const [side,group,color] of [[-1,r.A,pa.color],[1,r.D,pd.color]]){
+      for(const [side,group,color] of [[-1,r.A,enamel(pa.color)],[1,r.D,enamel(pd.color)]]){
         group.forEach((v,i)=>frontDice.cube(c,123+side*(22+i*33+24*(1-p)**2),22-5*Math.sin(Math.PI*p),23,v,color,.13+(1-p)**2*6,-.1,side*(1-p),false));
       }
       if(p<1){watchFrame=requestAnimationFrame(frame);return}
@@ -634,7 +634,7 @@ let bat=null;
 function openBattle(a,d){stopWatch();bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
   $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?'🛡 Askerî üs! Savunanın en yüksek zarı +1.':'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
-  $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
+  $('bAName').innerHTML=`<span style="color:${glint(pa.color)}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${glint(pd.color)}">${esc(pd.name)}</span>`;
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];
   frontDice.labels();
   const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
