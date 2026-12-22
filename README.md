@@ -5,4 +5,6 @@ Türkiye'nin 81 iliyle sıra tabanlı strateji oyunu. 2–6 oyuncu: aynı telefo
 **Oyna:** https://always-mu.github.io/horizon/
 Android'de Chrome, iPhone'da Safari ile aç, "Ana ekrana ekle" ile uygulama gibi kullan.
 
+Medeniyet simgelerinin bir kısmı [game-icons.net](https://game-icons.net) (Lorc ve Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), Çin ejderi [Google Noto Emoji](https://github.com/googlefonts/noto-emoji) (Apache 2.0) çizimidir. Renkleri değiştirildi.
+
 `dev/` klasörü oyunun kaynak dosyalarını içerir (`node dev/build.js` ile kökteki `index.html` ve `maps.js` üretilir).

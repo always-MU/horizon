@@ -69,7 +69,8 @@ $('hCreate').onclick=async()=>{keepName();if(!myName)return toast('Önce adını
   $('hCreate').disabled=true;
   try{await onlineSeat();let code;for(let k=0;k<5;k++){code=Array.from(crypto.getRandomValues(new Uint32Array(5)),v=>ALPH[v%ALPH.length]).join('');try{const sn=await DB.doc('rooms/'+code).get();if(!sn.exists)break}catch(e){if(e.code!=='invalid_argument')throw e}code=null}if(!code)throw Error('Yeni kod alınamadı')
     const bots=DEFNAMES.slice(1);let bi=0;
-    const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0],av:PROF.av||null,gid:myGid()}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
+    const slots=Array.from({length:hN},(_,i)=>i===0?{k:'host',id:NET.id,name:myName,c:hCol[0],av:PROF.av||null,gid:myGid(),civ:myCiv()}:hKind[i]==='friend'?{k:'friend',id:null,name:'',c:hCol[i]}:{k:'bot',id:null,name:bots[bi++],c:hCol[i]});
+    fillCivs(slots,x=>x.k==='bot');
     await DB.doc('rooms/'+code).set({v:2,createdAt:Date.now(),host:NET.id,map:arenaId(hMap,hN),deal:MAPS[hMap].caps?'fixed':hDeal,n:hN,diff:hDiff,mode:hMode,idleMinutes:hIdle,status:'lobby',slots,seq:0,g:null,t:Date.now()});
     enterRoom(code);
   }catch(e){toast('Oda kurulamadı: '+(e.code||e.message||e),3000)}
@@ -83,7 +84,7 @@ $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name
     else{const r=cleanRoom(sn.data());
       if(!r.slots.some(x=>x.id===NET.id)){
         if(r.status!=='lobby')toast('⛔ Bu odada oyun başlamış.',2500);
-        else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,av:PROF.av||null,gid:myGid(),t:Date.now()});enterRoom(code)}
+        else{await DB.doc(`rooms/${code}/players/${NET.id}`).set({name,av:PROF.av||null,gid:myGid(),civ:myCiv(),rdy:false,t:Date.now()});enterRoom(code)}
       }else enterRoom(code)}
   }catch(e){toast(e.code==='invalid_argument'?'Oda kapalı veya bu hesap oyunda yer almıyor.':'Katılamadın: '+(e.code||e.message||e),3000)}
   $('jGo').disabled=false};
@@ -91,20 +92,20 @@ $('jGo').onclick=async()=>{const code=$('jCode').value.trim().toUpperCase(),name
 // Oda verisi başka telefonlardan gelir: sayılar sayı, renkler bilinen renk olmalı
 function toInt(v){return v==null?v:Number.isFinite(+v)?Math.trunc(+v):0}
 function cleanRoom(r){if(!r||typeof r!=='object')return r;if(r.slots&&!Array.isArray(r.slots))r.slots=Object.values(r.slots);
-  if(Array.isArray(r.slots))r.slots=r.slots.filter(Boolean).map((x,i)=>({...x,name:String(x.name??'').slice(0,14),c:COLORS[toInt(x.c)]?toInt(x.c):i%COLORS.length}));else r.slots=[];
+  if(Array.isArray(r.slots))r.slots=r.slots.filter(Boolean).map((x,i)=>({...x,name:String(x.name??'').slice(0,14),c:COLORS[toInt(x.c)]?toInt(x.c):i%COLORS.length,civ:civOf(x.civ)?x.civ:null}));else r.slots=[];
   r.n=toInt(r.n);r.seq=toInt(r.seq)||0;return r}
 function cleanSt(){const n=st.players.length;
   st.owner=st.owner.map(o=>{o=toInt(o);return o>=0&&o<n?o:-1});st.armies=st.armies.map(a=>Math.max(0,toInt(a)||0));st.caps=st.caps.map(c=>toInt(c)??-1);st.placed=st.placed.map(toInt);
   ['cur','turn','reserve','total','sel','pre','winner','t0'].forEach(k=>{if(st[k]!=null)st[k]=toInt(st[k])});if(!st.players[st.cur])st.cur=0;
   st.log=st.log.map(String);
-  st.players.forEach((p,i)=>{p.name=String(p.name??'').slice(0,20);if(!COLORS.some(c=>c[0]===p.color))p.color=COLORS[i%COLORS.length][0];p.loot=toInt(p.loot)||0;if(p.out!=null)p.out=toInt(p.out);
+  st.players.forEach((p,i)=>{p.name=String(p.name??'').slice(0,20);if(!COLORS.some(c=>c[0]===p.color))p.color=COLORS[i%COLORS.length][0];if(!civOf(p.civ))delete p.civ;p.loot=toInt(p.loot)||0;if(p.out!=null)p.out=toInt(p.out);
     if(p.sx){const x={};['cq','lt','k','d'].forEach(k=>x[k]=toInt(p.sx[k])||0);p.sx=x}});
   if(st.hist)st.hist=Object.values(st.hist).filter(h=>h&&h.p).map(h=>({t:toInt(h.t),p:Object.values(h.p).map(v=>[toInt(v&&v[0])||0,toInt(v&&v[1])||0])}))}
 function fixSt(){st.placed=st.placed||[];st.log=st.log||[];st.caps=st.caps||[];if(!Array.isArray(st.players))st.players=Object.values(st.players);
   ['owner','armies','caps','placed','log'].forEach(k=>{if(st[k]&&!Array.isArray(st[k])){const o=st[k],a=[];for(const i in o)a[+i]=o[i];st[k]=a}});
   st.players.forEach(p=>{p.loot=p.loot||0;p.alive=!!p.alive});cleanSt();healSt()}
 function enterRoom(code){
-  leaveSubs();hostSeen=Date.now();NET.code=code;lastSeq=0;lastWid=null;shownWin=false;lastLog='';
+  leaveSubs();hostSeen=Date.now();NET.code=code;lastSeq=0;lastWid=null;shownWin=false;lastLog='';mine=null;seated=false;starting=false;
   try{vault.setItem('horizon-v2-room',code)}catch(e){}
 
   $('lCode').textContent=code;showView('vLobby');$('lSlots').innerHTML='<div class="diffnote">Bağlanıyor…</div>';
@@ -116,7 +117,7 @@ function enterRoom(code){
     if(chCode!==code&&room.slots.some(x=>x.id===NET.id))chatOn(code);
     if(!NET.on&&room.slots.some(x=>x.id===NET.id)&&restoreWrite(room))return;
     onRoom()},
-    e=>{clearTimeout(lt);if(NET.code===code){goMenu();toast('Odaya erişilemiyor. Kodu ve oyuncu hesabını kontrol et.',3200)}});
+    e=>{clearTimeout(lt);if(NET.code===code){const out=seated==='out';goMenu();toast(out?NOSEAT:'Odaya erişilemiyor. Kodu ve oyuncu hesabını kontrol et.',3200)}});
 }
 function leaveSubs(){stopWatch();flushPush();chatOff();roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
 function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{vault.removeItem('horizon-v2-room')}catch(e){}
@@ -158,12 +159,12 @@ function onRoom(){
   const r=room;
   if(!hostSeen||r.pulse!==hostPulse){hostSeen=Date.now();hostPulse=r.pulse}
   if(r.status==='playing'&&r.left&&r.left[NET.id]){toast('🚪 Bu oyundan ayrılmıştın, yerine bot oynuyor.',2800);return goMenu()}
-  if(NET.host&&!plUnsub&&r.status==='lobby'){
+  if(NET.host&&!plUnsub&&!starting&&r.status==='lobby'){
     plUnsub=DB.collection(`rooms/${NET.code}/players`).onSnapshot(q=>assign(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{})}
-  if(r.status==='lobby'&&NET.on&&pend?.code===NET.code)return;
+  if(r.status==='lobby'&&(starting||NET.on&&pend?.code===NET.code))return;
   if(r.status==='lobby'){wasHost=NET.host;drawLobby();return}
   if(r.status==='playing'&&r.g){
-    if(!r.slots.some(x=>x.id===NET.id)){toast('Bu odada yerin yok.',2500);return goMenu()}
+    if(!r.slots.some(x=>x.id===NET.id)){const out=seated==='out';goMenu();return toast(out?NOSEAT:'Bu odada yerin yok.',3500)}
     // aynı numarayla başka bir telefon yazdıysa son yazılan geçerlidir; yoksa iki telefon farklı oyun gösterir
     const other=r.seq===lastSeq&&r.wid&&lastWid&&r.wid!==lastWid;
     if(r.seq<=lastSeq&&!other){applyLeft();if(NET.host&&!wasHost&&st&&P().ai&&st.winner==null)runAI();wasHost=NET.host;return}
@@ -175,7 +176,7 @@ function onRoom(){
     loadMap(st.map||'tr');
     if(prev&&prev.players)st.players.forEach((q,i)=>{const o=prev.players[i];if(o&&!o.dropped&&q.dropped)dropNote(q);if(o&&o.dropped&&!q.dropped)toast(`🎮 ${q.name} geri döndü!`,2500)});
     if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
-    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){watchCam(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color)}else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
+    if(prev&&prev.owner&&!myTurn()){const ch=[];st.owner.forEach((o,i)=>{if(o!==prev.owner[i]||st.armies[i]!==prev.armies[i])ch.push(i)});if(ch.length&&ch.length<12){watchCam(ch);ch.forEach(i=>{if(st.owner[i]!==prev.owner[i]&&prev.owner[i]>=0){fxFloat(i,'🏳','#fff');fxCapture(i,st.players[st.owner[i]].color);fxFlag(i,st.players[st.owner[i]].civ)}else if(st.owner[i]!==prev.owner[i]&&!st.setup)fxFlag(i,st.players[st.owner[i]]?.civ);else if(st.armies[i]<prev.armies[i]){fxFloat(i,'−'+(prev.armies[i]-st.armies[i]),'#ff8a73');fxBoom(i,false)}else if(st.armies[i]>prev.armies[i]&&st.owner[i]===prev.owner[i])fxFloat(i,'+'+(st.armies[i]-prev.armies[i]),'#bfe08a')})}}
     if(first){$('setup').style.display='none';closeOv();token++;fit(true)}
     if(st.log[0]&&st.log[0]!==lastLog&&!first&&!myTurn()&&!(prev&&(st.shotNo||0)>(prev.shotNo||0)))toast(st.log[0].replace(/^T\d+ · /,''),1800);
     lastLog=st.log[0];
@@ -190,7 +191,7 @@ function onRoom(){
 }
 let assigning=Promise.resolve();
 function assign(list){assigning=assigning.then(async()=>{
-  if(!room||room.status!=='lobby')return;
+  if(!room||room.status!=='lobby'||starting)return;
   let ch=false;
   const slots=room.slots.map(x=>{
     if(x.k==='friend'&&x.id&&!list.some(p=>p.id===x.id)){ch=true;return {k:'friend',c:x.c,name:''}}
@@ -198,23 +199,50 @@ function assign(list){assigning=assigning.then(async()=>{
   });
   list.sort((a,b)=>a.t-b.t).forEach(p=>{
     const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}if(p.av&&have.av!==p.av&&String(p.av).length<12000){have.av=p.av;ch=true}if(p.gid&&have.gid!==p.gid){have.gid=p.gid;ch=true}
-      if(Number.isInteger(p.c)&&p.c>=0&&p.c<COLORS.length&&p.c!==have.c&&!slots.some(y=>y!==have&&y.c===p.c)){have.c=p.c;ch=true}return}
-    const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);if(p.av&&String(p.av).length<12000)free.av=p.av;if(p.gid)free.gid=p.gid;ch=true}});
-  if(ch)await DB.doc('rooms/'+NET.code).update({slots}).catch(()=>{})})}
+      if(Number.isInteger(p.c)&&p.c>=0&&p.c<COLORS.length&&p.c!==have.c&&!slots.some(y=>y!==have&&y.c===p.c)){have.c=p.c;ch=true}
+      if(seatChoice(have,p))ch=true;return}
+    const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);if(p.av&&String(p.av).length<12000)free.av=p.av;if(p.gid)free.gid=p.gid;seatChoice(free,p);ch=true}});
+  if(ch)await putSlots(slots).catch(()=>{})})}
+// Oyuncunun kendi kaydındaki medeniyet ve hazır bilgisini odadaki yerine işler
+function seatChoice(x,p){const civ=civOf(p.civ)?p.civ:null,rdy=p.rdy===true;if((x.civ||null)===civ&&!!x.rdy===rdy)return false;x.civ=civ;x.rdy=rdy;return true}
+async function putSlots(slots){const code=NET.code;fillCivs(slots,x=>x.k==='bot');await DB.doc('rooms/'+code).update({slots});if(NET.code===code&&room)room={...room,slots}}
+// Oda sahibinin değişiklikleri sıraya girer, aynı anda gelen oyuncu bilgisini ezmez
+function editSlots(change){assigning=assigning.then(async()=>{if(!NET.host||!room||room.status!=='lobby'||starting)return;
+  const slots=room.slots.map(x=>({...x}));change(slots);await putSlots(slots);drawLobby()}).catch(()=>toast('Kaydedilemedi. Bağlantını kontrol et.'))}
+// mine: kendi seçimim. seated: bu odada yerim oldu mu ('out' = hazır olmadığım için bot geçti)
+let mine=null,seated=false,starting=false;
+const NOSEAT='⏳ Hazır olmadığın için oyun sensiz başladı, yerine bot geçti.';
+const isReady=x=>x.k==='bot'||x.k==='host'||!!x.id&&x.rdy===true;
+async function sendMine(change){const old=mine,code=NET.code;mine={...mine,...change};drawLobby();
+  try{await DB.doc(`rooms/${code}/players/${NET.id}`).update(change)}catch(e){if(NET.code===code&&room){mine=old;drawLobby();toast('Kaydedilemedi. Bağlantını kontrol et.')}}}
+function chooseMine(then){const me=room?.slots.find(x=>x.id===NET.id);if(!me)return;
+  pickCiv(NET.host?me.civ:mine?.civ,id=>{if(!room||room.status!=='lobby')return;try{vault.setItem('horizon-civ',id)}catch(e){}
+    if(NET.host)editSlots(L=>{const x=L.find(y=>y.id===NET.id);if(x)x.civ=id});else sendMine({civ:id});then&&then()})}
 function drawLobby(){
-  const r=room;
+  const r=room;if(!r)return;
   const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`;
-  $('lSlots').innerHTML=r.slots.map((x,i)=>{const ok=x.k==='bot'||!!x.id,me=x.id===NET.id;
-    const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1} bekleniyor…</span>`);
-    const can=me||(NET.host&&x.k==='bot');return `<div class="slot" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span><span class="lamp ${x.k==='bot'?'bot':ok?'on':''}" title="${ok?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
-  const waiting=r.slots.filter(x=>x.k==='friend'&&!x.id).length;
-  const inRoom=r.slots.some(x=>x.id===NET.id);
+  const seat=r.slots.find(x=>x.id===NET.id);
+  if(seat){seated=true;if(!NET.host)mine??={civ:seat.civ||null,rdy:!!seat.rdy}}else if(seated)seated='out';
+  $('lSlots').innerHTML=r.slots.map((x,i)=>{const ready=isReady(x),me=x.id===NET.id,here=x.k==='bot'||!!x.id;
+    const state=x.k==='bot'?'':`<small class="lst">${!x.id?'Bekleniyor':x.k==='host'?'✔ Oda sahibi':ready?'✔ Hazır':'Henüz hazır değil'}</small>`;
+    const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1}</span>`)+state;
+    const can=me||(NET.host&&x.k==='bot'),civ=me&&!NET.host?mine?.civ:x.civ;
+    return `<div class="slot ${ready&&x.k!=='bot'?'ready':''}" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span>${civButton(civ,`data-lv="${i}"`,can)}<span class="lamp ${x.k==='bot'?'bot':ready?'on':here?'wait':''}" title="${ready?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
+  const off=r.slots.filter(x=>!isReady(x)),empty=off.filter(x=>!x.id).length,names=off.filter(x=>x.id).map(x=>x.name);
   $('lStart').hidden=!NET.host;
-  $('lNote').textContent=NET.host?(waiting?`${waiting} arkadaş bekleniyor. Kodu onlara gönder. İstersen beklemeden başlat: gelmeyenlerin yerine bot oynar.`:'Herkes hazır! 🟢'):inRoom?'Komutanın harekâtı başlatması bekleniyor… ⏳':'Oda dolu ya da sıra bekliyor… ⏳';
+  const b=$('lReady');b.hidden=NET.host||!seat;b.classList.toggle('on',!!mine?.rdy);b.textContent=mine?.rdy?'✔ Hazırsın (geri al)':'✋ Hazırım';b.setAttribute('aria-pressed',String(!!mine?.rdy));
+  $('lNote').textContent=NET.host?(off.length?[names.length?`Hazır olması beklenenler: ${names.join(', ')}.`:'',empty?`${empty} arkadaş henüz katılmadı, kodu gönder.`:''].filter(Boolean).join(' '):'Herkes hazır! 🟢 Harekâtı başlatabilirsin.'):seat?(mine?.rdy?'Hazırsın 🟢 Oda sahibinin başlatması bekleniyor…':'Medeniyetini seç, sonra Hazırım düğmesine bas.'):'Oda dolu ya da sıra bekliyor… ⏳';
 }
-$('lSlots').onclick=async e=>{const sg=e.target.closest('[data-sg]');if(sg&&room){const x=room.slots[+sg.dataset.sg];if(x&&x.k!=='bot'&&x.id)return showPub(x.gid,x.name,x.av);return}const i=e.target.dataset.lc;if(i===undefined||!room)return;const slots=room.slots.map(x=>({...x}));const x=slots[i];
-  const nc=nextColor(x.c??+i,slots.filter((_,j)=>j!=i).map((y,j)=>y.c??j));
-  if(NET.host){x.c=nc;await DB.doc('rooms/'+NET.code).update({slots}).catch(()=>{})}
+$('lReady').onclick=()=>{if(!room||!mine)return;
+  if(!mine.rdy&&!civOf(mine.civ)){toast('Önce medeniyetini seç 🏳');return chooseMine()}
+  sendMine({rdy:!mine.rdy})};
+$('lSlots').onclick=async e=>{const sg=e.target.closest('[data-sg]');if(sg&&room){const x=room.slots[+sg.dataset.sg];if(x&&x.k!=='bot'&&x.id)return showPub(x.gid,x.name,x.av);return}
+  const v=e.target.closest('[data-lv]')?.dataset.lv;
+  if(v!==undefined&&room){const x=room.slots[v];if(x?.id===NET.id)return chooseMine();
+    if(NET.host&&x?.k==='bot')pickCiv(x.civ,id=>editSlots(L=>{if(L[v]?.k==='bot')L[v].civ=id}),room.slots.filter(y=>y!==x).map(y=>y.civ));return}
+  const i=e.target.dataset.lc;if(i===undefined||!room)return;const x=room.slots[i];
+  const nc=nextColor(x.c??+i,room.slots.filter((_,j)=>j!=i).map((y,j)=>y.c??j));
+  if(NET.host)editSlots(L=>{L[i].c=nc});
   else if(x.id===NET.id){await DB.doc(`rooms/${NET.code}/players/${NET.id}`).update({c:nc}).catch(()=>{});toast('🎨 Renk isteği gönderildi')}};
 $('lCopy').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code);toast('📋 Kod kopyalandı')}catch(e){toast('Kodu elle yaz: '+NET.code)}};
 $('lLeave').onclick=async()=>{const code=NET.code,host=NET.host;
@@ -223,13 +251,36 @@ $('lLeave').onclick=async()=>{const code=NET.code,host=NET.host;
     else await DB.doc(`rooms/${code}/players/${NET.id}`).delete();
   }catch{return toast('Çıkış kaydedilemedi. Bağlantını kontrol et.')}
   goMenu()};
-$('lStart').onclick=async()=>{if(!NET.host||!room)return;$('lStart').disabled=true;
-  const r=room;let bi=0;const spare=DEFNAMES.slice(1).filter(n=>!r.slots.some(x=>x.name===n));
-  const players=r.slots.map(x=>x.k==='friend'&&!x.id?{name:spare[bi++]||'Bot',ai:true,c:x.c}:{name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c,av:x.av||null,gid:x.gid||null});
-  NET.on=true;lastSeq=0;plUnsub&&plUnsub();plUnsub=null;
-  room={...r,status:'playing'};
-  newGame({players,mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
-  $('lStart').disabled=false};
+$('lStart').onclick=()=>{if(!NET.host||!room)return;
+  if(!civOf(room.slots.find(x=>x.id===NET.id)?.civ)){toast('Önce medeniyetini seç 🏳');return chooseMine()}
+  startRoom([])};
+const seatKey=(x,i)=>x.id||'boş'+i;
+// Hazır olmayan varsa önce adlarıyla sorar. allowed: oda sahibinin botla başlamayı kabul ettiği yerler
+async function startRoom(allowed){
+  const code=NET.code;$('lStart').disabled=true;
+  try{
+    await assigning;
+    if(NET.code!==code||!NET.host||room?.status!=='lobby'||starting)return;
+    const off=room.slots.map((x,i)=>({x,i})).filter(q=>!isReady(q.x));
+    if(off.some(q=>!allowed.includes(seatKey(q.x,q.i)))){
+      const here=off.filter(q=>q.x.id).map(q=>`<b>${esc(q.x.name)}</b>`),empty=off.length-here.length;
+      const who=[here.length?here.join(', ')+' hazır değil.':'',empty?`${empty} arkadaş henüz katılmadı.`:''].filter(Boolean).join('<br>');
+      info('⏳ Herkes hazır değil',`${who}<br><br>Yine de başlansın mı? Evet dersen ${off.length>1?'yerlerine':'yerine'} 🤖 bot oynar.`,[['Hayır, bekle','',null],['✔ Evet, başlat','pri',()=>{if(NET.code===code)startRoom(off.map(q=>seatKey(q.x,q.i)))}]]);
+      return}
+    starting=true;plUnsub&&plUnsub();plUnsub=null;
+    const slots=room.slots.map(x=>({...x}));
+    if(off.length){
+      const spare=DEFNAMES.slice(1).filter(n=>!slots.some(x=>x.name===n));
+      off.forEach(({i},k)=>{slots[i]={k:'bot',id:null,name:spare[k]||'Bot',c:slots[i].c}});
+      await putSlots(slots);
+      if(NET.code!==code||!room)return;
+    }
+    const r=room;
+    NET.on=true;lastSeq=0;room={...r,status:'playing'};
+    newGame({players:slots.map(x=>({name:x.name,ai:x.k==='bot',uid:x.id||null,c:x.c,civ:x.civ,av:x.av||null,gid:x.gid||null})),mode:r.mode,diff:r.diff,map:MAPS[r.map]?r.map:'tr',deal:r.deal,online:true});
+  }catch(e){toast('Oyun başlatılamadı. Bağlantını kontrol et.',2800)}
+  finally{$('lStart').disabled=false;if(starting){starting=false;if(!NET.on&&NET.code===code&&room)onRoom()}}
+}
 // ---------- Hamle gönderme: bağlantı koparsa ulaşana kadar yeniden dener ----------
 // Her bekleyen kayıt, üzerine kurulduğu sunucu sürümüne bağlıdır.
 let pend=null,sending=false,lastWid=null,wasHost=false,wake=null;

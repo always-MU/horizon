@@ -73,9 +73,22 @@ const server=http.createServer(async(req,res)=>{
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
  await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
- await a.evaluate(()=>document.getElementById('lStart').click());
+ const pick=async(p,id)=>{await p.locator('#ovCiv [data-civ="'+id+'"]').click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
+ const slot=(p,i,k)=>p.waitForFunction(([i,k])=>testGame.room?.slots[i]?.[k[0]]===k[1],[i,k]);
+ // Oda sahibi medeniyet seçmeden başlatamaz
+ await a.locator('#lStart').click();await pick(a,'osmanli');await slot(b,0,['civ','osmanli']);
+ // Hazır olmayan oyuncu adıyla sorulur, "bekle" denince oyun başlamaz
+ await a.locator('#lStart').click();
+ assert.match(await a.locator('#iBody').textContent(),/B hazır değil/);
+ await a.locator('#iBtns button').first().click();
+ assert.equal(await a.evaluate(()=>testGame.room.status),'lobby');
+ await b.locator('#lReady').click();await pick(b,'roma');await b.locator('#lReady').click();
+ await slot(a,1,['rdy',true]);await slot(a,1,['civ','roma']);
+ assert.equal(await a.locator('#lSlots .slot.ready').count(),2);
+ await a.locator('#lStart').click();
  await b.waitForFunction(()=>testGame.game?.phase==='reinforce');
- console.log('VS lobby OK');
+ assert.deepEqual(await b.evaluate(()=>testGame.game.players.map(p=>[p.ai,p.civ])),[[false,'osmanli'],[false,'roma']]);
+ console.log('Lobby civilizations and ready check OK');
  offline=true;
  await a.evaluate(()=>testGame.attack());
  await a.waitForFunction(()=>testGame.queued);
@@ -88,6 +101,17 @@ const server=http.createServer(async(req,res)=>{
  console.log(view);assert(view[0]&&view[1]&&view[2].includes('→'));
  const summary=p=>p.evaluate(()=>{const {armies,owner,shots}=testGame.game;return {armies,owner,shots}});
  assert.deepEqual(await summary(a),await summary(b));assert.deepEqual(errors,[]);
+ // Hazır olmayan oyuncunun yerine, onay verilince bot geçer
+ for(const p of [a,b])await p.reload();
+ const code2=await a.evaluate(()=>testGame.host());
+ await b.evaluate(code=>testGame.join(code),code2);await slot(a,1,['name','B']);
+ await a.locator('#lStart').click();await a.locator('#iBtns button').last().click();
+ await a.waitForFunction(()=>testGame.game?.players[1].ai===true);
+ assert.equal(await a.evaluate(()=>testGame.game.players[1].uid),null);
+ await b.locator('#vMenu').waitFor();
+ assert.match(await b.locator('#toast').textContent(),/Hazır olmadığın için/);
+ assert.deepEqual(errors,[]);
+ console.log('Unready player replaced by bot OK');
  console.log('Offline retry, identical results and defender animation OK');
  }finally{await browser?.close();server.close();server.closeAllConnections()}
 })().catch(e=>{console.error(e);process.exitCode=1});

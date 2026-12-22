@@ -6,7 +6,7 @@ fs.writeFileSync(path.join(root,'maps.js'),maps);
 const cfg=fs.readFileSync(path.join(__dirname,'fbconfig.json'),'utf8').trim();
 const put=(s,mark,text)=>{if(!s.includes(mark))throw Error('Bulunamadı: '+mark);return s.replace(mark,()=>text)};
 let s=src('src.html');
-s=put(s,'/*ENGINE*/',['audio.js','engine.js','net.js','menu.js','social.js'].map(src).join('\n'));
+s=put(s,'/*ENGINE*/',['audio.js','civs.js','engine.js','net.js','menu.js','social.js'].map(src).join('\n'));
 s=put(s,'/*ICON*/','data:image/jpeg;base64,'+fs.readFileSync(path.join(__dirname,'icon.jpg')).toString('base64'));
 s=put(s,'/*MAPV*/',crypto.createHash('sha1').update(maps).digest('hex').slice(0,10));
 s=put(s,'<!--WEBFB-->',put(src('webfb.html'),'/*FBCONFIG*/',cfg));
