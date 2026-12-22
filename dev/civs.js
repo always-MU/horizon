@@ -159,7 +159,7 @@ async function fxFlag(i,id){
 }
 // ---------- Topraklara yayılan silik simge ----------
 // Bitişik topraklar tek parça sayılır. Yalnız sahiplik değişince tek resim olarak çizilir, yakınlaştırmada yeniden hesaplanmaz.
-const MARK_ALPHA=.23,marks={};let markLayer=null,markURL=null,markKey='',markT=0;
+const MARK_ALPHA=.33,marks={};let markLayer=null,markURL=null,markKey='',markT=0;
 // Simgenin gölgesi: zeminden açık yerler beyaz, koyu yerler siyah olur
 async function markArt(id){
   if(marks[id])return marks[id];
