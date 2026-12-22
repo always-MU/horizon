@@ -1,0 +1,76 @@
+// Run with Playwright and Chromium. All room data stays in memory on localhost.
+const {chromium}=require('playwright'),http=require('node:http'),assert=require('node:assert/strict');
+const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
+ .replace(/const BASE='https:[^']+firebasedatabase.app'/,'const BASE=location.origin')
+ .replace(/<script type="module">[^]*?<\/script>/,'<script>window.__hzAuthRes(null)</script>')
+ .replace("if(window.claude?.hot?.data?.st){splashState=2",`
+window.testGame={
+ host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
+ join:async code=>{$('mJoin').click();$('jName').value='B';$('jCode').value=code;await $('jGo').onclick()},
+ get room(){return room},get game(){return st},get queued(){return !!pend},
+ attack:async()=>{
+ const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
+ const click=i=>regEl[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ for(let i=st.reserve;i>0;i--)click(a);
+ click(a);click(d);await doRoll(false);
+ }
+};
+if(true){splashState=2`);
+const state={},streams=new Map(),errors=[];
+let seq=1,offline=false,failedWrites=0;
+const server=http.createServer(async(req,res)=>{
+ const path=req.url.split('?')[0];
+ if(path==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
+ if(!path.endsWith('.json')){res.writeHead(404);return res.end()}
+ const keys=path.slice(1,-5).split('/');
+ const read=()=>keys.reduce((v,k)=>v?.[k],state)??null;
+ if(req.headers.accept==='text/event-stream'){
+   res.writeHead(200,{'Content-Type':'text/event-stream'});
+   const send=()=>res.write('event: put\ndata: '+JSON.stringify({path:'/',data:read()})+'\n\n');
+   streams.set(res,{send,path});res.on('close',()=>streams.delete(res));return send()
+ }
+ let body='';for await(const chunk of req)body+=chunk;
+ const tag=()=>'"'+seq+'"';
+ if(req.method==='PUT'&&offline){failedWrites++;res.writeHead(503);return res.end('null')}
+ if(req.headers['if-match']&&req.headers['if-match']!==tag()){res.writeHead(412);return res.end(JSON.stringify(read()))}
+ if(req.method!=='GET'){
+   const obj=keys.slice(0,-1).reduce((v,k)=>v[k]??={},state),k=keys.at(-1);
+   obj[k]=req.method==='PATCH'?{...obj[k],...JSON.parse(body)}:JSON.parse(body||'null');seq++;
+   for(const x of streams.values())if(path.startsWith(x.path.slice(0,-5)))x.send();
+ }
+ res.writeHead(200,{'Content-Type':'application/json',ETag:tag()});res.end(JSON.stringify(read()))
+});
+(async()=>{
+ let browser;
+ try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const url='http://127.0.0.1:'+server.address().port+'/';
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath()});
+ const [a,b]=await Promise.all([360,412].map(async width=>{
+ const p=await browser.newPage({viewport:{width,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2,serviceWorkers:'block'});
+ p.setDefaultTimeout(6500);
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack?.slice(0,300))});
+ await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ await p.goto(url);return p;
+ }));
+ const code=await a.evaluate(()=>testGame.host());assert(code);
+ await b.evaluate(code=>testGame.join(code),code);
+ await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
+ await a.evaluate(()=>document.getElementById('lStart').click());
+ await b.waitForFunction(()=>testGame.game?.phase==='reinforce');
+ console.log('VS lobby OK');
+ offline=true;
+ await a.evaluate(()=>testGame.attack());
+ await a.waitForFunction(()=>testGame.queued);
+ for(let i=0;!failedWrites&&i<100;i++)await new Promise(r=>setTimeout(r,30));
+ assert(failedWrites>0);
+ assert.equal(await b.evaluate(()=>testGame.game.shotNo||0),0);
+ offline=false;await a.evaluate(()=>dispatchEvent(new Event('online')));
+ await b.waitForFunction(()=>testGame.game.shotNo===1);
+ const view=await b.evaluate(()=>[!document.querySelector('#watchBanner').hidden,!document.querySelector('#watchCanvas').hidden,document.querySelector('#watchTitle').textContent]);
+ console.log(view);assert(view[0]&&view[1]&&view[2].includes('→'));
+ const summary=p=>p.evaluate(()=>{const {armies,owner,shots}=testGame.game;return {armies,owner,shots}});
+ assert.deepEqual(await summary(a),await summary(b));assert.deepEqual(errors,[]);
+ console.log('Offline retry, identical results and defender animation OK');
+ }finally{await browser?.close();server.close();server.closeAllConnections()}
+})().catch(e=>{console.error(e);process.exitCode=1});
