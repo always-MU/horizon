@@ -487,7 +487,7 @@ input{background:#041417;border-color:#5c4a24}
 #vMenu .tile .glyph{stroke:url(#menuGold)}
 #vMenu .ri .glyph{width:30px;height:30px}
 #vMenu .un{right:5px;top:5px;font:700 12px/20px system-ui}
-#vMenu #mWa{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:12px;border-radius:12px;background:linear-gradient(#104640e8,#0a302ef0)!important;border:1px solid #34806a!important;color:#d3ffdf!important;font:600 clamp(13px,3.5vw,16px) system-ui;box-shadow:inset 0 1px #a9ffe31c}
+#vMenu #mWa.wa{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:12px;border-radius:12px;background:linear-gradient(#104640e8,#0a302ef0)!important;border:1px solid #34806a!important;color:#d3ffdf!important;font:600 clamp(13px,3.5vw,16px) system-ui;box-shadow:inset 0 1px #a9ffe31c}
 #mWa .glyph{color:#7af1a2;width:23px;height:23px}
 #vMenu .netnote:empty{display:none}
 @media(max-height:780px) and (orientation:portrait){
@@ -568,7 +568,7 @@ input{background:#041417;border-color:#5c4a24}
 #vMenu .tile small{color:#efebe2}
 #vMenu .tile b{text-shadow:0 2px 3px #000b}
 #vMenu .tile .glyph{filter:drop-shadow(0 1px 1px #0007)}
-#vMenu #mWa,#vLobby #lWa{background:linear-gradient(#147647,#0a512d 53%,#073b27)!important;color:#efffe9!important;border-color:#8bcc86!important;box-shadow:inset 0 1px #e6ffe340,0 2px 5px #0005}
+#vLobby #lWa{background:linear-gradient(#147647,#0a512d 53%,#073b27)!important;color:#efffe9!important;border-color:#8bcc86!important;box-shadow:inset 0 1px #e6ffe340,0 2px 5px #0005}
 /* Harita renkleri sadece küçük seçim kartlarında uygulanır. */
 .mapgrid .mapc{background:radial-gradient(ellipse at 50% 16%,#143f47,#081f29 67%,#05161e);border-color:#987741;box-shadow:inset 0 1px #ffedbb28,0 3px 6px #0006}
 .mapgrid .mapc svg{filter:drop-shadow(0 1px #815320) drop-shadow(0 2px 2px #0008)}
@@ -653,6 +653,51 @@ input{background:#041417;border-color:#5c4a24}
  #ovBattle .side b{max-width:13vw}
  #ovBattle .die{width:20px;height:20px}
 }
+/* HORIZON • v78. Menu artwork is a 910 × 1727 sprite. */
+#setup[data-v=vMenu]{background:radial-gradient(ellipse at top,#172835,#060e14 72%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#setup[data-v=vMenu] .wrap{max-width:560px;max-width:clamp(340px,52.69dvh,590px)}
+#vMenu{padding:0;container-type:inline-size}
+#vMenu::before{content:none}
+#vMenu .hzActions>*,#vMenu .hzHead{width:100%;min-width:0;align-self:start}
+#vMenu .hzHead{position:relative;aspect-ratio:910/940;overflow:hidden;background:#08151e}
+#vMenu .hzHead>img{position:absolute;inset:0;width:100%;height:auto;display:block;pointer-events:none}
+#vMenu .hzHead button{position:absolute;top:0;padding:0;box-shadow:none;border:0;color:#fff0cd;background:transparent;min-height:44px}
+#vMenu #mSet{right:0;width:13%;height:14%;min-width:44px}
+#vMenu #mAcc{left:0;width:35%;min-width:0;height:13.62%;text-align:left;display:flex;align-items:center;font:600 17px Georgia,serif}
+#vMenu #mAccIc{position:absolute;left:4%;top:14%;width:31%;aspect-ratio:1;display:grid;place-items:center;font-style:normal;line-height:1}
+#vMenu #mAccIc .av{width:100%;height:100%;font-size:6cqw}
+#vMenu .hzIdentity{position:absolute;left:49%;width:51%;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;line-height:1.2;text-shadow:0 1px 2px #000}
+#vMenu #mName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(13px,4cqw,23px)}
+#vMenu #mAccSub{display:flex;gap:4px;align-items:center;white-space:nowrap;font:500 clamp(9px,2.48cqw,14px) Georgia,serif}
+#vMenu #mAccSub::before{content:"";width:.66em;height:.66em;border-radius:50%;background:#e3ad5b}
+#vMenu #mAccSub[data-state=ready]::before{background:#76ce69}
+#vMenu #mAccSub[data-state=off]::before{background:#da6256}
+#vMenu #dmN{position:absolute;left:29%;top:5%;right:auto;border-radius:20px;background:#971d22;color:white;padding:0 6px}
+#vMenu .resWrap{margin:0 5%}
+#vMenu .hzActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#08151e}
+#vMenu .hzArt{display:grid;place-items:center;margin:0;padding:0;min-height:0;border:0;box-shadow:none;border-radius:0;color:#ffe9bd;font:700 17px Georgia,serif;background:linear-gradient(#183040,#091824);position:relative}
+#vMenu .hzWide{grid-column:1/-1}
+#vMenu .hzArt span{padding:6px;text-align:center}
+#vMenu #mSavesN:not(:empty){position:absolute;right:9%;top:3%;padding:2px 7px;background:#112333;border:1px solid #edbf7a;color:#ffe8bd;border-radius:20px;font:600 12px system-ui}
+#vMenu .hzArt:focus-visible,#vMenu .hzHead button:focus-visible{outline:2px solid #ffda89;outline-offset:-5px}
+#vMenu .hzArt:active{transform:scale(.985)}
+#vMenu .hzArt:hover{filter:brightness(1.15)}
+#vMenu .hzArt:active,#vMenu .hzHead button:active{filter:brightness(1.34)}
+#vMenu .hzFoot{aspect-ratio:910/114}
+#vMenu .hzRules{margin:0 4% 20px}
+#vMenu #netNote{margin:0;padding:5px 10px}
+#vMenu #netNote:empty,#vMenu #netNote[hidden],#vMenu .hzRules:not([open]){display:none}
+#vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+#vMenu.artReady :is(.hzArt,.hzFoot){background-image:url(assets/menu-78.webp);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
+@media (orientation:landscape) and (min-width:660px){
+ #setup[data-v=vMenu] .wrap{max-width:1120px}
+ #vMenu:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:calc(var(--appH,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #vMenu .hzHead{container-type:inline-size;align-self:center}
+ #vMenu .hzCommands{min-width:0}
+}
+@media(forced-colors:active){
+ #vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:static;clip-path:none;width:auto;height:auto}
+}
 </style>
 </head>
 <body>
@@ -700,20 +745,25 @@ input{background:#041417;border-color:#5c4a24}
     <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>12 harita · 2–6 komutan</small></div></div>
     <div id="vMenu">
       <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff0ba"/><stop offset=".6" stop-color="#f4cf82"/><stop offset="1" stop-color="#d89f46"/></linearGradient></defs></svg>
-      <div class="hero"><img id="heroImg" src="assets/horizon-gold.png?v=1" alt="HORIZON"></div>
+      <div class="hzHead">
+        <img id="heroImg" src="assets/menu-78.webp" width="910" height="1727" alt="HORIZON">
+        <button id="mAcc" aria-label="Komutan profili"><i id="mAccIc"></i><span class="hzIdentity"><b id="mName">Komutan</b><small id="mAccSub">Bağlanıyor</small></span><i id="dmN" hidden></i></button>
+        <button id="mSet" aria-label="Ayarlar"><span>⚙</span></button>
+      </div>
+      <div class="hzCommands">
       <div class="resWrap"><button class="resume on" id="mBack" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l5 2 15 16-3 3L5 8zM18 26l8-8m-4 4 6 6m-2 1 3-3M19 10l5-5 5-2-2 5-5 5M12 19l-5 5m6 2-7-7m4 4-6 6m-1-3 3 3"/></svg></span><span><b>Çevrimiçi oyuna dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button><button class="resX" id="mBackX" aria-label="Çevrimiçi oyunu kapat" title="Çevrimiçi oyunu kapat">✕</button></div>
       <div class="resWrap"><button class="resume" id="mCont" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M9 5l17 11L9 27z"/></svg></span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button><button class="resX" id="mContX" aria-label="Bekleyen oyunu kapat" title="Bekleyen oyunu kapat">✕</button></div>
-      <div class="tiles">
-        <button class="tile t1" id="mOnline"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 27h24M6 26V13h4v4h4v-4h4v4h4v-4h4v13M13 26v-3a3 3 0 0 1 6 0v3M16 13V2m0 1c5-3 7 4 12 1l-2 3 2 3c-6 2-7-4-12-1"/></svg></i><b>Oda kur</b><small>Çevrimiçi</small></button>
-        <button class="tile t2" id="mJoin"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="10" r="7.5"/><circle cx="24" cy="8" r="1.5"/><path d="M15 12 3 24v5h5v-4h4v-4l6-5"/></svg></i><b>Odaya katıl</b><small>Kodla</small></button>
-        <button class="tile t3" id="mLocal"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4"/><path d="M13 5h6m-4 22h2M16 10l5 2v4q0 4-5 6-5-2-5-6v-4z"/></svg></i><b>Sefere Çık</b><small>Bot · arkadaş</small></button>
-        <button class="tile t4" id="mSaves"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h24v17H4zM4 10l4-6h16l4 6M4 16h9m6 0h9M13 13h6v7h-6zM8 21v6m16-6v6"/></svg></i><b>Kayıtlı oyunlar</b><small id="mSavesN">Boş</small></button>
-        <button class="tile t5" id="mSet"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="5"/><path d="M13 3h6l1 4 3 1 4-1 3 5-3 3v3l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-1z"/></svg></i><b>Ayarlar</b><small>Ses · müzik</small></button>
-        <button class="tile t6" id="mAcc"><i id="mAccIc"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h22M6 27h20M5 20 2 7l8 6 6-10 6 10 8-6-3 13zM16 12v4"/></svg></i><b>Profil</b><small id="mAccSub">Misafir</small><i class="un" id="dmN" hidden></i></button>
+      <div class="hzActions">
+        <button class="hzArt hzWide" id="mLocal" style="aspect-ratio:910/196;--size:100% 881.1224489795918%;--pos:0% 61.397779%"><span>Sefere Çık · Bot veya arkadaş</span></button>
+        <button class="hzArt" id="mOnline" style="aspect-ratio:455/218;--size:200% 792.2018348623853%;--pos:0% 75.281643%"><span>Oda Kur</span></button>
+        <button class="hzArt" id="mJoin" style="aspect-ratio:455/218;--size:200% 792.2018348623853%;--pos:100% 75.281643%"><span>Odaya Katıl</span></button>
+        <button class="hzArt hzWide" id="mSaves" style="aspect-ratio:910/150;--size:100% 1151.3333333333333%;--pos:0% 85.859226%"><span>Kayıtlı Oyunlar</span><small id="mSavesN"></small></button>
+        <button class="hzArt" id="mWa" aria-label="WhatsApp ile davet et" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:0% 92.954265%"><span>Davet Et</span></button>
+        <button class="hzArt" id="mRules" aria-controls="hzRules" aria-expanded="false" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:100% 92.954265%"><span>Kurallar</span></button>
+        <div class="hzWide hzFoot" style="aspect-ratio:910/114;--size:100% 1514.9122807017543%;--pos:0% 100.000000%"></div>
       </div>
-      <button id="mWa" class="wa"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 28l2-7a13 13 0 1 1 5 5z"/><path fill="currentColor" stroke="none" d="M10 9q2-1 3 1l1 3-2 2q2 4 6 5l2-2 4 2q0 4-4 4-9-2-12-11 0-3 2-4"/></svg> WhatsApp ile davet et</button>
-      <small id="netNote" class="netnote"></small>
-      <details class="card rulesd">
+      <small id="netNote" class="netnote" role="status"></small>
+      <details id="hzRules" class="card rulesd hzRules">
         <summary>Kurallar <span>Nasıl oynanır?</span></summary>
         <div class="hzGuide">
           <p class="hzTurn"><b>Takviye</b> → <b>Saldırı</b> → <b>Sevkiyat</b></p>
@@ -772,6 +822,7 @@ input{background:#041417;border-color:#5c4a24}
           </details>
         </div>
       </details>
+      </div>
     </div>
     <div id="vSaves" hidden>
       <div class="card"><h2>💾 Kayıtlı oyunlar</h2><div id="svList"></div></div>
@@ -3329,7 +3380,27 @@ try{history.replaceState(null,'',HB+'#ana');hPush();
     if($('ovInfo').classList.contains('show')&&$('iTitle').textContent.startsWith('⚠ Ne yapmak')){$('ovInfo').classList.remove('show');askTurn();return}
     backAsk()});}catch(e){}
 
-const menuCrown=$('mAccIc').innerHTML;
+// Keep text controls available until the menu sprite is ready.
+const menuArt=$('heroImg'),guide=$('hzRules');
+const revealArt=()=>$('vMenu').classList.toggle('artReady',menuArt.naturalWidth>0);
+menuArt.addEventListener('load',revealArt);
+if(menuArt.complete)revealArt();
+$('mRules').onclick=()=>{guide.open=!guide.open};
+guide.addEventListener('toggle',()=>{
+  $('mRules').setAttribute('aria-expanded',String(guide.open));
+  if(guide.open)guide.scrollIntoView({block:'start'});
+  else if(!$('vMenu').hidden)$('mRules').focus();
+});
+function menuConnection(){
+  const note=$('netNote'),sub=$('mAccSub'),ready=navigator.onLine&&note.textContent.startsWith('🟢');
+  const offline=!navigator.onLine||note.textContent.startsWith('🔴');
+  note.hidden=ready||!navigator.onLine;
+  sub.dataset.state=ready?'ready':offline?'off':'pending';
+  sub.textContent=ready?'Çevrimiçi':offline?'Çevrimdışı':'Bağlanıyor';
+}
+new MutationObserver(menuConnection).observe($('netNote'),{childList:true,characterData:true,subtree:true});
+addEventListener('online',menuConnection);addEventListener('offline',menuConnection);
+menuConnection();
 // ---------- Profil: kullanıcı adı + avatar ----------
 var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
@@ -3376,8 +3447,10 @@ function refreshMenu(){
   if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g).slice(((MAPS[g.map]||MAPS.tr).fl||'').length).trim();
   let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
-  const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  if(PROF){$('mAccSub').textContent=(AU?.user?'Google bağlı':'Giriş yap');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
+  const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'';
+  $('mName').textContent=PROF?.name||myName||'Komutan';
+  $('mAcc').title=($('mName').textContent)+' · '+(AU?.user?'Google bağlı':'Giriş yap');
+  $('mAccIc').innerHTML=PROF?.av&&!['👑','🐯'].includes(PROF.av)?avHTML(PROF.av):'';
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);try{await onlineSeat();enterRoom(rc)}catch{toast('Oturum başlatılamadı. Tekrar dene.')}};
