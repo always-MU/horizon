@@ -1311,7 +1311,16 @@ function placeBadges(){badges.forEach((b,i)=>{const [x,y]=MAP[i].c;
   b.N.setAttribute('transform',`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
   b.s.setAttribute('transform',MD.caps?`translate(${x} ${y-26-g}) scale(1.15)`:`translate(${x-44-g*.7} ${y-38-g*.7}) scale(1.4)`);
   if(b.h)b.h.setAttribute('transform',`translate(${g*.7} ${-g*.7})`);
-  b.name.setAttribute('y',y+g+(MD.caps?29:MAP[i].r>14?24:21))})}
+  b.name.setAttribute('y',y+g+(MD.caps?29:MAP[i].r>14?25.5:22))});
+  if(!MD.caps)fitNames()}
+// Büyük il adı komşu sayıya ya da ada değiyorsa o ad bir boy küçülür
+function fitNames(){
+  const box=(b,i)=>{const fs=+b.name.getAttribute('font-size'),w=inkCx.measureText(MAP[i].n).width*fs/200+1,x=MAP[i].c[0],y=+b.name.getAttribute('y');return[x-w,y-fs*.75,x+w,y+fs*.2]};
+  inkCx.font='600 100px Barlow,sans-serif';
+  const hit=(p,q)=>p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3];
+  const N=badges.map(box),C=badges.map((b,i)=>{const [x,y]=MAP[i].c,r=b.k*14;return[x-r,y-r,x+r,y+r]});
+  badges.forEach((b,i)=>{if(!N.some((q,j)=>j!==i&&(hit(N[i],q)||hit(N[i],C[j]))))return;
+    const big=MAP[i].r>14;b.name.setAttribute('font-size',big?10.5:8.5);b.name.setAttribute('y',+b.name.getAttribute('y')-(big?1.5:1));N[i]=box(b,i)})}
 // Rakamın kendisi (yazı kutusu değil) yuvarlağın tam ortasına gelsin: yazı tipi ne olursa olsun çizilen alanı ölç.
 const inkCx=document.createElement('canvas').getContext('2d'),INK={};
 function centerCount(i){const b=badges[i],txt=b.t.textContent,[x,y]=MAP[i].c,em=MD.caps?18:15;
@@ -1519,7 +1528,7 @@ function loadMap(id){
   const lineG=el('g',{'pointer-events':'none'});
   MAP.forEach(m=>{if(m.o){el('line',{x1:m.o[0],y1:m.o[1],x2:m.c[0],y2:m.c[1],stroke:'#f2f4ee','stroke-opacity':.7,'stroke-width':1.2},lineG);el('circle',{cx:m.o[0],cy:m.o[1],r:2.2,fill:'#f2f4ee'},lineG)}});
   const nameG=el('g',{class:'pnames','pointer-events':'none'});
-  MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(MD.caps?29:m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
+  MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(MD.caps?29:m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?12.5:10,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':3,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
   const names=nameG.children;
   badges=MAP.map((m,i)=>{const [x,y]=m.c;const G0=el('g',{class:'badge'}),G=el('g',{},G0),N=el('g',{},G);
     el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},N);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},N);
