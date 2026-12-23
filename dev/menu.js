@@ -66,7 +66,9 @@ function refreshMenu(){
   let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
   const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'';
-  $('mName').textContent=PROF?.name||myName||'Komutan';
+  // İlk çağrıda ağ ve profil henüz hazır değil. Profil kurulunca menü yeniden çizilir.
+  if(!PROF)return;
+  $('mName').textContent=PROF.name||myName||'Komutan';
   $('mAcc').title=($('mName').textContent)+' · '+(AU?.user?'Google bağlı':'Giriş yap');
   $('mAccIc').innerHTML=PROF?.av&&!['👑','🐯'].includes(PROF.av)?avHTML(PROF.av):'';
 }
