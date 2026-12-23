@@ -92,6 +92,8 @@ const HZA=(()=>{
     // sohbet bildirimi (sohbet sesi kanalı)
     msg(){if(!SET.voice||!ctx())return;const t=ac.currentTime;[76,83].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=F(m);env(g,t+k*.08,.004,.16,0,.22);o.connect(g);g.connect(chatBus);o.start(t+k*.08);o.stop(t+k*.08+.3)})},
     drop(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;noise(sfxBus,t,.35,.12,'bandpass',900,1.5);timp(sfxBus,t+.28,43,.25)},
+    hatch(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;noise(sfxBus,t,.05,.2,'bandpass',2100,5);noise(sfxBus,t+.03,.24,.1,'bandpass',620,3);timp(sfxBus,t+.24,38,.28);noise(sfxBus,t+1.3,.09,.12,'lowpass',500)},
+    pat(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;noise(sfxBus,t,.05,.16,'lowpass',750);noise(sfxBus,t+.03,.16,.05,'highpass',2600)},
     dice(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;for(let k=0;k<6;k++)noise(sfxBus,t+k*.045+Math.random()*.02,.03,.2-k*.02,'bandpass',1800+Math.random()*1500,2)},
     boom(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,31,.55);noise(sfxBus,t,.6,.35,'lowpass',700)},
     win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[67,0],[72,.1],[76,.2]].forEach(([m,s])=>brass(sfxBus,t+s,m,.28,.09))},
