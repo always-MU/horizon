@@ -68,7 +68,7 @@ const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;
 const DN={easy:'🙂 Kolay: bilgisayar dağınık oynar, risk almaz, sık sık duraksar.',normal:'😐 Normal: bilgisayar mantıklı saldırır, bölge bonuslarını hedefler.',hard:'😈 Zor: bilgisayar birliklerini tek cephede toplar, lideri avlar ve %25 fazla takviye alır.'};
 const setDiff=v=>{setupDiff=v;$('diffNote').textContent=DN[v]};setDiff('normal');
 segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);segPick('segDeal',v=>setupDeal=v);
-const UNIT={vsv2:'toprak',triav2:'toprak',tac4v2:'toprak',tac5v2:'toprak',tac6v2:'toprak',vs:'toprak',tria:'toprak',tac4:'toprak',tac5:'toprak',tac6:'toprak',tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
+const UNIT={vsv2:'toprak',triav2:'toprak',tac4v2:'toprak',tac5v2:'toprak',tac6v2:'toprak',vs:'toprak',tria:'toprak',tac4:'toprak',tac5:'toprak',tac6:'toprak',tr:'il',us:'eyalet',ru2:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
 const plTxt=m=>m.pl?(m.pl[0]===m.pl[1]?m.pl[0]+' kişilik':m.pl[0]+'-'+m.pl[1]+' kişilik'):'';
 function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m.pl[0],n)):n}
 // Sabit başkentli haritalar (VS, TRİA, TAÇ). TAÇ tek kart; oyuncu sayısına göre tac4/5/6 açılır.
@@ -80,7 +80,7 @@ function playerTint(index){
 }
 function arenaArt(m){
   const inks=['#d96048','#57a5c6','#79ae63','#e6b54c','#a982b5','#e88843','#4fb79b','#d7cd7a','#be7860'];
-  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru:6,cn:0,eu:4,wd:2})[m.id]??0;
+  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru2:6,cn:0,eu:4,wd:2})[m.id]??0;
   const land=m.K.map((k,j)=>{
     const ink=inks[(j+offset)%inks.length];
     return `<path style="--land:${ink}" d="${m.th?m.th[j]:k.m.map(i=>m.P[i].d).join('')}"/>`;
@@ -106,7 +106,7 @@ function mapGrid(id,cur,cb,getN){const g=$(id);let base=(MAPS[cur]&&MAPS[cur].ba
  // Kartlar ancak ekran ilk açıldığında çizilir, açılışı bekletmez.
  let built=false;const build=()=>{if(built)return;built=true;g.innerHTML=Object.values(MAPS).filter(m=>!m.base&&!m.alt).map(m=>{const ss=mapSizes(m.id);if(m.caps)return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${m.id==='tac4v2'?'4-6 kişi':m.P.length+' toprak'} · sabit başkent</small><i class="plb">👥 ${plTxt(m)}</i></button>`;return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${ss.length>1?ss.map(x=>MAPS[x[1]].P.length).join(' / ')+' '+UNIT[m.id]:m.P.length+' '+UNIT[m.id]+' · '+m.K.length+' bölge'}</small></button>`}).join('');};
  const pickId=()=>{const ss=mapSizes(base);let x=ss.find(q=>q[0]===sz);if(!x){const ord={s:0,m:1,l:2};x=ss.slice().sort((a,b)=>Math.abs(ord[a[0]]-ord[sz])-Math.abs(ord[b[0]]-ord[sz]))[0]}return x[1]};
- const draw=()=>{const ss=mapSizes(base),cid=pickId();z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small>${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
+ const draw=()=>{const ss=mapSizes(base),cid=pickId();z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small style="white-space:normal">${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
  const fire=()=>{draw();cb(pickId())};
  g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;g.querySelectorAll('.mapc').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});base=b.dataset.m;if(auto&&getN)sz=szFor(getN());fire()};
  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;sz=b.dataset.z;auto=false;fire()};
@@ -327,8 +327,17 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
   const to=homeAngle(p),from=ROT;let d=((to-from)%360+540)%360-180;if(Math.abs(d)<.5){setRot(to);fit(true);return}
   cancelAnimationFrame(rotAnim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st.fast?0:700;
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
+// Sıra bu telefondaki oyuncuya geçince bir kez titret. Arka plandayken ya da ilk dokunuştan önce telefon izin vermez: sonra yeniden denenir.
+const TURN_VIB=[250,100,250];let buzzed='';
+function turnBuzz(){
+  if(!st||st.winner!=null||P().ai||!P().alive||!myTurn()||document.hidden)return;
+  const k=[st.gid,st.cur,st.setup?'h'+st.owner.filter(o=>o>=0).length:st.turn].join('/');
+  if(k!==buzzed&&HZA.vib(st.phase==='claim'?70:TURN_VIB)!==false)buzzed=k;
+}
+document.addEventListener('visibilitychange',turnBuzz);
 function render(){
   if(!st)return;
+  turnBuzz();
   if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
@@ -342,7 +351,7 @@ function render(){
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv}});
+    badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv;badges[i].t.setAttribute('class','d'+Math.min(3,nv.length))}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
   svg.classList.toggle('capital',st.phase==='capital');

@@ -1,3 +1,4 @@
+// Rusya'nın oyundaki haritası ru2.js ile üretilir: bu dosyadan sonra node dev/mapgen/ru2.js çalıştır.
 const fs=require('fs');
 const tr=JSON.parse(fs.readFileSync('/home/user/build/tr-map.json'));
 const KING=[

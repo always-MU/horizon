@@ -138,7 +138,8 @@ const HZA=(()=>{
       [[62,0,1],[60,1,.5],[58,1.5,.5],[57,2,1.5],[55,3.5,.5],[53,4,.5],[50,4.5,2.5]].forEach(([m,s,d])=>{horn(out,t+s*b,m,d*b*.95,.12);horn(out,t+s*b,m-12,d*b*.95,.06)});
       timp(out,t+b*4.5,26,.6);setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.6);setTimeout(()=>out.disconnect(),3000)}catch(e){}},b*8*1000)}
   };
-  const vib=ms=>{if(SET.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+  // telefon titreşimi reddederse (sayfaya henüz dokunulmadıysa) false döner
+  const vib=ms=>{if(SET.vib&&navigator.vibrate)try{return navigator.vibrate(ms)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
   addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})},true);
   return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get chat(){return chatBus},get on(){return!!ac}}})();
