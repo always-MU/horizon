@@ -101,7 +101,7 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 @media(prefers-reduced-motion:reduce){.tgt{animation:none}.reg{transition:none}}
 .badge text{text-anchor:middle;dominant-baseline:central}
 .badge,.lab{pointer-events:none}
-.badge text{font:800 15px Barlow,sans-serif}
+.badge text{font:800 18px Barlow,sans-serif}.badge text.d1{font-size:21px}.badge text.d3{font-size:14px}
 .pnames{display:none}#map.names .pnames{display:inline}
 .arrow{stroke-dasharray:10 7;animation:dash .5s linear infinite}@keyframes dash{to{stroke-dashoffset:-17}}
 .ffloat{animation:fup 1.3s ease-out forwards}@keyframes fup{to{transform:translateY(-22px);opacity:0}}
@@ -510,7 +510,6 @@ input{background:#041417;border-color:#5c4a24}
 .arenaNote b{color:#f7da92}
 #map.arena:not(.regs) .kplate,#map.quiet:not(.regs) .kplate,#map:not(.regs) .kfull,#map.regs .kmini{display:none}
 #map.arena .seal{stroke:#fff1b4;stroke-width:4;stroke-opacity:.95;stroke-dasharray:7 5}
-#map.arena .badge text{font-size:18px}
 #map.arena .pnames text{font-size:13px}
 .pc .md{font-style:normal;color:#ffd77a;font-weight:800;margin-left:3px}.pc .md.rdy{color:#fff1b4;text-shadow:0 0 6px #ffcc55}
 .medalPop{position:fixed;left:50%;top:32%;z-index:70;transform:translateX(-50%);pointer-events:none;text-align:center;padding:10px 22px 9px;border-radius:16px;background:linear-gradient(#2a2410f2,#120f06f2);border:2px solid #e8c46c;box-shadow:0 0 0 3px #0008,0 8px 30px #000a,0 0 24px #e8c46c55;animation:mdIn 2.3s ease forwards}
@@ -1223,7 +1222,16 @@ const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
 const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h22v-9h-2v-2h-2v2h-2v-5h1V5h-1.5v2h-1.5V5h-1.5v2H12V5h-1.5v2H9V5H7.5v3h1v5H6v-2H4v2H2v-2H1z"/><path fill="#3a2a0e" d="M10.5 22v-3.5a1.5 1.5 0 0 1 3 0V22z"/><path stroke="#e3b85a" stroke-width="1" d="M12 5V1"/><path fill="#c0392b" d="M12 1l4 1.2L12 3.4z"/>';
 // Tek harita dokusu. Araziyi bir kere kırp, yakınlaştırmada SVG maskesi hesaplama.
 let terrainURL=null,LABS=[];
-function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y})${ROT?` rotate(${-ROT})`:''} scale(${sc})`))}
+// Asker sayısı ekranda en az BADGE_PX yarıçapında durur. Sık illerde komşusuna değmeyecek kadar büyür.
+const BADGE_R=16,BADGE_PX=20;
+function scaleBadges(){const want=BADGE_PX/BADGE_R/Math.max(.01,base*zoom);
+  badges.forEach((b,i)=>{const k=Math.round(Math.max(1,Math.min(want,b.max))*20)/20;if(b.k===k)return;b.k=k;
+    const [x,y]=MAP[i].c,g=(k-1)*BADGE_R;
+    b.N.setAttribute('transform',`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
+    b.s.setAttribute('transform',MD.caps?`translate(${x} ${y-26-g}) scale(1.15)`:`translate(${x-44-g*.7} ${y-38-g*.7}) scale(1.4)`);
+    if(b.h)b.h.setAttribute('transform',`translate(${g*.7} ${-g*.7})`);
+    const n=b.name,ny=y+g+(MD.caps?29:MAP[i].r>14?24:21);n.setAttribute('y',ny);if(ROT)n.setAttribute('transform',`rotate(${-ROT} ${x} ${ny})`)})}
+function scaleLabels(){scaleBadges();const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y})${ROT?` rotate(${-ROT})`:''} scale(${sc})`))}
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
 let seaURL=null,SEA=null,seaCv=null,waveCv=null;
 function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=document.createElement('canvas');seaCv.id='seaCv';waveCv=document.createElement('canvas');waveCv.id='waveCv';box.prepend(seaCv,waveCv)}
@@ -1424,24 +1432,25 @@ function loadMap(id){
   MAP.forEach(m=>{if(m.o){el('line',{x1:m.o[0],y1:m.o[1],x2:m.c[0],y2:m.c[1],stroke:'#f2f4ee','stroke-opacity':.7,'stroke-width':1.2},lineG);el('circle',{cx:m.o[0],cy:m.o[1],r:2.2,fill:'#f2f4ee'},lineG)}});
   const nameG=el('g',{class:'pnames','pointer-events':'none'});
   MAP.forEach(m=>{const t=el('text',{x:m.c[0],y:m.c[1]+(MD.caps?29:m.r>14?24:21),'text-anchor':'middle','font-size':m.r>14?10.5:8.5,'font-weight':600,fill:'#f2f4ee','fill-opacity':.9,'paint-order':'stroke',stroke:'#0a0d0b','stroke-width':2.6,'font-family':'Barlow,sans-serif'},nameG);t.textContent=m.n});
-  badges=MAP.map((m,i)=>{const [x,y]=m.c;const G0=el('g',{class:'badge'}),G=el('g',{},G0);
-    el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},G);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},G);
-    const t=el('text',{x,y:y+.5,fill:'#fff'},G);
-    if(REG[i][4])el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
+  const names=nameG.children;
+  badges=MAP.map((m,i)=>{const [x,y]=m.c;const G0=el('g',{class:'badge'}),G=el('g',{},G0),N=el('g',{},G);
+    el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},N);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},N);
+    const t=el('text',{x,y:y+.5,fill:'#fff'},N);
+    const h=REG[i][4]&&el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
     const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=MD.caps?CITADEL:CASTLE;
-    if(MD.caps)sT.setAttribute('transform',`translate(${x} ${y-26}) scale(1.15)`);
-    return{G:G0,U:G,c,t,s:sT}});
+    const near=Math.min(...MAP.map((q,j)=>j===i?1e9:Math.hypot(q.c[0]-x,q.c[1]-y)));
+    return{G:G0,U:G,N,c,t,h,s:sT,name:names[i],max:near*.48/BADGE_R}});
   nameT=el('g',{class:'tip','pointer-events':'none',style:'display:none'},svg);el('rect',{rx:6,height:28,y:-14},nameT);el('path',{d:'M-6 14L0 21L6 14',fill:'#0a1f22',stroke:'#e8c46c','stroke-width':1.3},nameT);el('text',{x:0,y:0},nameT);
   preview=el('g',{'pointer-events':'none',style:'display:none'},svg);
   preview.innerHTML=CITADEL;
   fit(true);scaleLabels();
 }
 // efektler: saldırı oku ve uçan yazılar
-function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-  if(!MD.caps&&L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-18:18)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
+function fxArrow(a,b){fxG.innerHTML='';if(a==null)return;const[x1,y1]=MAP[a].c,[x2,y2]=MAP[b].c;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ra=badges[a].k*BADGE_R-1,rb=badges[b].k*BADGE_R+2;
+  if(!MD.caps&&L>W/2){el('path',{d:`M${x1} ${y1}L${x1<x2?-10:W+10} ${y1}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,class:'arrow'},fxG);el('path',{d:`M${x2<x1?-10:W+10} ${y2}L${x2-(x2<x1?-rb:rb)} ${y2}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'marker-end':'url(#arrH)',class:'arrow'},fxG);return}
   const mx=(x1+x2)/2-uy*L*.18,my=(y1+y2)/2+ux*L*.18;
-  el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#000','stroke-opacity':.5,'stroke-width':8,'stroke-linecap':'round'},fxG);
-  el('path',{d:`M${x1+ux*15} ${y1+uy*15}Q${mx} ${my} ${x2-ux*18} ${y2-uy*18}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'stroke-linecap':'round','marker-end':'url(#arrH)',class:'arrow'},fxG)}
+  el('path',{d:`M${x1+ux*ra} ${y1+uy*ra}Q${mx} ${my} ${x2-ux*rb} ${y2-uy*rb}`,fill:'none',stroke:'#000','stroke-opacity':.5,'stroke-width':8,'stroke-linecap':'round'},fxG);
+  el('path',{d:`M${x1+ux*ra} ${y1+uy*ra}Q${mx} ${my} ${x2-ux*rb} ${y2-uy*rb}`,fill:'none',stroke:'#ff5a3c','stroke-width':4.5,'stroke-linecap':'round','marker-end':'url(#arrH)',class:'arrow'},fxG)}
 function fxBoom(i,big,col){const[x,y]=MAP[i].c;const g=el('g',{'pointer-events':'none'},fxG.parentNode);
   el('circle',{cx:x,cy:y,r:big?46:26,fill:'none',stroke:col||'#ffb347','stroke-width':big?5:3,class:'boomR'},g);
   el('circle',{cx:x,cy:y,r:big?26:15,fill:'#ffe2a8',class:'boomF'},g);
@@ -1509,7 +1518,9 @@ function fxBunker(i){if(!MAP||!MAP[i])return null;const quiet=st&&st.fast,col=(s
     requestAnimationFrame(tick)};
   pose(0);requestAnimationFrame(tick);return g}
 function guardAt(i){if(i==null){if(GUARD&&GUARD.g)GUARD.g.remove();GUARD=null;return}
-  if(GUARD&&GUARD.i===i)return;if(GUARD&&GUARD.g)GUARD.g.remove();GUARD={i,g:fxBunker(i)}}
+  if(GUARD&&GUARD.i===i)return;if(GUARD&&GUARD.g)GUARD.g.remove();GUARD={i,g:fxBunker(i)};
+  // asker sayıları sığınağın üstünde kalsın
+  if(GUARD.g)badges[0].G.before(GUARD.g)}
 function fxRun(a,d){let g=GUARD&&GUARD.i===a?GUARD.g:null;if(g)GUARD={i:a,g:null};if(!MAP[a]||!MAP[d])return;
   const col=(st&&st.players[st.owner[a]]||{}).color||'#c33';if(!g){g=sprite(a,-10,8);g.innerHTML=`<g class="man">${SOLD(col)}</g>`}
   if(g.halt)g.halt();const man=g.querySelector('.man');const k=sprK()*2;
