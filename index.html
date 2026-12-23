@@ -604,6 +604,15 @@ input{background:#041417;border-color:#5c4a24}
 .civb small{font-size:11px;pointer-events:none}.civb:disabled{opacity:1;background:none;border-color:transparent;box-shadow:none}
 .civb.none:not(:disabled){border:1.5px dashed #ffd98a;color:#ffe1a0}
 #plist .pl{grid-template-columns:34px minmax(0,1fr) 50px auto}#lSlots .slot{grid-template-columns:34px minmax(0,1fr) 50px auto}
+#colBox[hidden],#civPart[hidden]{display:none}
+#colGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+#colGrid button{display:flex;align-items:center;gap:7px;padding:6px;height:auto;min-width:0;min-height:52px;border-radius:11px;text-align:left}
+#colGrid button>*{pointer-events:none}#colGrid .crest{width:28px;height:34px;flex:none}#colGrid span{min-width:0;flex:1}
+#colGrid b,#colGrid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#colGrid b{font:700 13px/1.2 Barlow,sans-serif}#colGrid small{font:500 11.5px/1.3 Barlow,sans-serif;color:var(--dim)}
+#colGrid .on{border-color:#ffe9a3;box-shadow:0 0 0 2px #f9c96c}#colGrid button:disabled{opacity:.45}
+#plist .sw,#hSlots .sw,#lSlots .sw:not(:disabled){position:relative;overflow:visible}
+#plist .sw::after,#hSlots .sw::after,#lSlots .sw:not(:disabled)::after{content:'🎨';position:absolute;right:-5px;bottom:-4px;font-size:14px;line-height:1;pointer-events:none}
 #ovCiv .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #civGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin:10px 0}
 #civGrid button{display:flex;flex-direction:column;gap:4px;padding:6px 6px 8px;height:auto;border-radius:11px;text-align:center;align-items:center}
@@ -862,11 +871,14 @@ input{background:#041417;border-color:#5c4a24}
 </div></div>
 <button id="endBtn" hidden>🏆 Sonuçlar</button>
 <div class="ov center" id="ovCiv"><div class="sheet">
+  <div id="colBox"><h2>🎨 Renk seç · <span id="colWho"></span></h2><div id="colGrid"></div></div>
+  <div id="civPart">
   <h2>🏳 Medeniyetini seç</h2>
   <div class="diffnote">Aldığın toprak bir anda bu bayrakla kaplanır, sonra kendi rengine döner.</div>
   <div id="civGrid"></div>
   <div class="diffnote">Simgelerin bir kısmı: game-icons.net (Lorc, Delapouite, CC BY 3.0) ve Google Noto Emoji (Apache 2.0), renkleri değiştirildi.</div>
-  <div class="btns"><button id="civClose">Vazgeç</button></div>
+  </div>
+  <div class="btns"><button id="civClose">Kapat</button></div>
 </div></div>
 <div class="ov center" id="ovInfo"><div class="sheet">
   <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
@@ -1256,7 +1268,10 @@ for(const [key,n] of [['vs',2],['tria',3],['tac4',4],['tac5',5],['tac6',6]]){
   MAPS[key+'v2']=buildBoard(key,n);
 }
 let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,nameT,MD;
-const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
+const COLORS=[['#b3202f','Kızıl'],['#2a62d6','Mavi'],['#1f8a5b','Yeşil'],['#f0c93a','Sarı'],['#7a48b8','Mor'],['#f08a24','Turuncu']];
+// v62 ve öncesinin renkleri, aynı sırada: eski kayıtlar açılınca herkes kendi renginin yenisini alır
+const OLDCOLORS=['#c9553f','#3f7cc8','#4f9d5d','#d3a83c','#8b66c4','#d67b3b'];
+function fixColor(p,i){if(COLORS.some(c=>c[0]===p.color))return;const k=OLDCOLORS.indexOf(p.color);p.color=COLORS[k<0?i%COLORS.length:k][0]}
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
 let MG=null,ROT=0;
@@ -1811,13 +1826,28 @@ function fillCivs(list,isBot){
   return list;
 }
 const civButton=(id,attr,can)=>`<button class="civb ${civOf(id)?'':'none'}" ${attr} ${can?'':'disabled'} aria-label="Medeniyet: ${civName(id)||'seçilmedi'}">${flagIMG(id)||(can?'🏳<small>Seç</small>':'…')}</button>`;
+// ---------- Renk paleti ----------
+// pal: {who, cur(), list(), set(c)}. list() her renk için onu tutanın adını (ad) ve kilitli olup olmadığını (kilit) verir.
+let palette=null;
+function drawPalette(){const p=palette,box=$('colBox');box.hidden=!p;if(!p)return;const cur=p.cur(),held=p.list();
+  $('colWho').textContent=p.who;
+  $('colGrid').innerHTML=COLORS.map(([hex,ad],c)=>{const h=held.find(x=>x.c===c),on=c===cur;
+    return`<button data-col="${c}" class="${on?'on':''}" aria-pressed="${on}" ${h?.kilit&&!on?'disabled':''}>${crest(hex)}<span><b>${ad}</b><small>${on?'✔ Seçili':h?(h.kilit?'🔒 ':'⇄ ')+esc(h.ad):'Boşta'}</small></span></button>`}).join('')}
+function openPalette(pal,only){palette=pal||null;drawPalette();$('civPart').hidden=!!only;
+  $('colGrid').onclick=e=>{const b=e.target.closest('[data-col]');if(!b||b.disabled||!palette)return;
+    const c=+b.dataset.col;if(c!==palette.cur())palette.set(c);if(only)closePick();else drawPalette()};
+  $('ovCiv').classList.add('show');$('ovCiv').querySelector('.sheet').scrollTop=0}
+function closePick(){palette=null;$('ovCiv').classList.remove('show')}
+const pickColor=pal=>openPalette(pal,true);
+// Başkasının rengi seçilirse ikisi yer değiştirir, böylece aynı renk iki kişide olmaz
+function swapColor(list,x,c){const y=list.find(q=>q!==x&&q.c===c);if(y)y.c=x.c;x.c=c}
 // taken: bot için seçerken başkalarının aldıkları kapalı görünür
-function pickCiv(cur,done,taken=[]){
+function pickCiv(cur,done,taken=[],pal=null){
   $('civGrid').innerHTML=Object.keys(CIVS).map(k=>`<button data-civ="${k}" class="${k===cur?'on':''}" aria-pressed="${k===cur}" ${taken.includes(k)?'disabled':''}>${flagIMG(k)}<b>${CIVS[k].ad}</b><small>${CIVS[k].not}</small></button>`).join('');
-  $('civGrid').onclick=e=>{const b=e.target.closest('[data-civ]');if(!b||b.disabled)return;$('ovCiv').classList.remove('show');done(b.dataset.civ)};
-  $('ovCiv').classList.add('show');$('ovCiv').querySelector('.sheet').scrollTop=0;
+  $('civGrid').onclick=e=>{const b=e.target.closest('[data-civ]');if(!b||b.disabled)return;closePick();done(b.dataset.civ)};
+  openPalette(pal);
 }
-document.getElementById('civClose').onclick=()=>$('ovCiv').classList.remove('show');
+document.getElementById('civClose').onclick=closePick;
 // ---------- Fetih bayrağı ----------
 // Bayrak bir kez küçük bir tuvale çizilir ve haritanın üstünde ayrı katman olarak söner. Harita yeniden boyanmaz.
 const flagArt={};let flagFx=[];
@@ -1913,9 +1943,11 @@ function drawSetup(){
   $('plist').innerHTML=setupP.slice(0,setupN).map((p,i)=>`<div class="pl" style="${playerTint(p.c)}"><button class="sw" data-c="${i}" style="background:${COLORS[p.c][0]}" aria-label="Rengi değiştir">${crest(COLORS[p.c][0])}</button><input id="pn${i}" maxlength="14" value="${p.name.replace(/"/g,'')}" aria-label="Oyuncu ${i+1} adı">${civButton(p.civ,`data-v="${i}"`,true)}<button data-t="${i}">${p.ai?'🤖 Bilgisayar':'🧑 İnsan'}</button></div>`).join('');
 }
 $('segN').onclick=e=>{let n=+e.target.dataset.n;if(n&&plFit(setupMap,n)!==n){toast(`👥 ${MAPS[setupMap].ad} ${plTxt(MAPS[setupMap])} bir harita. Başka harita seç.`,2200);return}if(n){readNames();setupN=n;const used=[];setupP.slice(0,n).forEach(p=>{if(used.includes(p.c))p.c=nextColor(p.c,used);used.push(p.c)});drawSetup();typeof segGridN==='function'&&segGridN(n)}};
-$('plist').onclick=e=>{const ci=e.target.closest('[data-c]')?.dataset.c;if(ci!==undefined){readNames();const P2=setupP.slice(0,setupN);P2[ci].c=nextColor(P2[ci].c,P2.filter((_,j)=>j!=ci).map(q=>q.c));drawSetup();return}
+// Aynı telefonda herkesin rengi serbestçe değişir
+const setupPal=p=>{const L=setupP.slice(0,setupN);return{who:p.name,cur:()=>p.c,list:()=>L.filter(q=>q!==p).map(q=>({c:q.c,ad:q.name})),set:c=>{swapColor(L,p,c);drawSetup()}}};
+$('plist').onclick=e=>{const ci=e.target.closest('[data-c]')?.dataset.c;if(ci!==undefined){readNames();return pickColor(setupPal(setupP[ci]))}
   const v=e.target.closest('#plist [data-v]')?.dataset.v;if(v!==undefined){readNames();const p=setupP[v],taken=p.ai?setupP.slice(0,setupN).filter(q=>q!==p).map(q=>q.civ):[];
-    return pickCiv(p.civ,id=>{p.civ=id;if(v==='0'&&!p.ai)try{vault.setItem('horizon-civ',id)}catch(e){}drawSetup()},taken)}
+    return pickCiv(p.civ,id=>{p.civ=id;if(v==='0'&&!p.ai)try{vault.setItem('horizon-civ',id)}catch(e){}drawSetup()},taken,setupPal(p))}
   const i=e.target.dataset.t;if(i!==undefined){readNames();setupP[i].ai=!setupP[i].ai;drawSetup()}};
 const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;[...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));f(v)};
 const DN={easy:'🙂 Kolay: bilgisayar dağınık oynar, risk almaz, sık sık duraksar.',normal:'😐 Normal: bilgisayar mantıklı saldırır, bölge bonuslarını hedefler.',hard:'😈 Zor: bilgisayar birliklerini tek cephede toplar, lideri avlar ve %25 fazla takviye alır.'};
@@ -2063,7 +2095,7 @@ function resume(){
   try{st=JSON.parse(vault.getItem('horizon1'))}catch(e){st=null}
   if(st&&!canOpen(st)){try{vault.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
   if(!st){$('setup').style.display='block';return}
-  healSt();loadMap(st.map||'tr');token++;fit(true);render();
+  st.players.forEach(fixColor);healSt();loadMap(st.map||'tr');token++;fit(true);render();
   if(!P().alive||!st.ready)askTurn();else if(P().ai)runAI();
 }
 // madalya kazanınca ekranda kısa, göze çarpan bildirim
@@ -2504,7 +2536,7 @@ let bat=null;
 function openBattle(a,d){stopWatch();bat={a,d,game:st,animated:SET.diceAnim!==false};fxArrow(a,d);$('bTitle').textContent=`${REG[a][0]} ➜ ${REG[d][0]}`;$('bAD').innerHTML='';$('bDD').innerHTML='';
   $('bRes').textContent=(REG[d][4]||st.caps?.includes(d))?`🛡 ${st.caps?.includes(d)?'Başkent':'Askerî üs'}! Savunanın en yüksek zarı +1.`:'Zarlar hazır 🎲';drawBattle();$('ovBattle').classList.add('show');if(bat.animated)frontDice.open(a,d)}
 function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.players[st.owner[d]];
-  $('bAName').innerHTML=`<span style="color:${pa.color}">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:${pd.color}">${esc(pd.name)}</span>`;
+  $('bAName').innerHTML=`<span style="color:color-mix(in srgb,${pa.color} 60%,#fff)">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:color-mix(in srgb,${pd.color} 60%,#fff)">${esc(pd.name)}</span>`;
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];
   frontDice.labels();
   const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
@@ -2811,7 +2843,9 @@ function drawHost(){
     `<div class="slot" style="${playerTint(hCol[i])}"><button class="sw" data-hc="${i}" style="background:${COLORS[hCol[i]][0]}" aria-label="Rengi değiştir">${crest(COLORS[hCol[i]][0])}</button><span>Oyuncu ${i+1}</span><button class="tg" data-k="${i}">${hKind[i]==='friend'?'👤 Arkadaş':'🤖 Bot'}</button></div>`).join('');
 }
 $('hN').onclick=e=>{const n=+e.target.dataset.n;if(n&&plFit(hMap,n)!==n){toast(`👥 ${MAPS[hMap].ad} ${plTxt(MAPS[hMap])} bir harita. Başka harita seç.`,2200);return}if(n){keepName();hN=n;hGrid&&hGrid.setN(n);const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}drawHost()}};
-$('hSlots').onclick=e=>{const hc=e.target.closest('[data-hc]')?.dataset.hc;if(hc!==undefined){keepName();hCol[hc]=nextColor(hCol[hc],hCol.slice(0,hN).filter((_,j)=>j!=hc));drawHost();return}
+$('hSlots').onclick=e=>{const hc=e.target.closest('[data-hc]')?.dataset.hc;if(hc!==undefined){keepName();const i=+hc,ad=j=>j?'Oyuncu '+(j+1):'Sen';
+    return pickColor({who:ad(i),cur:()=>hCol[i],list:()=>hCol.slice(0,hN).map((c,j)=>({c,ad:ad(j)})).filter((_,j)=>j!==i),
+      set:c=>{const j=hCol.slice(0,hN).indexOf(c);if(j>=0)hCol[j]=hCol[i];hCol[i]=c;drawHost()}})}
   const k=e.target.dataset.k;if(k){keepName();hKind[k]=hKind[k]==='friend'?'bot':'friend';drawHost()}};
 segPick('hDiff',v=>hDiff=v);segPick('hMode',v=>hMode=v);segPick('hDeal',v=>hDeal=v);const hGrid=mapGrid('hMap','tr',v=>{hMap=v;keepName();const n=plFit(v,hN);if(n!==hN){hN=n;const used=[];for(let i=0;i<n;i++){if(used.includes(hCol[i]))hCol[i]=nextColor(hCol[i],used);used.push(hCol[i])}}drawHost()},()=>hN);
 function keepName(){const v=$('hName')?.value.trim();if(v!=null)myName=v}
@@ -2852,7 +2886,7 @@ function cleanSt(){const n=st.players.length;
   st.owner=st.owner.map(o=>{o=toInt(o);return o>=0&&o<n?o:-1});st.armies=st.armies.map(a=>Math.max(0,toInt(a)||0));st.caps=st.caps.map(c=>toInt(c)??-1);st.placed=st.placed.map(toInt);
   ['cur','turn','reserve','total','sel','pre','winner','t0'].forEach(k=>{if(st[k]!=null)st[k]=toInt(st[k])});if(!st.players[st.cur])st.cur=0;
   st.log=st.log.map(String);
-  st.players.forEach((p,i)=>{p.name=String(p.name??'').slice(0,20);if(!COLORS.some(c=>c[0]===p.color))p.color=COLORS[i%COLORS.length][0];if(!civOf(p.civ))delete p.civ;p.loot=toInt(p.loot)||0;if(p.out!=null)p.out=toInt(p.out);
+  st.players.forEach((p,i)=>{p.name=String(p.name??'').slice(0,20);fixColor(p,i);if(!civOf(p.civ))delete p.civ;p.loot=toInt(p.loot)||0;if(p.out!=null)p.out=toInt(p.out);
     if(p.sx){const x={};['cq','lt','k','d'].forEach(k=>x[k]=toInt(p.sx[k])||0);p.sx=x}});
   if(st.hist)st.hist=Object.values(st.hist).filter(h=>h&&h.p).map(h=>({t:toInt(h.t),p:Object.values(h.p).map(v=>[toInt(v&&v[0])||0,toInt(v&&v[1])||0])}))}
 function fixSt(){st.placed=st.placed||[];st.log=st.log||[];st.caps=st.caps||[];if(!Array.isArray(st.players))st.players=Object.values(st.players);
@@ -2926,7 +2960,9 @@ function onRoom(){
     if(pend?.code===NET.code&&r.wid!==pend.wid){keepWrite(pend,true);pend=null}
     busy=false;token++;
     lastSeq=r.seq;lastWid=r.wid||null;seenAt=Date.now();warned=0;const first=!st||!NET.on;
-    const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();NET.on=true;
+    const prev=first||st.map!==r.g.map?null:st;st=JSON.parse(JSON.stringify(r.g));fixSt();
+    // Eski sürümlü bir telefon renkleri bozup yazabilir: oyunda renk odadaki yerden okunur
+    st.players.forEach((q,i)=>{if(r.slots[i])q.color=COLORS[r.slots[i].c][0]});NET.on=true;
     loadMap(st.map||'tr');
     if(prev&&prev.players)st.players.forEach((q,i)=>{const o=prev.players[i];if(o&&!o.dropped&&q.dropped)dropNote(q);if(o&&o.dropped&&!q.dropped)toast(`🎮 ${q.name} geri döndü!`,2500)});
     if(prev&&!st.setup&&prev.cur!==st.cur&&st.players[st.cur]){const q=st.players[st.cur];banner(q.name+(q.ai?' 🤖':''),`${st.turn}. tur`,q.color)}
@@ -2953,10 +2989,20 @@ function assign(list){assigning=assigning.then(async()=>{
   });
   list.sort((a,b)=>a.t-b.t).forEach(p=>{
     const have=slots.find(x=>x.id===p.id);if(have){if(have.name!==p.name){have.name=String(p.name).slice(0,14);ch=true}if(p.av&&have.av!==p.av&&String(p.av).length<12000){have.av=p.av;ch=true}if(p.gid&&have.gid!==p.gid){have.gid=p.gid;ch=true}
-      if(Number.isInteger(p.c)&&p.c>=0&&p.c<COLORS.length&&p.c!==have.c&&!slots.some(y=>y!==have&&y.c===p.c)){have.c=p.c;ch=true}
+      // Her renk isteği bir kez işlenir: reddedilen istek, renk sonradan boşalınca kendiliğinden uygulanmasın
+      const ask=COLORS[p.c]&&Number.isInteger(p.c)?p.c+'/'+(toInt(p.ct)||0):null;
+      if(ask&&have.ask!==ask){have.ask=ask;takeColor(slots,have,p.c);ch=true}
       if(seatChoice(have,p))ch=true;return}
     const free=slots.find(x=>x.k==='friend'&&!x.id);if(free){free.id=p.id;free.name=String(p.name).slice(0,14);if(p.av&&String(p.av).length<12000)free.av=p.av;if(p.gid)free.gid=p.gid;seatChoice(free,p);ch=true}});
   if(ch)await putSlots(slots).catch(()=>{})})}
+// Odada bot ve boş yerle renk değişilir, başka bir oyuncunun rengi alınamaz
+function takeColor(slots,x,c){if(slots.some(y=>y!==x&&y.id&&y.c===c))return;swapColor(slots,x,c)}
+const seatName=(y,i)=>y.id||y.k==='bot'?y.name:'Oyuncu '+(i+1);
+function lobbyPal(i){const id=room.slots[i].id,x=()=>room?.slots[i];return{who:seatName(room.slots[i],i),cur:()=>x()?.c,
+  list:()=>(room?.slots||[]).map((y,j)=>({c:y.c,ad:seatName(y,j),kilit:!!y.id})).filter((_,j)=>j!==i),
+  set:c=>{if(!room||room.status!=='lobby')return;
+    if(NET.host)editSlots(L=>{if(L[i]&&(L[i].id||null)===(id||null)&&(id||L[i].k==='bot'))takeColor(L,L[i],c)});
+    else{sendMine({c,ct:Date.now()});toast('🎨 Renk isteği gönderildi')}}}}
 // Oyuncunun kendi kaydındaki medeniyet ve hazır bilgisini odadaki yerine işler
 function seatChoice(x,p){const civ=civOf(p.civ)?p.civ:null,rdy=p.rdy===true;if((x.civ||null)===civ&&!!x.rdy===rdy)return false;x.civ=civ;x.rdy=rdy;return true}
 async function putSlots(slots){const code=NET.code;fillCivs(slots,x=>x.k==='bot');await DB.doc('rooms/'+code).update({slots});if(NET.code===code&&room)room={...room,slots}}
@@ -2969,9 +3015,9 @@ const NOSEAT='⏳ Hazır olmadığın için oyun sensiz başladı, yerine bot ge
 const isReady=x=>x.k==='bot'||x.k==='host'||!!x.id&&x.rdy===true;
 async function sendMine(change){const old=mine,code=NET.code;mine={...mine,...change};drawLobby();
   try{await DB.doc(`rooms/${code}/players/${NET.id}`).update(change)}catch(e){if(NET.code===code&&room){mine=old;drawLobby();toast('Kaydedilemedi. Bağlantını kontrol et.')}}}
-function chooseMine(then){const me=room?.slots.find(x=>x.id===NET.id);if(!me)return;
+function chooseMine(then){const me=room?.slots.find(x=>x.id===NET.id);if(!me)return;const pal=lobbyPal(room.slots.indexOf(me));
   pickCiv(NET.host?me.civ:mine?.civ,id=>{if(!room||room.status!=='lobby')return;try{vault.setItem('horizon-civ',id)}catch(e){}
-    if(NET.host)editSlots(L=>{const x=L.find(y=>y.id===NET.id);if(x)x.civ=id});else sendMine({civ:id});then&&then()})}
+    if(NET.host)editSlots(L=>{const x=L.find(y=>y.id===NET.id);if(x)x.civ=id});else sendMine({civ:id});then&&then()},[],pal)}
 function drawLobby(){
   const r=room;if(!r)return;
   const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`;
@@ -2982,6 +3028,7 @@ function drawLobby(){
     const label=(x.av?avHTML(x.av,'lav'):'')+(x.k==='bot'?`🤖 ${esc(x.name)} <small style="color:var(--dim)">(bot)</small>`:x.id?`${x.k==='host'?'👑 ':''}${esc(x.name)}${me?' <small style="color:var(--acc)">(sen)</small>':''}`:`<span style="color:var(--dim)">Oyuncu ${i+1}</span>`)+state;
     const can=me||(NET.host&&x.k==='bot'),civ=me&&!NET.host?mine?.civ:x.civ;
     return `<div class="slot ${ready&&x.k!=='bot'?'ready':''}" style="${playerTint(x.c??i)}"><button class="sw" data-lc="${i}" ${can?'':'disabled style="opacity:1;background:'+COLORS[x.c??i][0]+'"'} style="background:${COLORS[x.c??i][0]}" aria-label="Rengi değiştir">${crest(COLORS[x.c??i][0])}</button><span data-sg="${i}">${label}</span>${civButton(civ,`data-lv="${i}"`,can)}<span class="lamp ${x.k==='bot'?'bot':ready?'on':here?'wait':''}" title="${ready?'Hazır':'Bekleniyor'}"></span></div>`}).join('');
+  if(palette)drawPalette();
   const off=r.slots.filter(x=>!isReady(x)),empty=off.filter(x=>!x.id).length,names=off.filter(x=>x.id).map(x=>x.name);
   $('lStart').hidden=!NET.host;
   const b=$('lReady');b.hidden=NET.host||!seat;b.classList.toggle('on',!!mine?.rdy);b.textContent=mine?.rdy?'✔ Hazırsın (geri al)':'✋ Hazırım';b.setAttribute('aria-pressed',String(!!mine?.rdy));
@@ -2993,11 +3040,8 @@ $('lReady').onclick=()=>{if(!room||!mine)return;
 $('lSlots').onclick=async e=>{const sg=e.target.closest('[data-sg]');if(sg&&room){const x=room.slots[+sg.dataset.sg];if(x&&x.k!=='bot'&&x.id)return showPub(x.gid,x.name,x.av);return}
   const v=e.target.closest('[data-lv]')?.dataset.lv;
   if(v!==undefined&&room){const x=room.slots[v];if(x?.id===NET.id)return chooseMine();
-    if(NET.host&&x?.k==='bot')pickCiv(x.civ,id=>editSlots(L=>{if(L[v]?.k==='bot')L[v].civ=id}),room.slots.filter(y=>y!==x).map(y=>y.civ));return}
-  const i=e.target.closest('[data-lc]')?.dataset.lc;if(i===undefined||!room)return;const x=room.slots[i];
-  const nc=nextColor(x.c??+i,room.slots.filter((_,j)=>j!=i).map((y,j)=>y.c??j));
-  if(NET.host)editSlots(L=>{L[i].c=nc});
-  else if(x.id===NET.id){await DB.doc(`rooms/${NET.code}/players/${NET.id}`).update({c:nc}).catch(()=>{});toast('🎨 Renk isteği gönderildi')}};
+    if(NET.host&&x?.k==='bot')pickCiv(x.civ,id=>editSlots(L=>{if(L[v]?.k==='bot')L[v].civ=id}),room.slots.filter(y=>y!==x).map(y=>y.civ),lobbyPal(+v));return}
+  const i=e.target.closest('[data-lc]')?.dataset.lc;if(i!==undefined&&room)pickColor(lobbyPal(+i))};
 $('lCopy').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code);toast('📋 Kod kopyalandı')}catch(e){toast('Kodu elle yaz: '+NET.code)}};
 $('lLeave').onclick=async()=>{const code=NET.code,host=NET.host;
   if(room?.status==='lobby')try{
