@@ -106,7 +106,10 @@ function mapGrid(id,cur,cb,getN){const g=$(id);let base=(MAPS[cur]&&MAPS[cur].ba
  // Kartlar ancak ekran ilk açıldığında çizilir, açılışı bekletmez.
  let built=false;const build=()=>{if(built)return;built=true;g.innerHTML=Object.values(MAPS).filter(m=>!m.base&&!m.alt).map(m=>{const ss=mapSizes(m.id);if(m.caps)return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${m.id==='tac4v2'?'4-6 kişi':m.P.length+' toprak'} · sabit başkent</small><i class="plb">👥 ${plTxt(m)}</i></button>`;return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${ss.length>1?ss.map(x=>MAPS[x[1]].P.length).join(' / ')+' '+UNIT[m.id]:m.P.length+' '+UNIT[m.id]+' · '+m.K.length+' bölge'}</small></button>`}).join('');};
  const pickId=()=>{const ss=mapSizes(base);let x=ss.find(q=>q[0]===sz);if(!x){const ord={s:0,m:1,l:2};x=ss.slice().sort((a,b)=>Math.abs(ord[a[0]]-ord[sz])-Math.abs(ord[b[0]]-ord[sz]))[0]}return x[1]};
- const draw=()=>{const ss=mapSizes(base),cid=pickId();z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small style="white-space:normal">${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
+ const draw=()=>{const ss=mapSizes(base),cid=pickId();
+ const caption=$(id+'Label');
+ if(caption)caption.textContent=MAPS[base].ad+' · '+MAPS[cid].P.length+' '+(UNIT[base]||'toprak');
+ z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small style="white-space:normal">${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
  const fire=()=>{draw();cb(pickId())};
  g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;g.querySelectorAll('.mapc').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});base=b.dataset.m;if(auto&&getN)sz=szFor(getN());fire()};
  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;sz=b.dataset.z;auto=false;fire()};
@@ -254,12 +257,15 @@ let endCb=null;
 function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$("endBody").dataset.sub=sub||"";const w=st.players[st.winner],rk=endRank();
   const mins=st.t0?Math.max(1,Math.round((Date.now()-st.t0)/60000)):null;const medal=['🥇','🥈','🥉'];
   const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${r.q.color}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
-  $('endBody').innerHTML=`<div class="endHead"><div class="endCrown">👑</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
+  const seat=NET.on?st.players.findIndex(q=>q.uid===NET.id):
+    st.players.filter(q=>!q.ai).length===1?st.players.findIndex(q=>!q.ai):-1;
+  const lost=seat>=0&&seat!==st.winner;
+  $('endBody').innerHTML=`<div class="hzScene ${lost?'defeat':'victory'}" aria-hidden="true"></div><div class="endHead"><div class="hzOutcome">${seat<0?'Sefer sona erdi':lost?'Mağlubiyet':'Zafer'}</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
     ${endMap()}
-    <h3>🏆 Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="hzReport"><summary>Sefer sonuçları</summary><div aria-hidden="true" class="hzScene scores"></div><h3>Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
     <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
-    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div></details>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
 $('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
@@ -337,6 +343,7 @@ function turnBuzz(){
 document.addEventListener('visibilitychange',turnBuzz);
 function render(){
   if(!st)return;
+  $('app').dataset.phase=st.phase;
   turnBuzz();
   if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
@@ -449,7 +456,17 @@ svg.addEventListener('click',e=>{
 function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));
   // yarım kalan ok, rota ve nöbetçi sonraki oyuna taşınmasın
   if(fxG){fxArrow(null);fxRoute(null);guardAt(null)}}
-function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
+function info(title,body,btns){
+ const scene=title.startsWith('📨')?'invite':title.startsWith('👥')?'friends':
+   title.startsWith('☰')?'pause':title.startsWith('🛡 Sıra')?'pass':
+   title.startsWith('⏳')?'wait':title.startsWith('💾')?'save':
+   title.startsWith('📜')?'dm':String(body).includes('class="pubH"')?'profile':
+   title.startsWith('🏳')?'defeat':'';
+ $('ovInfo').dataset.scene=scene;
+ $('iScene').className='hzScene '+scene;
+ $('iScene').hidden=!scene;
+ $('iScene').parentElement.scrollTop=0;
+ $('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
 // Cephe: ekran boyutunda tek katman, sadece atış sırasında çizilir.
@@ -716,7 +733,7 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
 $('bBack').onclick=()=>{if(busy)return;frontDice.close();fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
-function openMove(a,b,mn,mx,kind,def){mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
+function openMove(a,b,mn,mx,kind,def){$('ovMove').dataset.kind=kind;mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='land'?'🧭 Sahipsiz adaya birlik gönder':kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
   $('mSub').textContent=`${REG[a][0]} ➜ ${REG[b][0]}`;$('mCancel').style.display=kind==='conquer'?'none':'';$('ovMove').classList.add('show')}
 $('mR').oninput=e=>$('mN').textContent=e.target.value;

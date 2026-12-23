@@ -24,7 +24,7 @@ var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}ca
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
-function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';return`<span class="av ${cls||''}">${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
+function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';const seal=['🐯','🐺','🦅','🦁'].indexOf(av);return`<span class="av ${cls||''}"${seal>=0?` data-seal="${seal}"`:''}>${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
@@ -91,7 +91,7 @@ $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}cat
     try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
     refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
-  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
+  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${arenaArt(MAPS[x.st.map||"tr"])}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
@@ -109,7 +109,7 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
   if(!putSaves(l))return;save();cloudPut('saves/'+st.saveId,{id:st.saveId,name,t:Date.now(),s:JSON.stringify(st)});toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
-function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
+function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',$(id).parentElement.querySelector('span').textContent.trim())}$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';

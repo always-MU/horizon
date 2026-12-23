@@ -729,20 +729,212 @@ input{background:#041417;border-color:#5c4a24}
   -webkit-mask-image:linear-gradient(transparent,#000 4px);mask-image:linear-gradient(transparent,#000 4px)
  }
 }
+/* HORIZON · Sefer defteri */
+:root{
+ --hzGold:#eec981;--hzIvory:#ffedcb;--hzHair:#a67a41;
+ --hzFont:Georgia,'Times New Roman',serif;
+ --hzInk:radial-gradient(ellipse at top,#25364266,transparent 65%),linear-gradient(147deg,#10212c,#061019 78%);
+ --hzWood:linear-gradient(125deg,#ffffff08 0%,transparent 35%,#e8ba7011 53%,transparent 64%),linear-gradient(#192e3d,#0a1924 58%,#07111b);
+ --hzSilk:linear-gradient(142deg,transparent 22%,#46020a44 35%,#ff856d22 39%,transparent 43% 72%,#29000770 80%,#f8786326 84%,transparent 89%),linear-gradient(#9f2331,#790e1c 45%,#530810);
+ --hzEdge:inset 0 0 0 2px #150f0c,inset 0 0 0 3px #dca45880,inset 0 5px 12px #ffffff0a,0 6px 12px #0007;
+}
+.hzScene{width:100%;aspect-ratio:16/7;flex:none;pointer-events:none;background-size:100% 600%;background-repeat:no-repeat;background-position:center var(--row,0%);mask-image:linear-gradient(transparent,#000 9% 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 9% 70%,transparent)}
+.hzScene:is(.profile,.settings,.saves,.friends,.dm,.chat){background-image:url(assets/studio/profile.webp)}
+.hzScene:is(.local,.atlas,.civ,.host,.join,.lobby){background-image:url(assets/studio/local.webp)}
+.hzScene:is(.invite,.wait,.save,.pass,.pause,.manual){background-image:url(assets/studio/invite.webp)}
+.hzScene:is(.battle,.conquest,.move,.victory,.scores,.defeat){background-image:url(assets/studio/battle.webp)}
+.hzScene:is(.settings,.atlas,.wait,.conquest){--row:20%}
+.hzScene:is(.saves,.civ,.save,.move){--row:40%}
+.hzScene:is(.friends,.host,.pass,.victory){--row:60%}
+.hzScene:is(.dm,.join,.pause,.scores){--row:80%}
+.hzScene:is(.chat,.lobby,.manual,.defeat){--row:100%}
+#splash:not(.sign):not(.playing){background:#050e14 url(assets/studio/dawn.webp) center/contain no-repeat}
+.hzSkip{position:absolute;right:6%;bottom:max(5%,env(safe-area-inset-bottom));padding:9px 20px;background:#05101bd9;color:var(--hzIvory);font:17px var(--hzFont);border:1px solid var(--hzHair);z-index:3;border-radius:5px}
+.sign .hzSkip,#login .em,#login h1,#setup .logo{display:none}
+#login.show{background:#06101a;overflow:auto;justify-content:flex-start;padding:0 0 max(18px,env(safe-area-inset-bottom));gap:14px}
+.hzLogin{width:min(100%,58dvh,560px);aspect-ratio:508/553;flex:none;margin-top:auto;background:url(assets/studio/login.webp) center/contain no-repeat;mask-image:linear-gradient(black 94%,transparent)}
+#login .tag{font:17px var(--hzFont);color:var(--hzGold);letter-spacing:1px;margin:0}
+#login .bx{width:min(88%,400px);margin-bottom:auto;gap:14px}
+#login small{color:#ccd3d6;font-size:14px;padding:0 12px}
+#setup:not([data-v=vMenu]){background:radial-gradient(ellipse at top,#1d3445,transparent 50%),repeating-radial-gradient(ellipse at 13% 6%,transparent 0 17px,#a5824310 18px,transparent 19px 24px),#050e16;padding:max(10px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+#setup:not([data-v=vMenu]) .wrap{max-width:560px}
+.hzMast{position:relative;display:grid;place-items:center;min-height:60px;margin-bottom:5px}
+.hzMast h1,.ov .sheet>h2,.ov .chatHd h2,.hzOutcome{font:700 clamp(23px,6.7vw,32px)/1.14 var(--hzFont);letter-spacing:.4px;color:var(--hzIvory);text-shadow:0 2px 3px #000;margin:6px 0 10px}
+.hzMast h1{padding:0 42px;text-align:center}
+.hzMast .back{position:absolute;left:0;top:4px;width:44px;min-height:44px;padding:0;color:var(--hzGold);font:40px/1 var(--hzFont);background:none;border:0;box-shadow:none}
+.hzMast:after,.hzOutcome:after,.ov .sheet>h2:after{content:'';display:block;width:72%;height:9px;margin:7px auto 0;background:linear-gradient(90deg,transparent,#f4c570 44%,transparent 46% 54%,#f4c570 56%,transparent) center/100% 1px no-repeat,conic-gradient(from 45deg,#ffeabc,#be8241,#ffeabc) center/9px 9px no-repeat;clip-path:polygon(0 45%,48% 45%,50% 0,52% 45%,100% 45%,100% 60%,52% 60%,50% 100%,48% 60%,0 60%)}
+.hzMast:after{position:absolute;bottom:0}
+#setup:not([data-v=vMenu]) .card,.ov .sheet,#hzRules[open],#ovBattle .sheet{background:var(--hzInk);border:1px solid var(--hzHair);box-shadow:var(--hzEdge);border-radius:10px;color:#f4eddf;--dim:#bcc8ce;--gold:#e9ba66}
+#setup:not([data-v=vMenu]) .card{padding:14px;margin-top:12px}
+#setup .hzScene+.card{margin-top:-6%;position:relative}
+#setup:not([data-v=vMenu]) .card h2,#civPart h2,#colBox h2{font:700 18px/1.2 var(--hzFont);color:var(--hzGold)}
+#setup:not([data-v=vMenu]) .card.btns{padding:2px;background:none;box-shadow:none;border:0}
+#setup:not([data-v=vMenu]) .card.btns .back{display:none}
+#setup:not([data-v=vMenu]) :is(.btns button,.svgo),.ov .btns button,.ov .chIn button,#login #bGuest,#app #acts button,#login #bGoogle,.hzAtlas summary,.hzReport summary{background:var(--hzWood);box-shadow:var(--hzEdge);border:1px solid #cfa35e;color:var(--hzIvory);text-shadow:0 2px 2px #000;font:700 17px/1.2 var(--hzFont);border-radius:7px;letter-spacing:0}
+#setup:not([data-v=vMenu]) .btns button.pri,#vLobby #lStart,.ov .btns button:is(.pri,.red),#app #acts button:is(.pri,.red),#login #bGoogle{background:var(--hzSilk);border-color:#f4c878;color:#fff0d0}
+#setup:not([data-v=vMenu]) .card.btns button,#login .bx button{min-height:56px;font-size:21px}
+#login #bGoogle svg{background:#fff;border-radius:50%;padding:2px;width:24px;height:24px}
+#setup .card .seg{background:#040e17;border-color:#80613d;border-radius:7px}
+#setup .card .seg button{border-radius:5px;min-width:0;white-space:normal}
+#setup .card .seg button.on,.endTabs button.on{background:linear-gradient(#fbe4a8,#ca934d);color:#24180d;text-shadow:none;box-shadow:inset 0 1px 1px #fff8}
+:is(#setup,.ov) input:not([type=range]){border-color:#9e804f;background:#040f19;box-shadow:inset 0 3px 8px #0008;color:#ffefd2;border-radius:6px;font-size:16px}
+:is(#setup,.ov) input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ffe1a0;outline-offset:2px}
+#vJoin .card h2,#vLobby .card h2{text-align:center}
+#vJoin #jCode,#vLobby #lCode{font:700 clamp(28px,8vw,42px)/1.3 var(--hzFont);letter-spacing:.22em;text-align:center;color:#ffdc95;text-transform:uppercase}
+#vJoin #jCode::placeholder{font:16px system-ui;letter-spacing:0;text-transform:none}
+#vJoin #jName{text-align:center}
+#vLobby #lCode{margin:0 0 12px}
+#setup #vLobby .btns button{font-size:15px;flex-basis:40%;min-height:46px}
+#lSlots>.slot,#hSlots>.slot{border-bottom:1px solid #aa87453d;padding-block:9px}
+.hzAtlas summary,.hzReport summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:48px;padding:10px 14px;gap:6px}
+.hzAtlas summary::-webkit-details-marker,.hzReport summary::-webkit-details-marker{display:none}
+:is(.hzAtlas,.hzReport) summary:after{content:'⌄';color:var(--hzGold)}
+:is(.hzAtlas,.hzReport)[open] summary:after{transform:rotate(180deg)}
+.hzAtlas .mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hzAtlas .mapgrid .mapc{background:var(--hzWood);border-radius:6px;border-color:#8c6d40;min-width:0}
+.hzAtlas .mapgrid .mapc.on{background:var(--hzSilk);border-color:#ffe197}
+.hzAtlas .mapc svg{height:70px}
+.hzAtlas .mapc b{font:700 15px var(--hzFont)}
+.hzAtlas .mapc small{font-size:12px}
+.hzAtlas .mapc.on svg path{fill:#ffd98c}
+#svList .svgo{position:relative;padding:12px 8px 12px 28%;min-height:84px;min-width:0;overflow-wrap:anywhere}
+.hzMini{position:absolute;left:3%;width:22%;top:12%;height:76%;pointer-events:none}
+.hzMini svg{width:100%;height:100%;fill:#eac176;stroke:#33230d}
+#hzRules .hzGuide{font:16px/1.5 system-ui;color:#f6ead6}
+#hzRules .hzGuide summary{font:700 18px var(--hzFont);color:var(--hzGold)}
+#hzRules .hzTurn{background:#eed5a8;color:#372410}
+/* Komutan, haberleşme ve emirler */
+.ov.center{background:#020810de}
+.ov .sheet{min-width:0;scrollbar-color:#b08b56 #09141b;scrollbar-width:thin}
+.ov.center .sheet{margin:12px;border-radius:10px}
+.ov .sheet>.hzScene,#endBody>.hzScene{width:calc(100% + 24px);margin:-6px -12px 0}
+.ov .sheet h2:empty,.ov .sheet .hzScene[hidden]{display:none}
+#ovProf .pfTop{padding-block:12px;border-block:1px solid #b38d5144}
+#ovProf .pfAv .av,.pubH .av,.fr .av{border-color:#eabe6d;box-shadow:0 0 0 3px #17120b,0 0 0 4px #a77940,0 4px 14px #000}
+#ovProf #pfGrid button,#ovCiv #civGrid button{background:var(--hzWood);border:1px solid #866337;border-radius:7px}
+#ovProf #pfGrid button.on,#ovCiv #civGrid button.on{background:var(--hzSilk);border-color:#ffdc93;box-shadow:0 0 0 1px #deb76d}
+#ovCiv #civGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ovCiv #civGrid b{color:var(--hzIvory);font:700 16px var(--hzFont)}
+#ovSet .setrow{color:#f5e8d2;font:17px var(--hzFont);padding:10px 2px}
+#ovSet .setrow.vol{padding-top:0;color:var(--hzGold)}
+#ovSet .setrow small{font:13px/1.3 system-ui;color:#bec6ce}
+#ovSet .tg{position:relative;flex:0 0 62px;min-width:62px;height:38px;border-radius:30px;background:#040f17;box-shadow:inset 0 2px 6px #000;border-color:#8a7559;font-size:0}
+#ovSet .tg:after{content:'';position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff4c7,#d3a358 55%,#71441c);border:1px solid #fadd91;box-sizing:border-box;box-shadow:0 2px 5px #0009}
+#ovSet .tg.on{background:linear-gradient(#094237,#187560);border-color:#e5c07b}
+#ovSet .tg.on:after{transform:translateX(24px)}
+#ovSet .vol input,#mR{accent-color:#e1ae60;min-width:0}
+.ov .chatSh{max-height:calc(var(--appH,100dvh) - 16px);overflow:auto}
+.ov .chatSh .hzScene{max-width:300px;margin:0 auto;flex:none}
+.ov .chatHd h2{font-size:21px;margin:0;overflow-wrap:anywhere}
+.ov :is(#dmList,#chList){min-height:112px;max-height:42dvh}
+.ov .cm .bb{background:#162d3c;color:#f8f2df;border-color:#846740}
+.ov .cm.me .bb{background:linear-gradient(#7b1925,#4f0d19);color:#fff1cf;border-color:#c0884d}
+.ov .chIn input{min-width:0}
+.ov .chQuick button,.ov .fr button{background:var(--hzWood);border-color:#947347;color:var(--hzIvory)}
+#ovInfo[data-scene=pause] #iBtns{display:grid;grid-template-columns:1fr;gap:8px}
+#ovInfo[data-scene=pause] #iBtns button{min-height:46px}
+#iBody{line-height:1.4;overflow-wrap:anywhere}
+#ovInfo .fr{border-bottom:1px solid #b587544d;padding-block:10px}
+#ovInfo #iTitle{font-size:23px}
+#ovInfo #iScene:is(.pause,.pass,.save,.dm){width:min(85%,300px);margin:0 auto}
+#ovInfo[data-scene=invite] #iBody,#ovInfo[data-scene=pass] #iBody{font:19px/1.45 var(--hzFont)}
+/* Savaş alanında harita ve zarların dokunma bölgeleri aynı kalır. */
+#app{--hzPhase:#c6a161;background:#07131b}
+#app[data-phase=attack]{--hzPhase:#ed8871}
+#app[data-phase=reinforce]{--hzPhase:#84d1b2}
+#app[data-phase=fortify]{--hzPhase:#96bee6}
+#app #top,#app #panel,#app #zoom,#app #watchBanner,#app #phStrip:not(.mini){background:var(--hzInk);border:1px solid #aa854a;box-shadow:inset 0 0 0 2px #050d13,inset 0 0 0 3px #b87c4236,0 4px 10px #0007;border-radius:8px}
+#app #mapbox{background:radial-gradient(ellipse,#18425a,#0b2437 72%,#071826)}
+#app #players .pc{background:var(--hzWood);border-radius:5px}
+#app #players .pc.cur{background:linear-gradient(140deg,#583d25,#112331 85%);border-color:#f4c778;box-shadow:inset 0 -2px #daaf5c}
+#app #phStrip:not(.mini),#app #panel{border-color:var(--hzPhase)}
+#app #phStrip .t,#app #msg b{color:var(--hzIvory)}
+#app #phStrip .steps span.on{background:var(--hzPhase)}
+#app #phStrip.mini{background:#08141cec;color:#ffedbf}
+#app #watchBanner{border-color:#ddae61;background:linear-gradient(135deg,#460d16,#0a1621 75%)}
+#app #mhead h3{font-family:var(--hzFont);color:#ffe1a8;text-shadow:0 2px 4px #000}
+#app #acts button{font-size:clamp(14px,3.7vw,17px);min-width:0}
+#app .dbar button{border-color:#a57b44}
+#ovBattle .sheet,#ovMove .sheet{position:relative;max-height:85dvh;overflow:auto}
+#ovBattle .sheet>.battle,#ovMove .sheet>.move{position:absolute;left:0;top:0;margin:0;width:min(47%,220px);opacity:.32;mask-image:linear-gradient(to right,black,transparent);-webkit-mask-image:linear-gradient(to right,black,transparent)}
+:is(#ovBattle,#ovMove) .sheet>:not(.hzScene){position:relative}
+#ovMove[data-kind=conquer] .move{--row:20%;opacity:.54}
+#ovMove #mN{color:var(--hzGold);font-family:var(--hzFont)}
+#ovBattle #bTitle:after{display:none}
+#ovBattle .vs .side{border:1px solid #b38650;padding:3px;border-radius:6px;background:linear-gradient(130deg,#611422aa,#260c16bb);min-width:0}
+#ovBattle .vs .side:last-child{background:linear-gradient(130deg,#133552dd,#102133cc)}
+#ovBattle .vs .side b{overflow-wrap:anywhere}
+#ovBattle .btns button{font-size:14px}
+#endBody .hzOutcome{font-size:clamp(28px,8vw,42px);color:#ffd58b}
+#endBody .endHead h2{font:700 21px var(--hzFont);color:var(--hzIvory)}
+.hzReport{margin:12px 0}
+.hzReport .scores{width:65%;margin:auto}
+#endBody .endTbl .win{background:#75401f4d;color:#ffdc98}
+@media(max-height:650px){
+ .ov .sheet>.hzScene:not(.battle,.move),#endBody>.hzScene{width:min(65%,232px);margin:auto}
+ .ov .chatSh>.hzScene{display:none}
+ #app #acts button{font-size:14px}
+}
+@media(orientation:landscape) and (min-width:720px){
+ #login.show{display:grid;grid-template-columns:1fr 1fr;align-content:center;justify-items:center;gap:0 16px;padding:12px}
+ .hzLogin{grid-row:1/3;width:min(83dvh,100%);margin:0}
+ #login .tag{align-self:end}
+ #login .bx{align-self:start;margin:12px 0}
+ #setup:not([data-v=vMenu]) .wrap{max-width:820px}
+ :is(#vLocal,#vHost,#vLobby,#vJoin,#vSaves)>.hzScene{width:45%;float:left;margin:12px 2% 6px 0}
+ #setup :is(#vLocal,#vHost,#vLobby,#vJoin,#vSaves)>.hzScene+.card{margin:12px 0 12px 47%}
+ #setup:not([data-v=vMenu]) .card+.card{clear:both}
+ #setup #vSaves>.hzScene,#setup #vHost>.hzScene,#setup #vLocal>.hzScene{float:none;width:36%;margin:auto}
+ #setup :is(#vSaves,#vHost,#vLocal)>.hzScene+.card{margin:0}
+ .hzAtlas .mapgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hzAtlas .atlas{width:35%;margin:auto}
+}
+/* Alt şeridin yüksekliği sabit. Resim, haritaya ve kumandalara taşmaz. */
+#app[data-phase=reinforce]{--hzField:50%}
+#app[data-phase=attack],#app[data-phase=fortify]{--hzField:100%}
+@media(min-height:690px) and (orientation:portrait){
+ #app #zoom{margin-bottom:clamp(50px,8dvh,86px);position:relative;z-index:1}
+ #app #panel:before{inset:auto 0 100%;width:100%;height:clamp(48px,7.8dvh,84px);border:0;border-radius:0;transform:none;background:url(assets/studio/field.webp) center var(--hzField,0%)/100% 300% no-repeat;pointer-events:none;mask-image:linear-gradient(transparent,#000 32% 86%,#0007)}
+ #app #panel:after{content:'✦';top:-11px;line-height:20px;color:#ffdd90}
+ #app #panel{padding-top:13px}
+}
+#app #map:not(.regs) .badge circle:first-child{fill:#21170f;stroke:#ffda8b;stroke-opacity:1}
+#app #map .badge circle:nth-child(2){fill:#101318}
+#app #map .badge text{fill:#fff1c7}
+#app #map:not(.regs) .reg:not(.duelLand){stroke:#3d2815;stroke-opacity:.92}
+#app #map:not(.regs) .reg:hover{stroke:#f9d384}
+#ovProf #pfGrid button:is([data-av="🐯"],[data-av="🐺"],[data-av="🦅"],[data-av="🦁"]),.av[data-seal]{background:#080f17 url(assets/studio/seals.webp) var(--seal,0%) center/400% 100% no-repeat;border-radius:50%;color:transparent;text-shadow:none;font-size:0!important}
+:is([data-av="🐺"],[data-seal="1"]){--seal:33.3333%}
+:is([data-av="🦅"],[data-seal="2"]){--seal:66.6667%}
+:is([data-av="🦁"],[data-seal="3"]){--seal:100%}
+#ovProf #pfGrid button.on{outline:2px solid #ffcf66;outline-offset:1px}
+#setup #vLobby :is(#lLeave,#lChat,#lStart,#lWa){border-radius:7px;box-shadow:var(--hzEdge);border:1px solid #c79a52;font:700 17px var(--hzFont);color:var(--hzIvory);min-height:48px}
+#setup #vLobby :is(#lLeave,#lChat){background:var(--hzWood)}
+#setup #vLobby #lWa{background:linear-gradient(#1d5947,#0a2e28)}
+#setup #vLobby #lStart{background:var(--hzSilk)}
+#setup #vLobby .slot{border-color:#a57c425c}
+#setup:not([data-v=vMenu]) .card .seg button:not(.on){color:#dfdfd8}
+#setup .card .seg button:disabled{opacity:.4}
+#ovSet .setrow.vol span{color:#e8ba72;font-size:20px}
+#ovInfo .sheet,#ovSet .sheet,#ovProf .sheet,#ovCiv .sheet{scroll-padding-block:14px}
+#ovSet .btns,#ovProf .btns,#ovCiv .btns{position:sticky;bottom:0;z-index:1;background:#08141c;padding-block:5px;box-shadow:0 9px 0 8px #08141c}
+@media(max-height:500px){#ovSet .btns,#ovProf .btns,#ovCiv .btns{position:static}}
+
 </style>
 </head>
 <body>
 <div id="splash" role="button" tabindex="0" aria-label="Jeneriği atla">
+  <span class="hzSkip" aria-hidden="true">Atla  ›</span>
   <video id="hzFilm" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="HORIZON · Kale ve Türk bayrağı"></video>
   <div id="hzSign" aria-label="by GÜNEY"><div class="w"><span class="by">by</span><span class="nm">GÜNEY</span><span class="ln"></span></div></div>
 </div>
-<div id="login" class="camo">
+<div id="login" class="camo"><div class="hzLogin" role="img" aria-label="HORIZON"></div>
   <img class="em" src="" alt="HORIZON asker amblemi">
   <h1>HORIZON</h1>
   <div class="tag">12 harita · 2–6 komutan</div>
   <div class="bx">
     <button class="g" id="bGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button>
-    <button id="bGuest">🎖 Misafir komutan olarak gir</button>
+    <button id="bGuest">Misafir olarak gir</button>
     <small id="gNote">Google ile girersen kayıtlı oyunların hesabına yedeklenir ☁️</small>
   </div>
 </div>
@@ -798,7 +990,7 @@ input{background:#041417;border-color:#5c4a24}
       <small id="netNote" class="netnote" role="status"></small>
       <details id="hzRules" class="card rulesd hzRules">
         <summary>Kurallar <span>Nasıl oynanır?</span></summary>
-        <div class="hzGuide">
+        <div class="hzGuide"><div aria-hidden="true" class="hzScene manual"></div>
           <p class="hzTurn"><b>Takviye</b> → <b>Saldırı</b> → <b>Sevkiyat</b></p>
           <p>Önce birliklerini yerleştir. Sonra istediğin kadar saldır veya doğrudan sevkiyata geç. Son toprağını kaybedersen elenirsin.</p>
           <details open>
@@ -858,13 +1050,15 @@ input{background:#041417;border-color:#5c4a24}
       </div>
     </div>
     <div id="vSaves" hidden>
-      <div class="card"><h2>💾 Kayıtlı oyunlar</h2><div id="svList"></div></div>
+      <header class="hzMast"><button class="back" aria-label="Ana menüye dön">‹</button><h1>Kayıtlı Oyunlar</h1></header><div aria-hidden="true" class="hzScene saves"></div>
+      <div class="card"><h2>Sefer arşivi</h2><div id="svList"></div></div>
       <div class="card btns"><button class="back">↩ Geri</button></div>
     </div>
     <div id="vHost" hidden>
+      <header class="hzMast"><button class="back" aria-label="Ana menüye dön">‹</button><h1>Oda Kur</h1></header><div aria-hidden="true" class="hzScene host"></div>
       <div class="card">
         <h2>1 · Harita</h2>
-        <div class="mapgrid" id="hMap"></div>
+        <details class="hzAtlas"><summary><span id="hMapLabel">Harita seç</span></summary><div aria-hidden="true" class="hzScene atlas"></div><div class="mapgrid" id="hMap"></div></details>
       <div hidden class="arenaNote" id="hNote" aria-live="polite"></div>
         <h2 style="margin-top:14px">Dağıtım</h2>
         <div class="seg" id="hDeal"><button data-v="draft" class="on">⭐ Başkent seç ve yayıl</button><button data-v="random">🎲 Rastgele dağıt</button></div>
@@ -889,17 +1083,19 @@ input{background:#041417;border-color:#5c4a24}
         </div>
         <small class="modenote" id="hIdleHint" aria-live="polite"></small>
       </div>
-      <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">🏠 Odayı kur</button></div>
+      <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="hCreate">Odayı Kur</button></div>
     </div>
     <div id="vJoin" hidden>
+      <header class="hzMast"><button class="back" aria-label="Ana menüye dön">‹</button><h1>Odaya Katıl</h1></header><div aria-hidden="true" class="hzScene join"></div>
       <div class="card">
-        <h2>Odaya katıl</h2>
+        <h2>Oda kodu</h2>
         <div class="pl" style="grid-template-columns:1fr"><input id="jCode" maxlength="5" placeholder="Oda kodu (örn. K7M2X)" autocapitalize="characters" aria-label="Oda kodu" style="text-transform:uppercase;font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:6px;text-align:center"></div>
         <div class="pl" style="grid-template-columns:1fr"><input id="jName" maxlength="14" placeholder="Adın" aria-label="Adın"></div>
       </div>
-      <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="jGo">🔑 Katıl</button></div>
+      <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="jGo">Odaya Katıl</button></div>
     </div>
     <div id="vLobby" hidden>
+      <header class="hzMast"><h1>Lobi</h1></header><div aria-hidden="true" class="hzScene lobby"></div>
       <div class="card" style="text-align:center">
         <h2>Oda kodu</h2>
         <div class="big" id="lCode" style="letter-spacing:6px;user-select:text;-webkit-user-select:text">-----</div>
@@ -910,9 +1106,10 @@ input{background:#041417;border-color:#5c4a24}
       <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button id="lReady" hidden>✋ Hazırım</button><button class="pri" id="lStart" hidden>⚔ Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
     </div>
     <div id="vLocal" hidden>
+      <header class="hzMast"><button class="back" aria-label="Ana menüye dön">‹</button><h1>Sefere Çık</h1></header><div aria-hidden="true" class="hzScene local"></div>
     <div class="card">
       <h2>Harita</h2>
-      <div class="mapgrid" id="segMap"></div>
+      <details class="hzAtlas"><summary><span id="segMapLabel">Harita seç</span></summary><div aria-hidden="true" class="hzScene atlas"></div><div class="mapgrid" id="segMap"></div></details>
       <div hidden class="arenaNote" id="segNote" aria-live="polite"></div>
       <h2 style="margin-top:14px">Dağıtım</h2>
       <div class="seg" id="segDeal"><button data-v="draft" class="on">⭐ Başkent seç ve yayıl</button><button data-v="random">🎲 Rastgele dağıt</button></div>
@@ -935,7 +1132,7 @@ input{background:#041417;border-color:#5c4a24}
 </div>
 
 <div class="ov" id="ovBattle"><div class="sheet">
-  <h2 id="bTitle">Çatışma</h2>
+  <div aria-hidden="true" class="hzScene battle"></div><h2 id="bTitle">Çatışma</h2>
   <div class="vs">
     <div class="side"><b id="bAName"></b><div class="n" id="bAN"></div><div class="dice" id="bAD"></div></div>
     <div style="font:600 14px Barlow;color:var(--dim)">vs</div>
@@ -946,7 +1143,7 @@ input{background:#041417;border-color:#5c4a24}
 </div></div>
 
 <div class="ov" id="ovMove"><div class="sheet">
-  <h2 id="mTitle">Birlik taşı</h2>
+  <div aria-hidden="true" class="hzScene move"></div><h2 id="mTitle">Birlik taşı</h2>
   <div id="mSub" style="color:var(--dim)"></div>
   <div class="big" id="mN">1</div>
   <input type="range" id="mR" min="1" max="1" value="1" aria-label="Taşınacak birlik">
@@ -959,9 +1156,9 @@ input{background:#041417;border-color:#5c4a24}
 </div></div>
 <button id="endBtn" hidden>🏆 Sonuçlar</button>
 <div class="ov center" id="ovCiv"><div class="sheet">
-  <div id="colBox"><h2>🎨 Renk seç · <span id="colWho"></span></h2><div id="colGrid"></div></div>
+  <div aria-hidden="true" class="hzScene civ"></div><div id="colBox"><h2>Renk seç · <span id="colWho"></span></h2><div id="colGrid"></div></div>
   <div id="civPart">
-  <h2>🏳 Medeniyetini seç</h2>
+  <h2>Medeniyetini seç</h2>
   <div class="diffnote">Aldığın toprak bir anda bu bayrakla kaplanır, sonra kendi rengine döner.</div>
   <div id="civGrid"></div>
   <div class="diffnote">Simgelerin bir kısmı: game-icons.net (Lorc, Delapouite, CC BY 3.0) ve Google Noto Emoji (Apache 2.0), renkleri değiştirildi.</div>
@@ -969,28 +1166,28 @@ input{background:#041417;border-color:#5c4a24}
   <div class="btns"><button id="civClose">Kapat</button></div>
 </div></div>
 <div class="ov center" id="ovInfo"><div class="sheet">
-  <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
+  <div id="iScene" class="hzScene" hidden aria-hidden="true"></div><h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
   <div class="btns" id="iBtns"></div>
 </div></div>
 
 <div class="ov center" id="ovSet"><div class="sheet">
-  <h2>⚙️ Ayarlar</h2>
-  <div class="setrow"><span>🎲 Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
-  <div class="setrow"><span>🎵 Müzik</span><button class="tg" id="sMus"></button></div>
-  <div class="setrow vol"><span>🔉</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
-  <div class="setrow"><span>👆 Tuş sesleri</span><button class="tg" id="sTap"></button></div>
-  <div class="setrow vol"><span>🔉</span><input type="range" id="sTv" min="0" max="100" aria-label="Tuş sesi"><b id="sTvN"></b></div>
-  <div class="setrow"><span>💥 Efekt sesleri <small>(savaş, top, zafer…)</small></span><button class="tg" id="sSfx"></button></div>
-  <div class="setrow vol"><span>🔉</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
-  <div class="setrow"><span>📻 Sohbet sesi <small>(bas-konuş, mesaj)</small></span><button class="tg" id="sVoice"></button></div>
-  <div class="setrow vol"><span>🔉</span><input type="range" id="sCv" min="0" max="100" aria-label="Sohbet sesi"><b id="sCvN"></b></div>
-  <div class="setrow"><span>📳 Titreşim</span><button class="tg" id="sVib"></button></div>
-  <div class="setrow"><span>💬 Sohbet ve emojiler</span><button class="tg" id="sChat"></button></div>
-  <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">✔ Tamam</button></div>
+  <h2>Ayarlar</h2><div aria-hidden="true" class="hzScene settings"></div>
+  <div class="setrow"><span>Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
+  <div class="setrow"><span>Müzik</span><button class="tg" id="sMus"></button></div>
+  <div class="setrow vol"><span>♪</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
+  <div class="setrow"><span>Tuş sesleri</span><button class="tg" id="sTap"></button></div>
+  <div class="setrow vol"><span>♪</span><input type="range" id="sTv" min="0" max="100" aria-label="Tuş sesi"><b id="sTvN"></b></div>
+  <div class="setrow"><span>Efekt sesleri <small>(savaş, top, zafer…)</small></span><button class="tg" id="sSfx"></button></div>
+  <div class="setrow vol"><span>♪</span><input type="range" id="sSv" min="0" max="100" aria-label="Efekt sesi"><b id="sSvN"></b></div>
+  <div class="setrow"><span>Sohbet sesi <small>(bas-konuş, mesaj)</small></span><button class="tg" id="sVoice"></button></div>
+  <div class="setrow vol"><span>♪</span><input type="range" id="sCv" min="0" max="100" aria-label="Sohbet sesi"><b id="sCvN"></b></div>
+  <div class="setrow"><span>Titreşim</span><button class="tg" id="sVib"></button></div>
+  <div class="setrow"><span>Sohbet ve emojiler</span><button class="tg" id="sChat"></button></div>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="sOk">Tamam</button></div>
 </div></div>
 
 <div class="ov center" id="ovProf"><div class="sheet">
-  <h2>Komutan profili</h2>
+  <h2>Komutan profili</h2><div aria-hidden="true" class="hzScene profile"></div>
   <div id="pfAcc" aria-label="Hesap"></div>
   <div class="pfTop"><div id="pfAv" class="pfAv"></div><div style="flex:1"><input id="pfName" maxlength="14" placeholder="Kullanıcı adın" aria-label="Kullanıcı adı"><button id="pfUp" style="width:100%;margin-top:8px">📷 Fotoğraf yükle</button><input type="file" id="pfFile" accept="image/*" hidden></div></div>
   <div class="stg" id="pfStats"></div>
@@ -1000,12 +1197,12 @@ input{background:#041417;border-color:#5c4a24}
 
 <div class="ov" id="ovDm"><div class="sheet chatSh">
   <div class="chatHd"><h2 id="dmT">💬</h2><button id="dmClose" aria-label="Kapat">✕</button></div>
-  <div id="dmList" class="dmL"></div>
+  <div aria-hidden="true" class="hzScene dm"></div><div id="dmList" class="dmL"></div>
   <form id="dmForm" class="chIn"><input id="dmText" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off" aria-label="Mesaj"><button class="pri" aria-label="Gönder">➤</button></form>
 </div></div>
 <div class="ov" id="ovChat"><div class="sheet chatSh">
   <div class="chatHd"><h2>💬 Sohbet</h2><button id="chClose" aria-label="Kapat">✕</button></div>
-  <div id="chList"></div>
+  <div aria-hidden="true" class="hzScene chat"></div><div id="chList"></div>
   <div class="chQuick" id="chQuick"></div>
   <form id="chForm" class="chIn"><input id="chText" maxlength="160" placeholder="Mesaj yaz…" autocomplete="off" aria-label="Mesaj"><button class="pri" aria-label="Gönder">➤</button></form>
 </div></div>
@@ -2148,7 +2345,10 @@ function mapGrid(id,cur,cb,getN){const g=$(id);let base=(MAPS[cur]&&MAPS[cur].ba
  // Kartlar ancak ekran ilk açıldığında çizilir, açılışı bekletmez.
  let built=false;const build=()=>{if(built)return;built=true;g.innerHTML=Object.values(MAPS).filter(m=>!m.base&&!m.alt).map(m=>{const ss=mapSizes(m.id);if(m.caps)return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${m.id==='tac4v2'?'4-6 kişi':m.P.length+' toprak'} · sabit başkent</small><i class="plb">👥 ${plTxt(m)}</i></button>`;return`<button class="mapc ${m.id===base?'on':''}" data-m="${m.id}" aria-pressed="${m.id===base}">${arenaArt(m)}<b>${m.fl} ${m.ad}</b><small>${ss.length>1?ss.map(x=>MAPS[x[1]].P.length).join(' / ')+' '+UNIT[m.id]:m.P.length+' '+UNIT[m.id]+' · '+m.K.length+' bölge'}</small></button>`}).join('');};
  const pickId=()=>{const ss=mapSizes(base);let x=ss.find(q=>q[0]===sz);if(!x){const ord={s:0,m:1,l:2};x=ss.slice().sort((a,b)=>Math.abs(ord[a[0]]-ord[sz])-Math.abs(ord[b[0]]-ord[sz]))[0]}return x[1]};
- const draw=()=>{const ss=mapSizes(base),cid=pickId();z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small style="white-space:normal">${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
+ const draw=()=>{const ss=mapSizes(base),cid=pickId();
+ const caption=$(id+'Label');
+ if(caption)caption.textContent=MAPS[base].ad+' · '+MAPS[cid].P.length+' '+(UNIT[base]||'toprak');
+ z.innerHTML=ss.map(([k,mid])=>`<button data-z="${k}" class="${mid===cid?'on':''}">${SZN[k]}<small style="white-space:normal">${MAPS[mid].P.length} ${UNIT[base]} · ${MAPS[mid].K.length} bölge</small></button>`).join('');z.hidden=ss.length<2;z.style.display=ss.length<2?'none':''};
  const fire=()=>{draw();cb(pickId())};
  g.onclick=e=>{const b=e.target.closest('.mapc');if(!b)return;g.querySelectorAll('.mapc').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});base=b.dataset.m;if(auto&&getN)sz=szFor(getN());fire()};
  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;sz=b.dataset.z;auto=false;fire()};
@@ -2296,12 +2496,15 @@ let endCb=null;
 function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$("endBody").dataset.sub=sub||"";const w=st.players[st.winner],rk=endRank();
   const mins=st.t0?Math.max(1,Math.round((Date.now()-st.t0)/60000)):null;const medal=['🥇','🥈','🥉'];
   const rows=rk.map((r,n)=>{const x=r.q.sx||{cq:0,lt:0,k:0,d:0};return`<tr class="${r.i===st.winner?'win':''}"><td>${medal[n]||(n+1)+'.'}</td><td class="nm"><i style="background:${r.q.color}"></i>${esc(r.q.name)}${r.q.ai?' 🤖':''}${r.q.alive?'':` <small>☠ ${r.q.out?r.q.out+'. tur':''}</small>`}</td><td>${owned(r.i).length}</td><td>${armyOf(r.i)}</td><td>${x.cq}</td><td>${x.k}</td><td class="pt">${r.s}</td></tr>`}).join('');
-  $('endBody').innerHTML=`<div class="endHead"><div class="endCrown">👑</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
+  const seat=NET.on?st.players.findIndex(q=>q.uid===NET.id):
+    st.players.filter(q=>!q.ai).length===1?st.players.findIndex(q=>!q.ai):-1;
+  const lost=seat>=0&&seat!==st.winner;
+  $('endBody').innerHTML=`<div class="hzScene ${lost?'defeat':'victory'}" aria-hidden="true"></div><div class="endHead"><div class="hzOutcome">${seat<0?'Sefer sona erdi':lost?'Mağlubiyet':'Zafer'}</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
     ${endMap()}
-    <h3>🏆 Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="hzReport"><summary>Sefer sonuçları</summary><div aria-hidden="true" class="hzScene scores"></div><h3>Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
     <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
-    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div>`;
+    <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div></details>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
 $('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
@@ -2379,6 +2582,7 @@ function turnBuzz(){
 document.addEventListener('visibilitychange',turnBuzz);
 function render(){
   if(!st)return;
+  $('app').dataset.phase=st.phase;
   turnBuzz();
   if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
@@ -2491,7 +2695,17 @@ svg.addEventListener('click',e=>{
 function closeOv(){stopWatch();frontDice.close();document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));
   // yarım kalan ok, rota ve nöbetçi sonraki oyuna taşınmasın
   if(fxG){fxArrow(null);fxRoute(null);guardAt(null)}}
-function info(title,body,btns){$('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
+function info(title,body,btns){
+ const scene=title.startsWith('📨')?'invite':title.startsWith('👥')?'friends':
+   title.startsWith('☰')?'pause':title.startsWith('🛡 Sıra')?'pass':
+   title.startsWith('⏳')?'wait':title.startsWith('💾')?'save':
+   title.startsWith('📜')?'dm':String(body).includes('class="pubH"')?'profile':
+   title.startsWith('🏳')?'defeat':'';
+ $('ovInfo').dataset.scene=scene;
+ $('iScene').className='hzScene '+scene;
+ $('iScene').hidden=!scene;
+ $('iScene').parentElement.scrollTop=0;
+ $('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
   btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
 // Cephe: ekran boyutunda tek katman, sadece atış sırasında çizilir.
@@ -2758,7 +2972,7 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>doRoll(true);
 $('bBack').onclick=()=>{if(busy)return;frontDice.close();fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
-function openMove(a,b,mn,mx,kind,def){mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
+function openMove(a,b,mn,mx,kind,def){$('ovMove').dataset.kind=kind;mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='land'?'🧭 Sahipsiz adaya birlik gönder':kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
   $('mSub').textContent=`${REG[a][0]} ➜ ${REG[b][0]}`;$('mCancel').style.display=kind==='conquer'?'none':'';$('ovMove').classList.add('show')}
 $('mR').oninput=e=>$('mN').textContent=e.target.value;
@@ -3439,7 +3653,7 @@ var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}ca
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
-function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';return`<span class="av ${cls||''}">${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
+function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';const seal=['🐯','🐺','🦅','🦁'].indexOf(av);return`<span class="av ${cls||''}"${seal>=0?` data-seal="${seal}"`:''}>${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
@@ -3506,7 +3720,7 @@ $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}cat
     try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
     refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
-  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
+  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${arenaArt(MAPS[x.st.map||"tr"])}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
@@ -3524,7 +3738,7 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
   if(!putSaves(l))return;save();cloudPut('saves/'+st.saveId,{id:st.saveId,name,t:Date.now(),s:JSON.stringify(st)});toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
 function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
-function drawSet(){const tg=(id,on)=>{$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
+function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',$(id).parentElement.querySelector('span').textContent.trim())}$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
@@ -3900,6 +4114,12 @@ async function playSplash(){
 opening.onclick=endSplash;
 opening.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();endSplash()}};
 setTimeout(playSplash,100);
+// Oynarken yeni arayüz resimleri indirmek gerekmesin. Film ve açılış bunları beklemez.
+if(!navigator.connection?.saveData){
+  for(const scene of ['login','local','profile','invite','field','seals','battle']){
+    const img=new Image();img.fetchPriority='low';img.src='assets/studio/'+scene+'.webp';
+  }
+}
 
 
 $('bGoogle').onclick=()=>hzGoogle();
