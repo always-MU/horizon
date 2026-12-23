@@ -142,7 +142,9 @@ function placeFlag(f){const s=base*zoom,[x,y]=rotp(f.x,f.y);
 function dropFlag(f){f.cv.remove();flagFx=flagFx.filter(q=>q!==f)}
 const clearFlags=()=>flagFx.slice().forEach(dropFlag);
 async function fxFlag(i,id){
-  const c=civOf(id);if(!c||!MAP?.[i]||!st||st.fast||document.hidden)return;
+  const c=civOf(id);if(!c||!MAP?.[i]||!st||document.hidden)return;
+  // Hızlandır açıkken de görünür; yalnızca insan kalmayınca botların hızlı bitirişinde çizilmez
+  if(st.fast&&!st.players.some(q=>!q.ai&&q.alive))return;
   const im=loadArt(id),map=CUR;
   if(!im.complete){try{await im.decode()}catch(e){return}if(map!==CUR||!st)return}
   const b=regEl[i].getBBox(),pad=2,w=b.width+pad*2,h=b.height+pad*2,[cx,cy]=MAP[i].c;

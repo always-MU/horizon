@@ -210,6 +210,9 @@ function resume(){
   try{st=JSON.parse(vault.getItem('horizon1'))}catch(e){st=null}
   if(st&&!canOpen(st)){try{vault.removeItem('horizon1')}catch(e){}st=null;toast('🗺 Harita güncellendi, eski oyun açılamadı. Yeni oyun başlat!',3000)}
   if(!st){$('setup').style.display='block';return}
+  // medeniyetlerden önceki kayıtlarda bayrak yoktu: oyuncu kendi seçimini, kalanlar boştakini alır
+  const me=st.players.find(q=>!q.ai);if(me&&!civOf(me.civ))me.civ=myCiv();
+  fillCivs(st.players,q=>!civOf(q.civ));st.players.forEach(q=>loadArt(q.civ));
   st.players.forEach(fixColor);healSt();loadMap(st.map||'tr');token++;fit(true);render();
   if(!P().alive||!st.ready)askTurn();else if(P().ai)runAI();
 }
