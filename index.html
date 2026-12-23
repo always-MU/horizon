@@ -1762,7 +1762,8 @@ const HZA=(()=>{
       [[62,0,1],[60,1,.5],[58,1.5,.5],[57,2,1.5],[55,3.5,.5],[53,4,.5],[50,4.5,2.5]].forEach(([m,s,d])=>{horn(out,t+s*b,m,d*b*.95,.12);horn(out,t+s*b,m-12,d*b*.95,.06)});
       timp(out,t+b*4.5,26,.6);setTimeout(()=>{try{out.gain.setTargetAtTime(0,ac.currentTime,.6);setTimeout(()=>out.disconnect(),3000)}catch(e){}},b*8*1000)}
   };
-  const vib=ms=>{if(SET.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+  // telefon titreşimi reddederse (sayfaya henüz dokunulmadıysa) false döner
+  const vib=ms=>{if(SET.vib&&navigator.vibrate)try{return navigator.vibrate(ms)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
   addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})},true);
   return{attach,ctx,vol,play,stop,intro,stopIntro,S,vib,get chat(){return chatBus},get on(){return!!ac}}})();
@@ -2268,8 +2269,17 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
   const to=homeAngle(p),from=ROT;let d=((to-from)%360+540)%360-180;if(Math.abs(d)<.5){setRot(to);fit(true);return}
   cancelAnimationFrame(rotAnim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st.fast?0:700;
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
+// Sıra bu telefondaki oyuncuya geçince bir kez titret. Arka plandayken ya da ilk dokunuştan önce telefon izin vermez: sonra yeniden denenir.
+const TURN_VIB=[250,100,250];let buzzed='';
+function turnBuzz(){
+  if(!st||st.winner!=null||P().ai||!P().alive||!myTurn()||document.hidden)return;
+  const k=[st.gid,st.cur,st.setup?'h'+st.owner.filter(o=>o>=0).length:st.turn].join('/');
+  if(k!==buzzed&&HZA.vib(st.phase==='claim'?70:TURN_VIB)!==false)buzzed=k;
+}
+document.addEventListener('visibilitychange',turnBuzz);
 function render(){
   if(!st)return;
+  turnBuzz();
   if($('ovBattle').classList.contains('show')&&bat?.game!==st){frontDice.close();$('ovBattle').classList.remove('show');fxArrow(null)}
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
@@ -3406,7 +3416,7 @@ $('sCv').oninput=e=>{SET.cv=e.target.value/100;$('sCvN').textContent=e.target.va
 $('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sDice').onclick=()=>{SET.diceAnim=SET.diceAnim===false;saveSet();drawSet()};
-$('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(40)};
+$('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(TURN_VIB)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.value+'%';HZA.vol()};
 $('sSv').onchange=()=>{saveSet();HZA.S.win()};$('sMv').onchange=saveSet;$('sTv').onchange=saveSet;
