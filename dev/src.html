@@ -603,6 +603,15 @@ input{background:#041417;border-color:#5c4a24}
 .civb small{font-size:11px;pointer-events:none}.civb:disabled{opacity:1;background:none;border-color:transparent;box-shadow:none}
 .civb.none:not(:disabled){border:1.5px dashed #ffd98a;color:#ffe1a0}
 #plist .pl{grid-template-columns:34px minmax(0,1fr) 50px auto}#lSlots .slot{grid-template-columns:34px minmax(0,1fr) 50px auto}
+#colBox[hidden],#civPart[hidden]{display:none}
+#colGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+#colGrid button{display:flex;align-items:center;gap:7px;padding:6px;height:auto;min-width:0;min-height:52px;border-radius:11px;text-align:left}
+#colGrid button>*{pointer-events:none}#colGrid .crest{width:28px;height:34px;flex:none}#colGrid span{min-width:0;flex:1}
+#colGrid b,#colGrid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#colGrid b{font:700 13px/1.2 Barlow,sans-serif}#colGrid small{font:500 11.5px/1.3 Barlow,sans-serif;color:var(--dim)}
+#colGrid .on{border-color:#ffe9a3;box-shadow:0 0 0 2px #f9c96c}#colGrid button:disabled{opacity:.45}
+#plist .sw,#hSlots .sw,#lSlots .sw:not(:disabled){position:relative;overflow:visible}
+#plist .sw::after,#hSlots .sw::after,#lSlots .sw:not(:disabled)::after{content:'🎨';position:absolute;right:-5px;bottom:-4px;font-size:14px;line-height:1;pointer-events:none}
 #ovCiv .sheet{max-height:calc(var(--appH,100dvh) - 32px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #civGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin:10px 0}
 #civGrid button{display:flex;flex-direction:column;gap:4px;padding:6px 6px 8px;height:auto;border-radius:11px;text-align:center;align-items:center}
@@ -861,11 +870,14 @@ input{background:#041417;border-color:#5c4a24}
 </div></div>
 <button id="endBtn" hidden>🏆 Sonuçlar</button>
 <div class="ov center" id="ovCiv"><div class="sheet">
+  <div id="colBox"><h2>🎨 Renk seç · <span id="colWho"></span></h2><div id="colGrid"></div></div>
+  <div id="civPart">
   <h2>🏳 Medeniyetini seç</h2>
   <div class="diffnote">Aldığın toprak bir anda bu bayrakla kaplanır, sonra kendi rengine döner.</div>
   <div id="civGrid"></div>
   <div class="diffnote">Simgelerin bir kısmı: game-icons.net (Lorc, Delapouite, CC BY 3.0) ve Google Noto Emoji (Apache 2.0), renkleri değiştirildi.</div>
-  <div class="btns"><button id="civClose">Vazgeç</button></div>
+  </div>
+  <div class="btns"><button id="civClose">Kapat</button></div>
 </div></div>
 <div class="ov center" id="ovInfo"><div class="sheet">
   <h2 id="iTitle"></h2><div id="iBody" style="margin:8px 0 14px"></div>
@@ -1174,7 +1186,10 @@ for(const [key,n] of [['vs',2],['tria',3],['tac4',4],['tac5',5],['tac6',6]]){
   MAPS[key+'v2']=buildBoard(key,n);
 }
 let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,nameT,MD;
-const COLORS=[['#c9553f','Kızıl'],['#3f7cc8','Mavi'],['#4f9d5d','Yeşil'],['#d3a83c','Sarı'],['#8b66c4','Mor'],['#d67b3b','Turuncu']];
+const COLORS=[['#b3202f','Kızıl'],['#2a62d6','Mavi'],['#1f8a5b','Yeşil'],['#f0c93a','Sarı'],['#7a48b8','Mor'],['#f08a24','Turuncu']];
+// v62 ve öncesinin renkleri, aynı sırada: eski kayıtlar açılınca herkes kendi renginin yenisini alır
+const OLDCOLORS=['#c9553f','#3f7cc8','#4f9d5d','#d3a83c','#8b66c4','#d67b3b'];
+function fixColor(p,i){if(COLORS.some(c=>c[0]===p.color))return;const k=OLDCOLORS.indexOf(p.color);p.color=COLORS[k<0?i%COLORS.length:k][0]}
 const DEFNAMES=['Sen','Kurt','Şahin','Kartal','Pars','Atmaca'];
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
 let MG=null,ROT=0;

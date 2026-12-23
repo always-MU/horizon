@@ -11,6 +11,7 @@ const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
 window.testGame={
  host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
  join:async code=>{$('mJoin').click();$('jName').value='B';$('jCode').value=code;await $('jGo').onclick()},
+ oldSave:()=>{const g=JSON.parse(vault.getItem('horizon1')),k=[2,0,1];g.players.forEach((p,i)=>p.color=OLDCOLORS[k[i]]);vault.setItem('horizon1',JSON.stringify(g));$('setup').style.display='none';resume();return st.players.map((p,i)=>p.color===COLORS[k[i]][0])},
  get room(){return room},get game(){return st},get queued(){return !!pend},
  attack:async()=>{
  const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
@@ -70,10 +71,20 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await p.locator('#mAccSub').textContent(),'Giriş yap');
  }
  console.log('Profile controls and simulated sign-in/out OK');
- // Bu telefonda: dokunuş düğmenin içindeki simgeye de gelse renk değişir, bot yerine insan seçilir
+ // Bu telefonda: dokunuş düğmenin içindeki simgeye de gelse renk paleti açılır, bot yerine insan seçilir
  await a.locator('#mLocal').click();
- const row=a.locator('#plist .pl').nth(1),shade=()=>row.locator('.sw').getAttribute('style'),before=await shade();
- await row.locator('.sw').click();assert.notEqual(await shade(),before);
+ const row=a.locator('#plist .pl').nth(1),shades=()=>a.locator('#plist .sw').evaluateAll(L=>L.map(x=>x.style.backgroundColor)),before=await shades();
+ const color=async(p,c)=>{await p.locator('#colGrid [data-col="'+c+'"]').click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
+ // Altı kişide boş renk kalmaz: başkasının rengi seçilince ikisi yer değiştirir
+ await a.locator('#segN [data-n="6"]').click();const six=await shades();
+ await row.locator('.sw').click();await color(a,0);
+ assert.deepEqual(await shades(),[six[1],six[0],...six.slice(2)]);
+ await row.locator('.sw').click();await color(a,1);await a.locator('#segN [data-n="3"]').click();
+ assert.deepEqual(await shades(),before);
+ // Bayrağa dokununca renk ve medeniyet aynı pencerede; renk seçince pencere açık kalır
+ await row.locator('[data-v]').click();await a.locator('#colGrid [data-col="4"]').click();
+ assert(await a.locator('#civGrid').isVisible());await a.locator('#civClose').click();
+ assert.notEqual((await shades())[1],before[1]);
  await row.locator('[data-t]').click();assert.match(await row.locator('[data-t]').textContent(),/İnsan/);
  // Geri tuşu sıra penceresini kapatınca oyun beklemede kalmaz
  await a.locator('#segDeal [data-v="random"]').click();await a.locator('#segMode [data-v="turbo"]').click();
@@ -82,12 +93,23 @@ const server=http.createServer(async(req,res)=>{
  await a.locator('#iBtns button').first().click();await a.locator('#iTitle',{hasText:'Sıra:'}).waitFor();
  await a.locator('#iBtns button').first().click();
  await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
+ // Eski renklerle kayıtlı oyun açılınca herkes kendi renginin yenisini alır
+ assert.deepEqual(await a.evaluate(()=>testGame.oldSave()),[true,true,true]);
+ await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
  console.log('Shared phone setup and back button OK');
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
  await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
  const pick=async(p,id)=>{await p.locator('#ovCiv [data-civ="'+id+'"]').click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
  const slot=(p,i,k)=>p.waitForFunction(([i,k])=>testGame.room?.slots[i]?.[k[0]]===k[1],[i,k]);
+ // Odada kimse başka oyuncunun rengini alamaz, boştaki rengi alabilir
+ for(const [p,i,other] of [[a,0,1],[b,1,0]]){
+   await p.locator('#lSlots [data-lc="'+i+'"]').click();
+   assert(await p.locator('#colGrid [data-col="'+other+'"]').isDisabled());
+   await color(p,i+3);await slot(a,i,['c',i+3]);await slot(b,i,['c',i+3]);
+   await p.locator('#lSlots [data-lc="'+i+'"]').click();await color(p,i);await slot(a,i,['c',i]);await slot(b,i,['c',i]);
+ }
+ console.log('Color palette OK');
  // Oda sahibi medeniyet seçmeden başlatamaz
  await a.locator('#lStart').click();await pick(a,'osmanli');await slot(b,0,['civ','osmanli']);
  // Hazır olmayan oyuncu adıyla sorulur, "bekle" denince oyun başlamaz
