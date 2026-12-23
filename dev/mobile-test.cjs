@@ -16,6 +16,7 @@ window.testGame={
  conquest:async()=>{$('setup').style.display='none';resume();st.players.forEach(p=>delete p.civ);st.fast=true;save();resume();$('ovInfo').classList.remove('show');
   st.ready=true;const a=owned(st.cur).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.sel=a;st.armies[a]=60;st.armies[d]=1;render();
   openBattle(a,d);await doRoll(true);return [st.owner[d]===st.cur,document.querySelectorAll('#flagLayer canvas').length]},
+ menu:()=>netToMenu(),
  get room(){return room},get game(){return st},get queued(){return !!pend},
  attack:async()=>{
  const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
@@ -154,5 +155,30 @@ const server=http.createServer(async(req,res)=>{
  assert.deepEqual(errors,[]);
  console.log('Unready player replaced by bot OK');
  console.log('Offline retry, identical results and defender animation OK');
+ // Ana ekrandaki şeridin çarpısı: vazgeçince kalır, onaylanınca silinir
+ const close=async(p,id,yes)=>{await p.locator('#'+id+'X').click();await p.locator('#iBtns button',{hasText:yes?'Evet':'Vazgeç'}).click();await p.locator('#'+id).waitFor({state:yes?'hidden':'visible'})};
+ const menu=p=>p.evaluate(()=>testGame.menu());
+ for(const p of [a,b])await p.reload();
+ assert(await b.locator('#mContX').isHidden());assert(await a.locator('#mCont').isVisible());
+ await close(a,'mCont',false);
+ if(process.env.SHOT)await a.screenshot({path:process.env.SHOT});
+ await close(a,'mCont',true);await a.reload();assert(await a.locator('#mCont').isHidden());
+ // Süren oyun: sıradaki oda sahibi menüden kapatınca yönetim B'ye geçer, yerine bot oynar
+ let c=await a.evaluate(()=>testGame.host());await b.evaluate(c=>testGame.join(c),c);await slot(a,1,['name','B']);
+ await b.locator('#lReady').click();if(await b.locator('#ovCiv').isVisible()){await pick(b,'roma');await b.locator('#lReady').click()}
+ await slot(a,1,['rdy',true]);await a.locator('#lStart').click();if(await a.locator('#ovCiv').isVisible()){await pick(a,'osmanli');await a.locator('#lStart').click()}
+ for(const p of [a,b])await p.waitForFunction(()=>testGame.game?.phase==='reinforce');
+ await menu(a);if(process.env.SHOT)await a.screenshot({path:process.env.SHOT.replace('.','2.')});offline=true;await a.locator('#mBackX').click();await a.locator('#iBtns button',{hasText:'Evet'}).click();
+ await a.locator('#toast',{hasText:'kapatılamadı'}).waitFor();assert(await a.locator('#mBack').isVisible());offline=false;
+ await close(a,'mBack',false);await close(a,'mBack',true);
+ await b.waitForFunction(()=>testGame.game.players[0].ai&&testGame.game.players[0].left);
+ assert.equal(state.matches[c].host,state.matches[c].slots[1].id);
+ // B de çıkar: oda kapanmaz ama kimseyi bekletmez
+ await menu(b);await close(b,'mBack',true);assert.equal(Object.keys(state.matches[c].left).length,2);
+ // Bekleme odası: konuk çıkınca yeri boşalır, oda sahibi çıkınca oda kapanır
+ c=await a.evaluate(()=>testGame.host());await b.evaluate(c=>testGame.join(c),c);await slot(a,1,['name','B']);
+ await menu(b);await close(b,'mBack',true);assert(!Object.values(state.players?.[c]||{}).some(x=>x?.name==='B'));
+ await menu(a);await close(a,'mBack',true);assert.equal(state.matches[c].status,'closed');
+ assert.deepEqual(errors,[]);console.log('Closing waiting games from the menu OK');
  }finally{await browser?.close();server.close();server.closeAllConnections()}
 })().catch(e=>{console.error(e);process.exitCode=1});
