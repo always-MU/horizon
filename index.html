@@ -1012,7 +1012,7 @@ window.__hzAuthRes(window.HZAuthClient={
 }catch(e){console.warn('Google girişi yüklenemedi',e);window.__hzAuthRes(null)}
 </script>
 
-<script src="maps.js?v=6abf5d5095"></script>
+<script src="maps.js?v=0b253b4fd0"></script>
 <script>
 // Android'de tarayıcı/gezinme çubukları açılıp kapanınca 100dvh bazen eski kalıyor ve alt panel ekranın altına kayıyor.
 // Gerçek görünür yüksekliği canlı ölçüp oyuna veriyoruz.
@@ -1487,7 +1487,7 @@ function loadMap(id){
   el('path',{d:ALLD,fill:'none',stroke:'#24281c','stroke-width':2.2,'stroke-linejoin':'round','pointer-events':'none'});
   el('path',{d:ALLD,fill:'none',stroke:'#ffe6a2','stroke-opacity':.68,'stroke-width':1.2,transform:'translate(0 1.6)','pointer-events':'none'});
   const RCOL=['#e8574a','#4f8fe0','#57b86a','#e0b13e','#a46fd8','#e68a3a','#3fc0b4','#d9609b','#9fb84a'];
-  const tintG=el('g',{class:'rtint','pointer-events':'none'});KING.forEach((k,ki)=>k.o&&el('path',{d:k.o,fill:RCOL[ki%RCOL.length],'fill-opacity':.62,stroke:'#1a1408','stroke-width':4},tintG));
+  const tintG=el('g',{class:'rtint','pointer-events':'none'});KING.forEach((k,ki)=>k.o&&el('path',{d:k.o+(k.i||''),fill:RCOL[ki%RCOL.length],'fill-opacity':.62,stroke:'#1a1408','stroke-width':4},tintG));
   const kG=el('g',{'pointer-events':'none'});
   KING.forEach(k=>k.o&&el('path',{d:k.o,fill:'none',stroke:'#0d1410','stroke-opacity':.85,'stroke-width':5.2,'stroke-linejoin':'round'},kG));
   KING.forEach(k=>k.o&&el('path',{d:k.o,fill:'none',stroke:'#f6d67a','stroke-width':2.2,'stroke-linejoin':'round'},kG));
