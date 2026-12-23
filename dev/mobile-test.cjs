@@ -17,6 +17,11 @@ window.testGame={
   st.ready=true;const a=owned(st.cur).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.sel=a;st.armies[a]=60;st.armies[d]=1;render();
   openBattle(a,d);await doRoll(true);return [st.owner[d]===st.cur,document.querySelectorAll('#flagLayer canvas').length]},
  menu:()=>netToMenu(),
+ pass:()=>{st.won=false;nextPlayer()},redraw:()=>render(),
+ // Tek kişi, iki bot: botlar oynayıp sıra oyuncuya dönünce titreşim
+ bots:async()=>{$('setup').style.display='none';resume();$('ovInfo').classList.remove('show');st.players.forEach((p,i)=>p.ai=i>0);st.cur=0;st.ready=true;st.fast=true;st.phase='fortify';st.reserve=0;
+  st.owner.forEach((o,i)=>{st.armies[i]=o?1:30});render();vibs.length=0;const t=st.turn;nextPlayer();const n=vibs.length;
+  for(let i=0;i<200&&!(st.cur===0&&st.turn>t);i++)await new Promise(r=>setTimeout(r,50));render();render();return [n,vibs.filter(v=>v==='250,100,250').length]},
  get room(){return room},get game(){return st},get queued(){return !!pend},
  attack:async()=>{
  const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
@@ -61,6 +66,7 @@ const server=http.createServer(async(req,res)=>{
  const [a,b]=await Promise.all([360,412].map(async width=>{
  const p=await browser.newPage({viewport:{width,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2,serviceWorkers:'block'});
  p.setDefaultTimeout(6500);
+ await p.addInitScript(()=>{window.vibs=[];window.vibOK=true;navigator.vibrate=x=>{if(window.vibOK)vibs.push(String(x));return window.vibOK}});
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack?.slice(0,300))});
  await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  await p.goto(url);return p;
@@ -102,7 +108,9 @@ const server=http.createServer(async(req,res)=>{
  assert.deepEqual(await a.evaluate(()=>testGame.oldSave()),[true,true,true]);
  await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
  console.log('Shared phone setup and back button OK');
- assert.deepEqual(await a.evaluate(()=>testGame.conquest()),[true,1]);await a.reload();
+ assert.deepEqual(await a.evaluate(()=>testGame.conquest()),[true,1]);
+ assert.deepEqual(await a.evaluate(()=>testGame.bots()),[0,1]);await a.reload();
+ console.log('Turn vibration after bots OK');
  console.log('Conquest flag in fast mode and old saves OK');
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
@@ -143,6 +151,18 @@ const server=http.createServer(async(req,res)=>{
  console.log(view);assert(view[0]&&view[1]&&view[2].includes('→'));
  const summary=p=>p.evaluate(()=>{const {armies,owner,shots}=testGame.game;return {armies,owner,shots}});
  assert.deepEqual(await summary(a),await summary(b));assert.deepEqual(errors,[]);
+ // Sıra geçince yalnız sırası gelen telefon titrer; arka plandaysa oyuna dönünce, izin yoksa sonraki çizimde
+ const turnVibs=p=>p.evaluate(()=>vibs.filter(v=>v==='250,100,250').length),reset=p=>p.evaluate(()=>{vibs.length=0});
+ const hide=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},h);
+ const turnOf=(p,i)=>p.waitForFunction(i=>testGame.game.cur===i,i);
+ for(const p of [a,b])await reset(p);
+ await a.evaluate(()=>testGame.pass());await turnOf(b,1);
+ assert.deepEqual([await turnVibs(a),await turnVibs(b)],[0,1]);
+ await hide(a,true);await b.evaluate(()=>testGame.pass());await turnOf(a,0);assert.equal(await turnVibs(a),0);
+ await hide(a,false);assert.equal(await turnVibs(a),1);assert.equal(await turnVibs(b),1);
+ await b.evaluate(()=>{vibOK=false});await a.evaluate(()=>testGame.pass());await turnOf(b,1);assert.equal(await turnVibs(b),1);
+ await b.evaluate(()=>{vibOK=true;testGame.redraw();testGame.redraw()});assert.equal(await turnVibs(b),2);
+ console.log('Turn vibration online OK');
  // Hazır olmayan oyuncunun yerine, onay verilince bot geçer
  for(const p of [a,b])await p.reload();
  const code2=await a.evaluate(()=>testGame.host());
