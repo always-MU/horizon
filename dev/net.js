@@ -136,6 +136,23 @@ function netQuit(){const code=NET.code,me=NET.id;
     else queueWrite(extra,true);
   }
   toSetup()}
+// Ana menüden, odaya girmeden çıkış. Bekleme odasında yer boşalır; oyunda yerine bot geçer, yönetim başka oyuncuya devredilir.
+async function quitRoom(code){const me=NET.id,ref=DB.doc('rooms/'+code);let seat=false;
+  for(let k=0;k<5;k++){
+    const x=await ref.conditional(r=>{seat=false;
+      if(!r||r.left?.[me])return null;
+      if(r.status==='lobby'){if(r.host===me)return{...r,status:'closed'};seat=true;return null}
+      if(r.status!=='playing'||!r.g||r.g.winner!=null)return null;
+      const L=Object.values(r.g.players||{}),q=L.find(p=>p.uid===me);if(!q)return null;
+      const next={...r,left:{...r.left,[me]:true}},nx=L.find(p=>p.uid&&p.uid!==me&&p.alive&&!p.ai&&!r.left?.[p.uid]);
+      if(r.host===me){if(nx)next.host=nx.uid}else if(!q.alive||q.ai)return null;
+      return next});
+    // tam o anda oyun başladıysa silme reddedilir: başa dönüp oyundan çık
+    if(seat)try{return await DB.doc(`rooms/${code}/players/${me}`).delete()}catch(e){if(!fatal(e)||k>3)throw e;continue}
+    if(x.ok||!x.data||x.data.left?.[me]||x.data.status==='closed'||x.data.g?.winner!=null)return;
+    if(x.data.status==='playing'&&x.data.host!==me){const q=Object.values(x.data.g?.players||{}).find(p=>p.uid===me);if(!q||!q.alive||q.ai)return}
+    await sleep(200)}
+  throw Error('Oda sürekli değişiyor')}
 function applyLeft(){if(!NET.on||!st||st.winner!=null||!room||!room.left)return;const gone=q=>q.uid&&!q.ai&&q.alive&&room.left[q.uid];
   if(!st.players.some(gone))return;if(!(P().ai||gone(P())?NET.host:P().uid===NET.id))return;
   const L=st.players.filter(gone);L.forEach(toBot);save();render();dropNote(L[0]);if(P().ai&&NET.host)runAI()}
