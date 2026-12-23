@@ -12,6 +12,10 @@ window.testGame={
  host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
  join:async code=>{$('mJoin').click();$('jName').value='B';$('jCode').value=code;await $('jGo').onclick()},
  oldSave:()=>{const g=JSON.parse(vault.getItem('horizon1')),k=[2,0,1];g.players.forEach((p,i)=>p.color=OLDCOLORS[k[i]]);vault.setItem('horizon1',JSON.stringify(g));$('setup').style.display='none';resume();return st.players.map((p,i)=>p.color===COLORS[k[i]][0])},
+ // Hızlandır açık ve medeniyetsiz eski kayıtla gerçek bir fetih yapar, haritada çizilen bayrakları sayar
+ conquest:async()=>{$('setup').style.display='none';resume();st.players.forEach(p=>delete p.civ);st.fast=true;save();resume();$('ovInfo').classList.remove('show');
+  st.ready=true;const a=owned(st.cur).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.sel=a;st.armies[a]=60;st.armies[d]=1;render();
+  openBattle(a,d);await doRoll(true);return [st.owner[d]===st.cur,document.querySelectorAll('#flagLayer canvas').length]},
  get room(){return room},get game(){return st},get queued(){return !!pend},
  attack:async()=>{
  const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
@@ -97,6 +101,8 @@ const server=http.createServer(async(req,res)=>{
  assert.deepEqual(await a.evaluate(()=>testGame.oldSave()),[true,true,true]);
  await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
  console.log('Shared phone setup and back button OK');
+ assert.deepEqual(await a.evaluate(()=>testGame.conquest()),[true,1]);await a.reload();
+ console.log('Conquest flag in fast mode and old saves OK');
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
  await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
