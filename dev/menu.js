@@ -50,6 +50,22 @@ function refreshMenu(){
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);try{await onlineSeat();enterRoom(rc)}catch{toast('Oturum başlatılamadı. Tekrar dene.')}};
+// Şeritlerin köşesindeki çarpı: sorar, onay gelince bekleyen oyunu kaldırır
+$('mContX').onclick=()=>{let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}if(!g)return refreshMenu();
+  info('✖ Oyunu kapat?',`Bekleyen oyun: <b>${esc(stDesc(g))}</b><br>Silinsin mi, emin misin? Geri alınamaz.${getSaves().some(x=>x.id===g.saveId)?'<br><small>💾 Kayıtlı oyunlardaki kopyası durur.</small>':''}`,[['Vazgeç','pri',null],['Evet, sil','red',()=>{
+    if(!NET.on){token++;st=null}
+    try{vault.removeItem('horizon1');vault.setItem('horizon-cur-del',String(Date.now()))}catch(e){}
+    clearTimeout(curQ);cloudPut('cur',null);refreshMenu();toast('🗑 Bekleyen oyun silindi')}]])};
+$('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();
+  info('✖ Çevrimiçi oyunu kapat?',`<b>Oda ${esc(rc)}</b> kapatılsın mı, emin misin?<br>Oyun sürüyorsa yerine 🤖 bot geçer ve bu oyuna geri dönemezsin.`,[['Vazgeç','pri',null],['Evet, kapat','red',async()=>{
+    if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dene.',2500);
+    const b=$('mBackX'),epoch=accountEpoch;b.disabled=true;
+    try{await onlineSeat();await quitRoom(rc)}
+    catch(e){if(!fatal(e))return toast('Oyun kapatılamadı. Bağlantını kontrol edip tekrar dene.',3000)}
+    finally{b.disabled=false}
+    if(epoch!==accountEpoch)return;
+    try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
+    refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
@@ -116,7 +132,7 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
   const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
   if(Object.keys(up).length)await cloud('PATCH','saves',up);
-  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(vault.getItem('horizon1'))}catch(e){}
+  let cc=await cloud('GET','cur');if(cc&&cc.t<=+(vault.getItem('horizon-cur-del')||0)){await cloud('DELETE','cur');cc=null}let lg=null;try{lg=JSON.parse(vault.getItem('horizon1'))}catch(e){}
   if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){vault.setItem('horizon1',cc.s)}}
   else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
   const cp=await cloud('GET','profile');if(cp&&cp.name&&(cp.t||0)>(PROF.t||0)){PROF.name=cp.name;PROF.av=cp.av||'';PROF.t=cp.t;saveProf(false)}else if(PROF.name&&(!cp||(cp.t||0)<PROF.t))await cloud('PUT','profile',PROF);
