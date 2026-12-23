@@ -82,7 +82,7 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await p.locator('#mAccSub').textContent(),'Giriş yap');
  }
  console.log('Profile controls and simulated sign-in/out OK');
- // Bu telefonda: dokunuş düğmenin içindeki simgeye de gelse renk paleti açılır, bot yerine insan seçilir
+ // Sefere Çık: dokunuş düğmenin içindeki simgeye de gelse renk paleti açılır, bot yerine insan seçilir
  await a.locator('#mLocal').click();
  const row=a.locator('#plist .pl').nth(1),shades=()=>a.locator('#plist .sw').evaluateAll(L=>L.map(x=>x.style.backgroundColor)),before=await shades();
  const color=async(p,c)=>{await p.locator('#colGrid [data-col="'+c+'"]').click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
