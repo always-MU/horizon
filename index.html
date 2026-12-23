@@ -291,6 +291,10 @@ input{background:#041417;border-color:#5c4a24}
 #setup[data-v=vMenu] .logo{display:none}
 .hero{display:grid;place-items:center;margin:2px 0 14px}
 .resume[hidden]{display:none}
+.resWrap{position:relative}.resume[hidden]+.resX{display:none}
+#vMenu .resX{position:absolute;top:0;right:-7px;z-index:2;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;color:#ffe9b8;background:#0a1f22;border:1.5px solid #e8c46c;box-shadow:0 2px 6px #000a}
+#vMenu .resume[hidden]+.resX{display:none}
+#vMenu .resX:after{content:'';position:absolute;inset:-8px -7px -7px -8px}#vMenu .resX:disabled{opacity:.5}
 .hero img{width:min(58vw,250px,30vh);aspect-ratio:1;border-radius:26px;object-fit:cover;border:2px solid #e8c46c;box-shadow:0 0 0 4px #00000099,0 0 0 5px #8a6d33,0 18px 40px #000c;animation:heroIn .8s ease-out both}
 @keyframes heroIn{from{opacity:0;transform:scale(.92) translateY(10px)}}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
@@ -696,8 +700,8 @@ input{background:#041417;border-color:#5c4a24}
     <div id="vMenu">
       <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff0ba"/><stop offset=".6" stop-color="#f4cf82"/><stop offset="1" stop-color="#d89f46"/></linearGradient></defs></svg>
       <div class="hero"><img id="heroImg" src="assets/horizon-gold.png?v=1" alt="HORIZON"></div>
-      <button class="resume on" id="mBack" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l5 2 15 16-3 3L5 8zM18 26l8-8m-4 4 6 6m-2 1 3-3M19 10l5-5 5-2-2 5-5 5M12 19l-5 5m6 2-7-7m4 4-6 6m-1-3 3 3"/></svg></span><span><b>Çevrimiçi oyuna dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button>
-      <button class="resume" id="mCont" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M9 5l17 11L9 27z"/></svg></span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button>
+      <div class="resWrap"><button class="resume on" id="mBack" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l5 2 15 16-3 3L5 8zM18 26l8-8m-4 4 6 6m-2 1 3-3M19 10l5-5 5-2-2 5-5 5M12 19l-5 5m6 2-7-7m4 4-6 6m-1-3 3 3"/></svg></span><span><b>Çevrimiçi oyuna dön</b><small id="mBackSub">Oda</small></span><span class="ra">›</span></button><button class="resX" id="mBackX" aria-label="Çevrimiçi oyunu kapat" title="Çevrimiçi oyunu kapat">✕</button></div>
+      <div class="resWrap"><button class="resume" id="mCont" hidden><span class="ri"><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M9 5l17 11L9 27z"/></svg></span><span><b>Devam et</b><small id="mContSub">Kaldığın yerden</small></span><span class="ra">›</span></button><button class="resX" id="mContX" aria-label="Bekleyen oyunu kapat" title="Bekleyen oyunu kapat">✕</button></div>
       <div class="tiles">
         <button class="tile t1" id="mOnline"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 27h24M6 26V13h4v4h4v-4h4v4h4v-4h4v13M13 26v-3a3 3 0 0 1 6 0v3M16 13V2m0 1c5-3 7 4 12 1l-2 3 2 3c-6 2-7-4-12-1"/></svg></i><b>Oda kur</b><small>Çevrimiçi</small></button>
         <button class="tile t2" id="mJoin"><i><svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="10" r="7.5"/><circle cx="24" cy="8" r="1.5"/><path d="M15 12 3 24v5h5v-4h4v-4l6-5"/></svg></i><b>Odaya katıl</b><small>Kodla</small></button>
@@ -2936,6 +2940,23 @@ function netQuit(){const code=NET.code,me=NET.id;
     else queueWrite(extra,true);
   }
   toSetup()}
+// Ana menüden, odaya girmeden çıkış. Bekleme odasında yer boşalır; oyunda yerine bot geçer, yönetim başka oyuncuya devredilir.
+async function quitRoom(code){const me=NET.id,ref=DB.doc('rooms/'+code);let seat=false;
+  for(let k=0;k<5;k++){
+    const x=await ref.conditional(r=>{seat=false;
+      if(!r||r.left?.[me])return null;
+      if(r.status==='lobby'){if(r.host===me)return{...r,status:'closed'};seat=true;return null}
+      if(r.status!=='playing'||!r.g||r.g.winner!=null)return null;
+      const L=Object.values(r.g.players||{}),q=L.find(p=>p.uid===me);if(!q)return null;
+      const next={...r,left:{...r.left,[me]:true}},nx=L.find(p=>p.uid&&p.uid!==me&&p.alive&&!p.ai&&!r.left?.[p.uid]);
+      if(r.host===me){if(nx)next.host=nx.uid}else if(!q.alive||q.ai)return null;
+      return next});
+    // tam o anda oyun başladıysa silme reddedilir: başa dönüp oyundan çık
+    if(seat)try{return await DB.doc(`rooms/${code}/players/${me}`).delete()}catch(e){if(!fatal(e)||k>3)throw e;continue}
+    if(x.ok||!x.data||x.data.left?.[me]||x.data.status==='closed'||x.data.g?.winner!=null)return;
+    if(x.data.status==='playing'&&x.data.host!==me){const q=Object.values(x.data.g?.players||{}).find(p=>p.uid===me);if(!q||!q.alive||q.ai)return}
+    await sleep(200)}
+  throw Error('Oda sürekli değişiyor')}
 function applyLeft(){if(!NET.on||!st||st.winner!=null||!room||!room.left)return;const gone=q=>q.uid&&!q.ai&&q.alive&&room.left[q.uid];
   if(!st.players.some(gone))return;if(!(P().ai||gone(P())?NET.host:P().uid===NET.id))return;
   const L=st.players.filter(gone);L.forEach(toBot);save();render();dropNote(L[0]);if(P().ai&&NET.host)runAI()}
@@ -3293,6 +3314,22 @@ function refreshMenu(){
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);try{await onlineSeat();enterRoom(rc)}catch{toast('Oturum başlatılamadı. Tekrar dene.')}};
+// Şeritlerin köşesindeki çarpı: sorar, onay gelince bekleyen oyunu kaldırır
+$('mContX').onclick=()=>{let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}if(!g)return refreshMenu();
+  info('✖ Oyunu kapat?',`Bekleyen oyun: <b>${esc(stDesc(g))}</b><br>Silinsin mi, emin misin? Geri alınamaz.${getSaves().some(x=>x.id===g.saveId)?'<br><small>💾 Kayıtlı oyunlardaki kopyası durur.</small>':''}`,[['Vazgeç','pri',null],['Evet, sil','red',()=>{
+    if(!NET.on){token++;st=null}
+    try{vault.removeItem('horizon1');vault.setItem('horizon-cur-del',String(Date.now()))}catch(e){}
+    clearTimeout(curQ);cloudPut('cur',null);refreshMenu();toast('🗑 Bekleyen oyun silindi')}]])};
+$('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();
+  info('✖ Çevrimiçi oyunu kapat?',`<b>Oda ${esc(rc)}</b> kapatılsın mı, emin misin?<br>Oyun sürüyorsa yerine 🤖 bot geçer ve bu oyuna geri dönemezsin.`,[['Vazgeç','pri',null],['Evet, kapat','red',async()=>{
+    if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dene.',2500);
+    const b=$('mBackX'),epoch=accountEpoch;b.disabled=true;
+    try{await onlineSeat();await quitRoom(rc)}
+    catch(e){if(!fatal(e))return toast('Oyun kapatılamadı. Bağlantını kontrol edip tekrar dene.',3000)}
+    finally{b.disabled=false}
+    if(epoch!==accountEpoch)return;
+    try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
+    refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
@@ -3359,7 +3396,7 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
   const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
   if(Object.keys(up).length)await cloud('PATCH','saves',up);
-  const cc=await cloud('GET','cur');let lg=null;try{lg=JSON.parse(vault.getItem('horizon1'))}catch(e){}
+  let cc=await cloud('GET','cur');if(cc&&cc.t<=+(vault.getItem('horizon-cur-del')||0)){await cloud('DELETE','cur');cc=null}let lg=null;try{lg=JSON.parse(vault.getItem('horizon1'))}catch(e){}
   if(cc&&cc.s&&(!lg||(lg.savedAt||0)<cc.t-2000)){if(!(st&&$('setup').style.display==='none')){vault.setItem('horizon1',cc.s)}}
   else if(lg&&lg.winner==null&&(!cc||(lg.savedAt||0)>cc.t))await cloud('PUT','cur',{t:lg.savedAt||Date.now(),s:JSON.stringify(lg)});
   const cp=await cloud('GET','profile');if(cp&&cp.name&&(cp.t||0)>(PROF.t||0)){PROF.name=cp.name;PROF.av=cp.av||'';PROF.t=cp.t;saveProf(false)}else if(PROF.name&&(!cp||(cp.t||0)<PROF.t))await cloud('PUT','profile',PROF);
