@@ -698,6 +698,37 @@ input{background:#041417;border-color:#5c4a24}
 @media(forced-colors:active){
  #vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:static;clip-path:none;width:auto;height:auto}
 }
+/* v80 • Profilin altında aynı gökyüzünün koyulaştırılmış bir parçası. */
+#vMenu .hzHead::before{
+ content:"";position:absolute;left:14%;top:0;width:24%;height:19%;pointer-events:none;
+ background:linear-gradient(#051321a8,#0715258c),url(assets/menu-78.webp) 0 8.6%/650% auto no-repeat
+}
+#vMenu .hzHead>img{
+ --sky:linear-gradient(90deg,#000 14.1%,transparent 16.1% 35.1%,#000 37.7%),
+       linear-gradient(transparent 7.55%,#000 10.2%);
+ -webkit-mask-image:var(--sky);mask-image:var(--sky)
+}
+#vMenu .hzIdentity{text-shadow:0 1px 3px #000,0 0 7px #06111c}
+#vMenu .hzLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vMenu .hzLinks>*{width:100%;min-width:0;align-self:start}
+@media (orientation:portrait), (max-width:659px){
+ #vMenu:not([hidden]){
+  display:flex;flex-direction:column;min-height:calc(var(--appH,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+ }
+ #vMenu .hzHead{flex:none}
+ #vMenu .hzCommands{display:flex;flex-direction:column;flex:1 0 auto}
+ #vMenu .hzActions{
+  flex:1 0 auto;grid-auto-rows:max-content;align-content:space-between;
+  background:linear-gradient(90deg,#101d24,#08131b 14%,#08131b 86%,#101d24)
+ }
+ #vMenu.artReady .hzActions>.hzArt{
+  --edge:linear-gradient(transparent,#000 4px,#000 calc(100% - 4px),transparent);
+  -webkit-mask-image:var(--edge);mask-image:var(--edge)
+ }
+ #vMenu.artReady .hzLinks{
+  -webkit-mask-image:linear-gradient(transparent,#000 4px);mask-image:linear-gradient(transparent,#000 4px)
+ }
+}
 </style>
 </head>
 <body>
@@ -758,9 +789,11 @@ input{background:#041417;border-color:#5c4a24}
         <button class="hzArt" id="mOnline" style="aspect-ratio:455/218;--size:200% 792.2018348623853%;--pos:0% 75.281643%"><span>Oda Kur</span></button>
         <button class="hzArt" id="mJoin" style="aspect-ratio:455/218;--size:200% 792.2018348623853%;--pos:100% 75.281643%"><span>Odaya Katıl</span></button>
         <button class="hzArt hzWide" id="mSaves" style="aspect-ratio:910/150;--size:100% 1151.3333333333333%;--pos:0% 85.859226%"><span>Kayıtlı Oyunlar</span><small id="mSavesN"></small></button>
+        <div class="hzWide hzLinks">
         <button class="hzArt" id="mWa" aria-label="WhatsApp ile davet et" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:0% 92.954265%"><span>Davet Et</span></button>
         <button class="hzArt" id="mRules" aria-controls="hzRules" aria-expanded="false" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:100% 92.954265%"><span>Kurallar</span></button>
         <div class="hzWide hzFoot" style="aspect-ratio:910/114;--size:100% 1514.9122807017543%;--pos:0% 100.000000%"></div>
+        </div>
       </div>
       <small id="netNote" class="netnote" role="status"></small>
       <details id="hzRules" class="card rulesd hzRules">
