@@ -109,13 +109,28 @@ function fillCivs(list,isBot){
   return list;
 }
 const civButton=(id,attr,can)=>`<button class="civb ${civOf(id)?'':'none'}" ${attr} ${can?'':'disabled'} aria-label="Medeniyet: ${civName(id)||'seçilmedi'}">${flagIMG(id)||(can?'🏳<small>Seç</small>':'…')}</button>`;
+// ---------- Renk paleti ----------
+// pal: {who, cur(), list(), set(c)}. list() her renk için onu tutanın adını (ad) ve kilitli olup olmadığını (kilit) verir.
+let palette=null;
+function drawPalette(){const p=palette,box=$('colBox');box.hidden=!p;if(!p)return;const cur=p.cur(),held=p.list();
+  $('colWho').textContent=p.who;
+  $('colGrid').innerHTML=COLORS.map(([hex,ad],c)=>{const h=held.find(x=>x.c===c),on=c===cur;
+    return`<button data-col="${c}" class="${on?'on':''}" aria-pressed="${on}" ${h?.kilit&&!on?'disabled':''}>${crest(hex)}<span><b>${ad}</b><small>${on?'✔ Seçili':h?(h.kilit?'🔒 ':'⇄ ')+esc(h.ad):'Boşta'}</small></span></button>`}).join('')}
+function openPalette(pal,only){palette=pal||null;drawPalette();$('civPart').hidden=!!only;
+  $('colGrid').onclick=e=>{const b=e.target.closest('[data-col]');if(!b||b.disabled||!palette)return;
+    const c=+b.dataset.col;if(c!==palette.cur())palette.set(c);if(only)closePick();else drawPalette()};
+  $('ovCiv').classList.add('show');$('ovCiv').querySelector('.sheet').scrollTop=0}
+function closePick(){palette=null;$('ovCiv').classList.remove('show')}
+const pickColor=pal=>openPalette(pal,true);
+// Başkasının rengi seçilirse ikisi yer değiştirir, böylece aynı renk iki kişide olmaz
+function swapColor(list,x,c){const y=list.find(q=>q!==x&&q.c===c);if(y)y.c=x.c;x.c=c}
 // taken: bot için seçerken başkalarının aldıkları kapalı görünür
-function pickCiv(cur,done,taken=[]){
+function pickCiv(cur,done,taken=[],pal=null){
   $('civGrid').innerHTML=Object.keys(CIVS).map(k=>`<button data-civ="${k}" class="${k===cur?'on':''}" aria-pressed="${k===cur}" ${taken.includes(k)?'disabled':''}>${flagIMG(k)}<b>${CIVS[k].ad}</b><small>${CIVS[k].not}</small></button>`).join('');
-  $('civGrid').onclick=e=>{const b=e.target.closest('[data-civ]');if(!b||b.disabled)return;$('ovCiv').classList.remove('show');done(b.dataset.civ)};
-  $('ovCiv').classList.add('show');$('ovCiv').querySelector('.sheet').scrollTop=0;
+  $('civGrid').onclick=e=>{const b=e.target.closest('[data-civ]');if(!b||b.disabled)return;closePick();done(b.dataset.civ)};
+  openPalette(pal);
 }
-document.getElementById('civClose').onclick=()=>$('ovCiv').classList.remove('show');
+document.getElementById('civClose').onclick=closePick;
 // ---------- Fetih bayrağı ----------
 // Bayrak bir kez küçük bir tuvale çizilir ve haritanın üstünde ayrı katman olarak söner. Harita yeniden boyanmaz.
 const flagArt={};let flagFx=[];
