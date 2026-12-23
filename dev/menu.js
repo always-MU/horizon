@@ -167,3 +167,15 @@ var musWhere=null;
 setInterval(()=>{if(splashState!==2)return;const inGame=!!st&&$('setup').style.display==='none';const w=inGame?'game':'menu';
   if(w!==musWhere){musWhere=w;HZA.ctx();HZA.play(w,w==='game')}},400);
 refreshMenu();showView('vMenu');
+// Yeni sürüm inince ana menüde kendiliğinden açılır. Oyunun, odanın ya da yazının ortasında yenilemez.
+if('serviceWorker' in navigator){
+  const sw=navigator.serviceWorker,reg=()=>sw.getRegistration();let had=!!sw.controller,fresh=false,told=false;
+  sw.addEventListener('controllerchange',()=>{if(had)fresh=true;had=true}); // ilk kurulum yeni sürüm sayılmaz
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg().then(r=>r&&r.update()).catch(()=>{})});
+  setInterval(()=>{
+    if(!fresh||splashState!==2||document.hidden)return;
+    if(st||NET.on){if(!told){told=true;toast('🆕 Yeni sürüm hazır. Ana menüye dönünce açılacak.',3000)}return}
+    if($('setup').style.display==='none'||$('vMenu').hidden||document.querySelector('.ov.show')||$('login').classList.contains('show')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;
+    fresh=false;try{sessionStorage.setItem('hz-yeni','1')}catch(e){}
+    location.reload()},1000);
+}
