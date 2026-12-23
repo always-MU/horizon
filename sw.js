@@ -1,7 +1,7 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v77',MEDIA='horizon-media',WAIT=1200;
+const C='horizon-v78',MEDIA='horizon-media',WAIT=1200;
 const fresh=u=>fetch(u,{cache:'no-cache'});
 // Sayfa kapansa ya da vazgeçse de indirme tamamlanıp saklanır. Aynı dosya iki kez istenmez.
 const FILM='assets/horizon-intro.mp4?v=1',loading=new Map();
@@ -17,7 +17,7 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
   const page=await fresh('./');if(!page.ok)throw Error('Sayfa indirilemedi');
   const maps=(await page.clone().text()).match(/maps\.js\?v=\w+/)[0],media=await caches.open(MEDIA);
   if(!await media.match(maps))await media.add(maps);
-  const c=await caches.open(C);await c.put('./',page);await c.addAll(['manifest.json','icon-192.png','icon-512.png']);
+  const c=await caches.open(C);await c.put('./',page);if(!await media.match('assets/menu-78.webp'))await media.add('assets/menu-78.webp');await c.addAll(['manifest.json','icon-192.png','icon-512.png']);
 })())});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==C&&k!==MEDIA)await caches.delete(k);

@@ -1,4 +1,24 @@
-const menuCrown=$('mAccIc').innerHTML;
+// Keep text controls available until the menu sprite is ready.
+const menuArt=$('heroImg'),guide=$('hzRules');
+const revealArt=()=>$('vMenu').classList.toggle('artReady',menuArt.naturalWidth>0);
+menuArt.addEventListener('load',revealArt);
+if(menuArt.complete)revealArt();
+$('mRules').onclick=()=>{guide.open=!guide.open};
+guide.addEventListener('toggle',()=>{
+  $('mRules').setAttribute('aria-expanded',String(guide.open));
+  if(guide.open)guide.scrollIntoView({block:'start'});
+  else if(!$('vMenu').hidden)$('mRules').focus();
+});
+function menuConnection(){
+  const note=$('netNote'),sub=$('mAccSub'),ready=navigator.onLine&&note.textContent.startsWith('🟢');
+  const offline=!navigator.onLine||note.textContent.startsWith('🔴');
+  note.hidden=ready||!navigator.onLine;
+  sub.dataset.state=ready?'ready':offline?'off':'pending';
+  sub.textContent=ready?'Çevrimiçi':offline?'Çevrimdışı':'Bağlanıyor';
+}
+new MutationObserver(menuConnection).observe($('netNote'),{childList:true,characterData:true,subtree:true});
+addEventListener('online',menuConnection);addEventListener('offline',menuConnection);
+menuConnection();
 // ---------- Profil: kullanıcı adı + avatar ----------
 var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}catch(e){}return{name:p.name||'',av:p.av||'',t:p.t||0}})();
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
@@ -45,8 +65,10 @@ function refreshMenu(){
   if(g&&(!MAPS[g.map||'tr']||!g.owner||g.owner.length!==MAPS[g.map||'tr'].P.length))g=null;$('mCont').hidden=!(g&&g.players&&g.winner==null);if(g&&g.players)$('mContSub').textContent=stDesc(g).slice(((MAPS[g.map]||MAPS.tr).fl||'').length).trim();
   let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}
   $('mBack').hidden=!rc;if(rc)$('mBackSub').textContent=`Oda ${rc} · kaldığın yerden devam`;
-  const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'Boş';
-  if(PROF){$('mAccSub').textContent=(AU?.user?'Google bağlı':'Giriş yap');if(PROF.av&&PROF.av!=='👑')$('mAccIc').innerHTML=avHTML(PROF.av);else $('mAccIc').innerHTML=menuCrown}
+  const n=getSaves().length;$('mSavesN').textContent=n?`${n} kayıt`:'';
+  $('mName').textContent=PROF?.name||myName||'Komutan';
+  $('mAcc').title=($('mName').textContent)+' · '+(AU?.user?'Google bağlı':'Giriş yap');
+  $('mAccIc').innerHTML=PROF?.av&&!['👑','🐯'].includes(PROF.av)?avHTML(PROF.av):'';
 }
 $('mCont').onclick=()=>{$('setup').style.display='none';resume()};
 $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();if(!DB)return toast('🔌 Online bağlantı kuruluyor, birkaç saniye sonra tekrar dokun.',2500);try{await onlineSeat();enterRoom(rc)}catch{toast('Oturum başlatılamadı. Tekrar dene.')}};
