@@ -68,7 +68,7 @@ const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;
 const DN={easy:'🙂 Kolay: bilgisayar dağınık oynar, risk almaz, sık sık duraksar.',normal:'😐 Normal: bilgisayar mantıklı saldırır, bölge bonuslarını hedefler.',hard:'😈 Zor: bilgisayar birliklerini tek cephede toplar, lideri avlar ve %25 fazla takviye alır.'};
 const setDiff=v=>{setupDiff=v;$('diffNote').textContent=DN[v]};setDiff('normal');
 segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);segPick('segDeal',v=>setupDeal=v);
-const UNIT={vsv2:'toprak',triav2:'toprak',tac4v2:'toprak',tac5v2:'toprak',tac6v2:'toprak',vs:'toprak',tria:'toprak',tac4:'toprak',tac5:'toprak',tac6:'toprak',tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
+const UNIT={vsv2:'toprak',triav2:'toprak',tac4v2:'toprak',tac5v2:'toprak',tac6v2:'toprak',vs:'toprak',tria:'toprak',tac4:'toprak',tac5:'toprak',tac6:'toprak',tr:'il',us:'eyalet',ru2:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
 const plTxt=m=>m.pl?(m.pl[0]===m.pl[1]?m.pl[0]+' kişilik':m.pl[0]+'-'+m.pl[1]+' kişilik'):'';
 function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m.pl[0],n)):n}
 // Sabit başkentli haritalar (VS, TRİA, TAÇ). TAÇ tek kart; oyuncu sayısına göre tac4/5/6 açılır.
@@ -80,7 +80,7 @@ function playerTint(index){
 }
 function arenaArt(m){
   const inks=['#d96048','#57a5c6','#79ae63','#e6b54c','#a982b5','#e88843','#4fb79b','#d7cd7a','#be7860'];
-  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru:6,cn:0,eu:4,wd:2})[m.id]??0;
+  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru2:6,cn:0,eu:4,wd:2})[m.id]??0;
   const land=m.K.map((k,j)=>{
     const ink=inks[(j+offset)%inks.length];
     return `<path style="--land:${ink}" d="${m.th?m.th[j]:k.m.map(i=>m.P[i].d).join('')}"/>`;

@@ -51,7 +51,7 @@ function build(maps){
   for(const [id,o] of Object.entries(maps)){
     m[id]={...o,P:o.P.map(p=>({...p,d:put(p.d)})),K:o.K.map(k=>k.o==null?k:{...k,o:put(k.o)})};
     if(o.bg)m[id].bg=put(o.bg);
-    if(!o.base)m[id].th=thumb(o);
+    if(!o.base&&!o.alt)m[id].th=thumb(o);
   }
   const js='window.HZMAPS=(()=>{'+unpack+restore+'return restore('+JSON.stringify({s,m})+')})();\n';
   // Yayına çıkmadan önce birebir aynı geri açıldığını doğrula.

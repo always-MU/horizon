@@ -1012,7 +1012,7 @@ window.__hzAuthRes(window.HZAuthClient={
 }catch(e){console.warn('Google girişi yüklenemedi',e);window.__hzAuthRes(null)}
 </script>
 
-<script src="maps.js?v=6abf5d5095"></script>
+<script src="maps.js?v=2a706591bf"></script>
 <script>
 // Android'de tarayıcı/gezinme çubukları açılıp kapanınca 100dvh bazen eski kalıyor ve alt panel ekranın altına kayıyor.
 // Gerçek görünür yüksekliği canlı ölçüp oyuna veriyoruz.
@@ -1318,7 +1318,7 @@ function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=documen
     q.imageSmoothingEnabled=true;q.drawImage(img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}
   c.strokeStyle='#e9fffb';c.globalAlpha=.4;c.lineWidth=2.2;c.lineCap='round';c.stroke(SEA.glints);c.globalAlpha=1}const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
-function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);id=(MAPS[id]&&MAPS[id].base)||id;return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);{const m=MAPS[id]||{};id=m.rel||m.base||id}return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,dx||0,dy||0,dw||w,dh||h);fin(x.getImageData(0,0,w,h).data)}catch(e){fin(null)}};
   im.src='relief/'+id+suf+'.jpg?v=1'})}
@@ -1959,7 +1959,7 @@ const segPick=(id,f)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;
 const DN={easy:'🙂 Kolay: bilgisayar dağınık oynar, risk almaz, sık sık duraksar.',normal:'😐 Normal: bilgisayar mantıklı saldırır, bölge bonuslarını hedefler.',hard:'😈 Zor: bilgisayar birliklerini tek cephede toplar, lideri avlar ve %25 fazla takviye alır.'};
 const setDiff=v=>{setupDiff=v;$('diffNote').textContent=DN[v]};setDiff('normal');
 segPick('segMode',v=>setupMode=v);segPick('segDiff',setDiff);segPick('segDeal',v=>setupDeal=v);
-const UNIT={vsv2:'toprak',triav2:'toprak',tac4v2:'toprak',tac5v2:'toprak',tac6v2:'toprak',vs:'toprak',tria:'toprak',tac4:'toprak',tac5:'toprak',tac6:'toprak',tr:'il',us:'eyalet',ru:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
+const UNIT={vsv2:'toprak',triav2:'toprak',tac4v2:'toprak',tac5v2:'toprak',tac6v2:'toprak',vs:'toprak',tria:'toprak',tac4:'toprak',tac5:'toprak',tac6:'toprak',tr:'il',us:'eyalet',ru2:'bölge',cn:'eyalet',eu:'ülke',wd:'bölge',in:'eyalet',jp:'il',af:'ülke'};
 const plTxt=m=>m.pl?(m.pl[0]===m.pl[1]?m.pl[0]+' kişilik':m.pl[0]+'-'+m.pl[1]+' kişilik'):'';
 function plFit(id,n){const m=MAPS[id];return m&&m.pl?Math.min(m.pl[1],Math.max(m.pl[0],n)):n}
 // Sabit başkentli haritalar (VS, TRİA, TAÇ). TAÇ tek kart; oyuncu sayısına göre tac4/5/6 açılır.
@@ -1971,7 +1971,7 @@ function playerTint(index){
 }
 function arenaArt(m){
   const inks=['#d96048','#57a5c6','#79ae63','#e6b54c','#a982b5','#e88843','#4fb79b','#d7cd7a','#be7860'];
-  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru:6,cn:0,eu:4,wd:2})[m.id]??0;
+  const offset=({tr:0,in:2,jp:5,af:3,us:1,ru2:6,cn:0,eu:4,wd:2})[m.id]??0;
   const land=m.K.map((k,j)=>{
     const ink=inks[(j+offset)%inks.length];
     return `<path style="--land:${ink}" d="${m.th?m.th[j]:k.m.map(i=>m.P[i].d).join('')}"/>`;
