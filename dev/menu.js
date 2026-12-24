@@ -91,7 +91,7 @@ $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}cat
     try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
     refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
-  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${arenaArt(MAPS[x.st.map||"tr"])}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
+  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
@@ -115,7 +115,7 @@ function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
   $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%';
   $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx;$('sTv').disabled=!SET.tap;$('sCv').disabled=!SET.voice}
-function openSet(){drawSet();$('ovSet').classList.add('show')}
+function openSet(){drawSet();$('ovSet').querySelector('.sheet').scrollTop=0;$('ovSet').classList.add('show')}
 $('mSet').onclick=openSet;
 $('sMus').onclick=()=>{SET.mus=!SET.mus;saveSet();HZA.ctx();HZA.vol();drawSet()};
 $('sSfx').onclick=()=>{SET.sfx=!SET.sfx;saveSet();HZA.vol();drawSet()};
