@@ -187,7 +187,7 @@ function aiPick(p){
   return b}
 
 // ---------- Tur akışı ----------
-function beginTurn(){
+function beginTurn(){hzAmount=1;hzTarget=null;
   const p=P();
   st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;
   const ks=kingdomsOf(st.cur);
@@ -222,9 +222,19 @@ function resume(){
 }
 // madalya kazanınca ekranda kısa, göze çarpan bildirim
 function medalPop(q){const e=document.createElement('div');e.className='medalPop';e.innerHTML=`<b>🎖 +1 Madalya</b><small>${esc(q.name)} · toplam ${q.loot}${q.loot>=3?' · bozmaya hazır (+5)':''}</small>`;$('app').appendChild(e);setTimeout(()=>e.remove(),2300)}
+function growCapitals(game){
+ if(game.setup||game.winner!=null||game.turn<=0||game.turn%3||game.capitalRound===game.turn)return;
+ game.capitalRound=game.turn;
+ const names=[];
+ for(const [founder,i] of (game.caps||[]).entries()){
+  if(!Number.isInteger(i)||i<0||game.owner[i]!==founder||!game.players[founder]?.alive||!(game.armies[i]>0))continue;
+  game.armies[i]++;names.push(REG[i][0])
+ }
+ if(names.length)log(game.turn+'. tur sonu · Başkentlere birer asker eklendi. '+names.join(', '));
+}
 function nextPlayer(){if(st&&!st.setup)snap();
   if(st.won){P().loot++;log(`${P().name} 1 madalya kazandı 🎖`);if(!st.fast){medalPop(P());HZA.S.medal()}}
-  let n=st.cur;do{n=(n+1)%st.players.length;if(n===0)st.turn++}while(!st.players[n].alive);
+  let n=st.cur;do{n=(n+1)%st.players.length;if(n===0){growCapitals(st);st.turn++}}while(!st.players[n].alive);
   st.cur=n;beginTurn();
 }
 function checkWin(){
@@ -365,14 +375,14 @@ function render(){
   svg.classList.toggle('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
   svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
-  guardAt(!hzTarget&&st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
+  guardAt(!$('ovMove').classList.contains('show')&&!hzTarget&&st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
   positionSelection(watching()?null:hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
   const ph=st.setup?{capital:'Başkent seçimi',claim:WU('İl','Bölge')+' seçimi',reinforce:'Konuşlanma'}[st.phase]:{reinforce:'Takviye',attack:'Saldırı',fortify:'Kaydırma'}[st.phase];
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);hzStage(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}</span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya">🏅${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -412,7 +422,7 @@ $('acts').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!st
   if(busy||P().ai||!myTurn()||!st.ready||!P().alive)return;
   if(hzAction(a))return;
   if(a==='toAtt'){if(st.phase!=='reinforce'||st.reserve||st.setup)return;st.phase='attack';st.sel=null;save();render();return phaseBan('SALDIR!!!','#d8402a')}
-  if(a==='loot'){P().loot-=3;st.reserve+=5;log(`${P().name} madalya bozdu: +5 birlik 🎖`);toast('🎖 +5 birlik!')}
+  if(a==='loot'){if(st.phase!=='reinforce'||st.setup||P().loot<3)return;P().loot-=3;st.reserve+=5;log(`${P().name} madalya bozdu: +5 birlik 🎖`);toast('🎖 +5 birlik!')}
   if(a==='undo'){const r=st.placed.pop();st.armies[r]--;st.reserve++}
   if(a==='cap'&&st.phase==='capital'&&st.pre!=null&&st.owner[st.pre]<0){const i=st.pre;st.pre=null;return claim(i)}
   if(a==='auto'&&(st.phase==='capital'||st.phase==='claim')){st.pre=null;return claim(aiPick(st.cur))}
@@ -434,8 +444,8 @@ svg.addEventListener('click',e=>{
   if(st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast(`Sınırına komşu bir ${WU('il','bölge')} seçmelisin`);return claim(i)}
   if(st.phase==='reinforce'){
     if(!mine)return toast(`${REG[i][0]} senin değil`);
-    if(st.reserve>0)hzAmount=Math.min(hzAmount,st.reserve)
     st.sel=i;
+    if(st.reserve>0)return hzAction('deploy');
     if(st.reserve===0&&st.setup)return endDeploy();
     if(st.reserve===0){if(p.loot>=3)toast('🎖 Madalya bozabilir ya da saldırıya geçebilirsin');else{st.phase='attack';st.sel=null;toast('⚔ Saldırı zamanı!')}}
   }else if(st.phase==='attack'){
@@ -736,7 +746,7 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>{if(busy&&bat){bat.stop=true;$('bBlitz').textContent='Duruyor…';$('bBlitz').disabled=true;return}return doRoll(true)};
 $('bBack').onclick=()=>{if(busy)return;frontDice.close();fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
-function openMove(a,b,mn,mx,kind,def){$('ovMove').dataset.kind=kind;mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);if(kind!=='conquer')camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
+function openMove(a,b,mn,mx,kind,def){guardAt(null);$('ovMove').dataset.kind=kind;mv={a,b,kind,cur:st.cur,turn:st.turn};fxRoute(a,b);camTo([a,b],{force:true,sheet:true});const R=$('mR');R.min=mn;R.max=mx;R.value=def??mx;$('mN').textContent=R.value;
   $('mTitle').textContent=kind==='land'?'🧭 Sahipsiz adaya birlik gönder':kind==='conquer'?'🏳 Yeni ile birlik gönder':'🚚 Birlik kaydır';
   $('mSub').textContent=`${REG[a][0]} ➜ ${REG[b][0]}`;$('mCancel').style.display=kind==='conquer'?'none':'';Object.assign($('ovMove').querySelector('.dispatch').dataset,{from:st.armies[a],to:st.armies[b]});$('mTitle').textContent=kind==='conquer'?'Fetih':'Sevkiyat';$('mOk').textContent=kind==='conquer'?'Taşı':'Sevk Et';$('ovMove').classList.add('show')}
 $('mR').oninput=e=>$('mN').textContent=e.target.value;

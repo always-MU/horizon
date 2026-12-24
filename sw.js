@@ -1,7 +1,7 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v84',MEDIA='horizon-media',WAIT=1200;
+const C='horizon-v85',MEDIA='horizon-media',WAIT=1200;
 const fresh=u=>fetch(u,{cache:'no-cache'});
 // Sayfa kapansa ya da vazgeçse de indirme tamamlanıp saklanır. Aynı dosya iki kez istenmez.
 const FILM='assets/horizon-intro.mp4?v=1',loading=new Map();

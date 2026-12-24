@@ -1438,6 +1438,37 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #setup #vHost #hSlots .slot .tg{min-height:38px;border-radius:7px}
 #setup .parade .mapShelf .mapgrid .mapc.on:after{top:1px;right:1px;width:18px;height:18px;line-height:18px;display:grid;place-items:center;transform:none}
 #setup #vHost .detailsBox{margin-top:14px}
+#app:is([data-phase=reinforce],[data-phase=attack],[data-phase=fortify]) .landscape{display:none}
+#app #players .pc{overflow:visible;flex-basis:44px}
+#app #players .pc .pic{position:relative;overflow:visible}
+#app #players .tally{position:absolute;left:-6px;bottom:-3px;font:700 11px/15px Georgia;background:#08121e;color:#ffdc84;min-width:24px;padding:0 2px;border:1px solid #bc964c;border-radius:9px;white-space:nowrap;z-index:2;text-align:center}
+#app #players .tally.ready{background:#7c1724;color:#fff0b9;border-color:#ffdb76}
+#app #acts:has([data-a=toFort]){display:grid;grid-template-columns:minmax(88px,32%) minmax(0,1fr);gap:7px;align-items:center}
+#app #acts button[data-a=toFort]{grid-column:1;font-size:14px;min-height:43px;min-width:0;width:100%;padding:1px}
+#app #acts button[data-a=strike]{grid-column:2;min-width:0;width:100%}
+#app #acts button[data-a=strike]:disabled{filter:saturate(.4);opacity:.55}
+#app #acts .quantity{gap:4px}
+#app #acts .quantity button{min-height:43px}
+#app #acts button[data-a=loot]{color:#ffdf89;font-size:16px}
+#app[data-phase=reinforce] #msg{font-size:14px;gap:5px}
+#app[data-phase=reinforce] #msg b{font-size:16px}
+#ovMove.show{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:flex-end;justify-content:center;padding:0 5px max(6px,env(safe-area-inset-bottom))}
+#ovMove.show .sheet{display:grid;grid-template-columns:32% minmax(0,1fr) 42px;grid-template-rows:auto auto auto auto;align-items:center;gap:4px 6px;width:min(100%,484px);max-height:96dvh;margin:0;padding:8px;background:#071622;box-shadow:0 1px 8px #0009}
+#ovMove.show .dispatch{display:block;grid-column:1;grid-row:1/4;max-width:none;width:100%;border:1px solid #b38b50;border-radius:6px;overflow:hidden}
+#ovMove.show .dispatch:before,#ovMove.show .dispatch:after{font-size:10px;width:20%;border-width:1px}
+#ovMove.show #mTitle{grid-column:2;grid-row:1;font:700 18px/1.15 var(--book);margin:0;padding:3px;border-radius:5px}
+#ovMove.show #mSub{grid-column:2/4;grid-row:2;font:700 14px/1.15 var(--book);overflow-wrap:anywhere;margin:0}
+#ovMove.show #mN{grid-column:3;grid-row:1;margin:0;font:700 22px var(--book)}
+#ovMove.show .scale{grid-column:2/4;grid-row:3;gap:3px;min-width:0;margin:0}
+#ovMove.show .scale button{min-width:40px;min-height:40px;padding:0}
+#ovMove.show #mR{width:0;margin:0;padding:0;flex:1}
+#ovMove.show .sheet .btns:has(#mOk){display:grid;grid-template-columns:1fr 1fr 1.45fr;grid-column:1/-1;grid-row:4;gap:5px;margin:0}
+#ovMove.show .btns button{min-height:42px;min-width:0;font-size:15px;padding:1px}
+#ovMove.show #mOk{grid-column:3}
+#ovMove.show[data-kind=conquer] .btns:has(#mCancel){display:none}
+#ovMove.show .btns:has(#mCancel){grid-column:1/-1;margin:0!important}
+body:has(#ovMove.show) #app #panel{visibility:hidden}
+@media(orientation:landscape) and (max-height:550px){#ovMove.show{justify-content:flex-end}#ovMove.show .sheet{width:min(52vw,410px)}}
 </style>
 </head>
 <body>
@@ -1519,6 +1550,9 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
           </details>
           <details>
             <summary>Başkent ve ilk birlikler</summary>
+            <p><b>Başkent üretimi</b> · Her üçüncü turun sonunda (3, 6, 9, 12, 15…) tüm oyuncular hamlelerini tamamlayınca kendi başkentinde doğrudan <b>1 asker</b> üretilir.</p>
+            <p><b>İşgal ve geri alma</b> · Başkentini kaybedersen üretim durur. İşgal eden oyuncu da bu başkentten asker alamaz. Geri alırsan üretim sıradaki üçüncü tur sonunda yeniden başlar. Kaçırılan askerler sonradan eklenmez.</p>
+            <p><b>Örnek</b> · Başkentte 1 asker varsa 3. tur sonunda 2 olur. Kayıp veya başka takviye olmazsa 12. tur sonunda 5 askere ulaşır.</p>
             <p><b>Başkent seç ve yayıl</b> · Sırayla birer başkent seçin. Sonra her sırada sınırındaki bir boş toprağı al. Sınırında yer kalmadıysa herhangi bir boş toprağı seçebilirsin.</p>
             <p><b>Rastgele dağıt</b> · Oyun toprakları dağıtır ve başkentleri belirler. Başlangıç birliklerini sen yerleştirirsin. Turbo’da yerleşim de otomatiktir.</p>
             <p>VS, TRİA ve TAÇ’ta başkentler sabittir. İlk tur doğrudan takviyeyle başlar.</p>
@@ -1531,10 +1565,11 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
           </details>
           <details>
             <summary>Takviye ve madalyalar</summary>
+            <p>Kendi toprağına dokunarak 1 asker yerleştir. Toplu yerleştirmek için önce miktarı ayarla veya Tümü’ne bas, sonra bölgeye dokun. Miktar her yerleştirmeden sonra 1’e döner. Geri al her seferinde bir askeri geri çeker.</p>
             <p>Her 3 toprak için 1 birlik alırsın. En az 3 birlik gelir. Tamamını elinde tuttuğun bölgelerin bonusu buna eklenir.</p>
             <p><b>Örnek</b> · 14 toprak ve +2 bonuslu bir bölge sana 4 + 2 = 6 birlik kazandırır. Turbo’da bu sayı 12 olur.</p>
             <p>Bir turda kaç toprak alırsan al, en az bir fetih yaptıysan tur sonunda <b>1 madalya</b> kazanırsın. Elediğin rakibin madalyaları da sana geçer.</p>
-            <p>Takviye aşamasında <b>Madalya boz</b> ile 3 madalyayı 5 birliğe çevirebilirsin.</p>
+            <p>Takviye aşamasında <b>3 🏅 → +5 birlik</b> düğmesiyle 3 madalyayı 5 birliğe çevirebilirsin.</p>
             <p>Zor seviyede botlar %25 fazla tur takviyesi alır. Kesirler yukarı yuvarlanır.</p>
           </details>
           <details>
@@ -2689,15 +2724,18 @@ function hzOrders(m,a){
   if(st.pre!=null)a='<button data-a="cap" class="pri">'+hzArt('castle')+'Başkent Yap</button>'
  }
  if(p==='claim')m='<b>'+(freeAdj(st.cur).length?'Komşu bir toprak seç':'Boş bir toprak seç')+'</b>　'+freeAll().length+' kaldı';
- if(p==='reinforce'&&st.reserve){
+ if(p==='reinforce'){
+  const canTrade=P().loot>=3&&!st.setup;
   hzAmount=Math.min(st.reserve,Math.max(1,hzAmount));
-  m='<b>'+st.reserve+' birlik kaldı</b>　'+(sel==null?'Bölge seç':esc(REG[sel][0]));
-  a='<div class="quantity"><button data-a="undo" '+(!st.placed.length?'disabled':'')+'>Geri al</button><button data-a="fewer">−</button><strong>'+hzAmount+'</strong><button data-a="more">+</button><button data-a="max">Tümü</button></div><button data-a="deploy" class="pri" '+(sel==null?'disabled':'')+'>Yerleştir</button>'+(P().loot>=3&&!st.setup?'<button data-a="loot">Madalya +5</button>':'')
+  m=st.reserve?'<b>'+st.reserve+' birlik kaldı</b> · Bölgeye dokun (+'+hzAmount+')':'Madalya kullan veya saldırıya geç';
+  a=st.reserve?'<div class="quantity"><button data-a="undo" '+(!st.placed.length?'disabled':'')+'>Geri al</button><button aria-label="Azalt" data-a="fewer">−</button><strong>'+hzAmount+'</strong><button aria-label="Artır" data-a="more">+</button><button data-a="max">Tümü</button></div>':'<button data-a="toAtt" class="pri">Saldırıya geç</button>';
+  if(canTrade)a+='<button data-a="loot">3 🏅 → +5 birlik</button>';
+  if(!st.reserve&&st.placed.length)a+='<button data-a="undo">Geri al</button>'
  }
  if(p==='attack'){
   const dest=hzTarget?.game===st&&hzTarget.turn===st.turn&&hzTarget.a===sel&&sel!=null&&ADJA[sel].includes(hzTarget.d)&&st.owner[hzTarget.d]!==st.cur?hzTarget.d:null;
   m=sel==null?'En az 2 birliği olan bir bölge seç':dest==null?'<b>'+esc(REG[sel][0])+'</b>　Hedef seç':'<b>'+esc(REG[sel][0])+'　→　'+esc(REG[dest][0])+'</b>　'+st.armies[sel]+' / '+st.armies[dest];
-  a=(dest!=null?'<button class="pri" data-a="strike">'+hzArt('lance')+'Saldır</button>':'')+'<button data-a="toFort">Sevkiyata geç</button>'
+  a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+hzArt('lance')+'Saldır</button>'
  }
  if(p==='fortify')m=sel==null?'Birlik göndereceğin bölgeyi seç':'<b>'+esc(REG[sel][0])+'</b>　Varış noktasını seç';
  $('msg').innerHTML=m;$('acts').innerHTML=a
