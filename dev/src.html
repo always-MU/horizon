@@ -1004,9 +1004,9 @@ input{background:#041417;border-color:#5c4a24}
 .engrave.starLine{width:83%;margin:4px auto 0}
 body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) button{touch-action:manipulation}
 body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) :is(.ruby,.navy),#app #acts button,#ovInfo #iBtns button,#ovBattle .btns button,#ovMove .btns button,#ovEnd .btns button,#ovProf .btns button,#ovSet .btns button,#ovCiv .btns button,#setup .mapShelf .szseg,#setup .parade :is(.pl,.slot),#setup #lobby .split button,.svi{
- color:var(--cream);font:700 clamp(16px,4.6vw,23px)/1.12 var(--book);text-shadow:0 2px 3px black;letter-spacing:0;border:1px solid #caa05e;border-radius:0;background:var(--plate);clip-path:var(--corners);box-shadow:inset 0 0 0 2px #140e09,inset 0 0 0 3px #eabe6844,inset 0 2px 10px #0008}
+ color:var(--cream);font:700 clamp(16px,4.6vw,23px)/1.12 var(--book);text-shadow:0 2px 3px black;letter-spacing:0;border:1px solid #caa05e;border-radius:8px;background:var(--plate);clip-path:none;box-shadow:var(--navyRim)}
 body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) .ruby,#app #acts button:is(.pri,[data-a=auto]:only-child),#ovInfo #iBtns button.pri,#ovBattle #bRoll,#ovMove #mOk,#ovProf #pfOk,#ovEnd .btns button.pri,#ovSet #sOk{
- border:10px solid transparent;border-image:var(--ruby) 21 23 stretch;background:var(--hzSilk) padding-box;color:#fff0cf;box-shadow:none;min-height:48px;padding:3px 5px;clip-path:none;font:700 clamp(19px,5.4vw,26px)/1.12 var(--book)}
+ border:1px solid #ffd48b;border-radius:9px;background:var(--rubyFace);color:#fff0cf;box-shadow:var(--rubyRim);min-height:48px;padding:3px 5px;clip-path:none;font:700 clamp(19px,5.4vw,26px)/1.12 var(--book)}
 body :is(.folio,.parade,.welcome,.mapShelf) .ruby{display:flex;align-items:center;justify-content:center;gap:4%;width:90%;min-height:clamp(50px,16vw,76px);margin:9px auto 0}
 body :is(.folio,.parade,.welcome,.mapShelf) .ruby[hidden],.folio [hidden],#setup .parade[hidden],#setup .parade [hidden]{display:none!important}
 button.ruby>.engrave{width:18%;max-width:65px}
@@ -1100,7 +1100,7 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #svList .hzMini i{border-radius:6px}
 #svList .svgo b{font-size:19px}
 #svList .svdel{background:none;color:var(--gilt);border:none;box-shadow:none}
-#login #bGuest.ruby{border:10px solid transparent;border-image:var(--ruby) 21 23 stretch;background:var(--hzSilk) padding-box;clip-path:none;box-shadow:none}
+#login #bGuest.ruby{border:1px solid #ffd48b;border-radius:9px;background:var(--rubyFace);clip-path:none;box-shadow:var(--rubyRim)}
 #ovSet .sound{width:92%;padding:4px 10px;margin:auto}
 #ovSet .setrow{display:flex;align-items:center;padding:3px 0;gap:5px;min-height:42px;font:600 clamp(13px,3.9vw,18px) var(--book)}
 #ovSet .setrow+.setrow{border-top:1px solid #b4864a66}
@@ -1538,6 +1538,29 @@ body:has(#ovMove.show) #app #zoom{top:41%}
 @keyframes impactRing{from{transform:scale(.5);opacity:1}to{transform:scale(2.2);opacity:0}}
 @keyframes impactLoss{0%{opacity:0;transform:translateY(0) scale(.75)}20%,72%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.frontTag .impact:before,.frontTag .impact:after{animation:none;display:none}}
+:root{
+ --navyRim:inset 0 0 0 2px #070e16,inset 0 0 0 3px #bc96558c,inset 0 5px 10px #58758933,0 2px 4px #0005;
+ --rubyRim:inset 0 0 0 2px #5b280e,inset 0 0 0 3px #efb66c,inset 0 0 12px 4px #38020a,0 3px 7px #0008;
+ --rubyFace:radial-gradient(ellipse at 50% -65%,#ff925d70,transparent 77%),linear-gradient(150deg,#580613,#ae1b2b 43%,#760614 76%,#49030d)
+}
+#ovBattle .sheet>.battle{display:none}
+#ovBattle .btns button,#ovMove.show .btns button{min-height:44px;padding:5px 4px;line-height:1.12}
+#ovBattle #bRoll,#ovMove.show #mOk{font-size:clamp(18px,5.5vw,23px)}
+#ovBattle #bRoll{min-height:48px}
+#ovBattle .btns :is(#bBlitz,#bBack){font-size:clamp(14px,4.3vw,18px);background:var(--plate);box-shadow:var(--navyRim);border:1px solid #cfaa68;border-radius:8px}
+#ovMove.show #mTitle,#app:has(.duel) .commandRibbon strong{border-radius:7px;background:var(--rubyFace);border:1px solid #e2ba74}
+#ovMove.show .scale button,#app #acts .quantity button{border:1px solid #c9a05c;border-radius:8px;background:var(--plate);box-shadow:var(--navyRim)}
+#app #acts button[data-a=strike]{display:flex;align-items:center;justify-content:center;gap:7px}
+#app #acts button[data-a=strike] .insignia{margin:0;width:26px;height:25px}
+#app .duel .frontTag span{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:12px;line-height:1.1}
+@media(max-height:550px) and (orientation:landscape){
+ #ovBattle .btns button,#ovMove.show .btns button,#ovBattle #bRoll{min-height:36px}
+ #ovBattle .btns :is(#bBlitz,#bBack){font-size:13px}
+}
+#ovSet .setrow:has(input) .tg{overflow:hidden;padding:0}
+#ovSet .setrow:has(input) .tg:after{display:none}
+#setup #svList .svdel svg{height:22px;width:22px;pointer-events:none;vertical-align:middle}
+#setup #vSaves .ruby svg{width:20px;height:22px;pointer-events:none}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="seferGold" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff7c3"/><stop offset=".4" stop-color="#f0ba5e"/><stop offset=".65" stop-color="#ffec9f"/><stop offset="1" stop-color="#b5742f"/></linearGradient></defs></svg>
@@ -1774,7 +1797,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
 </div></div>
 
 <div class="ov center" id="ovEnd"><div class="sheet"><div id="endBody"></div>
-  <div class="btns endBtns"><button id="endLook">🗺 Haritaya bak</button><button id="endNew" class="pri">Yeni oyun</button></div>
+  <div class="btns endBtns"><button id="endLook">Haritaya bak</button><button id="endNew" class="pri">Yeni oyun</button></div>
 </div></div>
 <button id="endBtn" hidden>🏆 Sonuçlar</button>
 <div class="ov center" id="ovCiv"><div class="sheet">
@@ -2116,13 +2139,26 @@ function upright(){if(!MG)return;const r=-ROT;
 function setRot(a){if(!MG)return;ROT=((a%360)+360)%360;if(Math.abs(ROT)<.01||Math.abs(ROT-360)<.01)ROT=0;MG.setAttribute('transform',ROT?`rotate(${ROT.toFixed(2)} ${W/2} ${H/2})`:'');upright();}
 const el=(t,a,p=MG||svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const LANDC=['#9c7638','#6e803a','#3a6478','#7b4c35','#34604a','#b38540','#75526b','#7d853c'];
-const CITADEL=`<ellipse cy="9" rx="15" ry="4" fill="#39200c" opacity=".65"/>
- <path fill="#725122" stroke="#ffe6a4" stroke-width=".7" d="M-14 7L0 3 14 7 14 9 0 12-14 9Z"/>
- <path fill="url(#gC)" stroke="#51310c" stroke-width=".8" d="M-10 7V-4h20V7L0 9Z"/>
- <path fill="url(#gC)" stroke="#553212" stroke-width=".85" d="M-4 7V-7H-5V-11H-3V-9H-1V-11H1V-9H3V-11H5V-7H4V7Z"/>
- <path stroke="#fae9a4" d="M0-10V-17"/><path fill="#bc3519" d="M0-17L8-15 0-13Z"/>
- <path fill="#43230d" d="M-2 9V4a2 2 0 0 1 4 0v5Z M-1-5h2v4h-2z"/>
- ${[-9,9].map(x=>`<g transform="translate(${x} 0)"><path fill="url(#gC)" stroke="#492810" stroke-width=".7" d="M-3 7V-2H-4V-6H-2V-4H0V-6H2V-4H4V-2H3V7Z"/><path fill="#47290b" d="M-1 0h2v3h-2z"/></g>`).join('')}`;
+const CITADEL=`<g stroke-linejoin="round" stroke-linecap="round" stroke="#512d16" stroke-width=".55">
+ <path d="M0 -6V-17" stroke-width=".95"/><path d="M0 -6V-17" stroke="#ffe4a0" stroke-width=".42"/>
+ <path fill="#b91122" stroke="#711324" stroke-width=".3" d="M.25-16.8C3-18.2 5-15.8 9-16.8L8-14.9 9-12.9C5-11.8 3-14.2 .25-12.7Z"/>
+ <path d="M3.6-16a1.34 1.34 0 1 0 0 2.23 1.14 1.14 0 1 1 0-2.23M4.2-15.3l.25.48.55.06-.4.37.1.52-.5-.26-.46.25.09-.53-.39-.38.55-.06Z" fill="#fff4da" stroke="none"/>
+ <path fill="#dfb069" d="M-5 1V-7L-6-8V-11H-4V-9.5H-2V-11H-1V-9.5H1V-11H2V-9.5H4V-11H6V-8L5-7V1Z"/>
+ <path fill="#8b512d" d="M-5-8H5V-7H-5ZM2-7H5V0H2Z"/>
+ <path stroke="#422211" stroke-width=".9" d="M-3-5v2M0-5v2M3-5v2"/>
+ <path fill="#c18442" d="M-12 7V-3H-10V-1H-8V-3H-6V-1H-4V-3H4V-1H6V-3H8V-1H10V-3H12V7L0 9Z"/>
+ ${[-11,11].map(x=>`<g transform="translate(${x} 0)">
+ <path fill="#f6cf84" d="M-3.7-6H-2V-4.4H-.7V-6H.7V-4.4H2V-6H3.7V-2L3-1V7Q0 8.4-3 7V-1L-3.7-2Z"/>
+ <path fill="#94603a" stroke="none" d="M.9-1H3V7L.9 7.4ZM-3.6-2.6H3.6L3-1H-3Z"/>
+ <path stroke="#92532e" stroke-width=".28" fill="none" d="M-3 1H3M-3 3H3M-3 5H3M-1 3V5M1 5V7"/>
+ <path d="M0 .3V2" stroke-width="1"/><path d="M-3 6V-.6M-3.3-3H2" stroke="#fff2b8"/>
+ </g>`).join('')}
+ <path fill="#f8cd7b" d="M-5 9V.4L-6-.6V-3.8H-4V-2H-2V-3.8H-.8V-2H.8V-3.8H2V-2H4V-3.8H6V-.6L5 .4V9L0 10Z"/>
+ <path fill="#995827" d="M-5.7-.7H5.7L5 .4H-5ZM3.6.5H5V9L3.6 9.2Z"/>
+ <path d="M-3.3 9V5A3.3 3.3 0 0 1 3.3 5V9Z" fill="#b17237" stroke="#fff1b6"/>
+ <path fill="#301a10" d="M-2.25 9.65V5A2.25 2.25 0 0 1 2.25 5V9.65Z"/>
+ <path d="M-1.5 4v1M0 3.4v1.4M1.5 4v1" stroke="#c48b49"/>
+ </g>`;
 const CASTLE='<path fill="#e3b85a" stroke="#4a3410" stroke-width=".9" d="M1 22h22v-9h-2v-2h-2v2h-2v-5h1V5h-1.5v2h-1.5V5h-1.5v2H12V5h-1.5v2H9V5H7.5v3h1v5H6v-2H4v2H2v-2H1z"/><path fill="#3a2a0e" d="M10.5 22v-3.5a1.5 1.5 0 0 1 3 0V22z"/><path stroke="#e3b85a" stroke-width="1" d="M12 5V1"/><path fill="#c0392b" d="M12 1l4 1.2L12 3.4z"/>';
 // Tek harita dokusu. Araziyi bir kere kırp, yakınlaştırmada SVG maskesi hesaplama.
 let terrainURL=null,LABS=[];
@@ -2131,7 +2167,7 @@ const BADGE_R=16,BADGE_K=1.2;
 function placeBadges(){badges.forEach((b,i)=>{const [x,y]=MAP[i].c;
   const near=Math.min(...MAP.map((q,j)=>j===i?1e9:Math.hypot(q.c[0]-x,q.c[1]-y))),k=b.k=Math.max(1,Math.min(BADGE_K,near/2/BADGE_R)),g=(k-1)*BADGE_R;
   b.N.setAttribute('transform',`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
-  b.s.setAttribute('transform',MD.caps?`translate(${x} ${y-26-g}) scale(1.15)`:`translate(${x-44-g*.7} ${y-38-g*.7}) scale(1.4)`);
+  b.s.setAttribute('transform',MD.caps?`translate(${x} ${y-26-g}) scale(1.15)`:`translate(${x-28-g*.7} ${y-18-g*.7}) scale(1.04)`);
   if(b.h)b.h.setAttribute('transform',`translate(${g*.7} ${-g*.7})`);
   b.name.setAttribute('y',y+g+(MD.caps?29:MAP[i].r>14?25.5:22))});
   if(!MD.caps)fitNames()}
@@ -2318,7 +2354,7 @@ function loadMap(id){
   MG=null;ROT=0;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const ALLD=MAP.map(m=>m.d).join('');
   el('defs',{}).innerHTML=`
-<radialGradient id="capitalGold"><stop stop-color="#fff1a2"/><stop offset=".55" stop-color="#ffbf32"/><stop offset="1" stop-color="#cb6917"/></radialGradient>
+<g id="fortress89">${CITADEL}</g><radialGradient id="capitalGold"><stop stop-color="#fff1a2"/><stop offset=".55" stop-color="#ffbf32"/><stop offset="1" stop-color="#cb6917"/></radialGradient>
 <marker id="arrG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker>
 <marker id="arrH" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a3c"/></marker>`;
   // denizin bittiği yer görünmesin: dokunun kenar rengiyle sonsuz zemin
@@ -2367,12 +2403,12 @@ function loadMap(id){
     el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e8c46c','stroke-opacity':.55,'stroke-width':1},N);const c=el('circle',{cx:x,cy:y,r:13.5,fill:'#0a1f22',stroke:'#fff','stroke-width':2.6},N);
     const t=el('text',{x,y:y+.5,fill:'#fff'},N);
     const h=REG[i][4]&&el('path',{d:`M${x+10} ${y-21}h12v6c0 5-3 8-6 9-3-1-6-4-6-9z`,fill:'#d8c48a',stroke:'#0b0d0a','stroke-width':1.5},G);
-    const sT=el('g',{class:'capS',transform:`translate(${x-44} ${y-38}) scale(1.4)`,style:'display:none'},G);sT.innerHTML=MD.caps?CITADEL:CASTLE;
+    const sT=el('g',{class:'capS',transform:`translate(${x-28} ${y-18}) scale(1.04)`,style:'display:none'},G);sT.innerHTML='<use href="#fortress89"/>';
     return{G:G0,U:G,N,c,t,h,s:sT,name:names[i]}});
   placeBadges();
   nameT=el('g',{class:'tip','pointer-events':'none',style:'display:none'},svg);el('rect',{rx:6,height:28,y:-14},nameT);el('path',{d:'M-6 14L0 21L6 14',fill:'#0a1f22',stroke:'#e8c46c','stroke-width':1.3},nameT);el('text',{x:0,y:0},nameT);
   preview=el('g',{'pointer-events':'none',style:'display:none'},svg);
-  preview.innerHTML=CITADEL;
+  preview.innerHTML='<use href="#fortress89"/>';
   fit(true);scaleLabels();
 }
 // efektler: saldırı oku ve uçan yazılar
@@ -2668,7 +2704,7 @@ function hzSetup(){
  $('lInv').textContent='Davet Et';$('lChat').firstChild.textContent='Sohbet';$('lStart').innerHTML=insignia('lance')+'Harekâtı Başlat';$('lLeave').textContent='Odadan çık';
  $('lStart').classList.add('ruby');$('lReady').classList.add('ruby');$('lWa').textContent='WhatsApp ile davet et';
  lobby.append(code,share,$('lSlots'),$('lNote'),$('lReady'),$('lStart'),$('lLeave'),$('lWa'));
- const saves=$('vSaves'),go=hzButton('▶　Devam Et',()=>saves.querySelector('.svi.chosen .svgo')?.click(),'ruby');
+ const saves=$('vSaves'),go=hzButton('<svg viewBox="0 0 20 22" aria-hidden="true"><path fill="url(#seferGold)" stroke="#ffe59e" d="M3 2L18 11 3 20Z"/></svg>Devam Et',()=>saves.querySelector('.svi.chosen .svgo')?.click(),'ruby');
  const list=$('svList');saves.append(list,go);
  const reset=()=>{const first=list.querySelector('.svi');go.hidden=!first;first?.classList.add('chosen')};
  new MutationObserver(reset).observe(list,{childList:true});reset();

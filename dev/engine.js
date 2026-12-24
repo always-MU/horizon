@@ -202,7 +202,7 @@ function beginTurn(){hzAmount=1;hzTarget=null;
 }
 function showPass(){
   const p=P();
-  info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${p.color};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım ⚔','pri',()=>{st.ready=true;save();render()}]]);
+  info(`🛡 Sıra: ${esc(p.name)}`,`<span class="dot" style="display:inline-block;background:${p.color};vertical-align:middle"></span> Telefonu <b>${esc(p.name)}</b> komutanına ver. Diğerleri bakmasın 😄`,[['Hazırım','pri',()=>{st.ready=true;save();render()}]]);
 }
 // Bir pencere (geri tuşu, davet, profil) sıra penceresinin yerine geçtiyse oyun beklemede kalmasın: gereken pencereyi yeniden aç
 function askTurn(){if(!st||NET.on||st.winner!=null||$('setup').style.display!=='none'||$('ovInfo').classList.contains('show'))return;
@@ -392,7 +392,7 @@ function render(){
   }
   const msg=$('msg'),acts=$('acts');
   if(st.winner!=null){msg.innerHTML=`👑 <b>${esc(st.players[st.winner].name)}</b> kazandı!`;acts.innerHTML='<button class="pri" data-a="new">Yeni oyun</button>';return}
-  if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'🐢 Normal hız':'⏩ Hızlandır'}</button>`:'';return}
+  if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'Normal hız':'Hızlandır'}</button>`:'';return}
   if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML='';return}
   let m='',a='';
   if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">'+diceIcon+' Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkent avantajı</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}}
@@ -887,13 +887,13 @@ function positionSelection(i){
   const ty=below?y+offset*scale:y-offset*scale;
   nameT.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);
   nameT.querySelector('path').setAttribute('transform',`translate(${Math.max(8-tw/2,Math.min(tw/2-8,(x-tx)/scale))} 0) scale(1 ${below?-1:1})`);
-  if(capital)preview.setAttribute('transform',`translate(${x} ${y}) scale(${scale*1.75})`);
+  if(capital)preview.setAttribute('transform',`translate(${x} ${y}) scale(${Math.min(scale*1.65,2.8/k)})`);
 }
 function vw(){return box.clientWidth/(base*zoom)}function vh(){return box.clientHeight/(base*zoom)}
 function clampV(){const w=vw(),h=vh(),p=60,b=BB();
   V.x=w>=b.w+2*p?b.x0+(b.w-w)/2:Math.min(Math.max(V.x,b.x0-p),b.x1+p-w);V.y=h>=b.h+2*p?b.y0+(b.h-h)/2:Math.min(Math.max(V.y,b.y0-p),b.y1+p-h)}
 function applyV(){if(!frontDice.active())clampV();else frontDice.labels();scaleLabels();svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${vw().toFixed(2)} ${vh().toFixed(2)}`);drawSea();flagFx.forEach(placeFlag);svg.classList.toggle('names',base*zoom>=.75);
-  if(st&&nameT.style.display!=='none')positionSelection(st.sel??st.pre);
+  if(st&&(nameT.style.display!=='none'||preview.style.display!=='none'))positionSelection(st.sel??st.pre);
 }
 function fit(first){
   const width=box.clientWidth,height=box.clientHeight;

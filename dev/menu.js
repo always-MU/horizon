@@ -91,7 +91,7 @@ $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}cat
     try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
     refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
-  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil">🗑</button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
+  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
@@ -101,7 +101,7 @@ $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.
   if(cur&&cur.winner==null&&cur.saveId!==x.id)info('▶ Kayıtlı oyunu aç?','Şu an <b>Devam et</b>te bekleyen oyunun yerine bu kayıt açılacak. Onu da saklamak istersen önce kaydet.',[['Aç','pri',go],['Vazgeç','',null]]);else go()};
 function askSave(thenMenu){if(!st||NET.on)return;const m=MAPS[st.map]||MAPS.tr,def=st.saveName||`${m.ad} · ${st.setup?'hazırlık':st.turn+'. tur'}`;
   info('💾 Oyunu kaydet',`<div style="color:var(--dim);margin-bottom:8px">Kayda bir ad ver:</div><input id="svName" maxlength="28" value="${esc(def)}" aria-label="Kayıt adı" style="text-align:center">`,[
-    ['💾 Kaydet ve devam et','pri',()=>doSave(false)],['💾 Kaydet ve menüye dön','',()=>doSave(true)],['Vazgeç','',null]]);
+    ['Kaydet ve devam et','pri',()=>doSave(false)],['Kaydet ve menüye dön','',()=>doSave(true)],['Vazgeç','',null]]);
   setTimeout(()=>{const i=$('svName');if(i){i.focus();i.select()}},80)}
 function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!st)return;
   if(!st.saveId||st.saveName!==name)st.saveId='s'+Date.now().toString(36);st.saveName=name;
