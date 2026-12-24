@@ -1387,6 +1387,57 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #ovEnd .chronicle h3{margin:4px 0}
 #app #map.capital #hiP{fill-opacity:.53;stroke:#fff4ac;filter:drop-shadow(0 0 4px #ffb82a)}
 
+/* 83 */
+#vMenu #mAccIc{left:8.2%;top:13.5%;width:32.8%;border-radius:50%}
+#vMenu #mAccIc:not(:empty){background:#07131d;box-shadow:0 0 0 2px #09141a,0 3px 7px #000}
+#vMenu #mAccIc .av{position:absolute;inset:0;border:1.5px solid #e7bf71;border-radius:50%;overflow:hidden}
+.rankBar .identity .av{width:33px;height:33px;max-width:none;flex:none;border:1px solid #d7ad64}
+.rankBar .identity .personName{min-width:0;flex:1}
+.rankBar .sig{mask-image:linear-gradient(90deg,transparent,black 10% 90%,transparent)}
+#setup :is(#hCreate,#bStart){position:static;margin:12px auto 4px;z-index:auto}
+#setup #vHost .cover>.create{aspect-ratio:254/77;background-size:100% 1196.104%;background-position:0 43.0095%}
+#setup #vHost .cover .hostMap{width:100%;margin-top:-8%;mask-image:linear-gradient(transparent,#000 21% 80%,transparent);aspect-ratio:3.8;overflow:hidden;display:grid;place-items:center;background:#041019}
+#setup #vHost .hostMap i{width:100%}
+#setup #vHost .hostMap i.extraMap{width:41%;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}
+#setup #vHost>.cover>.returnHit{z-index:1;color:#ffdc86;background:linear-gradient(#142732,#071019);border:1px solid #c59b5c;width:11%;left:2%;height:auto;min-height:0;aspect-ratio:1;border-radius:8px;top:6%;font:700 26px/1 Georgia}
+#setup #hCreate svg{width:32px;height:30px}
+#setup #hSlots .slot{margin:4px 0;padding:1px 7px;min-height:44px;grid-template-columns:33px minmax(0,1fr) 28%}
+#setup #hSlots .slot .tg{min-width:0;width:100%;font:700 14px Georgia;color:#ffe7b1;min-height:35px;background:#09171e;padding:1px 3px;border:1px solid #a3824d}
+#setup #hSlots .slot #hName{border:0!important;background:transparent!important;padding:1px 7px!important;min-height:38px!important;min-width:0;width:100%}
+#setup #hSlots .slot span:last-child{font-size:14px;color:#eec980}
+#setup .parade .mapShelf .mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(62px,10.8dvh,111px);gap:7px;width:95%;height:auto;max-height:none;overflow:visible;scroll-snap-type:none;padding:5px}
+#setup .parade .mapShelf .mapgrid .mapc{height:100%;min-height:0;min-width:0;padding:2px;justify-content:space-between}
+#setup .mapShelf .mapc b{font-size:clamp(13px,3.9vw,19px);margin:0;padding-bottom:1px}
+#setup .mapShelf .mapc .engrave{width:100%;flex:none;position:absolute;top:50%;transform:translateY(-65%);mask-image:linear-gradient(transparent,#000 10% 75%,transparent)}
+#setup .mapShelf .mapc b{margin-top:auto}
+#setup .mapShelf .mapc.on:after{width:18px;height:18px;font-size:13px;line-height:18px}
+.engrave.extraMap{aspect-ratio:1.5;background-image:url(assets/campaign/regions.webp);background-size:201% 201%;background-position:0 0}
+.engrave.tileus{background-position:100% 0}
+.engrave.tileru2{background-position:0 100%}
+.engrave.tiletriav2{background-position:100% 100%}
+#setup .hzAtlas summary .extraMap{width:21%;border-radius:4px}
+#setup .mapShelf .szseg{width:92%;margin-top:6px}
+#setup .mapShelf .szseg button small{font-size:clamp(9px,2.65vw,12px)}
+#setup .mapShelf>.ruby{min-height:46px;margin-top:4px}
+#setup .mapShelf>.cover{max-width:min(100%,52dvh);margin:auto}
+#setup .mapShelf{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#setup:has(.hzAtlas[open]){overflow:hidden}
+@media(max-height:660px){#setup .mapShelf>.cover{max-width:40dvh}#setup .mapShelf>.rankBar{display:none}}
+#setup #vHost>.cover>.returnHit{width:9.8%;left:0.45%;top:4%;height:auto}
+#setup #vHost>.cover .hostMap{margin-top:-3%;position:relative}
+#setup #vHost>.cover .hostMap i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#setup #vHost #hSlots .slot .tg{justify-self:stretch;width:100%;max-width:none}
+#setup #vHost #hSlots .slot span:last-child{text-align:center;justify-self:center}
+#setup #vHost #hCreate{margin:7px auto 4px;min-height:48px}
+@media(max-height:805px){#setup #vHost>.cover .hostMap{display:none}#setup #vHost>.cover{margin-bottom:4px}}
+#setup .mapShelf>.cover>.returnHit{background:none;color:transparent;border:none}
+#setup .mapShelf .mapc .engrave.extraMap{width:auto;height:78%;transform:translateY(-63%)}
+#setup .mapShelf .mapc .engrave.tilein{height:74%;transform:translateY(-62%)}
+#setup .mapShelf .mapc.on:after{top:1px;right:1px}
+#setup #vHost #hSlots .slot{grid-template-columns:34px minmax(0,1fr) clamp(72px,22vw,98px)}
+#setup #vHost #hSlots .slot .tg{min-height:38px;border-radius:7px}
+#setup .parade .mapShelf .mapgrid .mapc.on:after{top:1px;right:1px;width:18px;height:18px;line-height:18px;display:grid;place-items:center;transform:none}
+#setup #vHost .detailsBox{margin-top:14px}
 </style>
 </head>
 <body>
@@ -4611,9 +4662,15 @@ function hzCover(el,key,fn,bar=false){
  top.append(prof,hzNode('span','',hzArt('sig')),set);el.prepend(top);
  }
 }
-function hzNames(){document.querySelectorAll('.identity span').forEach(n=>n.textContent=PROF.name||myName||'Komutan')}
+function hzNames(){document.querySelectorAll('.rankBar .identity').forEach(n=>{
+ const photo=$('mAccIc').firstElementChild;
+ n.replaceChildren(photo?photo.cloneNode(true):hzNode('i','animal'),hzNode('span','personName',esc(PROF.name||myName||'Komutan')));
+ if(!photo)n.firstChild.style.setProperty('--at','0%')
+ })}
+ new MutationObserver(hzNames).observe($('mAccIc'),{childList:true});
 function hzAtlasArt(id){
  const base=MAPS[id]?.base||id;
+ if(['us','ru2','in','triav2'].includes(base))return hzArt('tile'+base+' extraMap');
  return ['tr','wd','eu','af','jp','cn','vsv2','tac4v2'].includes(base)?hzArt('tile'+base):arenaArt(MAPS[id]||MAPS.tr)
 }
 function hzSync(prefix){
@@ -4621,6 +4678,7 @@ function hzSync(prefix){
  const label=$(prefix+'MapLabel');
  label.innerHTML=hzAtlasArt(id)+'<strong>'+esc(MAPS[MAPS[id].base||id].ad)+'</strong>';
  $(prefix+'Count').textContent=n;
+ if(host){const pic=$('vHost').querySelector('.hostMap');if(pic)pic.innerHTML=hzAtlasArt(id)}
  for(const key of ['Diff','Mode','Deal','Idle']){
   const seg=$(prefix+key);if(!seg)continue;
   const b=seg.querySelector('.on');const name=$(prefix+key+'Current');
@@ -4675,7 +4733,11 @@ function hzSetup(){
   const root=$(key);root.classList.add('parade');
   hzCover(root,art,key==='vLobby'?()=>$('lLeave').click():()=>showView('vMenu'),key!=='vSaves');
  }
+ const cover=$('vHost').querySelector('.cover');cover.append(hzNode('div','hostMap'));cover.querySelector('.returnHit').textContent='‹';
  hzSelect('seg');hzSelect('h');
+ $('hCreate').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+CASTLE+'</svg>Odayı Kur';
+ const tidy=()=>{for(const node of $('hSlots').querySelectorAll('.tg,.slot>span:last-child')){const t=node.textContent.replace(/^(👤|🤖|👑) /,'');if(t!==node.textContent)node.textContent=t}};
+ new MutationObserver(tidy).observe($('hSlots'),{childList:true,subtree:true});tidy();
  const join=$('vJoin'),form=hzNode('div','joinForm navy');
  join.append(form);form.append(hzNode('label','','Komutan adı'),$('jName'),hzNode('label','','Oda kodu'),$('jCode'),hzButton('Yapıştır',async()=>{try{$('jCode').value=(await navigator.clipboard.readText()).trim().toUpperCase().slice(0,5)}catch{$('jCode').focus();toast('Kodu alana yapıştır.')}} ,'navy paste'));
  $('jCode').placeholder='– – – – –';$('jGo').innerHTML=hzArt('goldkey')+'Katıl';$('jGo').classList.add('ruby');
@@ -4873,7 +4935,7 @@ new MutationObserver(hzFlags).observe($('plist'),{childList:true});hzFlags();
 
 // Oynarken yeni arayüz resimleri indirmek gerekmesin. Film ve açılış bunları beklemez.
 if(!navigator.connection?.saveData){
-  for(const scene of ['campaign/welcome','campaign/command','campaign/tiles','campaign/infirmary','campaign/honours','campaign/letters','campaign/ruby','studio/seals']){
+  for(const scene of ['campaign/welcome','campaign/command','campaign/tiles','campaign/regions','campaign/infirmary','campaign/honours','campaign/letters','campaign/ruby','studio/seals']){
     const img=new Image();img.fetchPriority='low';img.src='assets/'+scene+'.webp';
   }
 }
