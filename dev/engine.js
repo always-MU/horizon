@@ -382,7 +382,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);hzStage(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya">🏅${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -847,7 +847,7 @@ const box=$('mapbox');let base=1;const V={x:0,y:0};
 function positionSelection(i){
   const active=i!=null,capital=active&&st.phase==='capital';
   preview.style.display=capital?'':'none';
-  nameT.style.display=active?'':'none';
+  nameT.style.display=active&&!capital?'':'none';
   if(!active)return;
   const [x,y]=rotp(MAP[i].c[0],MAP[i].c[1]),k=Math.max(.01,base*zoom),scale=Math.max(1,(capital?.86:.68)/k),bb=BB();
   const label=REG[i][0],tw=Math.min(bb.w/scale-4,Math.max(60,label.length*9+24));

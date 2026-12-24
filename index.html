@@ -1504,6 +1504,20 @@ body:has(#ovMove.show) #app #panel{visibility:hidden}
 #setup .parade .detailsBox summary{font:14px var(--book);color:#d7c7a6}
 #setup .parade>.starLine{mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
 @media(max-width:350px){#setup .parade .warPlan .selector b{font-size:12px}#setup .parade .warPlan .current{font-size:12px}}
+
+#app[data-phase=capital] #acts button.pri[data-a=cap]{display:flex;align-items:center;justify-content:center;min-height:clamp(54px,15vw,68px);font:700 clamp(19px,5.6vw,26px)/1.08 var(--book);gap:11px;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% -65%,#ff925d70,transparent 77%),linear-gradient(150deg,#580613,#ae1b2b 43%,#760614 76%,#49030d);border:1.5px solid #ffd488;border-radius:9px;clip-path:none;isolation:isolate;padding:0 6px;box-shadow:inset 0 0 0 2px #5b280e,inset 0 0 0 3px #efb66c,inset 0 0 12px 4px #38020a,0 5px 12px #0008}
+#app[data-phase=capital] #msg{flex-wrap:nowrap}
+#app[data-phase=capital] #msg b{overflow-wrap:anywhere;font-size:clamp(16px,4.8vw,20px)}
+#app[data-phase=capital] :is(#msg,#acts) .insignia{width:31px;height:30px}
+#app #players .pic .tally{display:flex;align-items:center;gap:2px;justify-content:center;left:-5px;bottom:-4px;min-width:21px}
+#app #players .tally svg{width:11px;height:13px;flex:none}
+@media(orientation:portrait),(min-height:551px){
+ #app:is([data-phase=capital],[data-phase=claim]) .landscape{order:1;height:64px;margin:0 auto;width:100%;mask-image:linear-gradient(90deg,#0005,#000 35% 65%,#0005)}
+ #app:is([data-phase=capital],[data-phase=claim]) #zoom{position:relative;order:2;inset:auto;transform:none;flex-direction:row;width:min(92%,545px);margin:-64px auto 0;height:64px;gap:6px;pointer-events:none}
+ #app:is([data-phase=capital],[data-phase=claim]) #zoom button{width:42px;height:42px;pointer-events:auto}
+ #app:is([data-phase=capital],[data-phase=claim]) #zoom #zfit{margin-left:auto}
+}
+@media(orientation:landscape) and (max-height:550px){#app:is([data-phase=capital],[data-phase=claim]) #mapbox{margin-right:51px!important}}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="seferGold" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff7c3"/><stop offset=".4" stop-color="#f0ba5e"/><stop offset=".65" stop-color="#ffec9f"/><stop offset="1" stop-color="#b5742f"/></linearGradient></defs></svg>
@@ -3220,7 +3234,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);hzStage(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya">🏅${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -3685,7 +3699,7 @@ const box=$('mapbox');let base=1;const V={x:0,y:0};
 function positionSelection(i){
   const active=i!=null,capital=active&&st.phase==='capital';
   preview.style.display=capital?'':'none';
-  nameT.style.display=active?'':'none';
+  nameT.style.display=active&&!capital?'':'none';
   if(!active)return;
   const [x,y]=rotp(MAP[i].c[0],MAP[i].c[1]),k=Math.max(.01,base*zoom),scale=Math.max(1,(capital?.86:.68)/k),bb=BB();
   const label=REG[i][0],tw=Math.min(bb.w/scale-4,Math.max(60,label.length*9+24));
@@ -4768,6 +4782,7 @@ function hzSync(prefix){
 function insignia(key){
  const blade='<path d="M10 30Q31 18 42 3Q40 14 13 32Z"/><path d="M6 26L17 36M5 38l6-8" stroke-width="3"/><circle cx="4" cy="38" r="2.5"/>';
  const shapes={
+  keep:'<path d="M22 13V2L36 4 23 9V13Z"/><path d="M3 37V17H7V21H10V17H14V23H16V12H20V15H26V12H30V23H32V17H36V21H39V17H43V37Z"/><path fill="#462410" d="M19 38V31A4 4 0 0 1 27 31V38ZM8 26H10V31H8ZM36 26H38V31H36ZM22 19H24V23H22Z"/><path d="M1 38H45" stroke-width="2"/>',
   goldkey:'<circle cx="33" cy="12" r="9" fill="none" stroke="#ffd277" stroke-width="5"/><path d="M26 16L2 34L6 40L11 36L14 40L18 37L15 33L30 21Z"/>',
   lance:blade+'<g transform="translate(46 0) scale(-1 1)">'+blade+'</g>',
   playersIcon:'<circle cx="9" cy="15" r="5"/><circle cx="37" cy="15" r="5"/><path d="M2 33V26Q9 17 16 26V33ZM30 33V26Q37 17 44 26V33Z"/><path d="M11 38V29Q23 15 35 29V38Z"/><circle cx="23" cy="13" r="8"/>',
@@ -4976,8 +4991,8 @@ function hzStage(p){
 function hzOrders(m,a){
  const p=st.phase,sel=st.sel;
  if(p==='capital'){
-  m=hzArt('castle')+'<b>'+(st.pre==null?'Başkentini seç':esc(REG[st.pre][0]))+'</b>';
-  if(st.pre!=null)a='<button data-a="cap" class="pri">'+hzArt('castle')+'Başkent Yap</button>'
+  m=insignia('keep')+'<b>'+(st.pre==null?'Başkentini seç':esc(REG[st.pre][0]))+'</b>';
+  if(st.pre!=null)a='<button data-a="cap" class="pri">'+insignia('keep')+'Başkent Yap</button>'
  }
  if(p==='claim')m='<b>'+(freeAdj(st.cur).length?'Komşu bir toprak seç':'Boş bir toprak seç')+'</b>　'+freeAll().length+' kaldı';
  if(p==='reinforce'){
