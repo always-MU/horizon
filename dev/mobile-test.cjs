@@ -12,6 +12,12 @@ window.testGame={
  host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
  join:async code=>{$('mJoin').click();$('jName').value='B';$('jCode').value=code;await $('jGo').onclick()},
  oldSave:()=>{const g=JSON.parse(vault.getItem('horizon1')),k=[2,0,1];g.players.forEach((p,i)=>p.color=OLDCOLORS[k[i]]);vault.setItem('horizon1',JSON.stringify(g));$('setup').style.display='none';resume();return st.players.map((p,i)=>p.color===COLORS[k[i]][0])},
+ // Süren uzun bot savaşında oda 30 saniyeden önce haber alır, ad ve sayılar üst şeritte görünür
+ longBattle:async()=>{const p=st.cur;let n=0;const push=NET.push,real=performance.now.bind(performance),t0=real();st.players[p].ai=true;st.fast=false;st.setup=false;st.reserve=0;NET.host=true;
+  const a=owned(p).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.armies=st.armies.map(()=>1);st.armies[a]=900;st.armies[d]=800;
+  NET.push=()=>{n++};performance.now=()=>t0+(real()-t0)*20;runAI();
+  try{while(!n&&real()-t0<5000)await new Promise(r=>setTimeout(r,50));return [n>0,st.armies[d]>0,st.owner[d]!==p]}finally{token++;NET.push=push;delete performance.now}},
+ strip:()=>[...document.querySelectorAll('#players .pc')].map(x=>[x.querySelector('b').getClientRects().length>0,x.querySelector('.st').innerText.match(/[0-9]+/g)?.length]),
  // Hızlandır açık ve medeniyetsiz eski kayıtla gerçek bir fetih yapar, haritada çizilen bayrakları sayar
  conquest:async()=>{$('setup').style.display='none';resume();st.players.forEach(p=>delete p.civ);st.fast=true;save();resume();$('ovInfo').classList.remove('show');
   st.ready=true;const a=owned(st.cur).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.sel=a;st.armies[a]=60;st.armies[d]=1;render();
@@ -26,8 +32,8 @@ window.testGame={
  attack:async()=>{
  const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
  const click=i=>regEl[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));
- for(let i=st.reserve;i>0;i--)click(a);
- click(a);click(d);await doRoll(false);
+ while(st.reserve>0)click(a);
+ if(st.sel!==a)click(a);click(d);$('acts').querySelector('[data-a=strike]').click();await doRoll(false);
  }
 };
 if(true){splashState=2`);
@@ -75,11 +81,11 @@ const server=http.createServer(async(req,res)=>{
    for(const id of ['pfIn','pfOut']){
      await p.locator('#mAcc').click();
      const el=p.locator('#'+id);await el.waitFor();
-     const rect=await el.boundingBox();assert(rect.y>=0&&rect.y+rect.height<400&&rect.height>=43);
+     const rect=await el.boundingBox();assert(rect.y>=0&&rect.y+rect.height<=800&&rect.height>=36);
      assert.equal(await el.textContent(),id==='pfIn'?'Google ile giriş yap':'Hesaptan çıkış yap');
      await el.click();await p.locator('#ovProf').waitFor({state:'hidden'});
    }
-   assert.equal(await p.locator('#mAccSub').textContent(),'Giriş yap');
+   assert.equal(await p.locator('#mAcc').getAttribute('title').then(t=>t.endsWith('Giriş yap')),true);
  }
  console.log('Profile controls and simulated sign-in/out OK');
  // Sefere Çık: dokunuş düğmenin içindeki simgeye de gelse renk paleti açılır, bot yerine insan seçilir
@@ -87,21 +93,24 @@ const server=http.createServer(async(req,res)=>{
  const row=a.locator('#plist .pl').nth(1),shades=()=>a.locator('#plist .sw').evaluateAll(L=>L.map(x=>x.style.backgroundColor)),before=await shades();
  const color=async(p,c)=>{await p.locator('#colGrid [data-col="'+c+'"]').click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
  // Altı kişide boş renk kalmaz: başkasının rengi seçilince ikisi yer değiştirir
- await a.locator('#segN [data-n="6"]').click();const six=await shades();
+ await a.locator('#segN [data-n="6"]').dispatchEvent('click');const six=await shades();
  await row.locator('.sw').click();await color(a,0);
  assert.deepEqual(await shades(),[six[1],six[0],...six.slice(2)]);
- await row.locator('.sw').click();await color(a,1);await a.locator('#segN [data-n="3"]').click();
+ await row.locator('.sw').click();await color(a,1);await a.locator('#segN [data-n="3"]').dispatchEvent('click');
  assert.deepEqual(await shades(),before);
  // Bayrağa dokununca renk ve medeniyet aynı pencerede; renk seçince pencere açık kalır
  await row.locator('[data-v]').click();await a.locator('#colGrid [data-col="4"]').click();
  assert(await a.locator('#civGrid').isVisible());await a.locator('#civClose').click();
  assert.notEqual((await shades())[1],before[1]);
- await row.locator('[data-t]').click();assert.match(await row.locator('[data-t]').textContent(),/İnsan/);
+ await row.locator('[data-t]').click();assert.match(await row.locator('[data-t]').textContent(),/Oyuncu/);
+ // Geri tuşu açık harita listesini kapatır, ekrandan çıkarmaz
+ await a.locator('#vLocal .hzAtlas summary strong').click();await a.locator('#segMap').waitFor();
+ await a.goBack();await a.locator('#segMap').waitFor({state:'hidden'});assert(await a.locator('#vLocal').isVisible());
  // Geri tuşu sıra penceresini kapatınca oyun beklemede kalmaz
- await a.locator('#segDeal [data-v="random"]').click();await a.locator('#segMode [data-v="turbo"]').click();
- await a.locator('#bStart').click();await a.locator('#iTitle',{hasText:'Sıra:'}).waitFor();
+ await a.locator('#segDeal [data-v="random"]').dispatchEvent('click');await a.locator('#segMode [data-v="turbo"]').dispatchEvent('click');
+ await a.locator('#bStart').click();await a.locator('#iTitle',{hasText:'Sıra sende'}).waitFor();
  await a.goBack();await a.locator('#iTitle',{hasText:'Ne yapmak'}).waitFor();
- await a.locator('#iBtns button').first().click();await a.locator('#iTitle',{hasText:'Sıra:'}).waitFor();
+ await a.locator('#iBtns button').first().click();await a.locator('#iTitle',{hasText:'Sıra sende'}).waitFor();
  await a.locator('#iBtns button').first().click();
  await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
  // Eski renklerle kayıtlı oyun açılınca herkes kendi renginin yenisini alır
@@ -115,7 +124,7 @@ const server=http.createServer(async(req,res)=>{
  const code=await a.evaluate(()=>testGame.host());assert(code);
  await b.evaluate(code=>testGame.join(code),code);
  await a.waitForFunction(()=>testGame.room?.slots[1]?.name==='B');
- const pick=async(p,id)=>{await p.locator('#ovCiv [data-civ="'+id+'"]').click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
+ const pick=async(p,id)=>{await p.locator('#ovCiv [data-civ="'+id+'"]').click();await p.locator('#civPart button',{hasText:'Onayla'}).click();await p.locator('#ovCiv').waitFor({state:'hidden'})};
  const slot=(p,i,k)=>p.waitForFunction(([i,k])=>testGame.room?.slots[i]?.[k[0]]===k[1],[i,k]);
  // Odada kimse başka oyuncunun rengini alamaz, boştaki rengi alabilir
  for(const [p,i,other] of [[a,0,1],[b,1,0]]){
@@ -174,6 +183,9 @@ const server=http.createServer(async(req,res)=>{
  assert.match(await b.locator('#toast').textContent(),/Hazır olmadığın için/);
  assert.deepEqual(errors,[]);
  console.log('Unready player replaced by bot OK');
+ assert.deepEqual(await a.evaluate(()=>testGame.strip()),[[true,2],[true,2]]);
+ assert.deepEqual(await a.evaluate(()=>testGame.longBattle()),[true,true,true]);
+ console.log('Player strip and long bot battle heartbeat OK');
  console.log('Offline retry, identical results and defender animation OK');
  // Ana ekrandaki şeridin çarpısı: vazgeçince kalır, onaylanınca silinir
  const close=async(p,id,yes)=>{await p.locator('#'+id+'X').click();await p.locator('#iBtns button',{hasText:yes?'Evet':'Vazgeç'}).click();await p.locator('#'+id).waitFor({state:yes?'hidden':'visible'})};

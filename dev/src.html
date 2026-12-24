@@ -1424,6 +1424,9 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 @media(max-height:660px){#setup .mapShelf>.cover{max-width:40dvh}#setup .mapShelf>.rankBar{display:none}}
 #setup #vHost>.cover>.returnHit{width:9.8%;left:0.45%;top:4%;height:auto}
 #setup #vHost>.cover .hostMap{margin-top:-3%;position:relative}
+/* Resim kendi boyundan büyük gösterilince bulanıyordu: dört haritadaki ölçü hepsinde kullanılır */
+#setup #vHost>.cover .hostMap i:not(.extraMap){width:41%;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}
+#setup #vHost>.cover .hostMap i.tiletr{mask-image:linear-gradient(90deg,transparent,#000 8% 93%,transparent),radial-gradient(circle at 100% 0,transparent 23px,#000 27px);mask-composite:intersect}
 #setup #vHost>.cover .hostMap i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #setup #vHost #hSlots .slot .tg{justify-self:stretch;width:100%;max-width:none}
 #setup #vHost #hSlots .slot span:last-child{text-align:center;justify-self:center}
@@ -1510,6 +1513,17 @@ body:has(#ovMove.show) #app #panel{visibility:hidden}
 #app[data-phase=capital] :is(#msg,#acts) .insignia{width:31px;height:30px}
 #app #players .pic .tally{display:flex;align-items:center;gap:2px;justify-content:center;left:-5px;bottom:-4px;min-width:21px}
 #app #players .tally svg{width:11px;height:13px;flex:none}
+/* Ad, toprak ve ordu sayısı armanın altında */
+#app #players .pc{flex-direction:column;gap:3px;min-width:0;max-width:110px;justify-content:flex-start}
+#app #players .pc>div{display:block;width:100%;text-align:center;line-height:1}
+#app #players .pc b{font:700 11px/13px var(--book);color:var(--cream)}
+#app #players .pc .st{display:flex;justify-content:center;gap:5px;font:600 10px/12px Barlow,sans-serif}
+#app #players .pc .st>span{display:inline-flex;align-items:center;gap:1px}
+#app #players .pc .st svg{width:10px;height:10px;flex:none;vertical-align:0}
+#app #players .pc .st .md{display:none}
+#app #players:has(.pc:nth-child(5)) .st{gap:3px;font-size:9px;letter-spacing:-.2px}
+#app #players:has(.pc:nth-child(5)) .st svg{width:8px;height:8px}
+#app #players .pc.cur{background:radial-gradient(circle at 50% 20px,#ffdb838f,transparent 30px)}
 @media(orientation:portrait),(min-height:551px){
  #app:is([data-phase=capital],[data-phase=claim]) .landscape{order:1;height:64px;margin:0 auto;width:100%;mask-image:linear-gradient(90deg,#0005,#000 35% 65%,#0005)}
  #app:is([data-phase=capital],[data-phase=claim]) #zoom{position:relative;order:2;inset:auto;transform:none;flex-direction:row;width:min(92%,545px);margin:-64px auto 0;height:64px;gap:6px;pointer-events:none}

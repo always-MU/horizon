@@ -440,6 +440,9 @@ setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hi
 function backAsk(){
   if(document.querySelector('.ov.show')&&!$('ovInfo').classList.contains('show')){const o=document.querySelector('.ov.show');if(o.id==='ovMove')$('mCancel').click();else if(o.id==='ovBattle')$('bBack').click();else if(o.id==='ovEnd')$('endLook').click();else o.classList.remove('show');return}
   const inGame=st&&$('setup').style.display==='none';
+  // Harita listesi açıksa geri tuşu yalnız listeyi kapatır
+  const shelf=!inGame&&[...document.querySelectorAll('#setup .hzAtlas[open]')].find(d=>d.getClientRects().length);
+  if(shelf){shelf.open=false;return}
   if(!inGame&&$('setup').style.display!=='none'&&$('vMenu').hidden){if(!$('vLobby').hidden)return $('lLeave').click();return showView('vMenu')}
   const b=[['▶ Devam et','pri',null]];
   if(inGame&&NET.on)b.push(['🏠 Ana menüye dön','',netToMenu]);
