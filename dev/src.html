@@ -1469,9 +1469,44 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #ovMove.show .btns:has(#mCancel){grid-column:1/-1;margin:0!important}
 body:has(#ovMove.show) #app #panel{visibility:hidden}
 @media(orientation:landscape) and (max-height:550px){#ovMove.show{justify-content:flex-end}#ovMove.show .sheet{width:min(52vw,410px)}}
+/* 86 • Komutanlar ve sefer seçenekleri */
+.insignia{display:block;flex:none;width:24px;height:24px;pointer-events:none;filter:drop-shadow(0 1px 1px #000a)}
+#setup .parade .options{padding:0 4.5%}
+#setup .parade .hzAtlas:not([open]) summary{background:linear-gradient(115deg,#172f3c,#0a1b27 56%,#132b35);border:1px solid #c1985e;clip-path:none;border-radius:8px;box-shadow:inset 0 0 0 2px #06101a,inset 0 0 0 3px #d8a34f50,0 4px 8px #0005;min-height:46px;font:700 clamp(18px,5vw,23px) var(--book);padding:2px 4px}
+#setup .parade .hzAtlas summary .chev{width:40px;min-height:40px}
+#setup .parade .rollCall{display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,#51341a66,transparent 77%);border:0;border-bottom:1px solid #b48747;border-top:1px solid #836338;box-shadow:none;clip-path:none;padding:2px 5px 2px 9px;margin:8px 0 5px;min-height:42px;color:#ffdb94}
+#setup .parade .rollCall b{font-size:clamp(16px,4.6vw,21px);letter-spacing:.2px}
+#setup .parade .rollCall .step{border:1px solid #b28a51;background:linear-gradient(#314252,#0c1822);border-radius:50%;width:35px;min-height:35px;color:#ffdf98;font:23px/1 Georgia;box-shadow:0 1px 4px #0008}
+#setup .parade .rollCall strong{width:22px;color:#fff2cf;font-size:20px}
+#setup .parade :is(#plist,#hSlots,#lSlots)>:is(.pl,.slot){
+ background:linear-gradient(100deg,var(--wash) 0%,transparent 63%),linear-gradient(175deg,#182d3a,#0a1720 85%);border:1px solid #839ca24a;border-left:3px solid var(--player);border-radius:7px;clip-path:none;box-shadow:inset 0 1px #ffffff12,0 2px 4px #0005;margin:4px 0;min-height:46px;align-items:center;padding:2px 8px;column-gap:8px;row-gap:0}
+#setup #vLocal #plist .pl{grid-template-columns:36px minmax(0,1fr) 26%;grid-template-rows:22px 19px}
+#setup #vLocal #plist .pl .sw{display:grid;place-items:center;box-shadow:none}
+#setup #vLocal #plist .pl .sw svg{display:block;width:32px;height:38px;filter:drop-shadow(0 2px 2px #0007)}
+#setup #vLocal #plist .pl input{width:100%;font-size:17px;color:#fff4db}
+#setup #vLocal #plist .pl [data-t]{height:100%;color:#dfded4;font:500 12px/1.1 system-ui}
+#setup #vLocal #plist .pl [data-t]:after{content:' ▾';font-size:11px;color:#e4be79}
+#setup #vLocal #plist .pl .civb{box-shadow:none!important;min-width:0}
+#setup #vLocal #plist .pl .civb .flag{max-height:35px;width:auto;max-width:100%;border-radius:3px}
+#setup .parade .warPlan{margin:10px 0;border:1px solid #8f7955;border-radius:9px;overflow:hidden;background:linear-gradient(95deg,#192d38,#101f2b 47%,#08151f 47%);box-shadow:inset 0 1px #fff2}
+#setup .parade .warPlan .selector{margin:0;gap:3px;min-height:39px;padding:0 5px 0 9px;background:none;border:0;border-radius:0;box-shadow:none;clip-path:none}
+#setup .parade .warPlan .selector+.selector{border-top:1px solid #c0ad823b}
+#setup .parade .warPlan .selector b{color:#e7e0ce;font-size:clamp(13px,3.8vw,18px);margin-left:4px}
+#setup .parade .warPlan .current{color:#ffda92;line-height:1.12;font-size:clamp(13px,3.8vw,18px);width:32%;min-height:38px;min-width:0}
+#setup .parade .warPlan .chev{min-width:0;width:10%;min-height:38px;font-size:23px;color:#d2aa69}
+#setup .parade .warPlan .insignia{width:21px;height:21px}
+#setup :is(#vLocal,#vHost,#vJoin,#vLobby) :is(#bStart,#lStart,#hCreate,#jGo){min-height:clamp(54px,15vw,68px);font:700 clamp(19px,5.6vw,26px)/1.08 var(--book);gap:11px;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% -65%,#ff925d70,transparent 77%),linear-gradient(150deg,#580613,#ae1b2b 43%,#760614 76%,#49030d);border:1.5px solid #ffd488;border-radius:9px;clip-path:none;isolation:isolate;padding:0 6px;box-shadow:inset 0 0 0 2px #5b280e,inset 0 0 0 3px #efb66c,inset 0 0 12px 4px #38020a,0 5px 12px #0008}
+#setup .parade :is(#bStart,#lStart) .insignia{width:37px;height:33px}
+#app #acts [data-a=strike] .insignia{display:inline-block;width:28px;vertical-align:middle;margin-right:8px}
+#setup #vLobby .codeRow{border:0;clip-path:none;box-shadow:none;border-bottom:1px solid #ad8448;background:linear-gradient(90deg,#7d521733,transparent);padding:6px}
+#setup #vLobby #lCode{color:#ffda86}
+#setup #vLobby .split button{clip-path:none;border-radius:6px;background:linear-gradient(#203d48,#0a1d29);border:1px solid #8f7955;box-shadow:none}
+#setup .parade .detailsBox summary{font:14px var(--book);color:#d7c7a6}
+#setup .parade>.starLine{mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+@media(max-width:350px){#setup .parade .warPlan .selector b{font-size:12px}#setup .parade .warPlan .current{font-size:12px}}
 </style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="seferGold" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff7c3"/><stop offset=".4" stop-color="#f0ba5e"/><stop offset=".65" stop-color="#ffec9f"/><stop offset="1" stop-color="#b5742f"/></linearGradient></defs></svg>
 <div id="splash" role="button" tabindex="0" aria-label="Jeneriği atla">
   <span class="hzSkip" aria-hidden="true">Atla  ›</span>
   <video id="hzFilm" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="HORIZON · Kale ve Türk bayrağı"></video>
@@ -2522,6 +2557,19 @@ function hzSync(prefix){
   if(name&&b){name.textContent=b.textContent.trim().replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/u,'').replace('Başkent seç ve yayıl','Başkent seç').replace('Haritanın tamamı','Tüm harita');name.parentNode.hidden=seg.style.display==='none'}
  }
 }
+function insignia(key){
+ const blade='<path d="M10 30Q31 18 42 3Q40 14 13 32Z"/><path d="M6 26L17 36M5 38l6-8" stroke-width="3"/><circle cx="4" cy="38" r="2.5"/>';
+ const shapes={
+  goldkey:'<circle cx="33" cy="12" r="9" fill="none" stroke="#ffd277" stroke-width="5"/><path d="M26 16L2 34L6 40L11 36L14 40L18 37L15 33L30 21Z"/>',
+  lance:blade+'<g transform="translate(46 0) scale(-1 1)">'+blade+'</g>',
+  playersIcon:'<circle cx="9" cy="15" r="5"/><circle cx="37" cy="15" r="5"/><path d="M2 33V26Q9 17 16 26V33ZM30 33V26Q37 17 44 26V33Z"/><path d="M11 38V29Q23 15 35 29V38Z"/><circle cx="23" cy="13" r="8"/>',
+  toggle0:'<path d="M23 2L42 11V31L23 41 4 31V11Z"/><path d="M4 11L23 21 42 11M23 21V41" fill="none" stroke="#663b16" stroke-width="2"/><g fill="#45290e"><ellipse cx="23" cy="11" rx="4" ry="2.6"/><circle cx="10" cy="20" r="2.3"/><circle cx="17" cy="30" r="2.3"/><circle cx="29" cy="31" r="2.3"/><circle cx="33" cy="25" r="2.3"/><circle cx="37" cy="19" r="2.3"/></g>',
+  shield1:'<path d="M6 21C6 1 40 1 40 21L36 20 35 38 26 32V25L34 22V18L25 20 23 32 21 20 12 18V22L20 25V32L11 38 10 20Z"/><path d="M19 4L23 1 27 4 23 17Z"/>',
+  goblet:'<path fill="none" stroke-width="4" d="M11 9H4Q5 23 18 23M35 9H42Q41 23 28 23"/><path d="M10 4H36Q36 22 26 26V31L34 35V38H12V35L20 31V26Q10 22 10 4Z"/><path d="M23 8L25 13 30 13 26 16 27 21 23 18 19 21 20 16 16 13 21 13Z" fill="#874d17"/>',
+  tone1:'<path d="M9 3H37V7H34V12L26 21 34 30V35H37V39H9V35H12V30L20 21 12 12V7H9ZM16 7V11L23 18 30 11V7ZM16 34H30L23 26Z" fill-rule="evenodd"/>'
+ };
+ return '<svg class="insignia" viewBox="0 0 46 42" aria-hidden="true" fill="url(#seferGold)" stroke="#db9e52" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">'+shapes[key]+'</svg>'
+}
 function hzSelect(prefix){
  const g=$(prefix+'Map'),d=g.closest('details'),summary=d.querySelector('summary'),card=d.parentNode;
  const host=prefix==='h',view=host?$('vHost'):$('vLocal');
@@ -2537,7 +2585,7 @@ function hzSelect(prefix){
   if(step<0)summary.prepend(b);else summary.append(b)
  }
  summary.classList.add(host?'navy':'ruby');
- const pane=hzNode('div','options'),count=hzNode('div','selector navy',hzArt('playersIcon')+'<b>'+(host?'Oyuncular':'Komutanlar')+'</b>');
+ const pane=hzNode('div','options'),count=hzNode('div','selector navy rollCall',insignia('playersIcon')+'<b>'+(host?'Oyuncular':'Komutanlar')+'</b>');
  const number=hzNode('strong','');number.id=prefix+'Count';
  const delta=k=>{const buttons=[...$(prefix+'N').children].filter(b=>!b.disabled);const at=buttons.findIndex(b=>b.classList.contains('on'));buttons[at+k]?.click()};
  count.append(hzButton('−',()=>delta(-1),'step'),number,hzButton('+',()=>delta(1),'step'));
@@ -2545,19 +2593,19 @@ function hzSelect(prefix){
  const list=[['Deal','Dağıtım','toggle0'],['Diff','Zorluk','shield1'],['Mode','Zafer','goblet'],['Idle','Hamle süresi','tone1']];
  const row=([key,title,icon])=>{
   const id=prefix+key,node=$(id);if(!node)return;
-  const div=hzNode('div','selector navy',hzArt(icon)+'<b>'+title+'</b>');
+  const div=hzNode('div','selector navy',insignia(icon)+'<b>'+title+'</b>');
   const change=step=>{const buttons=[...node.children].filter(b=>!b.disabled),idx=buttons.findIndex(b=>b.classList.contains('on'));buttons[(idx+step+buttons.length)%buttons.length].click()};
   const cur=hzButton('',()=>change(1),'current');cur.id=id+'Current';
-  div.append(hzButton('‹',()=>change(-1),'chev'),cur,hzButton('›',()=>change(1),'chev'));pane.append(div);
+  div.append(hzButton('‹',()=>change(-1),'chev'),cur,hzButton('›',()=>change(1),'chev'));plan.append(div);
   node.addEventListener('click',()=>hzSync(prefix));
  };
  pane.append(d,$(prefix+'Note'));
- if(host)row(list[0]);
- pane.append(count,slots);
- for(const a of list.slice(host?1:0))row(a);
+ const plan=hzNode('div','warPlan');
+ pane.append(count,slots,plan);
+ for(const a of list)row(a);
  const more=hzNode('details','detailsBox','<summary>Oyun ayrıntıları</summary>');
  view.querySelectorAll('.diffnote,.modenote').forEach(n=>more.append(n));
- const action=host?$('hCreate'):$('bStart');action.classList.add('ruby');action.innerHTML=hzArt(host?'castle':'lance')+(host?'Odayı Kur':'Harekâtı Başlat');
+ const action=host?$('hCreate'):$('bStart');action.classList.add('ruby');action.innerHTML=(host?'':insignia('lance'))+(host?'Odayı Kur':'Harekâtı Başlat');
  pane.append(action,more);
  view.querySelectorAll(':scope>.card').forEach(c=>c.hidden=true);
  view.append(pane);
@@ -2577,12 +2625,12 @@ function hzSetup(){
  new MutationObserver(tidy).observe($('hSlots'),{childList:true,subtree:true});tidy();
  const join=$('vJoin'),form=hzNode('div','joinForm navy');
  join.append(form);form.append(hzNode('label','','Komutan adı'),$('jName'),hzNode('label','','Oda kodu'),$('jCode'),hzButton('Yapıştır',async()=>{try{$('jCode').value=(await navigator.clipboard.readText()).trim().toUpperCase().slice(0,5)}catch{$('jCode').focus();toast('Kodu alana yapıştır.')}} ,'navy paste'));
- $('jCode').placeholder='– – – – –';$('jGo').innerHTML=hzArt('goldkey')+'Katıl';$('jGo').classList.add('ruby');
+ $('jCode').placeholder='– – – – –';$('jGo').innerHTML=insignia('goldkey')+'Katıl';$('jGo').classList.add('ruby');
  join.append(form,$('jGo'));
  const lobby=$('vLobby'),code=hzNode('div','codeRow navy'),share=hzNode('div','split');
  $('lCopy').textContent='⧉';$('lCopy').setAttribute('aria-label','Kodu kopyala');
  lobby.append(code,share);code.append($('lInfo'),$('lCode'),$('lCopy'));share.append($('lInv'),$('lChat'));
- $('lInv').textContent='Davet Et';$('lChat').firstChild.textContent='Sohbet';$('lStart').innerHTML=hzArt('lance')+'Harekâtı Başlat';$('lLeave').textContent='Odadan çık';
+ $('lInv').textContent='Davet Et';$('lChat').firstChild.textContent='Sohbet';$('lStart').innerHTML=insignia('lance')+'Harekâtı Başlat';$('lLeave').textContent='Odadan çık';
  $('lStart').classList.add('ruby');$('lReady').classList.add('ruby');$('lWa').textContent='WhatsApp ile davet et';
  lobby.append(code,share,$('lSlots'),$('lNote'),$('lReady'),$('lStart'),$('lLeave'),$('lWa'));
  const saves=$('vSaves'),go=hzButton('▶　Devam Et',()=>saves.querySelector('.svi.chosen .svgo')?.click(),'ruby');
@@ -2735,7 +2783,7 @@ function hzOrders(m,a){
  if(p==='attack'){
   const dest=hzTarget?.game===st&&hzTarget.turn===st.turn&&hzTarget.a===sel&&sel!=null&&ADJA[sel].includes(hzTarget.d)&&st.owner[hzTarget.d]!==st.cur?hzTarget.d:null;
   m=sel==null?'En az 2 birliği olan bir bölge seç':dest==null?'<b>'+esc(REG[sel][0])+'</b>　Hedef seç':'<b>'+esc(REG[sel][0])+'　→　'+esc(REG[dest][0])+'</b>　'+st.armies[sel]+' / '+st.armies[dest];
-  a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+hzArt('lance')+'Saldır</button>'
+  a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+insignia('lance')+'Saldır</button>'
  }
  if(p==='fortify')m=sel==null?'Birlik göndereceğin bölgeyi seç':'<b>'+esc(REG[sel][0])+'</b>　Varış noktasını seç';
  $('msg').innerHTML=m;$('acts').innerHTML=a
@@ -2764,11 +2812,10 @@ for(const range of document.querySelectorAll('.sound input')){
 }
 function hzFlags(){
  for(const [i,row] of [...$('plist').children].entries()){
-  const p=setupP[i],b=row.querySelector('.civb'),s=row.querySelector('.sw');
+  const p=setupP[i],b=row.querySelector('.civb');
   const index=['osmanli','gokturk','hun','roma','misir','inka'].indexOf(p.civ);
   if(index>=0)b.insertAdjacentHTML('afterbegin',hzArt('silk'+p.civ));
-  if(p.c<3)s.insertAdjacentHTML('afterbegin',hzArt('shield'+p.c));
-  else if(p.c===4)s.insertAdjacentHTML('afterbegin',hzArt('shield3'))
+
  }
 }
 new MutationObserver(hzFlags).observe($('plist'),{childList:true});hzFlags();
