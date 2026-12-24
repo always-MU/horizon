@@ -113,21 +113,22 @@ function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
-  $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%';
-  $('sMv').disabled=!SET.mus;$('sSv').disabled=!SET.sfx;$('sTv').disabled=!SET.tap;$('sCv').disabled=!SET.voice}
+  $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%'}
 function openSet(){drawSet();$('ovSet').querySelector('.sheet').scrollTop=0;$('ovSet').classList.add('show')}
 $('mSet').onclick=openSet;
+// Kapalı sesin çubuğu kaydırılınca ses açılır, yoksa geri açmanın yolu görünmüyor
+const soundOn=k=>{if(!SET[k]){SET[k]=true;drawSet()}};
 $('sMus').onclick=()=>{SET.mus=!SET.mus;saveSet();HZA.ctx();HZA.vol();drawSet()};
 $('sSfx').onclick=()=>{SET.sfx=!SET.sfx;saveSet();HZA.vol();drawSet()};
 $('sTap').onclick=()=>{SET.tap=!SET.tap;saveSet();HZA.vol();drawSet()};
-$('sTv').oninput=e=>{SET.tv=e.target.value/100;$('sTvN').textContent=e.target.value+'%';HZA.vol();HZA.S.tap()};
-$('sCv').oninput=e=>{SET.cv=e.target.value/100;$('sCvN').textContent=e.target.value+'%';HZA.vol()};$('sCv').onchange=()=>{saveSet();HZA.S.msg()};
+$('sTv').oninput=e=>{SET.tv=e.target.value/100;soundOn('tap');$('sTvN').textContent=e.target.value+'%';HZA.vol();HZA.S.tap()};
+$('sCv').oninput=e=>{SET.cv=e.target.value/100;soundOn('voice');$('sCvN').textContent=e.target.value+'%';HZA.vol()};$('sCv').onchange=()=>{saveSet();HZA.S.msg()};
 $('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sDice').onclick=()=>{SET.diceAnim=SET.diceAnim===false;saveSet();drawSet()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(TURN_VIB)};
-$('sMv').oninput=e=>{SET.mv=e.target.value/100;$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
-$('sSv').oninput=e=>{SET.sv=e.target.value/100;$('sSvN').textContent=e.target.value+'%';HZA.vol()};
+$('sMv').oninput=e=>{SET.mv=e.target.value/100;soundOn('mus');$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
+$('sSv').oninput=e=>{SET.sv=e.target.value/100;soundOn('sfx');$('sSvN').textContent=e.target.value+'%';HZA.vol()};
 $('sSv').onchange=()=>{saveSet();HZA.S.win()};$('sMv').onchange=saveSet;$('sTv').onchange=saveSet;
 $('sOk').onclick=()=>{saveSet();$('ovSet').classList.remove('show')};
 $('ovSet').onclick=e=>{if(e.target.id==='ovSet'){saveSet();$('ovSet').classList.remove('show')}};

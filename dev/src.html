@@ -1108,7 +1108,7 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #ovSet .setrow span{flex:1}
 #ovSet .setrow input[type=range]{width:43%;padding:0;height:32px;min-height:0;background:none;border:none;accent-color:#e7b657}
 #ovSet .setrow:has(input) .tg{position:absolute;left:3%;opacity:0;min-width:9%;width:9%}
-#ovSet .setrow:has(input:disabled){opacity:.6}
+#ovSet .setrow:has(input):not(:has(.tg.on)){opacity:.6}
 #ovSet .setrow:not(:has(input)) .tg{height:32px;min-height:32px}
 #ovSet .setrow:not(:has(input)) .tg:after{width:23px;height:23px;top:3px}
 #ovSet .setrow:not(:has(input)) .tg.on:after{transform:translateX(29px)}
@@ -1325,7 +1325,7 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #ovSet .setrow input[type=range]{appearance:none}
 #ovSet .setrow input::-webkit-slider-runnable-track{height:7px;background:linear-gradient(90deg,#dda74c var(--level),#09141a var(--level));border-radius:9px;border:1px solid #956e3a}
 #ovSet .setrow input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle at 32% 15%,#fff1a3,#ce8e34 55%,#63350d);border:1px solid #f9ce76;box-shadow:0 2px 4px #000}
-#ovSet .setrow input:disabled{opacity:.5}
+#ovSet .setrow:has(input):not(:has(.tg.on)) input{opacity:.5}
 #ovSet .setrow .tg.on{background:radial-gradient(ellipse at 30% 50%,#6eaa24,#18390c)}
 #ovProf .pfTop{margin:2px auto;padding-block:2px}
 #ovProf .stg>div:nth-child(n+4){display:none}
@@ -1333,7 +1333,6 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #ovProf #pfAcc button{min-height:36px}
 #ovProf .folio .stg>div{padding:7px 3px}
 #ovProf #pfGrid{padding:8px 2px}
-#ovSet .setrow input[type=range]:disabled{cursor:not-allowed}
 #ovCiv #civGrid button img.flag{max-height:50px}
 #ovInfo .friendSearch{padding-left:12px}
 #ovInfo .fr b{display:block}
