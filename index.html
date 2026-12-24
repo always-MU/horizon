@@ -1424,6 +1424,9 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 @media(max-height:660px){#setup .mapShelf>.cover{max-width:40dvh}#setup .mapShelf>.rankBar{display:none}}
 #setup #vHost>.cover>.returnHit{width:9.8%;left:0.45%;top:4%;height:auto}
 #setup #vHost>.cover .hostMap{margin-top:-3%;position:relative}
+/* Resim kendi boyundan büyük gösterilince bulanıyordu: dört haritadaki ölçü hepsinde kullanılır */
+#setup #vHost>.cover .hostMap i:not(.extraMap){width:41%;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}
+#setup #vHost>.cover .hostMap i.tiletr{mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent),radial-gradient(circle at 100% 0,transparent 21%,#000 27%);mask-composite:intersect}
 #setup #vHost>.cover .hostMap i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #setup #vHost #hSlots .slot .tg{justify-self:stretch;width:100%;max-width:none}
 #setup #vHost #hSlots .slot span:last-child{text-align:center;justify-self:center}
@@ -1510,6 +1513,17 @@ body:has(#ovMove.show) #app #panel{visibility:hidden}
 #app[data-phase=capital] :is(#msg,#acts) .insignia{width:31px;height:30px}
 #app #players .pic .tally{display:flex;align-items:center;gap:2px;justify-content:center;left:-5px;bottom:-4px;min-width:21px}
 #app #players .tally svg{width:11px;height:13px;flex:none}
+/* Ad, toprak ve ordu sayısı armanın altında */
+#app #players .pc{flex-direction:column;gap:3px;min-width:0;max-width:110px;justify-content:flex-start}
+#app #players .pc>div{display:block;width:100%;text-align:center;line-height:1}
+#app #players .pc b{font:700 11px/13px var(--book);color:var(--cream)}
+#app #players .pc .st{display:flex;justify-content:center;gap:5px;font:600 10px/12px Barlow,sans-serif}
+#app #players .pc .st>span{display:inline-flex;align-items:center;gap:1px}
+#app #players .pc .st svg{width:10px;height:10px;flex:none;vertical-align:0}
+#app #players .pc .st .md{display:none}
+#app #players:has(.pc:nth-child(5)) .st{gap:3px;font-size:9px;letter-spacing:-.2px}
+#app #players:has(.pc:nth-child(5)) .st svg{width:8px;height:8px}
+#app #players .pc.cur{background:radial-gradient(circle at 50% 20px,#ffdb838f,transparent 30px)}
 @media(orientation:portrait),(min-height:551px){
  #app:is([data-phase=capital],[data-phase=claim]) .landscape{order:1;height:64px;margin:0 auto;width:100%;mask-image:linear-gradient(90deg,#0005,#000 35% 65%,#0005)}
  #app:is([data-phase=capital],[data-phase=claim]) #zoom{position:relative;order:2;inset:auto;transform:none;flex-direction:row;width:min(92%,545px);margin:-64px auto 0;height:64px;gap:6px;pointer-events:none}
@@ -3290,7 +3304,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);hzStage(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st">${mapIcon} ${owned(i).length} &nbsp;${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st"><span>${mapIcon} ${owned(i).length}</span> <span>${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span>${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -3736,6 +3750,7 @@ async function runAI(){
   if(st.setup){st.sel=null;return endDeploy()}
   st.sel=null;st.phase='attack';render();await wait(350);
   // saldırı
+  let told=performance.now();
   const margin={easy:0,normal:0,hard:1}[diff];
   for(let n=0;n<60;n++){if(!alive())return;
     let best=null,bs=-1e9;
@@ -3754,7 +3769,10 @@ async function runAI(){
     if(t===MD.hub&&st.owner[t]===-1)r={conquered:true,na:1};
     else do{r=roll(a,t);shot++;
       if(hit){await wait(HIT_ROLL);if(!alive())return}
-      fxLoss(a,t,r);render();await wait(!hit?1400:1100);if(!alive())return}while(!r.conquered&&st.armies[a]>stop&&st.armies[a]-1>=st.armies[t]-1);
+      fxLoss(a,t,r);render();
+      // Uzun savaşta öbür telefonlar oda sahibini koptu sanmasın
+      if(NET.on&&!r.conquered&&performance.now()-told>8000){told=performance.now();save()}
+      await wait(!hit?1400:1100);if(!alive())return}while(!r.conquered&&st.armies[a]>stop&&st.armies[a]-1>=st.armies[t]-1);
     if(r.conquered){
       const rest=st.armies[a]-1,stillFront=enemyAdj(a).length>0;
       let mvN=stillFront&&t!==MD.hub&&!(st.balance===2&&MD.hub!=null)?Math.max(r.na,Math.ceil(rest*.6)):rest;mvN=Math.min(Math.max(mvN,r.na),rest);
@@ -4318,6 +4336,9 @@ setInterval(()=>{if(!NET.on||!NET.code||!room||!st||st.winner!=null||document.hi
 function backAsk(){
   if(document.querySelector('.ov.show')&&!$('ovInfo').classList.contains('show')){const o=document.querySelector('.ov.show');if(o.id==='ovMove')$('mCancel').click();else if(o.id==='ovBattle')$('bBack').click();else if(o.id==='ovEnd')$('endLook').click();else o.classList.remove('show');return}
   const inGame=st&&$('setup').style.display==='none';
+  // Harita listesi açıksa geri tuşu yalnız listeyi kapatır
+  const shelf=!inGame&&[...document.querySelectorAll('#setup .hzAtlas[open]')].find(d=>d.getClientRects().length);
+  if(shelf){shelf.open=false;return}
   if(!inGame&&$('setup').style.display!=='none'&&$('vMenu').hidden){if(!$('vLobby').hidden)return $('lLeave').click();return showView('vMenu')}
   const b=[['▶ Devam et','pri',null]];
   if(inGame&&NET.on)b.push(['🏠 Ana menüye dön','',netToMenu]);
