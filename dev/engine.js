@@ -580,12 +580,12 @@ const frontDice=(()=>{
    if(!s||!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    clearTimeout(s.fade);
    return new Promise(resolve=>{
-     const delay=Math.max(0,s.ready-performance.now()),start=performance.now()+delay,duration=quick?1050:1350;
+     const delay=Math.max(0,s.ready-performance.now()),start=performance.now()+delay,duration=quick?260:1350;
      let raf,done=false;
      function finish(){
        if(done)return;done=true;
        clearTimeout(timer);cancelAnimationFrame(raf);s.cancel=null;
-       s.fade=setTimeout(()=>{if(s===session)ctx.clearRect(0,0,s.w,box.clientHeight)},quick?950:1300);
+       s.fade=setTimeout(()=>{if(s===session)ctx.clearRect(0,0,s.w,box.clientHeight)},quick?170:1300);
        resolve();
      }
      const timer=setTimeout(finish,duration+delay+100);
@@ -709,8 +709,8 @@ async function doRoll(blitz){
     if(game!==st||fight!==bat||turn!==token||!$('ovBattle').classList.contains('show'))return;
     r=roll(a,d,faces);showRoll(r);drawBattle();render();
     $('bRoll').disabled=true;
-    $('bBlitz').disabled=!blitz||r.conquered||st.armies[a]<2;
-    await sleep(blitz?1000:1200);
+    $('bBlitz').disabled=!blitz||fight.stop||r.conquered||st.armies[a]<2;
+    await sleep(blitz?(r.conquered||st.armies[a]<2?750:170):1200);
     if(game!==st||fight!==bat||turn!==token||!$('ovBattle').classList.contains('show'))return;
   }while(blitz&&!fight.stop&&!r.conquered&&st.armies[a]>1);
   if(r.conquered){
