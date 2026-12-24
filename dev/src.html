@@ -749,8 +749,7 @@ input{background:#041417;border-color:#5c4a24}
 .hzScene:is(.dm,.join,.pause,.scores){--row:80%}
 .hzScene:is(.chat,.lobby,.manual,.defeat){--row:100%}
 #splash:not(.sign):not(.playing){background:#050e14 url(assets/studio/dawn.webp) center/contain no-repeat}
-.hzSkip{position:absolute;right:6%;bottom:max(5%,env(safe-area-inset-bottom));padding:9px 20px;background:#05101bd9;color:var(--hzIvory);font:17px var(--hzFont);border:1px solid var(--hzHair);z-index:3;border-radius:5px}
-.sign .hzSkip,#login .em,#login h1,#setup .logo{display:none}
+#login .em,#login h1,#setup .logo{display:none}
 #login.show{background:#06101a;overflow:auto;justify-content:flex-start;padding:0 0 max(18px,env(safe-area-inset-bottom));gap:14px}
 .hzLogin{width:min(100%,58dvh,560px);aspect-ratio:508/553;flex:none;margin-top:auto;background:url(assets/studio/login.webp) center/contain no-repeat;mask-image:linear-gradient(black 94%,transparent)}
 #login .tag{font:17px var(--hzFont);color:var(--hzGold);letter-spacing:1px;margin:0}
@@ -1518,11 +1517,32 @@ body:has(#ovMove.show) #app #panel{visibility:hidden}
  #app:is([data-phase=capital],[data-phase=claim]) #zoom #zfit{margin-left:auto}
 }
 @media(orientation:landscape) and (max-height:550px){#app:is([data-phase=capital],[data-phase=claim]) #mapbox{margin-right:51px!important}}
+/* The transfer sheet only owns touches inside its actual bounds. */
+#ovMove.show{pointer-events:none}
+#ovMove.show .sheet{pointer-events:auto;overscroll-behavior:contain}
+body:has(#ovMove.show) #app :is(#players,.commandRibbon,#chatDock,#top,#watchBanner){pointer-events:none}
+body:has(#ovMove.show) #app #zoom{top:41%}
+#ovMove .scale button:disabled{opacity:.45}
+.duel #frontDice{contain:strict;will-change:transform}
+.duel #map :is(.arrow,.tline,.route,.reg,.badge,.hitP),.duel #waveCv{animation:none!important;transition:none!important}
+.duel #map .arrow{stroke-dashoffset:0}
+.duel .frontTag{will-change:transform}
+.frontTag .impact{position:absolute;top:17px;left:50%;width:0;height:0;pointer-events:none;color:var(--flash)}
+.frontTag .impact:before{content:"";position:absolute;inset:-19px;width:34px;height:34px;border-radius:50%;border:2px solid currentColor;background:radial-gradient(#fff8,transparent 72%);box-shadow:0 0 8px currentColor;animation:impactRing .64s ease-out both}
+.frontTag .impact:after{content:attr(data-label);position:absolute;white-space:nowrap;font:800 19px Georgia,serif;text-shadow:0 2px 3px #000,1px 0 2px #000;animation:impactLoss .95s ease-out both}
+.frontTag .impact.left:after{right:20px}
+.frontTag .impact.right:after{left:20px}
+#app .frontTag .impact.low:after{top:28px}
+#app .frontTag .impact.quick:after{animation-duration:.36s}
+#app .frontTag .impact.quick:before{animation-duration:.32s}
+@keyframes impactRing{from{transform:scale(.5);opacity:1}to{transform:scale(2.2);opacity:0}}
+@keyframes impactLoss{0%{opacity:0;transform:translateY(0) scale(.75)}20%,72%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.frontTag .impact:before,.frontTag .impact:after{animation:none;display:none}}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="seferGold" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff7c3"/><stop offset=".4" stop-color="#f0ba5e"/><stop offset=".65" stop-color="#ffec9f"/><stop offset="1" stop-color="#b5742f"/></linearGradient></defs></svg>
 <div id="splash" role="button" tabindex="0" aria-label="Jeneriği atla">
-  <span class="hzSkip" aria-hidden="true">Atla  ›</span>
+
   <video id="hzFilm" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="HORIZON · Kale ve Türk bayrağı"></video>
   <div id="hzSign" aria-label="by GÜNEY"><div class="w"><span class="by">by</span><span class="nm">GÜNEY</span><span class="ln"></span></div></div>
 </div>
@@ -2772,6 +2792,7 @@ function hzFront(){
  $('mSub').before(hzNode('div','dispatch',hzArt('conquered')+hzArt('transport')));
  const adjust=k=>{const r=$('mR');r.value=+r.value+k;r.dispatchEvent(new Event('input'))};
  const slider=hzNode('div','scale');$('mR').before(slider);slider.append(hzButton('−',()=>adjust(-1)),$('mR'),hzButton('+',()=>adjust(1)));
+ slider.firstElementChild.setAttribute('aria-label','Asker azalt');slider.lastElementChild.setAttribute('aria-label','Asker artır');
 }
 function hzStage(p){
  const mine=myTurn()&&!p.ai;
