@@ -189,7 +189,7 @@ function aiPick(p){
 // ---------- Tur akışı ----------
 function beginTurn(){hzAmount=1;hzTarget=null;
   const p=P();
-  st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;
+  st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;delete st.owe;
   const ks=kingdomsOf(st.cur);
   banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,p.color);
   log(`${p.name} turuna başladı: +${st.reserve} birlik${ks.length?' ('+ks.map(k=>KING[k].ad).join(', ')+' bonusu)':''}.`);
@@ -375,6 +375,7 @@ function render(){
   svg.classList.toggle('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
   svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
+  askOwed();
   guardAt(!$('ovMove').classList.contains('show')&&!hzTarget&&st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
   positionSelection(watching()?null:hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
@@ -754,8 +755,10 @@ async function doRoll(blitz){
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
-    if(conquer(a,d,1)){applyV();return}st.sel=st.armies[a]>1?a:null;render();
-    if(mx>mn)openMove(a,d,mn,mx,'conquer');
+    if(conquer(a,d,1)){applyV();return}st.sel=st.armies[a]>1?a:null;
+    // seçim oyunla birlikte saklanır: uygulama kapanıp açılırsa aynı ekran yeniden sorar
+    if(mx>mn)st.owe={a,b:d,cur:st.cur,turn:st.turn};
+    render();if(mx>mn)openMove(a,d,mn,mx,'conquer');
   }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);HZA.S.repel();st.sel=null}
   save();
   }finally{
@@ -767,6 +770,12 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>{if(busy&&bat){bat.stop=true;$('bBlitz').textContent='Duruyor…';$('bBlitz').disabled=true;return}return doRoll(true)};
 $('bBack').onclick=()=>{if(busy)return;frontDice.close();fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
+// Fetihten sonra henüz seçilmemiş birlik sayısı (yalnız sırası gelen oyuncunun telefonunda)
+function owedMove(){const o=st&&st.owe;return o&&st.winner==null&&!P().ai&&myTurn()&&st.phase==='attack'&&o.cur===st.cur&&o.turn===st.turn&&st.owner[o.a]===st.cur&&st.owner[o.b]===st.cur&&st.armies[o.a]>1?o:null}
+function askOwed(){
+  const o=owedMove(),open=$('ovMove').classList.contains('show');
+  if(!o){if(open&&$('ovMove').dataset.kind==='conquer'){fxRoute(null);$('ovMove').classList.remove('show')}return}
+  if(!open&&!busy&&st.ready&&$('setup').style.display==='none'&&!$('ovBattle').classList.contains('show'))openMove(o.a,o.b,1,st.armies[o.a],'conquer')}
 function updateMoveNumber(){
  const r=$('mR');$('mN').textContent=r.value;
  const bar=r.closest('.scale');if(!bar)return;
@@ -779,12 +788,12 @@ function openMove(a,b,mn,mx,kind,def){guardAt(null);$('ovMove').dataset.kind=kin
 $('mR').oninput=updateMoveNumber;
 $('mMin').onclick=()=>{$('mR').value=$('mR').min;updateMoveNumber()};
 $('mMax').onclick=()=>{$('mR').value=$('mR').max;updateMoveNumber()};
-$('mCancel').onclick=()=>{fxRoute(null);$('ovMove').classList.remove('show');render()};
+$('mCancel').onclick=()=>{if($('ovMove').dataset.kind==='conquer'&&owedMove())return toast('Önce kaç birlik göndereceğini seç 🪖');fxRoute(null);$('ovMove').classList.remove('show');render()};
 $('mOk').onclick=()=>{const {a,b,kind}=mv;let n=+$('mR').value;$('ovMove').classList.remove('show');
   // ekran açıkken sıra geçmiş ya da harita değişmiş olabilir
   if(!st||P().ai||!myTurn()||mv.cur!==st.cur||mv.turn!==st.turn||st.owner[a]!==st.cur||(kind!=='land'&&st.owner[b]!==st.cur)||st.armies[a]-(kind==='conquer'?n-1:n)<1){fxRoute(null);if(st)render();return}
   fxMarch(a,b,n);
-  if(kind==='conquer'){st.armies[a]-=n-1;st.armies[b]+=n-1;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
+  if(kind==='conquer'){delete st.owe;st.armies[a]-=n-1;st.armies[b]+=n-1;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
   else if(kind==='land'){fxFlag(b,P().civ);if(conquer(a,b,n))return;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
   else{st.armies[a]-=n;st.armies[b]+=n;log(`${P().name}, ${n} birliği ${REG[a][0]} ➜ ${REG[b][0]} kaydırdı.`);st.sel=null;save();return nextPlayer()}
   save();render()};

@@ -206,7 +206,7 @@ function onRoom(){
     if(first){const me=st.players.find(q=>q.uid===NET.id);if(me&&me.gone)toast('⛔ Uzun süre hamle yapmadığın için elendin. İzleyici olarak bakabilirsin.',3500);if(me&&me.dropped&&me.alive)setTimeout(()=>offerBack(),600)}
     if(st.winner!=null&&!shownWin)showWin();
     else if(NET.host&&P().ai&&st.winner==null)runAI();
-    else if(first&&myTurn()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
+    else if(first&&myTurn()&&!owedMove()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
     applyLeft();
   }
 }
