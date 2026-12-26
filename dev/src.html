@@ -1034,11 +1034,23 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #login #bGoogle svg{background:none;border-radius:0;width:32px;height:32px}
 #login .hzLogin,#login #gNote{display:none}
 #splash:not(.sign),#splash:not(.sign):not(.playing){background:#030b12}
-#splash .dawnPage{position:absolute;inset:0;margin:auto;width:min(100vw,50dvh);height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;z-index:2;background:#03101a}
+#splash .dawnPage{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;text-align:center;z-index:2;background:#03101a}
 .dawnPage progress{margin:2% auto 6%;width:80%;height:12px;appearance:none;accent-color:#f4b443;border:1px solid #e5b964;border-radius:16px;background:#05121a;overflow:hidden}
 .dawnPage progress::-webkit-progress-bar{background:#05121a}.dawnPage progress::-webkit-progress-value{background:linear-gradient(#ffeca2,#d68d1b)}
 .dawnPage em{font:italic 14px var(--book);color:var(--gilt)}
-#splash.sign .dawnPage{display:none}
+/* Sahne ekranı hep kaplar, alttaki film yalnızca ses ve süre içindir. Kısa ekranda resmin altı kırpılır, en geniş ekranlarda kenarları aynı resmin küçük kopyası doldurur. */
+.dawnPage .arrival{flex:0 1 auto;min-height:0;width:min(100vw,(100dvh - 47px)/1.55);margin-inline:auto;background-size:100% auto}
+.dawnPage :is(progress,em){flex:none}
+#splash #hzSign{z-index:3}
+@media (min-aspect-ratio:1/2){
+ .dawnPage .arrival{-webkit-mask:linear-gradient(#000 97%,transparent);mask:linear-gradient(#000 97%,transparent)}
+ .dawnPage progress{width:min(80vw,(100dvh - 47px)/1.94);margin:6px auto 8px}
+ .dawnPage em{line-height:17px;margin-bottom:4px}
+}
+@media (min-aspect-ratio:602/1000){
+ #splash .dawnPage{background:linear-gradient(#03101a66,#03101a99 75%,#03101a),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAkABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDh9Jiim0u7SO3gl1BWQxtLht0fO4BTwWzj3xUUqG1t0YzNHcbjvtnjyqjsQx6g+nUVo6nHaWENpC+l+QzEyO4JBdOR3zkc/pWxZ+BLm4DzW7yLap84R4wSwPp2xXJOahq2exTnGd9DlHlvpyHAaTgDcSB+HFFdBN4JuzJkDGezKRj8jRVqtpuS6NJvb+vuM28jvNW1Nftm6BVQbmJ3ALzg+gJxjFdJaa7exaKizalMFMSptiyeg4B5wO1ce1y8pSWaZA68BZATgZ78f5zVu11CLTkKW1zujk/1quQNx55XHQcDqKJRT0aOGM2tUzTOy5xNI14rPz84jJPvyQaKqSalpcsjObiYZPRY1x/KiulSdjBpX3Oejupmbc7bz/tc5pJL+4Qkqyj6IBRRTsRcgNxKed1FFFUQf//Z) center/cover}
+ .dawnPage .arrival{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+}
 #ovGuide .hzGuide{background:#edd7ae;text-align:left;padding:14px 18px;color:#331f11;font:16px/1.5 var(--book)}
 #ovGuide .hzGuide summary{color:#482510;padding:9px}
 .detailsBox{width:92%;margin:8px auto}.detailsBox>summary{font:600 15px var(--book);padding:10px;color:#e4c691;cursor:pointer}
