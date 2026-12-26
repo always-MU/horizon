@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),http=require('node:http'),assert=require(
 const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
  .replace(/const BASE='https:[^']+firebasedatabase.app'/,'const BASE=location.origin')
  .replace(/<script type="module">[^]*?<\/script>/,`<script>
- const mock={session:{uid:'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',listeners:[],onAuth(f){this.listeners.push(f);f(this.user)},
+ const mock={session:{uid:sessionStorage.testUid||'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',listeners:[],onAuth(f){this.listeners.push(f);f(this.user)},
  async signIn(){this.user={uid:this.session.uid,email:'test@example.invalid',displayName:'Test'};this.listeners.forEach(f=>f(this.user))},
  async signOut(){this.user=null;this.listeners.forEach(f=>f(null))}};
  window.__hzAuthRes(window.HZAuthClient=mock)</script>`)
@@ -22,7 +22,9 @@ window.testGame={
  conquest:async()=>{$('setup').style.display='none';resume();st.players.forEach(p=>delete p.civ);st.fast=true;save();resume();$('ovInfo').classList.remove('show');
   st.ready=true;const a=owned(st.cur).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.sel=a;st.armies[a]=60;st.armies[d]=1;render();
   openBattle(a,d);await doRoll(true);return [st.owner[d]===st.cur,document.querySelectorAll('#flagLayer canvas').length]},
- menu:()=>netToMenu(),
+ // Son tek askere karşı kazanılan saldırı: birlik sayısı ekranı açık kalır
+ take:async()=>{const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.armies[a]=60;st.armies[d]=1;st.sel=a;render();openBattle(a,d);await doRoll(true);NET.push();return [a,d]},
+ uid:()=>NET.id,menu:()=>netToMenu(),
  pass:()=>{st.won=false;nextPlayer()},redraw:()=>render(),
  // Tek kişi, iki bot: botlar oynayıp sıra oyuncuya dönünce titreşim
  bots:async()=>{$('setup').style.display='none';resume();$('ovInfo').classList.remove('show');st.players.forEach((p,i)=>p.ai=i>0);st.cur=0;st.ready=true;st.fast=true;st.phase='fortify';st.reserve=0;
@@ -160,6 +162,20 @@ const server=http.createServer(async(req,res)=>{
  console.log(view);assert(view[0]&&view[1]&&view[2].includes('→'));
  const summary=p=>p.evaluate(()=>{const {armies,owner,shots}=testGame.game;return {armies,owner,shots}});
  assert.deepEqual(await summary(a),await summary(b));assert.deepEqual(errors,[]);
+ // Fetihten sonra geri tuşu ya da kapanan uygulama birlik sayısını oyuncu yerine seçemez
+ const [from,to]=await a.evaluate(()=>testGame.take()),counts=p=>p.evaluate(([f,t])=>[testGame.game.armies[f],testGame.game.armies[t]],[from,to]);
+ await a.locator('#ovMove').waitFor();const total=(await counts(a))[0]+1;
+ await a.goBack();assert(await a.locator('#ovMove').isVisible());
+ await b.waitForFunction(t=>testGame.game.owner[t]===0,to);assert(await b.locator('#ovMove').isHidden());
+ await a.evaluate(()=>{sessionStorage.testUid=testGame.uid()});await a.reload();await a.evaluate(()=>sessionStorage.removeItem('testUid'));
+ await a.locator('#mBack').click();await a.locator('#ovMove').waitFor();
+ assert.deepEqual(await counts(a),[total-1,1]);
+ if(process.env.SHOT)await a.screenshot({path:process.env.SHOT.replace('.','3.')});
+ await a.locator('#mR').fill('7');await a.locator('#mOk').click();await a.locator('#ovMove').waitFor({state:'hidden'});
+ assert.deepEqual(await counts(a),[total-7,7]);
+ await b.waitForFunction(t=>testGame.game.armies[t]===7,to);assert.equal(await a.evaluate(()=>testGame.game.owe),undefined);
+ await a.evaluate(()=>testGame.redraw());assert(await a.locator('#ovMove').isHidden());
+ console.log('Troop choice after conquest survives back button and restart OK');
  // Sıra geçince yalnız sırası gelen telefon titrer; arka plandaysa oyuna dönünce, izin yoksa sonraki çizimde
  const turnVibs=p=>p.evaluate(()=>vibs.filter(v=>v==='250,100,250').length),reset=p=>p.evaluate(()=>{vibs.length=0});
  const hide=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},h);

@@ -276,14 +276,14 @@ input{background:#041417;border-color:#5c4a24}
  #panel::before,#panel::after{display:none}#msg .pv svg{display:none}
  #acts button{flex-basis:95px;font-size:13px}
 }
-#seaCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}#mapbox>#map{position:relative;z-index:1}
+#seaBox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:rgb(8,40,66)}#seaBox canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}#mapbox>#map{position:relative;z-index:1}
 /* Kıyı dalgaları ayrı bir katman: yalnızca saydamlığı değişir, haritanın tamamı her karede yeniden çizilmez */
-#waveCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.12;animation:wv 4s steps(8) infinite;will-change:opacity}
+#seaBox #waveCv{opacity:.12;animation:wv 4s steps(8) infinite;will-change:opacity,transform}
 @keyframes wv{0%,100%{opacity:.05}50%{opacity:.32}}
 .rtint{display:none}#map.regs .rtint{display:inline}#map.regs .reg{fill:#e8dcb8!important}#map.regs .badge{opacity:.35}
 #zoom #zreg{margin-right:10px;font-size:17px}#map.regs~*{}
 #zreg.on{background:radial-gradient(circle at 50% 35%,#fbe3a0,#c9973f);color:#2b1c03}
-@media(prefers-reduced-motion:reduce){#waveCv{animation:none}}
+@media(prefers-reduced-motion:reduce){#seaBox #waveCv{animation:none}}
 .route{animation:rdash .55s linear infinite}@keyframes rdash{to{stroke-dashoffset:-20}}
 @media(prefers-reduced-motion:reduce){.route{animation:none}}
 
@@ -1306,7 +1306,7 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
 #app #players .pc .pic .av{height:36px!important;width:36px!important}
 #app #players .pc .pic:after{position:absolute;content:'';bottom:-1px;right:0;width:10px;height:10px;border:1px solid #ffeabc;border-radius:50%;background:var(--team)}
 #app #mapbox{background:radial-gradient(ellipse,#173c4d,#0c2936 67%,#061822)}
-#app #mapbox #seaCv{opacity:.77}
+#app #mapbox #seaBox{opacity:.77}
 #app #mapbox:not(.duel) .kplate{opacity:.82}
 #app #mapbox .badge text{font-family:Georgia,serif}
 #app #mapbox .reg{transition:fill .22s,opacity .18s}
@@ -2282,17 +2282,14 @@ function centerCount(i){const b=badges[i],txt=b.t.textContent,[x,y]=MAP[i].c,em=
 document.fonts?.addEventListener?.('loadingdone',()=>{for(const k in INK)delete INK[k];if(badges)badges.forEach((b,i)=>centerCount(i))});
 function scaleLabels(){const sc=Math.min(7,Math.max(1,.72/Math.max(.01,base*zoom)));LABS.forEach(L=>L.g.setAttribute('transform',`translate(${L.x} ${L.y})${ROT?` rotate(${-ROT})`:''} scale(${sc})`))}
 // Gerçekçi deniz: kıyıdan uzaklığa göre turkuaz sığlıktan lacivert derinliğe, dalga dokusu ve kıyı köpüğü. Harita başına bir kez üretilir.
-let seaURL=null,SEA=null,seaCv=null,waveCv=null;
-function drawSea(){const box=$('mapbox');if(!box)return;if(!seaCv){seaCv=document.createElement('canvas');seaCv.id='seaCv';waveCv=document.createElement('canvas');waveCv.id='waveCv';box.prepend(seaCv,waveCv)}
-  const cw=box.clientWidth,ch=box.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1600000/Math.max(1,cw*ch)));if(!cw||!ch)return;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
-  for(const q of [seaCv,waveCv])if(q.width!==pw||q.height!==ph){q.width=pw;q.height=ph}
-  const wc=waveCv.getContext('2d');wc.setTransform(1,0,0,1,0,0);wc.clearRect(0,0,pw,ph);
-  const c=seaCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle=SEA_EDGE;c.fillRect(0,0,pw,ph);
-  try{if(!SEA||SEA.m!==CUR||!base||!V)return}catch(e){return}const k=base*zoom*dpr;
-  for(const [q,img] of [[c,SEA.img],[wc,SEA.wave]]){
-    q.setTransform(k,0,0,k,-V.x*k,-V.y*k);if(ROT){q.translate(W/2,H/2);q.rotate(ROT*Math.PI/180);q.translate(-W/2,-H/2)}
-    q.imageSmoothingEnabled=true;q.drawImage(img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH)}
-  c.strokeStyle='#e9fffb';c.globalAlpha=.4;c.lineWidth=2.2;c.lineCap='round';c.stroke(SEA.glints);c.globalAlpha=1}const SEA_RGB=[8,40,66],SEA_EDGE='rgb(8,40,66)';
+let SEA=null,seaBox=null;
+// Resimler harita başına bir kez çizilir, sonra yalnızca kaydırılıp ölçeklenir. Her karede ya da savaş paneli açılıp kapanırken
+// tuvali yeniden boyutlandırmak bazı Android telefonlarda denizin yerinde ekran belleği artıkları gösteriyordu.
+function drawSea(){const box=$('mapbox');if(!box)return;if(!seaBox){seaBox=document.createElement('div');seaBox.id='seaBox';box.prepend(seaBox)}
+  if(!SEA||SEA.m!==CUR){if(seaBox.firstChild)seaBox.replaceChildren();return}
+  if(SEA.img.parentNode!==seaBox){SEA.img.id='seaCv';SEA.wave.id='waveCv';seaBox.replaceChildren(SEA.img,SEA.wave)}
+  if(!base||!V)return;for(const cv of [SEA.img,SEA.wave])placeFlag({cv,k:cv.width/SEA.SW,x:SEA.X0,y:SEA.Y0})}
+const SEA_RGB=[8,40,66];
 // Gerçek yükselti kabartması (relief/ klasörü, yalnızca web sürümünde). Yoksa null döner ve üretilmiş doku kullanılır.
 function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promise.resolve(null);{const m=MAPS[id]||{};id=m.rel||m.base||id}return new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   setTimeout(()=>fin(null),8000);im.onerror=()=>fin(null);
@@ -2301,7 +2298,7 @@ function loadRel(id,suf,w,h,dx,dy,dw,dh){if(MAPS[id]&&MAPS[id].caps)return Promi
 // Kıyı dalgası çizgileri harita başına bir kez resme çizilir.
 function waveTex(X0,Y0,SW,SH){
   const k=Math.min(2,Math.sqrt(1400000/(SW*SH))),cv=document.createElement('canvas');cv.width=Math.round(SW*k);cv.height=Math.round(SH*k);
-  const c=cv.getContext('2d'),coast=new Path2D((MD.bg||'')+MAP.map(m=>m.d).join(''));
+  const c=cv.getContext('2d',{willReadFrequently:true}),coast=new Path2D((MD.bg||'')+MAP.map(m=>m.d).join(''));
   c.setTransform(k,0,0,k,-X0*k,-Y0*k);c.lineJoin='round';
   for(const [ink,w] of [['#bfe7e2',14],['#e6fbf6',6]]){c.strokeStyle=ink;c.lineWidth=w;c.stroke(coast)}
   return cv}
@@ -2310,7 +2307,7 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   try{
   await pause();if(!layer.parentNode)return;
   const sc=Math.min(1,Math.sqrt(420000/(SW*SH))),w=Math.round(SW*sc),h=Math.round(SH*sc);
-  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});
   cx.setTransform(sc,0,0,sc,-X0*sc,-Y0*sc);cx.fillStyle='#fff';
   let BGM=null;if(MD.bg){cx.fill(new Path2D(MD.bg));BGM=cx.getImageData(0,0,w,h).data;cx.clearRect(-1e5,-1e5,2e5,2e5)}
   cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
@@ -2374,7 +2371,8 @@ async function seaTex(id,layer,X0,Y0,SW,SH){
   const L=Math.max(W,H)*.008,glints=new Path2D();
   for(let n=0,tries=0;n<16&&tries++<400;){const x=Math.floor(R()*w),y=Math.floor(R()*h);if(dist[y*w+x]*unit<.03)continue;
     const px=X0+x/sc,py=Y0+y/sc;if(px<0||py<0||px>W||py>H)continue;glints.moveTo(px-L,py);glints.quadraticCurveTo(px,py-L*.35,px+L,py);n++}
-  SEA={img:cv,wave:waveTex(X0,Y0,SW,SH),glints,X0,Y0,SW,SH,m:CUR};drawSea();
+  cx.setTransform(sc,0,0,sc,-X0*sc,-Y0*sc);cx.strokeStyle='#e9fffb';cx.globalAlpha=.4;cx.lineWidth=2.2;cx.lineCap='round';cx.stroke(glints);
+  SEA={img:cv,wave:waveTex(X0,Y0,SW,SH),X0,Y0,SW,SH,m:CUR};drawSea();
   }catch(e){console.warn('Deniz dokusu yüklenemedi',e)}
 }
 async function terrainTex(id,layer){
@@ -3110,7 +3108,7 @@ function aiPick(p){
 // ---------- Tur akışı ----------
 function beginTurn(){hzAmount=1;hzTarget=null;
   const p=P();
-  st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;
+  st.phase='reinforce';st.reserve=income(st.cur);st.placed=[];st.sel=null;st.won=false;st.fort=false;delete st.owe;
   const ks=kingdomsOf(st.cur);
   banner(`${p.name}${p.ai?' 🤖':''}`,`${st.turn}. tur · +${st.reserve} birlik`,p.color);
   log(`${p.name} turuna başladı: +${st.reserve} birlik${ks.length?' ('+ks.map(k=>KING[k].ad).join(', ')+' bonusu)':''}.`);
@@ -3296,6 +3294,7 @@ function render(){
   svg.classList.toggle('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
   svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
+  askOwed();
   guardAt(!$('ovMove').classList.contains('show')&&!hzTarget&&st.phase==='attack'&&st.sel!=null&&st.owner[st.sel]===st.cur&&!p.ai&&myTurn()&&!$('ovBattle').classList.contains('show')&&!busy?st.sel:null);
   positionSelection(watching()?null:hs);
   $('whoName').textContent=st.setup?'Hazırlık':`${st.turn}. Tur`;
@@ -3675,8 +3674,10 @@ async function doRoll(blitz){
     // en az 1 birlik gider; kutu yine en çokla açılır
     const mn=1,mx=st.armies[a]-1;
     // fetih hemen kesinleşir; ekran yalnızca ek birlik sorar. Geri tuşu ya da kapanan uygulama ili 0 askerle bırakamaz
-    if(conquer(a,d,1)){applyV();return}st.sel=st.armies[a]>1?a:null;render();
-    if(mx>mn)openMove(a,d,mn,mx,'conquer');
+    if(conquer(a,d,1)){applyV();return}st.sel=st.armies[a]>1?a:null;
+    // seçim oyunla birlikte saklanır: uygulama kapanıp açılırsa aynı ekran yeniden sorar
+    if(mx>mn)st.owe={a,b:d,cur:st.cur,turn:st.turn};
+    render();if(mx>mn)openMove(a,d,mn,mx,'conquer');
   }else if(st.armies[a]<2){fxArrow(null);$('bRes').textContent+=' Saldırı gücün tükendi.';log(`${P().name}, ${REG[d][0]} saldırısında püskürtüldü.`);HZA.S.repel();st.sel=null}
   save();
   }finally{
@@ -3688,6 +3689,12 @@ async function doRoll(blitz){
 $('bRoll').onclick=()=>doRoll(false);$('bBlitz').onclick=()=>{if(busy&&bat){bat.stop=true;$('bBlitz').textContent='Duruyor…';$('bBlitz').disabled=true;return}return doRoll(true)};
 $('bBack').onclick=()=>{if(busy)return;frontDice.close();fxArrow(null);$('ovBattle').classList.remove('show');st.sel=st.armies[bat.a]>1?bat.a:null;save();render()};
 let mv=null;
+// Fetihten sonra henüz seçilmemiş birlik sayısı (yalnız sırası gelen oyuncunun telefonunda)
+function owedMove(){const o=st&&st.owe;return o&&st.winner==null&&!P().ai&&myTurn()&&st.phase==='attack'&&o.cur===st.cur&&o.turn===st.turn&&st.owner[o.a]===st.cur&&st.owner[o.b]===st.cur&&st.armies[o.a]>1?o:null}
+function askOwed(){
+  const o=owedMove(),open=$('ovMove').classList.contains('show');
+  if(!o){if(open&&$('ovMove').dataset.kind==='conquer'){fxRoute(null);$('ovMove').classList.remove('show')}return}
+  if(!open&&!busy&&st.ready&&$('setup').style.display==='none'&&!$('ovBattle').classList.contains('show'))openMove(o.a,o.b,1,st.armies[o.a],'conquer')}
 function updateMoveNumber(){
  const r=$('mR');$('mN').textContent=r.value;
  const bar=r.closest('.scale');if(!bar)return;
@@ -3700,12 +3707,12 @@ function openMove(a,b,mn,mx,kind,def){guardAt(null);$('ovMove').dataset.kind=kin
 $('mR').oninput=updateMoveNumber;
 $('mMin').onclick=()=>{$('mR').value=$('mR').min;updateMoveNumber()};
 $('mMax').onclick=()=>{$('mR').value=$('mR').max;updateMoveNumber()};
-$('mCancel').onclick=()=>{fxRoute(null);$('ovMove').classList.remove('show');render()};
+$('mCancel').onclick=()=>{if($('ovMove').dataset.kind==='conquer'&&owedMove())return toast('Önce kaç birlik göndereceğini seç 🪖');fxRoute(null);$('ovMove').classList.remove('show');render()};
 $('mOk').onclick=()=>{const {a,b,kind}=mv;let n=+$('mR').value;$('ovMove').classList.remove('show');
   // ekran açıkken sıra geçmiş ya da harita değişmiş olabilir
   if(!st||P().ai||!myTurn()||mv.cur!==st.cur||mv.turn!==st.turn||st.owner[a]!==st.cur||(kind!=='land'&&st.owner[b]!==st.cur)||st.armies[a]-(kind==='conquer'?n-1:n)<1){fxRoute(null);if(st)render();return}
   fxMarch(a,b,n);
-  if(kind==='conquer'){st.armies[a]-=n-1;st.armies[b]+=n-1;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
+  if(kind==='conquer'){delete st.owe;st.armies[a]-=n-1;st.armies[b]+=n-1;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
   else if(kind==='land'){fxFlag(b,P().civ);if(conquer(a,b,n))return;st.sel=st.armies[b]>1&&ADJA[b].some(j=>st.owner[j]!==st.cur)?b:null}
   else{st.armies[a]-=n;st.armies[b]+=n;log(`${P().name}, ${n} birliği ${REG[a][0]} ➜ ${REG[b][0]} kaydırdı.`);st.sel=null;save();return nextPlayer()}
   save();render()};
@@ -4101,7 +4108,7 @@ function onRoom(){
     if(first){const me=st.players.find(q=>q.uid===NET.id);if(me&&me.gone)toast('⛔ Uzun süre hamle yapmadığın için elendin. İzleyici olarak bakabilirsin.',3500);if(me&&me.dropped&&me.alive)setTimeout(()=>offerBack(),600)}
     if(st.winner!=null&&!shownWin)showWin();
     else if(NET.host&&P().ai&&st.winner==null)runAI();
-    else if(first&&myTurn()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
+    else if(first&&myTurn()&&!owedMove()){const o=owned(st.cur);if(o.length)setTimeout(()=>focusOn(o[0]),60)}
     applyLeft();
   }
 }
