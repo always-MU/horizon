@@ -8,6 +8,7 @@ const HZA=(()=>{
     master=ac.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=3;master.connect(ac.destination);
     musBus=ac.createGain();sfxBus=ac.createGain();tapBus=ac.createGain();chatBus=ac.createGain();musBus.connect(master);sfxBus.connect(master);tapBus.connect(master);chatBus.connect(ac.destination);vol();
     nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    loadHorn().catch(()=>{});
     if(want)play(want.id,want.intro)}
   function ctx(){if(!ac){try{attach(new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
     if(ac.state==='suspended'&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))ac.resume().catch(()=>{});return ac}
@@ -30,18 +31,13 @@ const HZA=(()=>{
     const g=ac.createGain();env(g,t,.01,v,0,dur);o.connect(lp);lp.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1)}
   function noise(out,t,dur,v,type,f,q){const s=ac.createBufferSource();s.buffer=nz;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||.7;const g=ac.createGain();env(g,t,.003,v,0,dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
   function timp(out,t,m,v){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(F(m)*1.45,t);o.frequency.exponentialRampToValueAtTime(F(m),t+.08);const g=ac.createGain();env(g,t,.005,v,0,1.1);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.2);noise(out,t,.25,v*.35,'lowpass',380)}
-  // ork borusu: boynuza alttan kayarak giren pes, hırıltılı ses. Telefon hoparlörü pesi veremediği için gövdeyi 300-1500 Hz'deki boynuz tınısı taşır
-  let grit=null;
-  function warhorn(out,t,m,dur,v){const f=F(m),end=t+dur+.35,mix=ac.createGain(),sh=ac.createWaveShaper(),g=ac.createGain(),am=ac.createGain();
-    if(!grit){grit=new Float32Array(1025);for(let i=0;i<1025;i++)grit[i]=Math.tanh((i/512-1)*3.2+.25)-Math.tanh(.25)}
-    sh.curve=grit;mix.gain.value=.4;mix.connect(sh);
-    [[1,0],[1,14],[1.5,-9],[.5,0]].forEach(([k,c],q)=>{const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.detune.value=c;og.gain.value=[.6,.6,.22,.4][q];
-      o.frequency.setValueAtTime(f*k*.72,t);o.frequency.exponentialRampToValueAtTime(f*k,t+.14);o.frequency.setValueAtTime(f*k,t+dur);o.frequency.exponentialRampToValueAtTime(f*k*.8,end);o.connect(og);og.connect(mix);o.start(t);o.stop(end+.05)});
-    const gr=ac.createOscillator(),gg=ac.createGain();gr.type='triangle';gr.frequency.setValueAtTime(21,t);gr.frequency.linearRampToValueAtTime(29,t+dur);gg.gain.value=.32;am.gain.value=.68;gr.connect(gg);gg.connect(am.gain);gr.start(t);gr.stop(end+.05);
-    [[170,.8,.7],[430,2.2,1],[880,2.6,.8],[1500,3,.4]].forEach(([c,q,a])=>{const b=ac.createBiquadFilter(),bg=ac.createGain();b.type='bandpass';b.frequency.setValueAtTime(c*.75,t);b.frequency.linearRampToValueAtTime(c,t+.18);b.Q.value=q;bg.gain.value=a;sh.connect(b);b.connect(bg);bg.connect(am)});
-    env(g,t,.07,v,Math.max(0,dur-.07),.35);am.connect(g);g.connect(out);
-    [.19,.37].forEach((s,k)=>{const d=ac.createDelay(1),dg=ac.createGain(),lp=ac.createBiquadFilter();d.delayTime.value=s;dg.gain.value=.2-.09*k;lp.type='lowpass';lp.frequency.value=900;g.connect(d);d.connect(lp);lp.connect(dg);dg.connect(out)});
-    noise(out,t,.22,v*.16,'bandpass',700,.8)}
+  // ork savaş borusu: gerçek trombon, tuba ve korno kayıtlarından (kaynak README'de, yapılışı dev/sesler/ork-borusu.py)
+  let horn1=null,hornLoad=null;
+  const loadHorn=()=>horn1?Promise.resolve(horn1):hornLoad||(hornLoad=fetch('assets/ork-borusu.mp3?v=1').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>horn1=b).finally(()=>hornLoad=null));
+  // quick: yalnız baştaki kısa üfleyiş
+  function warhorn(quick){const asked=Date.now();loadHorn().then(b=>{if(Date.now()-asked>4000)return;
+    const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.03;s.buffer=b;g.gain.value=quick?.25:.42;s.connect(g);g.connect(sfxBus);s.start(t);
+    if(quick){g.gain.setValueAtTime(.25,t+.33);g.gain.linearRampToValueAtTime(0,t+.5);s.stop(t+.52)}}).catch(()=>{})}
   const snare=(out,t,v)=>{if(v<=0)return;noise(out,t,.13,v,'bandpass',2200,.6);const o=ac.createOscillator();o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(140,t+.06);const g=ac.createGain();env(g,t,.002,v*.5,0,.07);o.connect(g);g.connect(out);o.start(t);o.stop(t+.1)};
   const crash=(out,t,v)=>noise(out,t,1.6,v,'highpass',5200,.3);
   // --- şarkılar: her adım = 1/8 vuruş ---
@@ -110,10 +106,9 @@ const HZA=(()=>{
     boom(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,31,.55);noise(sfxBus,t,.6,.35,'lowpass',700)},
     win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[67,0],[72,.1],[76,.2]].forEach(([m,s])=>brass(sfxBus,t+s,m,.28,.09))},
     turn(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;brass(sfxBus,t,62,.16,.07);brass(sfxBus,t+.17,69,.36,.08)},
-    // sıra sende: ork savaş borusu, kısa bir çağrı ve uzun bir böğürtü (quick: bölge seçerken tek kısa üfleyiş). Tarayıcı henüz ses izni vermediyse false döner
+    // sıra sende: ork savaş borusu (quick: bölge seçerken tek kısa üfleyiş). Tarayıcı henüz ses izni vermediyse false döner
     mine(quick){if(!SET.sfx||!ctx())return;if(ac.state!=='running'&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;
-      const t=ac.currentTime+.03;if(quick)return warhorn(sfxBus,t,45,.32,.3);
-      warhorn(sfxBus,t,43,.3,.42);warhorn(sfxBus,t+.42,45,1.15,.55)},
+      warhorn(quick)},
     // sevkiyat: tank motoru homurtusu + palet şakırtısı + asker adımları (≈1.5 sn)
     march(){if(!SET.sfx||!ctx())return;const t=ac.currentTime,D=1.6;
       const o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';
