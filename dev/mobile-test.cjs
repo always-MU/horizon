@@ -8,6 +8,7 @@ const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
  async signOut(){this.user=null;this.listeners.forEach(f=>f(null))}};
  window.__hzAuthRes(window.HZAuthClient=mock)</script>`)
  .replace("if(window.claude?.hot?.data?.st){splashState=2",`
+window.rings=[];window.ringOK=true;{const f=HZA.S.mine;HZA.S.mine=q=>{if(!ringOK)return false;rings.push(q?'q':'full');return f(q)}}
 window.testGame={
  host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
  join:async code=>{$('mJoin').click();$('jName').value='B';$('jCode').value=code;await $('jGo').onclick()},
@@ -177,17 +178,18 @@ const server=http.createServer(async(req,res)=>{
  await a.evaluate(()=>testGame.redraw());assert(await a.locator('#ovMove').isHidden());
  console.log('Troop choice after conquest survives back button and restart OK');
  // Sıra geçince yalnız sırası gelen telefon titrer; arka plandaysa oyuna dönünce, izin yoksa sonraki çizimde
- const turnVibs=p=>p.evaluate(()=>vibs.filter(v=>v==='250,100,250').length),reset=p=>p.evaluate(()=>{vibs.length=0});
+ const turnVibs=p=>p.evaluate(()=>vibs.filter(v=>v==='250,100,250').length),reset=p=>p.evaluate(()=>{vibs.length=0;rings.length=0}),turnRings=p=>p.evaluate(()=>rings.filter(x=>x==='full').length);
  const hide=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},h);
  const turnOf=(p,i)=>p.waitForFunction(i=>testGame.game.cur===i,i);
  for(const p of [a,b])await reset(p);
  await a.evaluate(()=>testGame.pass());await turnOf(b,1);
  assert.deepEqual([await turnVibs(a),await turnVibs(b)],[0,1]);
- await hide(a,true);await b.evaluate(()=>testGame.pass());await turnOf(a,0);assert.equal(await turnVibs(a),0);
- await hide(a,false);assert.equal(await turnVibs(a),1);assert.equal(await turnVibs(b),1);
- await b.evaluate(()=>{vibOK=false});await a.evaluate(()=>testGame.pass());await turnOf(b,1);assert.equal(await turnVibs(b),1);
- await b.evaluate(()=>{vibOK=true;testGame.redraw();testGame.redraw()});assert.equal(await turnVibs(b),2);
- console.log('Turn vibration online OK');
+ assert.deepEqual([await turnRings(a),await turnRings(b)],[0,1]);
+ await hide(a,true);await b.evaluate(()=>testGame.pass());await turnOf(a,0);assert.equal(await turnVibs(a),0);assert.equal(await turnRings(a),0);
+ await hide(a,false);assert.equal(await turnVibs(a),1);assert.equal(await turnRings(a),1);assert.equal(await turnVibs(b),1);
+ await b.evaluate(()=>{vibOK=ringOK=false});await a.evaluate(()=>testGame.pass());await turnOf(b,1);assert.equal(await turnVibs(b),1);assert.equal(await turnRings(b),1);
+ await b.evaluate(()=>{vibOK=ringOK=true;testGame.redraw();testGame.redraw()});assert.equal(await turnVibs(b),2);assert.equal(await turnRings(b),2);
+ console.log('Turn vibration and sound online OK');
  // Hazır olmayan oyuncunun yerine, onay verilince bot geçer
  for(const p of [a,b])await p.reload();
  const code2=await a.evaluate(()=>testGame.host());

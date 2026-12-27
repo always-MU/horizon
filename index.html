@@ -2643,6 +2643,18 @@ const HZA=(()=>{
     const g=ac.createGain();env(g,t,.01,v,0,dur);o.connect(lp);lp.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1)}
   function noise(out,t,dur,v,type,f,q){const s=ac.createBufferSource();s.buffer=nz;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||.7;const g=ac.createGain();env(g,t,.003,v,0,dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
   function timp(out,t,m,v){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(F(m)*1.45,t);o.frequency.exponentialRampToValueAtTime(F(m),t+.08);const g=ac.createGain();env(g,t,.005,v,0,1.1);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.2);noise(out,t,.25,v*.35,'lowpass',380)}
+  // ork borusu: boynuza alttan kayarak giren pes, hırıltılı ses. Telefon hoparlörü pesi veremediği için gövdeyi 300-1500 Hz'deki boynuz tınısı taşır
+  let grit=null;
+  function warhorn(out,t,m,dur,v){const f=F(m),end=t+dur+.35,mix=ac.createGain(),sh=ac.createWaveShaper(),g=ac.createGain(),am=ac.createGain();
+    if(!grit){grit=new Float32Array(1025);for(let i=0;i<1025;i++)grit[i]=Math.tanh((i/512-1)*3.2+.25)-Math.tanh(.25)}
+    sh.curve=grit;mix.gain.value=.4;mix.connect(sh);
+    [[1,0],[1,14],[1.5,-9],[.5,0]].forEach(([k,c],q)=>{const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.detune.value=c;og.gain.value=[.6,.6,.22,.4][q];
+      o.frequency.setValueAtTime(f*k*.72,t);o.frequency.exponentialRampToValueAtTime(f*k,t+.14);o.frequency.setValueAtTime(f*k,t+dur);o.frequency.exponentialRampToValueAtTime(f*k*.8,end);o.connect(og);og.connect(mix);o.start(t);o.stop(end+.05)});
+    const gr=ac.createOscillator(),gg=ac.createGain();gr.type='triangle';gr.frequency.setValueAtTime(21,t);gr.frequency.linearRampToValueAtTime(29,t+dur);gg.gain.value=.32;am.gain.value=.68;gr.connect(gg);gg.connect(am.gain);gr.start(t);gr.stop(end+.05);
+    [[170,.8,.7],[430,2.2,1],[880,2.6,.8],[1500,3,.4]].forEach(([c,q,a])=>{const b=ac.createBiquadFilter(),bg=ac.createGain();b.type='bandpass';b.frequency.setValueAtTime(c*.75,t);b.frequency.linearRampToValueAtTime(c,t+.18);b.Q.value=q;bg.gain.value=a;sh.connect(b);b.connect(bg);bg.connect(am)});
+    env(g,t,.07,v,Math.max(0,dur-.07),.35);am.connect(g);g.connect(out);
+    [.19,.37].forEach((s,k)=>{const d=ac.createDelay(1),dg=ac.createGain(),lp=ac.createBiquadFilter();d.delayTime.value=s;dg.gain.value=.2-.09*k;lp.type='lowpass';lp.frequency.value=900;g.connect(d);d.connect(lp);lp.connect(dg);dg.connect(out)});
+    noise(out,t,.22,v*.16,'bandpass',700,.8)}
   const snare=(out,t,v)=>{if(v<=0)return;noise(out,t,.13,v,'bandpass',2200,.6);const o=ac.createOscillator();o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(140,t+.06);const g=ac.createGain();env(g,t,.002,v*.5,0,.07);o.connect(g);g.connect(out);o.start(t);o.stop(t+.1)};
   const crash=(out,t,v)=>noise(out,t,1.6,v,'highpass',5200,.3);
   // --- şarkılar: her adım = 1/8 vuruş ---
@@ -2711,6 +2723,10 @@ const HZA=(()=>{
     boom(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;timp(sfxBus,t,31,.55);noise(sfxBus,t,.6,.35,'lowpass',700)},
     win(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;[[67,0],[72,.1],[76,.2]].forEach(([m,s])=>brass(sfxBus,t+s,m,.28,.09))},
     turn(){if(!SET.sfx||!ctx())return;const t=ac.currentTime;brass(sfxBus,t,62,.16,.07);brass(sfxBus,t+.17,69,.36,.08)},
+    // sıra sende: ork savaş borusu, kısa bir çağrı ve uzun bir böğürtü (quick: bölge seçerken tek kısa üfleyiş). Tarayıcı henüz ses izni vermediyse false döner
+    mine(quick){if(!SET.sfx||!ctx())return;if(ac.state!=='running'&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;
+      const t=ac.currentTime+.03;if(quick)return warhorn(sfxBus,t,45,.32,.3);
+      warhorn(sfxBus,t,43,.3,.42);warhorn(sfxBus,t+.42,45,1.15,.55)},
     // sevkiyat: tank motoru homurtusu + palet şakırtısı + asker adımları (≈1.5 sn)
     march(){if(!SET.sfx||!ctx())return;const t=ac.currentTime,D=1.6;
       const o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';
@@ -3275,12 +3291,14 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
   const to=homeAngle(p),from=ROT;let d=((to-from)%360+540)%360-180;if(Math.abs(d)<.5){setRot(to);fit(true);return}
   cancelAnimationFrame(rotAnim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches||st.fast?0:700;
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2;setRot(from+d*e);fit(true);if(t<1)rotAnim=requestAnimationFrame(step)};rotAnim=requestAnimationFrame(step)}
-// Sıra bu telefondaki oyuncuya geçince bir kez titret. Arka plandayken ya da ilk dokunuştan önce telefon izin vermez: sonra yeniden denenir.
-const TURN_VIB=[250,100,250];let buzzed='';
+// Sıra bu telefondaki oyuncuya geçince bir kez titret ve bildirim sesini çal. Arka plandayken ya da ilk dokunuştan önce telefon izin vermez: sonra yeniden denenir.
+const TURN_VIB=[250,100,250];let buzzed='',rung='';
 function turnBuzz(){
   if(!st||st.winner!=null||P().ai||!P().alive||!myTurn()||document.hidden)return;
   const k=[st.gid,st.cur,st.setup?'h'+st.owner.filter(o=>o>=0).length:st.turn].join('/');
   if(k!==buzzed&&HZA.vib(st.phase==='claim'?70:TURN_VIB)!==false)buzzed=k;
+  // tek telefonda bölge seçimi botlarla saniyede bir döner: orada ses yok
+  if(k!==rung&&(st.phase==='claim'?NET.on&&HZA.S.mine(true):HZA.S.mine())!==false)rung=k;
 }
 document.addEventListener('visibilitychange',turnBuzz);
 function render(){
@@ -3652,7 +3670,7 @@ function showRoll(r,quick){
   $('bRes').textContent=(r.ld?`💥 Savunan ${r.ld} kaybetti. `:'')+(r.la?`🩸 Saldıran ${r.la} kaybetti.`:'');
 }
 function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'#ff6a4d')}if(r.ld){fxFloat(d,'−'+r.ld,'#ffd27a');fxBoom(d,false)}}
-function banner(t,sub,col){if(st&&st.fast)return;HZA.S.turn();const b=$('turnBan'),d=b.firstChild;b.classList.toggle('sm',watching());d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
+function banner(t,sub,col){if(st&&st.fast)return;if(!st||P().ai||!myTurn())HZA.S.turn();const b=$('turnBan'),d=b.firstChild;b.classList.toggle('sm',watching());d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
   if(busy||!st||!bat||P().ai||!myTurn()||st.phase!=='attack'||st.owner[bat.a]!==st.cur||st.owner[bat.d]===st.cur||st.armies[bat.d]<=0)return;
   busy=true;const fight=bat,{a,d}=bat,game=st,turn=token;let r;fight.stop=false;
