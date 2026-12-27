@@ -58,6 +58,12 @@ $('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classLis
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
 function getSaves(){try{return JSON.parse(vault.getItem('horizon-saves')||'[]')}catch(e){return[]}}
 function putSaves(l){try{vault.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
+// Silinen kayıtların saati. Bağlantı yokken silinen kayıt buluttan geri gelmez, sonraki eşitlemede oradan da silinir.
+function dropSave(id){
+  if(!putSaves(getSaves().filter(x=>x.id!==id)))return false;
+  const gone=Object.entries({...readLocal('horizon-saves-del',{}),[id]:Date.now()}).sort((a,b)=>b[1]-a[1]).slice(0,200);
+  try{vault.setItem('horizon-saves-del',JSON.stringify(Object.fromEntries(gone)))}catch(e){}
+  cloudPut('saves/'+id,null);return true}
 function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad}${m.base?" ("+SZN[m.sz]+")":""} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
 function refreshMenu(){
@@ -78,7 +84,7 @@ $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')
 $('mContX').onclick=()=>{let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}if(!g)return refreshMenu();
   info('✖ Oyunu kapat?',`Bekleyen oyun: <b>${esc(stDesc(g))}</b><br>Silinsin mi, emin misin? Geri alınamaz.${getSaves().some(x=>x.id===g.saveId)?'<br><small>💾 Kayıtlı oyunlardaki kopyası durur.</small>':''}`,[['Vazgeç','pri',null],['Evet, sil','red',()=>{
     if(!NET.on){token++;st=null}
-    try{vault.removeItem('horizon1');vault.setItem('horizon-cur-del',String(Date.now()))}catch(e){}
+    try{vault.removeItem('horizon1');curGone()}catch(e){}
     clearTimeout(curQ);cloudPut('cur',null);refreshMenu();toast('🗑 Bekleyen oyun silindi')}]])};
 $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();
   info('✖ Çevrimiçi oyunu kapat?',`<b>Oda ${esc(rc)}</b> kapatılsın mı, emin misin?<br>Oyun sürüyorsa yerine 🤖 bot geçer ve bu oyuna geri dönemezsin.`,[['Vazgeç','pri',null],['Evet, kapat','red',async()=>{
@@ -94,7 +100,7 @@ function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
-    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
+    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{if(!dropSave(id))return;drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
   const b=e.target.closest('.svgo');if(!b)return;const x=getSaves().find(y=>y.id===b.dataset.id);if(!x)return;
   const go=()=>{try{vault.setItem('horizon1',JSON.stringify(x.st))}catch(e){return toast('Kayıt yüklenemedi. Depolama alanını kontrol et.')}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
   let cur=null;try{cur=JSON.parse(vault.getItem('horizon1'))}catch(e){}
@@ -152,7 +158,9 @@ let curT=0,curQ=null;
 window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=vault.getItem('horizon1')}catch(e){}
   cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
 async function syncCloud(quiet){if(!AU||!AU.user)return;try{
-  const cs=await cloud('GET','saves')||{};const loc=getSaves(),map={};
+  const cs=await cloud('GET','saves')||{},gone=readLocal('horizon-saves-del',{});
+  for(const id of Object.keys(cs))if(cs[id]&&cs[id].t<=gone[id]){await cloud('DELETE','saves/'+id);delete cs[id]}
+  const loc=getSaves(),map={};
   loc.forEach(x=>map[x.id]=x);Object.values(cs).forEach(c=>{if(!c||!c.id||!c.s)return;const l=map[c.id];if(!l||c.t>l.t){try{map[c.id]={id:c.id,name:c.name,t:c.t,st:JSON.parse(c.s)}}catch(e){}}});
   const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
   const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
@@ -164,11 +172,17 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
 function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google ile giriş, <b>always-mu.github.io/horizon</b> adresinde çalışır.',[['Tamam','pri',null]]);
   toast('🔑 Google açılıyor…',1500);
-  HZAUTHP.then(a=>{if(!a)throw{code:'yuklenemedi'};return a.signIn()}).catch(e=>{const c=e&&e.code||'';
-    if(/popup-closed|cancelled/.test(c))return;
+  HZAUTHP.then(a=>{if(!a)throw{code:'yuklenemedi'};return a.signIn()}).catch(googleError)}
+function googleError(e){const c=e&&e.code||'';
+    if(/cancelled/.test(c))return;
+    if(/popup-closed/.test(c))return toast('Google girişi tamamlanmadı.',2400);
+    if(/yarida-kaldi|missing-initial-state|web-storage-unsupported/.test(c))return info('🔑 Google girişi tamamlanmadı','Oyunu ana ekran simgesinden açtıysan önce doğrudan <b>Safari</b> ya da <b>Chrome</b> içinde açıp dene. Gizli sekmede giriş çalışmayabilir.<br><br>Misafir olarak oynamaya devam edebilirsin.',[['Tamam','pri',null],['Tekrar dene','',hzGoogle]]);
     if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
-    toast('Giriş olmadı: '+(c||e.message||e),3000)})}
-window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
+    toast('Giriş olmadı: '+(c||e?.message||e),3000)}
+window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;
+  // Google'dan dönüşte oluşan hata, açılış filmi bitince gösterilir
+  a.redirectError?.then(e=>{if(!e)return;if(splashState===2)googleError(e);else addEventListener('hz-intro-end',()=>setTimeout(()=>googleError(e),600),{once:true})});
+  a.onAuth(u=>{window.__hzSigned=!!u;
   if(accountId!==(u?.uid||'')){
     clearTimeout(curQ);clearTimeout(pubT);clearInterval(dmPoll);
     if(NET.code||st){if(!NET.on&&st&&$('setup').style.display==='none')save();clearTimeout(curQ);goMenu()}

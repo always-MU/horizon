@@ -2,8 +2,9 @@
 const {chromium}=require('playwright'),http=require('node:http'),assert=require('node:assert/strict');
 const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
  .replace(/const BASE='https:[^']+firebasedatabase.app'/,'const BASE=location.origin')
+ .replace(/CB='https:[^']+firebasedatabase.app\/users\/'/,"CB=location.origin+'/users/'")
  .replace(/<script type="module">[^]*?<\/script>/,`<script>
- const mock={session:{uid:sessionStorage.testUid||'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',listeners:[],onAuth(f){this.listeners.push(f);f(this.user)},
+ const mock={session:{uid:sessionStorage.testUid||'test'+crypto.randomUUID()},user:null,online:async()=>mock.session.uid,token:async()=>'local',redirectError:Promise.resolve(sessionStorage.testRedirect?{code:sessionStorage.testRedirect}:null),listeners:[],onAuth(f){this.listeners.push(f);f(this.user)},
  async signIn(){this.user={uid:this.session.uid,email:'test@example.invalid',displayName:'Test'};this.listeners.forEach(f=>f(this.user))},
  async signOut(){this.user=null;this.listeners.forEach(f=>f(null))}};
  window.__hzAuthRes(window.HZAuthClient=mock)</script>`)
@@ -18,6 +19,21 @@ window.testGame={
   const a=owned(p).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.armies=st.armies.map(()=>1);st.armies[a]=900;st.armies[d]=800;
   NET.push=()=>{n++};performance.now=()=>t0+(real()-t0)*20;runAI();
   try{while(!n&&real()-t0<5000)await new Promise(r=>setTimeout(r,50));return [n>0,st.armies[d]>0,st.owner[d]!==p]}finally{token++;NET.push=push;delete performance.now}},
+ // İnsan oyuncunun uzun "Sonuna kadar" savaşı: zar dönerken geçen süre 20 kat hızlı sayılır
+ longBlitz:async()=>{const real=performance.now.bind(performance),t0=real(),a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];
+  SET.diceAnim=false;st.phase='attack';st.reserve=0;st.sel=a;st.armies[a]=900;st.armies[d]=800;render();openBattle(a,d);
+  performance.now=()=>t0+(real()-t0)*20;window.blitz=doRoll(true).finally(()=>delete performance.now);return [a,d]},
+ stopBlitz:async()=>{bat.stop=true;await window.blitz;$('bBack').click();return !busy},
+ drop:i=>{const q=st.players[i];q.ai=q.dropped=true;q.av0=q.av||'';q.av='🤖';save();render()},
+ bump:()=>{st.armies[owned(0)[0]]++;save()},
+ // Kayıt silme: bulut isteği düşerse kayıt sonraki eşitlemede geri gelmemeli
+ cloudSave:async()=>{$('setup').style.display='none';resume();$('ovInfo').classList.remove('show');st.saveName='Deneme';askSave(true);doSave(true);
+  await new Promise(r=>setTimeout(r,300));await syncCloud(true);return getSaves().length},
+ deleteSave:()=>{drawSaves();showView('vSaves');$('svList').querySelector('[data-del]').click();$('iBtns').lastElementChild.click();return getSaves().length},
+ // Misafir oyununu hesaba taşır, sonra Google ile girilmiş gibi yapar
+ keepForAccount:async()=>{const g=vault.getItem('horizon1');localToMenu();await window.HZAuthClient.signIn();vault.setItem('horizon1',g)},
+ endGame:()=>{$('setup').style.display='none';resume();$('ovInfo').classList.remove('show');toSetup()},
+ sync:async()=>{await syncCloud(true);return [getSaves().length,!!vault.getItem('horizon1')]},
  strip:()=>[...document.querySelectorAll('#players .pc')].map(x=>[x.querySelector('b').getClientRects().length>0,x.querySelector('.st').innerText.match(/[0-9]+/g)?.length]),
  // Hızlandır açık ve medeniyetsiz eski kayıtla gerçek bir fetih yapar, haritada çizilen bayrakları sayar
  conquest:async()=>{$('setup').style.display='none';resume();st.players.forEach(p=>delete p.civ);st.fast=true;save();resume();$('ovInfo').classList.remove('show');
@@ -57,7 +73,7 @@ const server=http.createServer(async(req,res)=>{
  }
  let body='';for await(const chunk of req)body+=chunk;
  const tag=()=>'"'+seq+'"';
- if(req.method==='PUT'&&offline){failedWrites++;res.writeHead(503);return res.end('null')}
+ if(['PUT','DELETE'].includes(req.method)&&offline){failedWrites++;res.writeHead(503);return res.end('null')}
  if(req.headers['if-match']&&req.headers['if-match']!==tag()){res.writeHead(412);return res.end(JSON.stringify(read()))}
  if(req.method!=='GET'){
    const obj=keys.slice(0,-1).reduce((v,k)=>v[k]??={},state),k=keys.at(-1);
@@ -190,6 +206,28 @@ const server=http.createServer(async(req,res)=>{
  await b.evaluate(()=>{vibOK=ringOK=false});await a.evaluate(()=>testGame.pass());await turnOf(b,1);assert.equal(await turnVibs(b),1);assert.equal(await turnRings(b),1);
  await b.evaluate(()=>{vibOK=ringOK=true;testGame.redraw();testGame.redraw()});assert.equal(await turnVibs(b),2);assert.equal(await turnRings(b),2);
  console.log('Turn vibration and sound online OK');
+ // Uzun "Sonuna kadar" savaşı sürerken öbür telefon gelişmeyi görür, süre dolmuş sanmaz
+ await b.evaluate(()=>testGame.pass());await turnOf(a,0);
+ const [ba,bd]=await a.evaluate(()=>testGame.longBlitz()),bArmy=()=>b.evaluate(i=>testGame.game.armies[i],ba);
+ await b.waitForFunction(([i])=>testGame.game.armies[i]>700&&testGame.game.armies[i]<900,[ba],{timeout:4000});
+ const early=await bArmy();await b.waitForFunction(([i,n])=>testGame.game.armies[i]<n,[ba,early],{timeout:4000});
+ assert(await a.evaluate(()=>testGame.stopBlitz()));
+ await b.waitForFunction(([i,d,n,m])=>testGame.game.armies[i]===n&&testGame.game.armies[d]===m,[ba,bd,...await a.evaluate(([i,d])=>[testGame.game.armies[i],testGame.game.armies[d]],[ba,bd])]);
+ console.log('Long human battle heartbeat OK');
+ // Kontrolü geri alma: pencere açıkken oda ilerlese de bot bırakır, "Kontrol sende" boşuna yazmaz
+ const backIn=async()=>{await b.evaluate(()=>testGame.menu());await b.locator('#mBack').click();await b.locator('#iTitle',{hasText:'bot oynuyordu'}).waitFor()};
+ await a.evaluate(()=>testGame.drop(1));await b.waitForFunction(()=>testGame.game.players[1].dropped);await backIn();
+ const seqNow=await b.evaluate(()=>testGame.room.seq);await a.evaluate(()=>testGame.bump());await b.waitForFunction(n=>testGame.room.seq>n,seqNow);
+ await b.locator('#iBtns button',{hasText:'geri al'}).click();
+ await b.locator('#toast',{hasText:'Kontrol sende'}).waitFor();
+ for(const p of [a,b])await p.waitForFunction(()=>!testGame.game.players[1].ai&&!testGame.game.players[1].dropped);
+ // Bağlantı yoksa başarı yazmaz, bot görevde kalır
+ await a.evaluate(()=>testGame.drop(1));await b.waitForFunction(()=>testGame.game.players[1].dropped);await backIn();
+ offline=true;await b.locator('#iBtns button',{hasText:'geri al'}).click();
+ await b.locator('#toast',{hasText:'alınamadı'}).waitFor();assert(await b.evaluate(()=>testGame.game.players[1].ai));offline=false;
+ await b.locator('#iBtns button',{hasText:'geri al'}).click();await a.waitForFunction(()=>!testGame.game.players[1].ai);
+ assert.deepEqual(await summary(a),await summary(b));assert.deepEqual(errors,[]);
+ console.log('Taking control back from the bot OK');
  // Hazır olmayan oyuncunun yerine, onay verilince bot geçer
  for(const p of [a,b])await p.reload();
  const code2=await a.evaluate(()=>testGame.host());
@@ -229,6 +267,20 @@ const server=http.createServer(async(req,res)=>{
  c=await a.evaluate(()=>testGame.host());await b.evaluate(c=>testGame.join(c),c);await slot(a,1,['name','B']);
  await menu(b);await close(b,'mBack',true);assert(!Object.values(state.players?.[c]||{}).some(x=>x?.name==='B'));
  await menu(a);await close(a,'mBack',true);assert.equal(state.matches[c].status,'closed');
+ // Bağlantı yokken silinen kayıt ve bitirilen oyun, bağlantı gelince buluttan geri dönmez
+ for(const p of [a,b])await p.reload();
+ await a.locator('#mLocal').click();await a.locator('#segDeal [data-v="random"]').dispatchEvent('click');await a.locator('#bStart').click();
+ await a.waitForFunction(()=>testGame.game);await a.evaluate(()=>testGame.keepForAccount());
+ assert.equal(await a.evaluate(()=>testGame.cloudSave()),1);
+ offline=true;assert.equal(await a.evaluate(()=>testGame.deleteSave()),0);await a.evaluate(()=>testGame.endGame());
+ await new Promise(r=>setTimeout(r,500));offline=false;
+ assert.deepEqual(await a.evaluate(()=>testGame.sync()),[0,false]);
+ const uid=await a.evaluate(()=>testGame.uid());assert(!Object.values(state.users[uid].saves||{}).some(Boolean));assert(!state.users[uid].cur);
+ console.log('Offline deletes stay deleted after sync OK');
+ // Google'dan dönüşte oluşan hata ekranda söylenir
+ await b.evaluate(()=>{sessionStorage.testRedirect='yarida-kaldi'});await b.reload();await b.locator('#iTitle',{hasText:'girişi tamamlanmadı'}).waitFor();
+ await b.evaluate(()=>{sessionStorage.testRedirect='auth/network-request-failed'});await b.reload();await b.locator('#toast',{hasText:'network-request-failed'}).waitFor();
+ console.log('Google redirect errors are shown OK');
  assert.deepEqual(errors,[]);console.log('Closing waiting games from the menu OK');
  }finally{await browser?.close();server.close();server.closeAllConnections()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -27,7 +27,9 @@ const income=p=>{let b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).r
   if(st.mode==='turbo')b*=2;return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
 const quickN=()=>Math.ceil(REG.length*.62);
 
-function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else vault.removeItem('horizon1')}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
+// Biten ya da silinen oyunun saati: buluttaki eski kopya sonraki eşitlemede geri gelmesin
+const curGone=()=>vault.setItem('horizon-cur-del',String(Date.now()));
+function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else{vault.removeItem('horizon1');curGone()}}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
@@ -726,7 +728,7 @@ function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'
 function banner(t,sub,col){if(st&&st.fast)return;if(!st||P().ai||!myTurn())HZA.S.turn();const b=$('turnBan'),d=b.firstChild;b.classList.toggle('sm',watching());d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
   if(busy||!st||!bat||P().ai||!myTurn()||st.phase!=='attack'||st.owner[bat.a]!==st.cur||st.owner[bat.d]===st.cur||st.armies[bat.d]<=0)return;
-  busy=true;const fight=bat,{a,d}=bat,game=st,turn=token;let r;fight.stop=false;
+  busy=true;const fight=bat,{a,d}=bat,game=st,turn=token;let r,told=-1e9;fight.stop=false;
   try{
   do{
     const faces=battleFaces(a,d);
@@ -740,6 +742,8 @@ async function doRoll(blitz){
     if(bat.animated)await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz);
     if(game!==st||fight!==bat||turn!==token||!$('ovBattle').classList.contains('show'))return;
     r=roll(a,d,faces);showRoll(r,blitz);drawBattle();
+    // Uzun savaşta öbür telefonlar oyuncuyu hareketsiz sanıp sırasını geçmesin. Fetihte kayıt, birlik ile geçince yapılır.
+    if(NET.on&&blitz&&!r.conquered&&performance.now()-told>8000){told=performance.now();save();flushPush()}
     // The duel hides the map counters. Refresh the full map on retreat or conquest.
     if(!frontDice.active())render();
     $('bRoll').disabled=true;
