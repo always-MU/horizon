@@ -52,3 +52,27 @@ const test=new Function('assert',`return (async()=>{
  console.log('OK: account isolation, retry, conflict, spectator dice');
 })()`);
 test(assert).catch(e=>{console.error(e);process.exitCode=1});
+// Yeni sürüm kurulurken yalnız HORIZON'un eski kopyaları silinir, aynı adresteki başka uygulamalarınki kalır
+(async()=>{
+ const sw=fs.readFileSync(__dirname+'/../sw.js','utf8'),now=sw.match(/const C='([^']+)'/)[1],names=new Set(['horizon-v1','horizon-media',now,'baska-uygulama-v3']),on={};
+ const caches={keys:async()=>[...names],delete:async k=>names.delete(k),open:async()=>({match:async()=>({text:async()=>''}),keys:async()=>[]})};
+ new Function('self','caches','clients','location',sw)({addEventListener:(k,f)=>on[k]=f},caches,{claim:async()=>{}},{href:'https://x/horizon/sw.js'});
+ let done;on.activate({waitUntil:p=>done=p});await done;
+ assert.deepEqual([...names],['horizon-media',now,'baska-uygulama-v3']);
+ console.log('OK: update keeps other apps caches');
+})().catch(e=>{console.error(e);process.exitCode=1});
+// Yönlendirmeli Google girişi: hata ve yarıda kalan giriş bildirilir, olağan açılış ve başarılı giriş sessizdir
+(async()=>{
+ const run=async(flag,result,user)=>{
+  const s=new Map(flag?[['hz-google-yonlendirme','1']]:[]),sessionStorage={getItem:k=>s.get(k)??null,setItem:(k,v)=>s.set(k,v),removeItem:k=>s.delete(k)};
+  const e=await new Function('sessionStorage','getRedirectResult','auth',part('webfb.html',"const REDIR=",'const L=[]')+';return redirectError')(sessionStorage,result,{authStateReady:async()=>{},currentUser:user});
+  assert.equal(s.size,0);return e?.code??null};
+ assert.equal(await run(false,async()=>null,null),null);
+ assert.equal(await run(true,async()=>null,null),'yarida-kaldi');
+ assert.equal(await run(true,async()=>null,{isAnonymous:true}),'yarida-kaldi');
+ assert.equal(await run(true,async()=>null,{isAnonymous:false}),null);
+ assert.equal(await run(true,async()=>({user:{}}),null),null);
+ assert.equal(await run(true,async()=>{throw{code:'auth/x'}},null),'auth/x');
+ assert.equal(await run(false,async()=>{throw{code:'auth/x'}},null),null);
+ console.log('OK: Google redirect errors');
+})().catch(e=>{console.error(e);process.exitCode=1});

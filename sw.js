@@ -1,7 +1,7 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v96',MEDIA='horizon-media',WAIT=1200;
+const C='horizon-v97',MEDIA='horizon-media',WAIT=1200;
 const fresh=u=>fetch(u,{cache:'no-cache'});
 // Sayfa kapansa ya da vazgeçse de indirme tamamlanıp saklanır. Aynı dosya iki kez istenmez.
 const FILM='assets/horizon-intro.mp4?v=1',loading=new Map();
@@ -20,7 +20,8 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
   const c=await caches.open(C);await c.put('./',page);if(!await media.match('assets/menu-78.webp'))await media.add('assets/menu-78.webp');await c.addAll(['manifest.json','icon-192.png','icon-512.png']);
 })())});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k!==C&&k!==MEDIA)await caches.delete(k);
+  // Aynı adreste başka uygulamalar da olabilir: yalnız HORIZON'un eski sürümleri silinir
+  for(const k of await caches.keys())if(k.startsWith('horizon-v')&&k!==C)await caches.delete(k);
   const page=await (await caches.open(C)).match('./'),maps=page&&(await page.text()).match(/maps\.js\?v=\w+/)?.[0],media=await caches.open(MEDIA);
   if(maps)for(const q of await media.keys())if(q.url.includes('/maps.js')&&!q.url.endsWith(maps))await media.delete(q);
   await clients.claim();

@@ -1941,7 +1941,14 @@ const {getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup,signInWithRe
 const app=initializeApp({"apiKey":"AIzaSyCVB4HeOzzthC9T-VeiyjER9VsvtC917k4","authDomain":"horizon-oyun.firebaseapp.com","databaseURL":"https://horizon-oyun-default-rtdb.europe-west1.firebasedatabase.app","projectId":"horizon-oyun","storageBucket":"horizon-oyun.firebasestorage.app","messagingSenderId":"1012431820619","appId":"1:1012431820619:web:c3731dc31a57598f0a3ace"});const auth=getAuth(app);auth.languageCode='tr';
 await setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
-getRedirectResult(auth).catch(()=>{});
+// Yönlendirmeli giriş (iPhone'da açılır pencere engellenince) sayfayı yeniler: sonucu ya da hatası burada öğrenilir
+const REDIR='hz-google-yonlendirme',mark=on=>{try{const had=!!sessionStorage.getItem(REDIR);on?sessionStorage.setItem(REDIR,'1'):sessionStorage.removeItem(REDIR);return had}catch(e){return false}};
+const waited=mark(false);
+const redirectError=getRedirectResult(auth).then(async r=>{
+  if(r||!waited)return null;
+  await auth.authStateReady();
+  return auth.currentUser&&!auth.currentUser.isAnonymous?null:{code:'yarida-kaldi'};
+},e=>waited?e:null);
 const L=[];let user=null,known=false,guestLogin=null;
 const profile=()=>user?.isAnonymous?null:user;
 async function online(){
@@ -1956,9 +1963,9 @@ async function online(){
 onAuthStateChanged(auth,u=>{user=u;known=true;L.forEach(f=>f(profile()))});
 window.__hzAuthRes(window.HZAuthClient={
   onAuth:f=>{L.push(f);if(known)f(profile())},
-  online,get session(){return user},get user(){return profile()},
+  online,redirectError,get session(){return user},get user(){return profile()},
   token:()=>user?user.getIdToken():Promise.resolve(null),
-  signIn:async()=>{try{await signInWithPopup(auth,prov)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await signInWithRedirect(auth,prov);else throw e}},
+  signIn:async()=>{try{await signInWithPopup(auth,prov)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||'')){mark(true);try{await signInWithRedirect(auth,prov)}catch(x){mark(false);throw x}}else throw e}},
   signOut:()=>signOut(auth)});
 }catch(e){console.warn('Google girişi yüklenemedi',e);window.__hzAuthRes(null)}
 </script>
@@ -2969,7 +2976,9 @@ const income=p=>{let b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).r
   if(st.mode==='turbo')b*=2;return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
 const quickN=()=>Math.ceil(REG.length*.62);
 
-function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else vault.removeItem('horizon1')}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
+// Biten ya da silinen oyunun saati: buluttaki eski kopya sonraki eşitlemede geri gelmesin
+const curGone=()=>vault.setItem('horizon-cur-del',String(Date.now()));
+function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else{vault.removeItem('horizon1');curGone()}}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
 function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
@@ -3668,7 +3677,7 @@ function fxLoss(a,d,r){if(r.la){fxFloat(a,'−'+r.la,'#ff8a73');fxBoom(a,false,'
 function banner(t,sub,col){if(st&&st.fast)return;if(!st||P().ai||!myTurn())HZA.S.turn();const b=$('turnBan'),d=b.firstChild;b.classList.toggle('sm',watching());d.style.setProperty('--pc',col);d.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(banner.h);banner.h=setTimeout(()=>b.classList.remove('go'),1550)}
 async function doRoll(blitz){
   if(busy||!st||!bat||P().ai||!myTurn()||st.phase!=='attack'||st.owner[bat.a]!==st.cur||st.owner[bat.d]===st.cur||st.armies[bat.d]<=0)return;
-  busy=true;const fight=bat,{a,d}=bat,game=st,turn=token;let r;fight.stop=false;
+  busy=true;const fight=bat,{a,d}=bat,game=st,turn=token;let r,told=-1e9;fight.stop=false;
   try{
   do{
     const faces=battleFaces(a,d);
@@ -3682,6 +3691,8 @@ async function doRoll(blitz){
     if(bat.animated)await frontDice.play({...faces,conquered:faces.ld===st.armies[d]},blitz);
     if(game!==st||fight!==bat||turn!==token||!$('ovBattle').classList.contains('show'))return;
     r=roll(a,d,faces);showRoll(r,blitz);drawBattle();
+    // Uzun savaşta öbür telefonlar oyuncuyu hareketsiz sanıp sırasını geçmesin. Fetihte kayıt, birlik ile geçince yapılır.
+    if(NET.on&&blitz&&!r.conquered&&performance.now()-told>8000){told=performance.now();save();flushPush()}
     // The duel hides the map counters. Refresh the full map on retreat or conquest.
     if(!frontDice.active())render();
     $('bRoll').disabled=true;
@@ -4328,10 +4339,39 @@ NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P
 addEventListener('pagehide',flushPush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopWatch();flushPush()}});
 function dropNote(q){HZA.S.boom();HZA.vib([90,60,90]);info(`<span class="av" style="width:44px;height:44px;font-size:26px;vertical-align:middle">🤖</span> ${esc(q.name)} ${q.left?'ayrıldı':'düştü'}`,`${q.left?`🚪 <b>${esc(q.name)}</b> oyundan ayrıldı.`:`📴 <b>${esc(q.name)}</b> uzun süredir hamle yapmadı ve oyundan düştü.`}<br>Yerine <b>bilgisayar</b> geçti, oyun devam ediyor ⚔`,[['Tamam','pri',null]])}
-function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)return;const q=st.players[i];if(!q.dropped||!q.alive)return;
-  info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',()=>{
-    if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
-    q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(st.miss)st.miss[i]=0;log(`🎮 ${q.name} geri döndü ve kontrolü aldı.`);save();render();toast('🎮 Kontrol sende!')}],['İzlemeye devam','',null]])}
+function offerBack(){const q=st&&st.players.find(x=>x.uid===NET.id);if(!q||!q.dropped||!q.alive||st.winner!=null)return;
+  info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',takeBack],['İzlemeye devam','',null]])}
+// g: oyunun değişecek hâli. Koltuk bottan oyuncuya döner.
+function seatBack(g,i){const q=g.players[i];q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(g.miss)g.miss[i]=0;
+  g.log=[`T${g.turn} · 🎮 ${q.name} geri döndü ve kontrolü aldı.`,...Object.values(g.log||{})].slice(0,120)}
+// Pencere açıkken oda ilerlemiş olabilir: koltuk her zaman güncel oyunda aranır, "Kontrol sende" ancak oda kabul edince yazar
+async function takeBack(){
+  const code=NET.code,me=NET.id;if(!code||!st)return;
+  const seat=g=>g&&g.winner==null?Object.values(g.players||{}).findIndex(q=>q.uid===me&&q.dropped&&q.alive):-1;
+  const later=(text,ms)=>{toast(text,2800);setTimeout(()=>{if(NET.code===code)offerBack()},ms)};
+  const busyBot='⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene';
+  if(P().ai&&NET.host){ // botları bu telefon oynatıyor: değişiklik sürmekte olan oyuna işlenir
+    const i=seat(st);if(i<0)return;if(st.cur===i)return later(busyBot,4000);
+    seatBack(st,i);save();flushPush();render();
+    while(pend&&NET.code===code)await sleep(200);
+    if(NET.code!==code||!st)return;
+    return seat(st)<0?toast('🎮 Kontrol sende!'):offerBack()}
+  try{
+    for(let k=0;k<6;k++){
+      let turn=false;
+      const x=await DB.doc('rooms/'+code).conditional(r=>{turn=false;
+        const i=seat(r?.g);if(NET.code!==code||i<0||r.left?.[me])return null;
+        if(toInt(r.g.cur)===i){turn=true;return null}
+        const g=JSON.parse(JSON.stringify(r.g));seatBack(g,i);
+        return{...r,g,seq:(toInt(r.seq)||0)+1,wid:me.slice(-6)+Math.random().toString(36).slice(2,10),t:Date.now()}});
+      if(NET.code!==code)return;
+      if(turn)return later(busyBot,4000);
+      if(x.ok){const r=cleanRoom(JSON.parse(JSON.stringify(x.data)));if(r.seq>lastSeq){room=r;NET.host=r.host===me;onRoom()}
+        return toast('🎮 Kontrol sende!')}
+      if(seat(x.data?.g)<0)return;
+      await sleep(200)}
+    throw Error('Oda sürekli değişiyor')
+  }catch(e){if(NET.code===code)later('Kontrol geri alınamadı. Bağlantını kontrol edip tekrar dene.',3000)}}
 function showWin(){shownWin=true;recordResult();endSound();showEnd('','Menüye dön',()=>{try{vault.removeItem('horizon-v2-room')}catch(e){}toSetup()})}
 // ---------- Düşen oyuncu: süreli odalarda üst üste üç kez süre dolarsa bot devralır ----------
 let seenAt=Date.now(),warned=0;
@@ -4448,6 +4488,12 @@ $('pfAcc').onclick=e=>{const id=e.target.id;if(id==='pfIn'){$('ovProf').classLis
 // ---------- Ana menü: devam et, kayıtlı oyunlar, ayarlar, müzik ----------
 function getSaves(){try{return JSON.parse(vault.getItem('horizon-saves')||'[]')}catch(e){return[]}}
 function putSaves(l){try{vault.setItem('horizon-saves',JSON.stringify(l));return true}catch(e){toast('⚠ Yer kalmadı, eski kayıtlardan birini sil.',3000);return false}}
+// Silinen kayıtların saati. Bağlantı yokken silinen kayıt buluttan geri gelmez, sonraki eşitlemede oradan da silinir.
+function dropSave(id){
+  if(!putSaves(getSaves().filter(x=>x.id!==id)))return false;
+  const gone=Object.entries({...readLocal('horizon-saves-del',{}),[id]:Date.now()}).sort((a,b)=>b[1]-a[1]).slice(0,200);
+  try{vault.setItem('horizon-saves-del',JSON.stringify(Object.fromEntries(gone)))}catch(e){}
+  cloudPut('saves/'+id,null);return true}
 function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function stDesc(g){const m=MAPS[g.map]||MAPS.tr;return`${m.fl} ${m.ad}${m.base?" ("+SZN[m.sz]+")":""} · ${g.setup?'hazırlık':g.turn+'. tur'} · ${g.players.length} komutan`}
 function refreshMenu(){
@@ -4468,7 +4514,7 @@ $('mBack').onclick=async()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')
 $('mContX').onclick=()=>{let g=null;try{g=JSON.parse(vault.getItem('horizon1'))}catch(e){}if(!g)return refreshMenu();
   info('✖ Oyunu kapat?',`Bekleyen oyun: <b>${esc(stDesc(g))}</b><br>Silinsin mi, emin misin? Geri alınamaz.${getSaves().some(x=>x.id===g.saveId)?'<br><small>💾 Kayıtlı oyunlardaki kopyası durur.</small>':''}`,[['Vazgeç','pri',null],['Evet, sil','red',()=>{
     if(!NET.on){token++;st=null}
-    try{vault.removeItem('horizon1');vault.setItem('horizon-cur-del',String(Date.now()))}catch(e){}
+    try{vault.removeItem('horizon1');curGone()}catch(e){}
     clearTimeout(curQ);cloudPut('cur',null);refreshMenu();toast('🗑 Bekleyen oyun silindi')}]])};
 $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}catch(e){}if(!rc)return refreshMenu();
   info('✖ Çevrimiçi oyunu kapat?',`<b>Oda ${esc(rc)}</b> kapatılsın mı, emin misin?<br>Oyun sürüyorsa yerine 🤖 bot geçer ve bu oyuna geri dönemezsin.`,[['Vazgeç','pri',null],['Evet, kapat','red',async()=>{
@@ -4484,7 +4530,7 @@ function drawSaves(){const l=getSaves();
   $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
-    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{putSaves(getSaves().filter(y=>y.id!==id));cloudPut('saves/'+id,null);drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
+    return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{if(!dropSave(id))return;drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
   const b=e.target.closest('.svgo');if(!b)return;const x=getSaves().find(y=>y.id===b.dataset.id);if(!x)return;
   const go=()=>{try{vault.setItem('horizon1',JSON.stringify(x.st))}catch(e){return toast('Kayıt yüklenemedi. Depolama alanını kontrol et.')}NET.on=false;$('setup').style.display='none';resume();toast('💾 '+x.name+' yüklendi',1800)};
   let cur=null;try{cur=JSON.parse(vault.getItem('horizon1'))}catch(e){}
@@ -4542,7 +4588,9 @@ let curT=0,curQ=null;
 window.hzCloudCur=()=>{if(!AU||!AU.user)return;clearTimeout(curQ);curQ=setTimeout(()=>{let g=null;try{g=vault.getItem('horizon1')}catch(e){}
   cloudPut('cur',g?{t:Date.now(),s:g}:null)},Date.now()-curT>8000?300:4000);curT=Date.now()};
 async function syncCloud(quiet){if(!AU||!AU.user)return;try{
-  const cs=await cloud('GET','saves')||{};const loc=getSaves(),map={};
+  const cs=await cloud('GET','saves')||{},gone=readLocal('horizon-saves-del',{});
+  for(const id of Object.keys(cs))if(cs[id]&&cs[id].t<=gone[id]){await cloud('DELETE','saves/'+id);delete cs[id]}
+  const loc=getSaves(),map={};
   loc.forEach(x=>map[x.id]=x);Object.values(cs).forEach(c=>{if(!c||!c.id||!c.s)return;const l=map[c.id];if(!l||c.t>l.t){try{map[c.id]={id:c.id,name:c.name,t:c.t,st:JSON.parse(c.s)}}catch(e){}}});
   const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,30);putSaves(all);
   const up={};all.forEach(x=>{const c=cs[x.id];if(!c||c.t<x.t)up[x.id]={id:x.id,name:x.name,t:x.t,s:JSON.stringify(x.st)}});
@@ -4554,11 +4602,17 @@ async function syncCloud(quiet){if(!AU||!AU.user)return;try{
   refreshMenu();if(!$('vSaves').hidden)drawSaves();if(!quiet)toast('☁️ Kayıtlar hesabınla eşitlendi',1800)}catch(e){if(!quiet)toast('☁️ Eşitlenemedi, bağlantını kontrol et',2200)}}
 function hzGoogle(){if(!window.HZAUTHP)return info('🔒 Google girişi','Google ile giriş, <b>always-mu.github.io/horizon</b> adresinde çalışır.',[['Tamam','pri',null]]);
   toast('🔑 Google açılıyor…',1500);
-  HZAUTHP.then(a=>{if(!a)throw{code:'yuklenemedi'};return a.signIn()}).catch(e=>{const c=e&&e.code||'';
-    if(/popup-closed|cancelled/.test(c))return;
+  HZAUTHP.then(a=>{if(!a)throw{code:'yuklenemedi'};return a.signIn()}).catch(googleError)}
+function googleError(e){const c=e&&e.code||'';
+    if(/cancelled/.test(c))return;
+    if(/popup-closed/.test(c))return toast('Google girişi tamamlanmadı.',2400);
+    if(/yarida-kaldi|missing-initial-state|web-storage-unsupported/.test(c))return info('🔑 Google girişi tamamlanmadı','Oyunu ana ekran simgesinden açtıysan önce doğrudan <b>Safari</b> ya da <b>Chrome</b> içinde açıp dene. Gizli sekmede giriş çalışmayabilir.<br><br>Misafir olarak oynamaya devam edebilirsin.',[['Tamam','pri',null],['Tekrar dene','',hzGoogle]]);
     if(/unauthorized-domain/.test(c))return info('🔒 Bir ayar eksik','Firebase\'de <b>Authentication → Settings → Authorized domains</b> kısmına <b>always-mu.github.io</b> eklenmeli.',[['Tamam','pri',null]]);
-    toast('Giriş olmadı: '+(c||e.message||e),3000)})}
-window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;a.onAuth(u=>{window.__hzSigned=!!u;
+    toast('Giriş olmadı: '+(c||e?.message||e),3000)}
+window.HZAUTHP&&HZAUTHP.then(a=>{if(!a)return;AU=a;
+  // Google'dan dönüşte oluşan hata, açılış filmi bitince gösterilir
+  a.redirectError?.then(e=>{if(!e)return;if(splashState===2)googleError(e);else addEventListener('hz-intro-end',()=>setTimeout(()=>googleError(e),600),{once:true})});
+  a.onAuth(u=>{window.__hzSigned=!!u;
   if(accountId!==(u?.uid||'')){
     clearTimeout(curQ);clearTimeout(pubT);clearInterval(dmPoll);
     if(NET.code||st){if(!NET.on&&st&&$('setup').style.display==='none')save();clearTimeout(curQ);goMenu()}

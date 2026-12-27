@@ -401,10 +401,39 @@ NET.push=()=>{if(!NET.on||!NET.code)return;if(!NET.skipping&&st&&st.miss&&P()&&P
 addEventListener('pagehide',flushPush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopWatch();flushPush()}});
 function dropNote(q){HZA.S.boom();HZA.vib([90,60,90]);info(`<span class="av" style="width:44px;height:44px;font-size:26px;vertical-align:middle">🤖</span> ${esc(q.name)} ${q.left?'ayrıldı':'düştü'}`,`${q.left?`🚪 <b>${esc(q.name)}</b> oyundan ayrıldı.`:`📴 <b>${esc(q.name)}</b> uzun süredir hamle yapmadı ve oyundan düştü.`}<br>Yerine <b>bilgisayar</b> geçti, oyun devam ediyor ⚔`,[['Tamam','pri',null]])}
-function offerBack(){const i=st.players.findIndex(q=>q.uid===NET.id);if(i<0)return;const q=st.players[i];if(!q.dropped||!q.alive)return;
-  info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',()=>{
-    if(!st||!q.dropped)return;if(st.cur===i)return toast('⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene',2800),setTimeout(offerBack,4000);
-    q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(st.miss)st.miss[i]=0;log(`🎮 ${q.name} geri döndü ve kontrolü aldı.`);save();render();toast('🎮 Kontrol sende!')}],['İzlemeye devam','',null]])}
+function offerBack(){const q=st&&st.players.find(x=>x.uid===NET.id);if(!q||!q.dropped||!q.alive||st.winner!=null)return;
+  info('🤖 Yerine bot oynuyordu','Uzun süre hamle yapmadığın için yerine bilgisayar geçti. Kontrolü geri almak ister misin?',[['🎮 Kontrolü geri al','pri',takeBack],['İzlemeye devam','',null]])}
+// g: oyunun değişecek hâli. Koltuk bottan oyuncuya döner.
+function seatBack(g,i){const q=g.players[i];q.ai=false;q.dropped=false;q.av=q.av0||PROF.av||'';delete q.av0;if(g.miss)g.miss[i]=0;
+  g.log=[`T${g.turn} · 🎮 ${q.name} geri döndü ve kontrolü aldı.`,...Object.values(g.log||{})].slice(0,120)}
+// Pencere açıkken oda ilerlemiş olabilir: koltuk her zaman güncel oyunda aranır, "Kontrol sende" ancak oda kabul edince yazar
+async function takeBack(){
+  const code=NET.code,me=NET.id;if(!code||!st)return;
+  const seat=g=>g&&g.winner==null?Object.values(g.players||{}).findIndex(q=>q.uid===me&&q.dropped&&q.alive):-1;
+  const later=(text,ms)=>{toast(text,2800);setTimeout(()=>{if(NET.code===code)offerBack()},ms)};
+  const busyBot='⏳ Bot şu an hamlesini yapıyor, sırası bitince tekrar dene';
+  if(P().ai&&NET.host){ // botları bu telefon oynatıyor: değişiklik sürmekte olan oyuna işlenir
+    const i=seat(st);if(i<0)return;if(st.cur===i)return later(busyBot,4000);
+    seatBack(st,i);save();flushPush();render();
+    while(pend&&NET.code===code)await sleep(200);
+    if(NET.code!==code||!st)return;
+    return seat(st)<0?toast('🎮 Kontrol sende!'):offerBack()}
+  try{
+    for(let k=0;k<6;k++){
+      let turn=false;
+      const x=await DB.doc('rooms/'+code).conditional(r=>{turn=false;
+        const i=seat(r?.g);if(NET.code!==code||i<0||r.left?.[me])return null;
+        if(toInt(r.g.cur)===i){turn=true;return null}
+        const g=JSON.parse(JSON.stringify(r.g));seatBack(g,i);
+        return{...r,g,seq:(toInt(r.seq)||0)+1,wid:me.slice(-6)+Math.random().toString(36).slice(2,10),t:Date.now()}});
+      if(NET.code!==code)return;
+      if(turn)return later(busyBot,4000);
+      if(x.ok){const r=cleanRoom(JSON.parse(JSON.stringify(x.data)));if(r.seq>lastSeq){room=r;NET.host=r.host===me;onRoom()}
+        return toast('🎮 Kontrol sende!')}
+      if(seat(x.data?.g)<0)return;
+      await sleep(200)}
+    throw Error('Oda sürekli değişiyor')
+  }catch(e){if(NET.code===code)later('Kontrol geri alınamadı. Bağlantını kontrol edip tekrar dene.',3000)}}
 function showWin(){shownWin=true;recordResult();endSound();showEnd('','Menüye dön',()=>{try{vault.removeItem('horizon-v2-room')}catch(e){}toSetup()})}
 // ---------- Düşen oyuncu: süreli odalarda üst üste üç kez süre dolarsa bot devralır ----------
 let seenAt=Date.now(),warned=0;
