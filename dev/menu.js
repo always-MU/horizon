@@ -17,7 +17,7 @@ const cssArt=(name,url)=>document.documentElement.style.setProperty(name,`url("$
 if(window.caches){
   const menuURL=menuArt.getAttribute('src');
   if(!menuArt.complete)keepOldArt(menuURL,u=>{menuArt.src=u;cssArt('--art-menu',u)});
-  keepOldArt('assets/campaign/command.webp?v=2',u=>cssArt('--art-command',u));
+  for(const [name,v] of [['command',3],['letters',2],['honours',2]])keepOldArt(`assets/campaign/${name}.webp?v=${v}`,u=>cssArt('--art-'+name,u));
 }
 function menuConnection(){
   const note=$('netNote'),sub=$('mAccSub'),ready=navigator.onLine&&note.textContent.startsWith('🟢');
