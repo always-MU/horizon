@@ -3,6 +3,22 @@ const menuArt=$('heroImg');
 const revealArt=()=>$('vMenu').classList.toggle('artReady',menuArt.naturalWidth>0);
 menuArt.addEventListener('load',revealArt);
 if(menuArt.complete)revealArt();
+// Resim yenilenince (?v= artınca) yavaş bağlantıda yenisi inene kadar telefondaki eski kopya görünür
+async function keepOldArt(url,show){
+  try{
+    const c=await caches.open('horizon-media');if(await c.match(url))return;
+    const path=new URL(url,location).pathname,old=(await c.keys()).filter(q=>new URL(q.url).pathname===path).pop();
+    if(!old)return;
+    const copy=URL.createObjectURL(await (await c.match(old)).blob()),img=new Image();
+    show(copy);img.onload=()=>show(url);img.src=url;
+  }catch(e){}
+}
+const cssArt=(name,url)=>document.documentElement.style.setProperty(name,`url("${new URL(url,location)}")`);
+if(window.caches){
+  const menuURL=menuArt.getAttribute('src');
+  if(!menuArt.complete)keepOldArt(menuURL,u=>{menuArt.src=u;cssArt('--art-menu',u)});
+  keepOldArt('assets/campaign/command.webp?v=2',u=>cssArt('--art-command',u));
+}
 function menuConnection(){
   const note=$('netNote'),sub=$('mAccSub'),ready=navigator.onLine&&note.textContent.startsWith('🟢');
   const offline=!navigator.onLine||note.textContent.startsWith('🔴');
