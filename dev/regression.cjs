@@ -61,6 +61,20 @@ test(assert).catch(e=>{console.error(e);process.exitCode=1});
  assert.deepEqual([...names],['horizon-media',now,'baska-uygulama-v3']);
  console.log('OK: update keeps other apps caches');
 })().catch(e=>{console.error(e);process.exitCode=1});
+// Yayından sonra değişmeyen resim yeniden inmez: ?v= hiç sorulmaz, öbürünün boyutuna bakılır
+(async()=>{
+ const sw=fs.readFileSync(__dirname+'/../sw.js','utf8'),on={},asked=[],res=(size,extra={})=>({status:200,size,headers:{get:k=>k==='content-length'?String(size):null},clone(){return this},...extra});
+ const stored=new Map([['https://x/horizon/a.webp?v=1',res(5)],['https://x/horizon/b.webp',res(5)],['https://x/horizon/c.webp',res(5)]]);
+ const caches={open:async()=>({match:async k=>stored.get(k.url||k),put:async(k,v)=>stored.set(k.url||k,v)})};
+ const fetch=async(u,o)=>{asked.push((o.method||'GET')+' '+(u.url||u).split('/').pop());return res((u.url||u).includes('c.webp')?9:5)};
+ new Function('self','caches','clients','location','fetch',sw)({addEventListener:(k,f)=>on[k]=f},caches,{},{href:'https://x/horizon/sw.js',origin:'https://x'},fetch);
+ for(const url of [...stored.keys()]){
+  const jobs=[];let answer;on.fetch({request:{method:'GET',mode:'no-cors',url,headers:new Map()},respondWith:p=>answer=p,waitUntil:p=>jobs.push(p)});
+  assert.equal((await answer).size,5);await Promise.all(jobs);
+ }
+ assert.deepEqual(asked,['HEAD b.webp','HEAD c.webp','GET c.webp']);assert.equal(stored.get('https://x/horizon/c.webp').size,9);
+ console.log('OK: unchanged pictures are not downloaded again');
+})().catch(e=>{console.error(e);process.exitCode=1});
 // Yönlendirmeli Google girişi: hata ve yarıda kalan giriş bildirilir, olağan açılış ve başarılı giriş sessizdir
 (async()=>{
  const run=async(flag,result,user)=>{

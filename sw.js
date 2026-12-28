@@ -1,10 +1,17 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v101',MEDIA='horizon-media',WAIT=1200;
+const C='horizon-v102',MEDIA='horizon-media',WAIT=1200;
 // Sayfanın onsuz bozuk göründüğü dosyalar: haritalar ve ana menü resmi. İnmeden yeni sayfaya geçilmez.
 const needs=html=>[/maps\.js\?v=\w+/,/assets\/menu-78\.webp\?v=\w+/].map(r=>html.match(r)?.[0]).filter(Boolean);
 const fetchNeeds=async html=>{const media=await caches.open(MEDIA);for(const f of needs(html))if(!await media.match(f))await media.add(f)};
+// Her yayında GitHub bütün dosyaları yeni sayar. Değişmeyen resim yeniden inmesin diye:
+// adresinde ?v= olan dosya hiç sorulmaz (değişince sayısını artır), öbürlerinin yalnız boyutuna bakılır.
+const unchanged=async(url,hit)=>{
+  if(new URL(url).searchParams.has('v'))return true;
+  const size=hit.headers.get('content-length'),head=size&&await fetch(url,{method:'HEAD',cache:'no-cache'}).catch(()=>null);
+  return !!head&&head.status===200&&head.headers.get('content-length')===size;
+};
 const fresh=u=>fetch(u,{cache:'no-cache'});
 // Sayfa kapansa ya da vazgeçse de indirme tamamlanıp saklanır. Aynı dosya iki kez istenmez.
 const FILM='assets/horizon-intro.mp4?v=1',loading=new Map();
@@ -51,6 +58,7 @@ self.addEventListener('fetch',e=>{
       if(res.status===200){const copy=res.clone();e.waitUntil(caches.open(store).then(c=>c.put(key,copy)).catch(()=>{}))}
       return res}
     if(maps)return hit;
+    if(store===MEDIA){e.waitUntil(unchanged(r.url,hit).then(same=>same||update()).catch(()=>{}));return hit}
     const next=update().then(res=>res.status===200?res:hit,()=>hit);e.waitUntil(next);
     return page?Promise.race([next,new Promise(f=>setTimeout(f,WAIT,hit))]):hit;
   })());
