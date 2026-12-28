@@ -648,12 +648,12 @@ const frontDice=(()=>{
 // Bir atışın sonucu yalnızca hamleyi yapan cihazda hesaplanır.
 // Sana atılan zarın dönme süresi; kayıplar zar durunca görünür.
 const HIT_ROLL=1100;
-let watchFrame=0,watchTimer=0,watchQueue=[],watchBusy=false,watchRest=false;
+let watchFrame=0,watchTimer=0,watchQueue=[],watchBusy=false;
 // Bu telefondaki oyuncu mu? Aynı telefonda birden çok kişi varsa hepsi sayılır.
 const isMine=q=>!!q&&!q.ai&&(!NET.on||q.uid===NET.id);
 function stopWatch(){
   cancelAnimationFrame(watchFrame);clearTimeout(watchTimer);
-  watchQueue=[];watchBusy=watchRest=false;$('watchBanner').hidden=true;
+  watchQueue=[];watchBusy=false;$('watchBanner').hidden=true;
 }
 function rememberRoll(a,d,A,D,la,ld,fort){
   const entry={i:(Number(st.shotNo)||0)+1,a,d,A,D,la,ld,fort:!!fort,
@@ -678,7 +678,7 @@ function enqueueWatch(r){
 function nextWatch(){
   const item=watchQueue.shift();
   if(!item||!st||st.gid!==item.gid||document.hidden||$('ovBattle').classList.contains('show'))return stopWatch();
-  watchBusy=true;watchRest=false;
+  watchBusy=true;
   const {r,pa,pd,title}=item,b=$('watchBanner'),cv=$('watchCanvas');
   const hit=isMine(pd)&&!isMine(pa),slow=hit&&watchQueue.length<3,who=$('watchWho');
   b.hidden=false;b.className=hit?'hit':'';
@@ -701,7 +701,6 @@ function nextWatch(){
       }
       if(p<1){watchFrame=requestAnimationFrame(frame);return}
     }
-    watchRest=!watchQueue.length;
     watchTimer=setTimeout(nextWatch,hit?1050:fast?620:850)
   }
   frame(t0)

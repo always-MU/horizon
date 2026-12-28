@@ -3,7 +3,7 @@ const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('horizon-set')||'
   s=Object.assign({mus:true,mv:.55,sfx:true,sv:.8,vib:true,voice:true,chat:true},s);if(s.tap==null){s.tap=s.sfx;s.tv=s.sv}if(s.cv==null)s.cv=.8;return s})();
 const saveSet=()=>{try{localStorage.setItem('horizon-set',JSON.stringify(SET))}catch(e){}};
 const HZA=(()=>{
-  let ac=null,master=null,musBus=null,sfxBus=null,tapBus=null,chatBus=null,nz=null,song=null,songG=null,timer=null,want=null;
+  let ac=null,master=null,musBus=null,sfxBus=null,tapBus=null,chatBus=null,nz=null,song=null,timer=null,want=null;
   function attach(a){if(ac)return;ac=a;
     master=ac.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=3;master.connect(ac.destination);
     musBus=ac.createGain();sfxBus=ac.createGain();tapBus=ac.createGain();chatBus=ac.createGain();musBus.connect(master);sfxBus.connect(master);tapBus.connect(master);chatBus.connect(ac.destination);vol();
@@ -91,7 +91,7 @@ const HZA=(()=>{
   function play(id,intro){want={id,intro};if(!ac)return;if(song&&song.id===id&&!intro)return;
     stop(.8);const out=ac.createGain();out.gain.value=1;out.connect(musBus);const s=id==='game'?GAME:MENU;
     let t0=ac.currentTime+.1;if(intro)t0+=fanfare(out,t0);
-    song={id,s,n:0,t:t0,out};songG=out;clearInterval(timer);timer=setInterval(tick,120);tick()}
+    song={id,s,n:0,t:t0,out};clearInterval(timer);timer=setInterval(tick,120);tick()}
   function stop(f){if(!song)return;const g=song.out;try{g.gain.setTargetAtTime(0,ac.currentTime,(f||.3)/3);setTimeout(()=>g.disconnect(),(f||.3)*1000+400)}catch(e){}song=null;clearInterval(timer)}
   // --- efektler ---
   const S={
