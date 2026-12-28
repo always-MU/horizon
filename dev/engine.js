@@ -31,12 +31,16 @@ const quickN=()=>Math.ceil(REG.length*.62);
 const curGone=()=>vault.setItem('horizon-cur-del',String(Date.now()));
 function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else{vault.removeItem('horizon1');curGone()}}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
-function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
+function toast(s,ms=1600){const t=$('toast');t.innerHTML=withTank(esc(s));t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 // ---------- Armalar ----------
 const statIcon=d=>`<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const mapIcon=statIcon('M2 4l5-2 6 2 5-2v14l-5 2-6-2-5 2zM7 2v14M13 4v14');
-const swordIcon=statIcon('M2 2l4 1 10 11-2 2L3 6zM12 17l5-5M15 15l3 3M12 7l3-4 3-1-1 4-4 4M3 12l5 5M2 18l6-6');
+// Saldırı simgesi: bronz tank. Yazılarda ⚔ yerine de o çizilir, böylece eski kayıt ve sohbetler de aynı görünür.
+const TANKSRC='/*TANK*/',tankIcon='<i class="tank" aria-hidden="true"></i>';
+document.documentElement.style.setProperty('--tank',`url(${TANKSRC})`);
+// HTML bekler: düz yazı önce esc() ile geçirilir. Etiketlerin içindeki ⚔ değişmez.
+const withTank=s=>String(s).replace(/⚔\uFE0F?(?![^<>]*>)/g,tankIcon);
 const diceIcon=statIcon('M2 5q0-3 3-3h10q3 0 3 3v10q0 3-3 3H5q-3 0-3-3zM5 6h2M13 6h2M9 10h2M5 14h2M13 14h2');
 // Sabit altın armalar, platforma göre değişen emoji yerine
 const CRESTE=[
@@ -273,11 +277,11 @@ function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$
   const seat=NET.on?st.players.findIndex(q=>q.uid===NET.id):
     st.players.filter(q=>!q.ai).length===1?st.players.findIndex(q=>!q.ai):-1;
   const lost=seat>=0&&seat!==st.winner;
-  $('endBody').innerHTML=`<div class="hzScene ${lost?'defeat':'victory'}" aria-hidden="true"></div><div class="endHead"><div class="hzOutcome">${seat<0?'Sefer sona erdi':lost?'Mağlubiyet':'Zafer'}</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
+  $('endBody').innerHTML=`<div class="hzScene ${lost?'defeat':'victory'}" aria-hidden="true"></div><div class="endHead"><div class="hzOutcome">${seat<0?'Sefer sona erdi':lost?'Mağlubiyet':'Zafer'}</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${withTank(MD.fl||'')} ${MD.ad||''}</p></div>
     ${endMap()}
-    <details class="hzReport"><summary>Sefer sonuçları</summary><div aria-hidden="true" class="hzScene scores"></div><h3>Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="hzReport"><summary>Sefer sonuçları</summary><div aria-hidden="true" class="hzScene scores"></div><h3>Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">${tankIcon}</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
-    <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
+    <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">${tankIcon} Ordu</button></div><div id="endCh">${endChart(0)}</div>
     <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div></details>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;hzResult(lost,seat);$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
@@ -336,7 +340,7 @@ function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidd
   if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
   else if(shared()&&st.setup)T=T.split(' ')[0]+' '+esc(p.name)+' · '+T.replace(/^\S+\s/,'');
   const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
-  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=h;E.dataset.h=h}}
+  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=withTank(h);E.dataset.h=h}}
 // sabit başkentli arenalarda herkes kendi diyarını ekranın altında görür
 let rotAnim=0,rotSeat=null;
 function viewSeat(){if(NET.on){const k=st.players.findIndex(q=>q.uid===NET.id);return k>=0?k:null}
@@ -387,7 +391,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);hzStage(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st"><span>${mapIcon} ${owned(i).length}</span> <span>${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span>${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st"><span>${mapIcon} ${owned(i).length}</span> <span>${tankIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span>${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -397,8 +401,8 @@ function render(){
   }
   const msg=$('msg'),acts=$('acts');
   if(st.winner!=null){msg.innerHTML=`👑 <b>${esc(st.players[st.winner].name)}</b> kazandı!`;acts.innerHTML='<button class="pri" data-a="new">Yeni oyun</button>';return}
-  if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'Normal hız':'Hızlandır'}</button>`:'';return}
-  if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML='';return}
+  if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${withTank(esc(st.log[0]||''))}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'Normal hız':'Hızlandır'}</button>`:'';return}
+  if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${withTank(esc(st.log[0]||''))}</span>`;acts.innerHTML='';return}
   let m='',a='';
   if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">'+diceIcon+' Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkent avantajı</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}}
   else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir ${WU('il','bölge')} seç.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`:`🗺 Komşunda boş ${WU('il','bölge')} kalmadı: <b>istediğin boş ${WU('ili','bölgeyi')}</b> seçebilirsin.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}
@@ -484,8 +488,8 @@ function info(title,body,btns){
  $('iScene').className='hzScene '+scene;
  $('iScene').hidden=!scene;
  $('iScene').parentElement.scrollTop=0;
- $('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
-  btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});hzInfo(scene,title);$('ovInfo').classList.add('show')}
+ $('iTitle').innerHTML=withTank(title);$('iBody').innerHTML=withTank(body);const b=$('iBtns');b.innerHTML='';
+  btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.innerHTML=withTank(esc(t));if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});hzInfo(scene,title);$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
 // Cephe: ekran boyutunda tek katman, sadece atış sırasında çizilir.
 const frontDice=(()=>{
@@ -683,7 +687,7 @@ function nextWatch(){
   const hit=isMine(pd)&&!isMine(pa),slow=hit&&watchQueue.length<3,who=$('watchWho');
   b.hidden=false;b.className=hit?'hit':'';
   who.hidden=!hit;
-  if(hit){who.textContent='⚔ '+pa.name+(st.players.filter(isMine).length>1?' saldırıyor · Savunan: '+pd.name:' sana saldırıyor!');fxHit(r.d)}
+  if(hit){who.innerHTML=tankIcon+' '+esc(pa.name+(st.players.filter(isMine).length>1?' saldırıyor · Savunan: '+pd.name:' sana saldırıyor!'));fxHit(r.d)}
   $('watchTitle').textContent=title+(r.taken?' · Fethedildi':'');
   $('watchLoss').textContent=pa.name+' −'+r.la+'   ·   '+pd.name+' −'+r.ld+(r.fort?'   🛡 +1':'');
   const fast=!slow&&watchQueue.length>0,anim=SET.diceAnim!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;

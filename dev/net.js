@@ -251,7 +251,7 @@ function chooseMine(then){const me=room?.slots.find(x=>x.id===NET.id);if(!me)ret
     if(NET.host)editSlots(L=>{const x=L.find(y=>y.id===NET.id);if(x)x.civ=id});else sendMine({civ:id});then&&then()},[],pal)}
 function drawLobby(){
   const r=room;if(!r)return;
-  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`;
+  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').innerHTML=withTank(esc(`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`));
   const seat=r.slots.find(x=>x.id===NET.id);
   if(seat){seated=true;if(!NET.host)mine??={civ:seat.civ||null,rdy:!!seat.rdy}}else if(seated)seated='out';
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ready=isReady(x),me=x.id===NET.id,here=x.k==='bot'||!!x.id;

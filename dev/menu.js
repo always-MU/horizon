@@ -18,13 +18,13 @@ var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}ca
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
-function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';const seal=['🐯','🐺','🦅','🦁'].indexOf(av);return`<span class="av ${cls||''}"${seal>=0?` data-seal="${seal}"`:''}>${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
+function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';const seal=['🐯','🐺','🦅','🦁'].indexOf(av);return`<span class="av ${cls||''}"${seal>=0?` data-seal="${seal}"`:''}>${img?`<img src="${av}" alt="">`:withTank(esc(av))}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
 if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
 let pfAvSel='';
-function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${a}</button>`).join('')}
+function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${withTank(a)}</button>`).join('')}
 function openProf(){pfAvSel=PROF.av||'🪖';$('pfName').value=PROF.name||myName||'';drawProf();$('pfStats').innerHTML=statHTML(STATS);
   const u=AU?.user;
   $('pfAcc').innerHTML=u?
@@ -91,7 +91,7 @@ $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}cat
     try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
     refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
-  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
+  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${withTank(esc(stDesc(x.st)))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{if(!dropSave(id))return;drawSaves();refreshMenu();toast('🗑 Silindi')}]])}

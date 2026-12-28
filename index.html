@@ -652,7 +652,7 @@ input{background:#041417;border-color:#5c4a24}
 #vMenu #netNote{margin:0;padding:5px 10px}
 #vMenu #netNote:empty,#vMenu #netNote[hidden]{display:none}
 #vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
-#vMenu.artReady :is(.hzArt,.hzFoot){background-image:url(assets/menu-78.webp);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
+#vMenu.artReady :is(.hzArt,.hzFoot){background-image:url(assets/menu-78.webp?v=2);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
 @media (orientation:landscape) and (min-width:660px){
  #setup[data-v=vMenu] .wrap{max-width:1120px}
  #vMenu:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:calc(var(--appH,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
@@ -665,7 +665,7 @@ input{background:#041417;border-color:#5c4a24}
 /* v80 • Profilin altında aynı gökyüzünün koyulaştırılmış bir parçası. */
 #vMenu .hzHead::before{
  content:"";position:absolute;left:14%;top:0;width:24%;height:19%;pointer-events:none;
- background:linear-gradient(#051321a8,#0715258c),url(assets/menu-78.webp) 0 8.6%/650% auto no-repeat
+ background:linear-gradient(#051321a8,#0715258c),url(assets/menu-78.webp?v=2) 0 8.6%/650% auto no-repeat
 }
 #vMenu .hzHead>img{
  --sky:linear-gradient(90deg,#000 14.1%,transparent 16.1% 35.1%,#000 37.7%),
@@ -889,7 +889,7 @@ input{background:#041417;border-color:#5c4a24}
 .engrave.portrait{aspect-ratio:254/205;background-image:var(--art-infirmary);background-size:100% 294.6341463414634%;background-position:0 0%}
 .engrave.clock{aspect-ratio:254/190;background-image:var(--art-infirmary);background-size:100% 317.89473684210526%;background-position:0 49.51690821256038%}
 .engrave.chest{aspect-ratio:254/209;background-image:var(--art-infirmary);background-size:100% 288.99521531100476%;background-position:0 100%}
-:root{--art-command:url(assets/campaign/command.webp)}
+:root{--art-command:url(assets/campaign/command.webp?v=2)}
 .engrave.campaign{aspect-ratio:254/109;background-image:var(--art-command);background-size:100% 844.9541284403671%;background-position:0 0%}
 .engrave.atlasHead{aspect-ratio:254/106;background-image:var(--art-command);background-size:100% 868.867924528302%;background-position:0 13.374233128834357%}
 .engrave.nation{aspect-ratio:254/148;background-image:var(--art-command);background-size:100% 622.2972972972973%;background-position:0 27.8137128072445%}
@@ -904,7 +904,7 @@ input{background:#041417;border-color:#5c4a24}
 .engrave.throne{aspect-ratio:220/137;background-image:var(--art-letters);background-size:115.45454545454545% 739.4160583941606%;background-position:0 56.849315068493155%}
 .engrave.scroll{aspect-ratio:220/118;background-image:var(--art-letters);background-size:115.45454545454545% 858.4745762711865%;background-position:0 70.94972067039106%}
 .engrave.banner{aspect-ratio:208/207;background-image:var(--art-letters);background-size:122.11538461538463% 489.3719806763285%;background-position:0 93.42431761786601%}
-.engrave.sabres{aspect-ratio:98/53;background-image:var(--art-letters);background-size:259.18367346938777% 1911.3207547169811%;background-position:0 100%}
+.engrave.tankArt{aspect-ratio:560/360;background:url(assets/tank.webp?v=1) center/contain no-repeat}
 :root{--art-honours:url(assets/campaign/honours.webp)}
 .engrave.win{aspect-ratio:254/287;background-image:var(--art-honours);background-size:100% 460.2787456445993%;background-position:0 0%}
 .engrave.report{aspect-ratio:254/147;background-image:var(--art-honours);background-size:100% 898.6394557823129%;background-position:0 24.44633730834753%}
@@ -954,7 +954,6 @@ input{background:#041417;border-color:#5c4a24}
 .engrave.toggle1{aspect-ratio:26/23;background-image:var(--art-tiles);background-size:976.923076923077% 6178.260869565217%;background-position:0 84.90701001430615%}
 .engrave.toggle2{aspect-ratio:26/23;background-image:var(--art-tiles);background-size:976.923076923077% 6178.260869565217%;background-position:0 86.55221745350501%}
 .engrave.castle{aspect-ratio:32/33;background-image:var(--art-tiles);background-size:793.75% 4306.060606060606%;background-position:0 88.8328530259366%}
-.engrave.lance{aspect-ratio:52/28;background-image:var(--art-tiles);background-size:488.4615384615385% 5075%;background-position:0 90.8829863603733%}
 .engrave.goldkey{aspect-ratio:40/25;background-image:var(--art-tiles);background-size:635% 5684%;background-position:0 92.69340974212035%}
 .engrave.goblet{aspect-ratio:34/22;background-image:var(--art-tiles);background-size:747.0588235294118% 6459.090909090909%;background-position:0 94.28162973552537%}
 .engrave.playersIcon{aspect-ratio:30/21;background-image:var(--art-tiles);background-size:846.6666666666666% 6766.666666666667%;background-position:0 95.78571428571429%}
@@ -1139,7 +1138,7 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 #setup .mapShelf .szseg button small{font-size:11px}
 #setup #vLobby>.codeRow:not(:has(#lInfo)){display:none}
 #ovInfo #iScene.engrave{width:100%;margin:0}
-#ovInfo #iScene.sabres{width:44%;margin:auto}
+#ovInfo #iScene.tankArt{width:48%;margin:auto}
 #ovInfo #iScene.banner{max-width:270px;margin:auto}
 #ovInfo #iTitle small{display:block;font-size:18px}
 #ovInfo[data-scene=friends] #iTitle{margin:5px auto;width:90%}
@@ -1212,8 +1211,8 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 #app:has(.duel) .landscape,#app:has(.duel) #panel{display:none}
 #app:has(.duel) #mapbox{margin-bottom:min(36dvh,245px)}
 #app:has(.duel) .commandRibbon strong{font-size:0}
-#app:has(.duel) .commandRibbon strong:after{content:'⚔　Çatışma';font:700 22px var(--book)}
-#app:has(.duel) .commandRibbon strong:before{content:''}
+#app:has(.duel) .commandRibbon strong:after{content:'Çatışma';font:700 22px var(--book)}
+#app:has(.duel) .commandRibbon strong:before{content:'';display:inline-block;width:44px;height:28px;margin:-3px 6px -3px 0;background:var(--tank) center/contain no-repeat}
 #app:has(.duel) .commandRibbon strong{width:87%;background:var(--hzSilk);border:1px solid #d8b26e;text-align:center;padding:5px}
 #app #watchBanner{top:4px;border-radius:5px;box-shadow:var(--hzEdge);max-width:86%}
 #app #watchCanvas{width:min(100%,246px)}
@@ -1461,6 +1460,11 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 #ovMove.show .btns:has(#mCancel){grid-column:1/-1;margin:0!important}
 body:has(#ovMove.show) #app #panel{visibility:hidden}
 @media(orientation:landscape) and (max-height:550px){#ovMove.show{justify-content:flex-end}#ovMove.show .sheet{width:min(52vw,410px)}}
+/* Saldırı simgesi. --tank adresi engine.js içinde kurulur */
+.tank{display:inline-block;width:1.7em;height:1.1em;vertical-align:-.16em;background:var(--tank) center/contain no-repeat;pointer-events:none}
+.av .tank,#pfGrid .tank{width:1.15em;height:.9em}
+#app #players .pc .st .tank{width:18px;height:12px;flex:none;margin:0 1px 0 0;filter:brightness(1.35)}
+#app #players:has(.pc:nth-child(5)) .st .tank{width:12px;height:9px;margin:0 0 0 1px}
 /* 86 • Komutanlar ve sefer seçenekleri */
 .insignia{display:block;flex:none;width:24px;height:24px;pointer-events:none;filter:drop-shadow(0 1px 1px #000a)}
 #setup .parade .options{padding:0 4.5%}
@@ -1488,8 +1492,8 @@ body:has(#ovMove.show) #app #panel{visibility:hidden}
 #setup .parade .warPlan .chev{min-width:0;width:10%;min-height:38px;font-size:23px;color:#d2aa69}
 #setup .parade .warPlan .insignia{width:21px;height:21px}
 #setup :is(#vLocal,#vHost,#vJoin,#vLobby) :is(#bStart,#lStart,#hCreate,#jGo){min-height:clamp(54px,15vw,68px);font:700 clamp(19px,5.6vw,26px)/1.08 var(--book);gap:11px;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% -65%,#ff925d70,transparent 77%),linear-gradient(150deg,#580613,#ae1b2b 43%,#760614 76%,#49030d);border:1.5px solid #ffd488;border-radius:9px;clip-path:none;isolation:isolate;padding:0 6px;box-shadow:inset 0 0 0 2px #5b280e,inset 0 0 0 3px #efb66c,inset 0 0 12px 4px #38020a,0 5px 12px #0008}
-#setup .parade :is(#bStart,#lStart) .insignia{width:37px;height:33px}
-#app #acts [data-a=strike] .insignia{display:inline-block;width:28px;vertical-align:middle;margin-right:8px}
+#setup .parade :is(#bStart,#lStart) .insignia{width:52px;height:35px}
+#app #acts [data-a=strike] .insignia{display:inline-block;width:44px;vertical-align:middle;margin-right:8px}
 #setup #vLobby .codeRow{border:0;clip-path:none;box-shadow:none;border-bottom:1px solid #ad8448;background:linear-gradient(90deg,#7d521733,transparent);padding:6px}
 #setup #vLobby #lCode{color:#ffda86}
 #setup #vLobby .split button{clip-path:none;border-radius:6px;background:linear-gradient(#203d48,#0a1d29);border:1px solid #8f7955;box-shadow:none}
@@ -1555,7 +1559,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
 #ovMove.show #mTitle,#app:has(.duel) .commandRibbon strong{border-radius:7px;background:var(--rubyFace);border:1px solid #e2ba74}
 #ovMove.show .scale button,#app #acts .quantity button{border:1px solid #c9a05c;border-radius:8px;background:var(--plate);box-shadow:var(--navyRim)}
 #app #acts button[data-a=strike]{display:flex;align-items:center;justify-content:center;gap:7px}
-#app #acts button[data-a=strike] .insignia{margin:0;width:26px;height:25px}
+#app #acts button[data-a=strike] .insignia{margin:0;width:44px;height:30px}
 #app .duel .frontTag span{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:12px;line-height:1.1}
 @media(max-height:550px) and (orientation:landscape){
  #ovBattle .btns button,#ovMove.show .btns button,#ovBattle #bRoll{min-height:36px}
@@ -1629,7 +1633,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
     <p>Zor seviyede botlar %25 fazla tur takviyesi alır. Kesirler yukarı yuvarlanır.</p>
     </div>
   </details>
-  <details data-icon="swords">
+  <details data-icon="tank">
     <summary>Saldırı ve zarlar</summary>
     <div>
     <p>En az <b>2 birlik</b> bulunan toprağına, ardından komşu düşman toprağına dokun. Deniz hattıyla bağlı topraklar da komşudur.</p>
@@ -1689,7 +1693,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
     <div id="vMenu">
       <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff0ba"/><stop offset=".6" stop-color="#f4cf82"/><stop offset="1" stop-color="#d89f46"/></linearGradient></defs></svg>
       <div class="hzHead">
-        <img id="heroImg" src="assets/menu-78.webp" width="910" height="1727" alt="HORIZON">
+        <img id="heroImg" src="assets/menu-78.webp?v=2" width="910" height="1727" alt="HORIZON">
         <button id="mAcc" aria-label="Komutan profili"><i id="mAccIc"></i><span class="hzIdentity"><b id="mName">Komutan</b><small id="mAccSub">Bağlanıyor</small></span><i id="dmN" hidden></i></button>
         <button id="mSet" aria-label="Ayarlar"><span>⚙</span></button>
       </div>
@@ -1764,7 +1768,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
         <div class="diffnote" id="lInfo"></div>
       </div>
       <div class="card"><h2>Komutanlar</h2><div id="lSlots"></div></div>
-      <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button id="lReady" hidden>✋ Hazırım</button><button class="pri" id="lStart" hidden>⚔ Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
+      <div class="card" style="display:grid;gap:8px"><div id="lNote" style="color:var(--dim);text-align:center"></div><button id="lReady" hidden>✋ Hazırım</button><button class="pri" id="lStart" hidden>Harekâtı başlat</button><button id="lLeave">🚪 Odadan çık</button></div>
     </div>
     <div id="vLocal" hidden>
       <header class="hzMast"><button class="back" aria-label="Ana menüye dön">‹</button><h1>Sefere Çık</h1></header><div aria-hidden="true" class="hzScene local"></div>
@@ -1787,7 +1791,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
       <h2 style="margin-top:14px">Zafer şartı</h2>
       <div class="seg" id="segMode"><button data-v="full" class="on">👑 Haritanın tamamı</button><button data-v="quick">⚡ Hızlı (%62)</button><button data-v="turbo">🚀 TURBO</button></div><small class="modenote">🚀 <b>Turbo:</b> Başkent ve il seçimi yok, ordular otomatik yerleşir, takviyeler 2 kat. Kazanmak için yine haritanın tamamını almalısın, ama çok daha hızlı!</small>
     </div>
-    <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="bStart" style="font-size:18px">⚔ Harekâtı başlat</button></div>
+    <div class="card btns"><button class="back">↩ Geri</button><button class="pri" id="bStart" style="font-size:18px">Harekâtı başlat</button></div>
     </div>
   </div>
 </div>
@@ -2971,12 +2975,16 @@ const quickN=()=>Math.ceil(REG.length*.62);
 const curGone=()=>vault.setItem('horizon-cur-del',String(Date.now()));
 function save(){if(NET.on){NET.push&&NET.push();return}try{if(st&&st.winner==null){st.savedAt=Date.now();vault.setItem('horizon1',JSON.stringify(st))}else{vault.removeItem('horizon1');curGone()}}catch(e){toast('Otomatik kayıt yapılamadı. Cihazda yer açıp tekrar kaydet.',3500);return}window.hzCloudCur&&hzCloudCur()}
 function log(s){st.log.unshift(`T${st.turn} · ${s}`);if(st.log.length>120)st.log.length=120}
-function toast(s,ms=1600){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
+function toast(s,ms=1600){const t=$('toast');t.innerHTML=withTank(esc(s));t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 // ---------- Armalar ----------
 const statIcon=d=>`<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const mapIcon=statIcon('M2 4l5-2 6 2 5-2v14l-5 2-6-2-5 2zM7 2v14M13 4v14');
-const swordIcon=statIcon('M2 2l4 1 10 11-2 2L3 6zM12 17l5-5M15 15l3 3M12 7l3-4 3-1-1 4-4 4M3 12l5 5M2 18l6-6');
+// Saldırı simgesi: bronz tank. Yazılarda ⚔ yerine de o çizilir, böylece eski kayıt ve sohbetler de aynı görünür.
+const TANKSRC='data:image/webp;base64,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',tankIcon='<i class="tank" aria-hidden="true"></i>';
+document.documentElement.style.setProperty('--tank',`url(${TANKSRC})`);
+// HTML bekler: düz yazı önce esc() ile geçirilir. Etiketlerin içindeki ⚔ değişmez.
+const withTank=s=>String(s).replace(/⚔\uFE0F?(?![^<>]*>)/g,tankIcon);
 const diceIcon=statIcon('M2 5q0-3 3-3h10q3 0 3 3v10q0 3-3 3H5q-3 0-3-3zM5 6h2M13 6h2M9 10h2M5 14h2M13 14h2');
 // Sabit altın armalar, platforma göre değişen emoji yerine
 const CRESTE=[
@@ -3213,11 +3221,11 @@ function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$
   const seat=NET.on?st.players.findIndex(q=>q.uid===NET.id):
     st.players.filter(q=>!q.ai).length===1?st.players.findIndex(q=>!q.ai):-1;
   const lost=seat>=0&&seat!==st.winner;
-  $('endBody').innerHTML=`<div class="hzScene ${lost?'defeat':'victory'}" aria-hidden="true"></div><div class="endHead"><div class="hzOutcome">${seat<0?'Sefer sona erdi':lost?'Mağlubiyet':'Zafer'}</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${MD.fl||''} ${MD.ad||''}</p></div>
+  $('endBody').innerHTML=`<div class="hzScene ${lost?'defeat':'victory'}" aria-hidden="true"></div><div class="endHead"><div class="hzOutcome">${seat<0?'Sefer sona erdi':lost?'Mağlubiyet':'Zafer'}</div><h2>${esc(w.name)} kazandı!</h2><p>${sub?sub+' ':''}${st.turn}. turda zafer${mins?` · ⏱ ${mins} dk`:''} · ${withTank(MD.fl||'')} ${MD.ad||''}</p></div>
     ${endMap()}
-    <details class="hzReport"><summary>Sefer sonuçları</summary><div aria-hidden="true" class="hzScene scores"></div><h3>Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">⚔</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="hzReport"><summary>Sefer sonuçları</summary><div aria-hidden="true" class="hzScene scores"></div><h3>Sıralama</h3><table class="endTbl"><thead><tr><th></th><th>Komutan</th><th title="Toprak">🗺</th><th title="Ordu">${tankIcon}</th><th title="Fetih">🏳</th><th title="Düşman kaybı">💀</th><th>Puan</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="endNote">Puan: toprak ×10 + ordu + fetih ×5 + düşman kaybı ×2 + kazanana 250</p>
-    <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">⚔ Ordu</button></div><div id="endCh">${endChart(0)}</div>
+    <h3>📈 Savaşın seyri <small style="font-weight:400;color:#8fa39b">(tur tur)</small></h3><div class="endTabs"><button data-k="0" class="on">🗺 Toprak</button><button data-k="1">${tankIcon} Ordu</button></div><div id="endCh">${endChart(0)}</div>
     <div class="endLeg">${st.players.map(q=>`<span><i style="background:${q.color}"></i>${esc(q.name)}</span>`).join('')}</div></details>`;
   $('endBody').querySelectorAll('.endTabs button').forEach(b=>b.onclick=()=>{$('endBody').querySelectorAll('.endTabs button').forEach(x=>x.classList.toggle('on',x===b));$('endCh').innerHTML=endChart(+b.dataset.k)});
   $('endNew').textContent=label||'Yeni oyun';$('endBtn').hidden=true;hzResult(lost,seat);$('ovEnd').classList.add('show');$('ovEnd').querySelector('.sheet').scrollTop=0}
@@ -3276,7 +3284,7 @@ function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidd
   if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
   else if(shared()&&st.setup)T=T.split(' ')[0]+' '+esc(p.name)+' · '+T.replace(/^\S+\s/,'');
   const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
-  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=h;E.dataset.h=h}}
+  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=withTank(h);E.dataset.h=h}}
 // sabit başkentli arenalarda herkes kendi diyarını ekranın altında görür
 let rotAnim=0,rotSeat=null;
 function viewSeat(){if(NET.on){const k=st.players.findIndex(q=>q.uid===NET.id);return k>=0?k:null}
@@ -3327,7 +3335,7 @@ function render(){
   $('whoPhase').textContent=`${ph} · ${p.name}${p.ai?' 🤖':''}${p.loot?` · 🎖${p.loot}`:''}`;
   $('mhead').classList.toggle('on',st.phase==='capital'&&!p.ai&&myTurn()&&st.winner==null);
   phStrip(p);hzStage(p);
-  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st"><span>${mapIcon} ${owned(i).length}</span> <span>${swordIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span>${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
+  const cards=st.players.map((q,i)=>`<div data-pi="${i}" class="pc ${i===st.cur?'cur':''} ${q.alive?'':'dead'}"><span class="pic" style="--team:${q.color}">${q.av&&q.av.length>20?pcIcon(q):hzSeal(i)}<small class="tally${q.loot>=3?' ready':''}" aria-label="${q.loot||0} madalya"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="#62a3cf" d="M1 1H6L8 6 10 1H15L10 10H6Z"/><circle cx="8" cy="13" r="6" fill="url(#seferGold)" stroke="#ffe6a0"/><path fill="#965513" d="M8 9L9 12H12L10 14L11 17 8 15 5 17 6 14 4 12H7Z"/></svg>${q.loot||0}</small></span><div><b>${esc(q.name)}</b><span class="st"><span>${mapIcon} ${owned(i).length}</span> <span>${tankIcon} ${st.armies.reduce((s,a,j)=>s+(st.owner[j]===i?a:0),0)}</span>${q.loot?` <i class="md${q.loot>=3?' rdy':''}">🎖${q.loot}</i>`:''}</span></div></div>`).join('');
   const strip=$('players');
   if(strip.dataset.cards!==cards){
     strip.innerHTML=cards;strip.dataset.cards=cards;
@@ -3337,8 +3345,8 @@ function render(){
   }
   const msg=$('msg'),acts=$('acts');
   if(st.winner!=null){msg.innerHTML=`👑 <b>${esc(st.players[st.winner].name)}</b> kazandı!`;acts.innerHTML='<button class="pri" data-a="new">Yeni oyun</button>';return}
-  if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'Normal hız':'Hızlandır'}</button>`:'';return}
-  if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${esc(st.log[0]||'')}</span>`;acts.innerHTML='';return}
+  if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${withTank(esc(st.log[0]||''))}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'Normal hız':'Hızlandır'}</button>`:'';return}
+  if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${withTank(esc(st.log[0]||''))}</span>`;acts.innerHTML='';return}
   let m='',a='';
   if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">'+diceIcon+' Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkent avantajı</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}}
   else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir ${WU('il','bölge')} seç.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`:`🗺 Komşunda boş ${WU('il','bölge')} kalmadı: <b>istediğin boş ${WU('ili','bölgeyi')}</b> seçebilirsin.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}
@@ -3424,8 +3432,8 @@ function info(title,body,btns){
  $('iScene').className='hzScene '+scene;
  $('iScene').hidden=!scene;
  $('iScene').parentElement.scrollTop=0;
- $('iTitle').innerHTML=title;$('iBody').innerHTML=body;const b=$('iBtns');b.innerHTML='';
-  btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});hzInfo(scene,title);$('ovInfo').classList.add('show')}
+ $('iTitle').innerHTML=withTank(title);$('iBody').innerHTML=withTank(body);const b=$('iBtns');b.innerHTML='';
+  btns.forEach(([t,c,f])=>{const x=document.createElement('button');x.innerHTML=withTank(esc(t));if(c)x.className=c;x.onclick=()=>{$('ovInfo').classList.remove('show');f&&f();askTurn()};b.appendChild(x)});hzInfo(scene,title);$('ovInfo').classList.add('show')}
 const dieHTML=(v,cls,lost,bonus)=>`<span class="die ${cls} roll ${lost?'l':''}">${v}${bonus?'<sup style="font-size:11px">+1</sup>':''}</span>`;
 // Cephe: ekran boyutunda tek katman, sadece atış sırasında çizilir.
 const frontDice=(()=>{
@@ -3623,7 +3631,7 @@ function nextWatch(){
   const hit=isMine(pd)&&!isMine(pa),slow=hit&&watchQueue.length<3,who=$('watchWho');
   b.hidden=false;b.className=hit?'hit':'';
   who.hidden=!hit;
-  if(hit){who.textContent='⚔ '+pa.name+(st.players.filter(isMine).length>1?' saldırıyor · Savunan: '+pd.name:' sana saldırıyor!');fxHit(r.d)}
+  if(hit){who.innerHTML=tankIcon+' '+esc(pa.name+(st.players.filter(isMine).length>1?' saldırıyor · Savunan: '+pd.name:' sana saldırıyor!'));fxHit(r.d)}
   $('watchTitle').textContent=title+(r.taken?' · Fethedildi':'');
   $('watchLoss').textContent=pa.name+' −'+r.la+'   ·   '+pd.name+' −'+r.ld+(r.fort?'   🛡 +1':'');
   const fast=!slow&&watchQueue.length>0,anim=SET.diceAnim!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4179,7 +4187,7 @@ function chooseMine(then){const me=room?.slots.find(x=>x.id===NET.id);if(!me)ret
     if(NET.host)editSlots(L=>{const x=L.find(y=>y.id===NET.id);if(x)x.civ=id});else sendMine({civ:id});then&&then()},[],pal)}
 function drawLobby(){
   const r=room;if(!r)return;
-  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').textContent=`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`;
+  const mm=MAPS[r.map]||MAPS.tr;$('lInfo').innerHTML=withTank(esc(`${mm.fl} ${mm.ad} ${mm.caps?'('+mm.P.length+' toprak)':`(${SZN[mm.sz]||"Orta"}, ${mm.P.length})`} · ${r.n} kişi · ${{easy:'Kolay',normal:'Normal',hard:'Zor'}[r.diff]} · ${r.mode==='turbo'?'🚀 Turbo':r.mode==='quick'?'Hızlı':'Tamamı'} · ${mm.caps?'⭐ Sabit başkentler':r.deal==='random'?'🎲 Rastgele':'⭐ Başkent seçimi'} · Hamle süresi: ${idleLabel(r)}`));
   const seat=r.slots.find(x=>x.id===NET.id);
   if(seat){seated=true;if(!NET.host)mine??={civ:seat.civ||null,rdy:!!seat.rdy}}else if(seated)seated='out';
   $('lSlots').innerHTML=r.slots.map((x,i)=>{const ready=isReady(x),me=x.id===NET.id,here=x.k==='bot'||!!x.id;
@@ -4438,13 +4446,13 @@ var PROF=(()=>{let p={};try{p=JSON.parse(vault.getItem('horizon-prof')||'{}')}ca
 const AVS=['🪖','🎖️','🦅','🐺','🦁','🐻','🐯','🦊','🐉','⚔️','🛡️','👑','🔥','⭐','🏹','💣','🚀','🐎'];
 // Avatarlar başka oyunculardan gelir: yalnız düz base64 resim ya da kısa emoji kabul edilir
 const AVIMG=/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
-function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';const seal=['🐯','🐺','🦅','🦁'].indexOf(av);return`<span class="av ${cls||''}"${seal>=0?` data-seal="${seal}"`:''}>${img?`<img src="${av}" alt="">`:esc(av)}</span>`}
+function avHTML(av,cls){av=String(av||'🎖️');const img=AVIMG.test(av);if(!img&&av.length>16)av='🎖️';const seal=['🐯','🐺','🦅','🦁'].indexOf(av);return`<span class="av ${cls||''}"${seal>=0?` data-seal="${seal}"`:''}>${img?`<img src="${av}" alt="">`:withTank(esc(av))}</span>`}
 function pcIcon(q){return q.av?avHTML(q.av,'pcav').replace('class="av pcav"',`class="av pcav" style="border-color:${q.color}"`):crest(q.color)}
 function saveProf(cloudToo){PROF.t=Date.now();try{vault.setItem('horizon-prof',JSON.stringify(PROF));if(PROF.name)vault.setItem('horizon-name',PROF.name)}catch(e){}
   if(PROF.name){myName=PROF.name;if(setupP[0]&&!setupP[0].ai){setupP[0].name=PROF.name;drawSetup()}}if(cloudToo&&window.cloudPut)cloudPut('profile',PROF);if(window.STATS)pubPush();refreshMenu()}
 if(PROF.name){myName=PROF.name;if(setupP[0]){setupP[0].name=PROF.name;drawSetup()}}
 let pfAvSel='';
-function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${a}</button>`).join('')}
+function drawProf(){$('pfAv').innerHTML=avHTML(pfAvSel);$('pfGrid').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===pfAvSel?'on':''}">${withTank(a)}</button>`).join('')}
 function openProf(){pfAvSel=PROF.av||'🪖';$('pfName').value=PROF.name||myName||'';drawProf();$('pfStats').innerHTML=statHTML(STATS);
   const u=AU?.user;
   $('pfAcc').innerHTML=u?
@@ -4511,7 +4519,7 @@ $('mBackX').onclick=()=>{let rc=null;try{rc=vault.getItem('horizon-v2-room')}cat
     try{if(vault.getItem('horizon-v2-room')===rc)vault.removeItem('horizon-v2-room');vault.removeItem('pending/'+rc)}catch(e){}
     refreshMenu();toast('🚪 Çevrimiçi oyun kapatıldı')}]])};
 function drawSaves(){const l=getSaves();
-  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${esc(stDesc(x.st))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
+  $('svList').innerHTML=l.length?l.map(x=>`<div class="svi"><button class="svgo" data-id="${x.id}">${MAPS[x.st.map||"tr"]?`<span class="hzMini">${hzAtlasArt(x.st.map||"tr")}</span>`:""}<b>${esc(x.name)}</b><small>${fmtDate(x.t)} · ${withTank(esc(stDesc(x.st)))}</small></button><button class="svdel" data-del="${x.id}" aria-label="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ce83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg></button></div>`).join(''):'<div class="diffnote">Henüz kayıtlı oyun yok. Oyun sırasında ☰ menüden ya da geri tuşundan <b>💾 Kaydet</b> diyebilirsin.</div>'}
 $('mSaves').onclick=()=>{drawSaves();showView('vSaves')};
 $('svList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del,x=getSaves().find(y=>y.id===id);if(!x)return;
     return info('🗑 Kaydı sil?',`<b>${esc(x.name)}</b> silinsin mi? Geri alınamaz.`,[['Vazgeç','pri',null],['Sil','red',()=>{if(!dropSave(id))return;drawSaves();refreshMenu();toast('🗑 Silindi')}]])}
@@ -4695,7 +4703,7 @@ window.HZAUTHP&&HZAUTHP.then(a=>{if(a)a.onAuth(u=>{if(u){setTimeout(()=>{statsSy
 // --- sohbet ---
 let chUnsub=null,chMsgs=[],chSeen=0,chCode=null;
 const QUICK=['👋 Selam!','👍 İyi hamle','😂','😡 Hadi ama!','⏳ Bekle biraz','🤝 Ateşkes?','⚔ Geliyorum!','🏳 Teslim ol 😏','🔥','GG 🎖'];
-$('chQuick').innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join('');
+$('chQuick').innerHTML=QUICK.map(q=>`<button type="button" value="${q}">${withTank(q)}</button>`).join('');
 function chatOn(code){chatOff();chCode=code;chMsgs=[];chSeen=Date.now()-1;let first=true;
   try{chUnsub=DB.collection(`rooms/${code}/chat`).onSnapshot(q=>{const list=q.docs.map(d=>d.data()).filter(m=>m&&m.text).sort((a,b)=>a.t-b.t).slice(-80);
     const fresh=list.filter(m=>m.t>chSeen&&m.u!==NET.id&&!chMsgs.some(x=>x.id===m.id));chMsgs=list;
@@ -4707,7 +4715,7 @@ function chatOff(){chUnsub&&chUnsub();chUnsub=null;chCode=null;pttOff();$('bChat
 function drawChat(){const open=$('ovChat').classList.contains('show');if(open&&chMsgs.length)chSeen=chMsgs[chMsgs.length-1].t;
   const un=chMsgs.filter(m=>m.t>chSeen&&m.u!==NET.id).length;[$('chatN'),$('chatN2'),$('chatN3')].forEach(x=>{x.hidden=!un;x.textContent=un>9?'9+':un});
   if(!open)return;const L=$('chList');
-  L.innerHTML=chMsgs.length?chMsgs.map(m=>`<div class="cm ${m.u===NET.id?'me':''}">${avHTML(m.a)}<div class="bb"><small>${esc(m.n||'')}</small>${esc(m.text)}</div></div>`).join(''):'<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok. İlk selamı sen ver 👋</div>';
+  L.innerHTML=chMsgs.length?chMsgs.map(m=>`<div class="cm ${m.u===NET.id?'me':''}">${avHTML(m.a)}<div class="bb"><small>${esc(m.n||'')}</small>${withTank(esc(m.text))}</div></div>`).join(''):'<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok. İlk selamı sen ver 👋</div>';
   L.scrollTop=L.scrollHeight}
 function openChat(){if(!chCode)return;$('ovChat').classList.add('show');drawChat()}
 $('bChat').onclick=openChat;$('lChat').onclick=openChat;
@@ -4718,7 +4726,7 @@ function sendChat(text){text=String(text||'').trim().slice(0,160);if(!text||!chC
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={id,u:NET.id,n:(myName||PROF.name||'Komutan').slice(0,14),a:String(PROF.av||'').length<12000?PROF.av||'':'',text,t:Date.now()};
   chMsgs.push(m);drawChat();onNewMsg(m);DB.doc(`rooms/${chCode}/chat/${id}`).set(m).catch(()=>toast('Mesaj gitmedi'))}
 $('chForm').onsubmit=e=>{e.preventDefault();sendChat($('chText').value);$('chText').value=''};
-$('chQuick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.textContent)};
+$('chQuick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.value)};
 $('lInv').onclick=()=>openFriends(true);
 // oyuncu kartına dokun → profil
 $('players').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c||!st)return;const q=st.players[+c.dataset.pi];if(!q)return;
@@ -4739,7 +4747,7 @@ function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.a
   toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
 // --- WhatsApp davet ---
 const GAMEURL='https://always-mu.github.io/horizon/';
-function waShare(code){const t=code?`⚔ *HORIZON*'da benimle savaşa var mısın? 🎖\n\n🔑 Oda kodu: *${code}*\n👇 Dokun, direkt odaya gir:\n${GAMEURL}?oda=${code}`:`⚔ *HORIZON* oynuyorum, sen de gel! 🎖\nTürkiye, Avrupa, Dünya… 12 harita, arkadaşlarla online savaş 🗺\n\n👇 Dokun, hemen oyna:\n${GAMEURL}`;
+function waShare(code){const t=code?`🪖 *HORIZON*'da benimle savaşa var mısın? 🎖\n\n🔑 Oda kodu: *${code}*\n👇 Dokun, direkt odaya gir:\n${GAMEURL}?oda=${code}`:`🪖 *HORIZON* oynuyorum, sen de gel! 🎖\nTürkiye, Avrupa, Dünya… 12 harita, arkadaşlarla online savaş 🗺\n\n👇 Dokun, hemen oyna:\n${GAMEURL}`;
   const u='https://wa.me/?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}}
 $('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
 // --- davet linkiyle gelen: ?oda=KOD ---
@@ -4760,7 +4768,7 @@ function onNewMsg(m){if(!SET.chat)return;const mine=m.u===NET.id;
   if(isEmo(m.text))bigEmo(m.text,mine?'':m.n);
   else if(!mine&&!$('ovChat').classList.contains('show')&&$('setup').style.display!=='none')toast(`💬 ${m.n}: ${m.text}`,2600);
   if(!mine)HZA.S.msg();feed(m)}
-function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${esc(m.text)}</span>`;
+function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${withTank(esc(m.text))}</span>`;
   F.appendChild(d);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)},6500)}
 function bigEmo(e,who){const B=$('bigEmo'),d=document.createElement('div');d.className='be';d.style.left=(35+Math.random()*30)+'%';d.innerHTML=`<span>${esc(e)}</span>${who?`<small>${esc(who)}</small>`:''}`;B.appendChild(d);setTimeout(()=>d.remove(),2700)}
 const EMOS=['😂','🔥','😎','💪','😡','🤣','😭','👋','🫡','💀','🤡','👑','🐔','🎯','🤝','🏳️'];
@@ -4824,7 +4832,7 @@ async function openDm(gid,name,av){if(!myGid())return;dmWith=gid;dmName=name||'K
   const h=await fbReq('GET',`users/${myGid()}/dms/${gid}`).catch(()=>null)||{};dmMsgs=Object.values(h).filter(Boolean).sort((a,b)=>a.t-b.t).slice(-200);drawDm();
   clearInterval(dmPoll);dmPoll=setInterval(()=>{if($('ovDm').classList.contains('show'))checkInbox();else clearInterval(dmPoll)},4000)}
 function drawDm(){const L=$('dmList'),me=myGid(),tm=t=>{const d=new Date(t),n=new Date();return(d.toDateString()===n.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
-  L.innerHTML=dmMsgs.length?dmMsgs.map(m=>`<div class="cm ${m.f===me?'me':''}"><div class="bb">${esc(m.x)}<time>${tm(m.t)}</time></div></div>`).join(''):`<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok.<br>${esc(dmName)} oyunu açınca mesajını görür 📬</div>`;L.scrollTop=L.scrollHeight}
+  L.innerHTML=dmMsgs.length?dmMsgs.map(m=>`<div class="cm ${m.f===me?'me':''}"><div class="bb">${withTank(esc(m.x))}<time>${tm(m.t)}</time></div></div>`).join(''):`<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok.<br>${esc(dmName)} oyunu açınca mesajını görür 📬</div>`;L.scrollTop=L.scrollHeight}
 let dmLast=0;
 $('dmForm').onsubmit=async e=>{e.preventDefault();const x=$('dmText').value.trim();if(!x||!dmWith||Date.now()-dmLast<400)return;dmLast=Date.now();$('dmText').value='';
   const t=Date.now(),r=Math.random().toString(36).slice(2,6),me=myGid(),m={f:me,x,t};dmMsgs.push(m);drawDm();HZA.S.tap();
@@ -4954,11 +4962,10 @@ function hzSync(prefix){
  }
 }
 function insignia(key){
- const blade='<path d="M10 30Q31 18 42 3Q40 14 13 32Z"/><path d="M6 26L17 36M5 38l6-8" stroke-width="3"/><circle cx="4" cy="38" r="2.5"/>';
+ if(key==='tank')return '<i class="insignia tank" aria-hidden="true"></i>';
  const shapes={
   keep:'<path d="M22 13V2L36 4 23 9V13Z"/><path d="M3 37V17H7V21H10V17H14V23H16V12H20V15H26V12H30V23H32V17H36V21H39V17H43V37Z"/><path fill="#462410" d="M19 38V31A4 4 0 0 1 27 31V38ZM8 26H10V31H8ZM36 26H38V31H36ZM22 19H24V23H22Z"/><path d="M1 38H45" stroke-width="2"/>',
   goldkey:'<circle cx="33" cy="12" r="9" fill="none" stroke="#ffd277" stroke-width="5"/><path d="M26 16L2 34L6 40L11 36L14 40L18 37L15 33L30 21Z"/>',
-  lance:blade+'<g transform="translate(46 0) scale(-1 1)">'+blade+'</g>',
   playersIcon:'<circle cx="9" cy="15" r="5"/><circle cx="37" cy="15" r="5"/><path d="M2 33V26Q9 17 16 26V33ZM30 33V26Q37 17 44 26V33Z"/><path d="M11 38V29Q23 15 35 29V38Z"/><circle cx="23" cy="13" r="8"/>',
   toggle0:'<path d="M23 2L42 11V31L23 41 4 31V11Z"/><path d="M4 11L23 21 42 11M23 21V41" fill="none" stroke="#663b16" stroke-width="2"/><g fill="#45290e"><ellipse cx="23" cy="11" rx="4" ry="2.6"/><circle cx="10" cy="20" r="2.3"/><circle cx="17" cy="30" r="2.3"/><circle cx="29" cy="31" r="2.3"/><circle cx="33" cy="25" r="2.3"/><circle cx="37" cy="19" r="2.3"/></g>',
   shield1:'<path d="M6 21C6 1 40 1 40 21L36 20 35 38 26 32V25L34 22V18L25 20 23 32 21 20 12 18V22L20 25V32L11 38 10 20Z"/><path d="M19 4L23 1 27 4 23 17Z"/>',
@@ -5002,7 +5009,7 @@ function hzSelect(prefix){
  for(const a of list)row(a);
  const more=hzNode('details','detailsBox','<summary>Oyun ayrıntıları</summary>');
  view.querySelectorAll('.diffnote,.modenote').forEach(n=>more.append(n));
- const action=host?$('hCreate'):$('bStart');action.classList.add('ruby');action.innerHTML=(host?'':insignia('lance'))+(host?'Odayı Kur':'Harekâtı Başlat');
+ const action=host?$('hCreate'):$('bStart');action.classList.add('ruby');action.innerHTML=(host?'':insignia('tank'))+(host?'Odayı Kur':'Harekâtı Başlat');
  pane.append(action,more);
  view.querySelectorAll(':scope>.card').forEach(c=>c.hidden=true);
  view.append(pane);
@@ -5027,7 +5034,7 @@ function hzSetup(){
  const lobby=$('vLobby'),code=hzNode('div','codeRow navy'),share=hzNode('div','split');
  $('lCopy').textContent='⧉';$('lCopy').setAttribute('aria-label','Kodu kopyala');
  lobby.append(code,share);code.append($('lInfo'),$('lCode'),$('lCopy'));share.append($('lInv'),$('lChat'));
- $('lInv').textContent='Davet Et';$('lChat').firstChild.textContent='Sohbet';$('lStart').innerHTML=insignia('lance')+'Harekâtı Başlat';$('lLeave').textContent='Odadan çık';
+ $('lInv').textContent='Davet Et';$('lChat').firstChild.textContent='Sohbet';$('lStart').innerHTML=insignia('tank')+'Harekâtı Başlat';$('lLeave').textContent='Odadan çık';
  $('lStart').classList.add('ruby');$('lReady').classList.add('ruby');$('lWa').textContent='WhatsApp ile davet et';
  lobby.append(code,share,$('lSlots'),$('lNote'),$('lReady'),$('lStart'),$('lLeave'),$('lWa'));
  const saves=$('vSaves'),go=hzButton('<svg viewBox="0 0 20 22" aria-hidden="true"><path fill="url(#seferGold)" stroke="#ffe59e" d="M3 2L18 11 3 20Z"/></svg>Devam Et',()=>saves.querySelector('.svi.chosen .svgo')?.click(),'ruby');
@@ -5083,7 +5090,7 @@ function hzRuleIcon(key){
  const line={
   cup:'<path d="M17 14h14v7a7 7 0 0 1-14 0zM17 16h-4c0 5 2 7 5 7m13-7h4c0 5-2 7-5 7M24 28v5m-6 1h12"/>',
   medal:'<path d="M18 12l4 9m8-9-4 9"/><circle cx="24" cy="28" r="7"/><path d="M24 25v6m-3-3h6"/>',
-  swords:'<path d="M13 13l19 19m3-19L16 32M14 28l6 6m14-6-6 6M17 31l-4 4m18-4 4 4"/>',
+  tank:'<image href="'+TANKSRC+'" x="8" y="13.5" width="32" height="21"/>',
   wheel:'<circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="3"/><path d="M24 13v8m0 6v8M13 24h8m6 0h8M16 16l6 6m4 4 6 6m0-16-6 6m-4 4-6 6"/>',
   castle:'<path d="M14 34V14h4v3h4v-3h4v3h4v-3h4v20zM21 34v-6a3 3 0 0 1 6 0v6M14 22h20"/>',
   crown:'<path d="M14 31l-2-14 7 6 5-9 5 9 7-6-2 14zM14 35h20"/>',
@@ -5118,7 +5125,7 @@ function hzEntry(){
 }
 function hzInfo(scene,title){
  $('ovInfo').querySelector('.friendSearch')?.remove();
- const art={friends:'friendsHead',pass:'banner',invite:'letter',wait:'throne',pause:'sabres',save:'scroll',dm:'ink',profile:'portrait',defeat:'lost'}[scene];
+ const art={friends:'friendsHead',pass:'banner',invite:'letter',wait:'throne',pause:'tankArt',save:'scroll',dm:'ink',profile:'portrait',defeat:'lost'}[scene];
  const n=$('iScene');n.className=art?'engrave '+art:'';n.hidden=!art;n.replaceChildren();
  if(['save','invite','wait'].includes(scene)){
   const close=hzButton('',()=>{$('ovInfo').classList.remove('show');askTurn()},'artClose');
@@ -5170,7 +5177,7 @@ function hzFront(){
  const landscape=hzNode('div','landscape',hzArt('fort')+hzArt('march')+hzArt('charge'));
  $('panel').before(landscape);
  $('bMenu').innerHTML=hzCog;
- $('ovBattle').querySelector('.sheet').prepend(hzNode('div','battleHeading','⚔　Çatışma'));
+ $('ovBattle').querySelector('.sheet').prepend(hzNode('div','battleHeading',tankIcon+' Çatışma'));
  $('bBack').textContent='‹ Geri çekil';$('bRoll').textContent='Zar At';$('bBlitz').textContent='Sonuna Kadar';
  $('mSub').before(hzNode('div','dispatch',hzArt('conquered')+hzArt('transport')));
  const adjust=k=>{const r=$('mR');r.value=+r.value+k;r.dispatchEvent(new Event('input'))};
@@ -5202,7 +5209,7 @@ function hzOrders(m,a){
  if(p==='attack'){
   const dest=hzTarget?.game===st&&hzTarget.turn===st.turn&&hzTarget.a===sel&&sel!=null&&ADJA[sel].includes(hzTarget.d)&&st.owner[hzTarget.d]!==st.cur?hzTarget.d:null;
   m=sel==null?'En az 2 birliği olan bir bölge seç':dest==null?'<b>'+esc(REG[sel][0])+'</b>　Hedef seç':'<b>'+esc(REG[sel][0])+'　→　'+esc(REG[dest][0])+'</b>　'+st.armies[sel]+' / '+st.armies[dest];
-  a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+insignia('lance')+'Saldır</button>'
+  a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+insignia('tank')+'Saldır</button>'
  }
  if(p==='fortify')m=sel==null?'Birlik göndereceğin bölgeyi seç':'<b>'+esc(REG[sel][0])+'</b>　Varış noktasını seç';
  $('msg').innerHTML=m;$('acts').innerHTML=a
@@ -5241,8 +5248,8 @@ new MutationObserver(hzFlags).observe($('plist'),{childList:true});hzFlags();
 
 // Oynarken yeni arayüz resimleri indirmek gerekmesin. Film ve açılış bunları beklemez.
 if(!navigator.connection?.saveData){
-  for(const scene of ['campaign/welcome','campaign/command','campaign/tiles','campaign/regions','campaign/infirmary','campaign/honours','campaign/letters','campaign/ruby','studio/seals']){
-    const img=new Image();img.fetchPriority='low';img.src='assets/'+scene+'.webp';
+  for(const scene of ['campaign/welcome','campaign/command.webp?v=2','campaign/tiles','campaign/regions','campaign/infirmary','campaign/honours','campaign/letters','campaign/ruby','studio/seals','tank.webp?v=1']){
+    const img=new Image();img.fetchPriority='low';img.src='assets/'+scene+(scene.includes('?')?'':'.webp');
   }
 }
 

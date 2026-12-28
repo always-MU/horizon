@@ -60,7 +60,7 @@ window.HZAUTHP&&HZAUTHP.then(a=>{if(a)a.onAuth(u=>{if(u){setTimeout(()=>{statsSy
 // --- sohbet ---
 let chUnsub=null,chMsgs=[],chSeen=0,chCode=null;
 const QUICK=['👋 Selam!','👍 İyi hamle','😂','😡 Hadi ama!','⏳ Bekle biraz','🤝 Ateşkes?','⚔ Geliyorum!','🏳 Teslim ol 😏','🔥','GG 🎖'];
-$('chQuick').innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join('');
+$('chQuick').innerHTML=QUICK.map(q=>`<button type="button" value="${q}">${withTank(q)}</button>`).join('');
 function chatOn(code){chatOff();chCode=code;chMsgs=[];chSeen=Date.now()-1;let first=true;
   try{chUnsub=DB.collection(`rooms/${code}/chat`).onSnapshot(q=>{const list=q.docs.map(d=>d.data()).filter(m=>m&&m.text).sort((a,b)=>a.t-b.t).slice(-80);
     const fresh=list.filter(m=>m.t>chSeen&&m.u!==NET.id&&!chMsgs.some(x=>x.id===m.id));chMsgs=list;
@@ -72,7 +72,7 @@ function chatOff(){chUnsub&&chUnsub();chUnsub=null;chCode=null;pttOff();$('bChat
 function drawChat(){const open=$('ovChat').classList.contains('show');if(open&&chMsgs.length)chSeen=chMsgs[chMsgs.length-1].t;
   const un=chMsgs.filter(m=>m.t>chSeen&&m.u!==NET.id).length;[$('chatN'),$('chatN2'),$('chatN3')].forEach(x=>{x.hidden=!un;x.textContent=un>9?'9+':un});
   if(!open)return;const L=$('chList');
-  L.innerHTML=chMsgs.length?chMsgs.map(m=>`<div class="cm ${m.u===NET.id?'me':''}">${avHTML(m.a)}<div class="bb"><small>${esc(m.n||'')}</small>${esc(m.text)}</div></div>`).join(''):'<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok. İlk selamı sen ver 👋</div>';
+  L.innerHTML=chMsgs.length?chMsgs.map(m=>`<div class="cm ${m.u===NET.id?'me':''}">${avHTML(m.a)}<div class="bb"><small>${esc(m.n||'')}</small>${withTank(esc(m.text))}</div></div>`).join(''):'<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok. İlk selamı sen ver 👋</div>';
   L.scrollTop=L.scrollHeight}
 function openChat(){if(!chCode)return;$('ovChat').classList.add('show');drawChat()}
 $('bChat').onclick=openChat;$('lChat').onclick=openChat;
@@ -83,7 +83,7 @@ function sendChat(text){text=String(text||'').trim().slice(0,160);if(!text||!chC
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={id,u:NET.id,n:(myName||PROF.name||'Komutan').slice(0,14),a:String(PROF.av||'').length<12000?PROF.av||'':'',text,t:Date.now()};
   chMsgs.push(m);drawChat();onNewMsg(m);DB.doc(`rooms/${chCode}/chat/${id}`).set(m).catch(()=>toast('Mesaj gitmedi'))}
 $('chForm').onsubmit=e=>{e.preventDefault();sendChat($('chText').value);$('chText').value=''};
-$('chQuick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.textContent)};
+$('chQuick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.value)};
 $('lInv').onclick=()=>openFriends(true);
 // oyuncu kartına dokun → profil
 $('players').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c||!st)return;const q=st.players[+c.dataset.pi];if(!q)return;
@@ -104,7 +104,7 @@ function surrender(){if(!st||st.setup||st.winner!=null)return;const q=P();if(q.a
   toast(`🏳 ${q.name} teslim oldu`,2200);nextPlayer()}
 // --- WhatsApp davet ---
 const GAMEURL='https://always-mu.github.io/horizon/';
-function waShare(code){const t=code?`⚔ *HORIZON*'da benimle savaşa var mısın? 🎖\n\n🔑 Oda kodu: *${code}*\n👇 Dokun, direkt odaya gir:\n${GAMEURL}?oda=${code}`:`⚔ *HORIZON* oynuyorum, sen de gel! 🎖\nTürkiye, Avrupa, Dünya… 12 harita, arkadaşlarla online savaş 🗺\n\n👇 Dokun, hemen oyna:\n${GAMEURL}`;
+function waShare(code){const t=code?`🪖 *HORIZON*'da benimle savaşa var mısın? 🎖\n\n🔑 Oda kodu: *${code}*\n👇 Dokun, direkt odaya gir:\n${GAMEURL}?oda=${code}`:`🪖 *HORIZON* oynuyorum, sen de gel! 🎖\nTürkiye, Avrupa, Dünya… 12 harita, arkadaşlarla online savaş 🗺\n\n👇 Dokun, hemen oyna:\n${GAMEURL}`;
   const u='https://wa.me/?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}}
 $('lWa').onclick=()=>waShare(NET.code);$('mWa').onclick=()=>waShare(null);
 // --- davet linkiyle gelen: ?oda=KOD ---
@@ -125,7 +125,7 @@ function onNewMsg(m){if(!SET.chat)return;const mine=m.u===NET.id;
   if(isEmo(m.text))bigEmo(m.text,mine?'':m.n);
   else if(!mine&&!$('ovChat').classList.contains('show')&&$('setup').style.display!=='none')toast(`💬 ${m.n}: ${m.text}`,2600);
   if(!mine)HZA.S.msg();feed(m)}
-function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${esc(m.text)}</span>`;
+function feed(m){const F=$('chFeed'),d=document.createElement('div');d.className='fm';d.innerHTML=`${avHTML(m.a)}<span><b>${esc(m.n||'')}</b>${withTank(esc(m.text))}</span>`;
   F.appendChild(d);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)},6500)}
 function bigEmo(e,who){const B=$('bigEmo'),d=document.createElement('div');d.className='be';d.style.left=(35+Math.random()*30)+'%';d.innerHTML=`<span>${esc(e)}</span>${who?`<small>${esc(who)}</small>`:''}`;B.appendChild(d);setTimeout(()=>d.remove(),2700)}
 const EMOS=['😂','🔥','😎','💪','😡','🤣','😭','👋','🫡','💀','🤡','👑','🐔','🎯','🤝','🏳️'];
@@ -189,7 +189,7 @@ async function openDm(gid,name,av){if(!myGid())return;dmWith=gid;dmName=name||'K
   const h=await fbReq('GET',`users/${myGid()}/dms/${gid}`).catch(()=>null)||{};dmMsgs=Object.values(h).filter(Boolean).sort((a,b)=>a.t-b.t).slice(-200);drawDm();
   clearInterval(dmPoll);dmPoll=setInterval(()=>{if($('ovDm').classList.contains('show'))checkInbox();else clearInterval(dmPoll)},4000)}
 function drawDm(){const L=$('dmList'),me=myGid(),tm=t=>{const d=new Date(t),n=new Date();return(d.toDateString()===n.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
-  L.innerHTML=dmMsgs.length?dmMsgs.map(m=>`<div class="cm ${m.f===me?'me':''}"><div class="bb">${esc(m.x)}<time>${tm(m.t)}</time></div></div>`).join(''):`<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok.<br>${esc(dmName)} oyunu açınca mesajını görür 📬</div>`;L.scrollTop=L.scrollHeight}
+  L.innerHTML=dmMsgs.length?dmMsgs.map(m=>`<div class="cm ${m.f===me?'me':''}"><div class="bb">${withTank(esc(m.x))}<time>${tm(m.t)}</time></div></div>`).join(''):`<div class="diffnote" style="text-align:center;margin:auto">Henüz mesaj yok.<br>${esc(dmName)} oyunu açınca mesajını görür 📬</div>`;L.scrollTop=L.scrollHeight}
 let dmLast=0;
 $('dmForm').onsubmit=async e=>{e.preventDefault();const x=$('dmText').value.trim();if(!x||!dmWith||Date.now()-dmLast<400)return;dmLast=Date.now();$('dmText').value='';
   const t=Date.now(),r=Math.random().toString(36).slice(2,6),me=myGid(),m={f:me,x,t};dmMsgs.push(m);drawDm();HZA.S.tap();
