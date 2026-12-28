@@ -1,14 +1,8 @@
 // Keep text controls available until the menu sprite is ready.
-const menuArt=$('heroImg'),guide=$('hzRules');
+const menuArt=$('heroImg');
 const revealArt=()=>$('vMenu').classList.toggle('artReady',menuArt.naturalWidth>0);
 menuArt.addEventListener('load',revealArt);
 if(menuArt.complete)revealArt();
-$('mRules').onclick=()=>{guide.open=!guide.open};
-guide.addEventListener('toggle',()=>{
-  $('mRules').setAttribute('aria-expanded',String(guide.open));
-  if(guide.open)guide.scrollIntoView({block:'start'});
-  else if(!$('vMenu').hidden)$('mRules').focus();
-});
 function menuConnection(){
   const note=$('netNote'),sub=$('mAccSub'),ready=navigator.onLine&&note.textContent.startsWith('🟢');
   const offline=!navigator.onLine||note.textContent.startsWith('🔴');
