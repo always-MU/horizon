@@ -622,6 +622,7 @@ input{background:#041417;border-color:#5c4a24}
 /* HORIZON • v78. Menu artwork is a 910 × 1727 sprite. */
 #setup[data-v=vMenu]{background:radial-gradient(ellipse at top,#172835,#060e14 72%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #setup[data-v=vMenu] .wrap{max-width:560px;max-width:clamp(340px,52.69dvh,590px)}
+:root{--art-menu:url(assets/menu-78.webp?v=2)}
 #vMenu{padding:0;container-type:inline-size}
 #vMenu .hzActions>*,#vMenu .hzHead{width:100%;min-width:0;align-self:start}
 #vMenu .hzHead{position:relative;aspect-ratio:910/940;overflow:hidden;background:#08151e}
@@ -652,7 +653,7 @@ input{background:#041417;border-color:#5c4a24}
 #vMenu #netNote{margin:0;padding:5px 10px}
 #vMenu #netNote:empty,#vMenu #netNote[hidden]{display:none}
 #vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
-#vMenu.artReady :is(.hzArt,.hzFoot){background-image:url(assets/menu-78.webp?v=2);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
+#vMenu.artReady :is(.hzArt,.hzFoot){background-image:var(--art-menu);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
 @media (orientation:landscape) and (min-width:660px){
  #setup[data-v=vMenu] .wrap{max-width:1120px}
  #vMenu:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:calc(var(--appH,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
@@ -662,10 +663,17 @@ input{background:#041417;border-color:#5c4a24}
 @media(forced-colors:active){
  #vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:static;clip-path:none;width:auto;height:auto}
 }
+/* Menü resmi inene kadar: yarım resim yerine sade ama düzgün düğmeler */
+#vMenu:not(.artReady) .hzHead{background:radial-gradient(ellipse at 50% 62%,#c98a3f66,transparent 60%),linear-gradient(#0d1c28,#1c2733 55%,#08151e)}
+#vMenu:not(.artReady) .hzHead>img,#vMenu:not(.artReady) .hzHead::before{visibility:hidden}
+#vMenu:not(.artReady) .hzHead::after{content:'HORIZON';position:absolute;inset:auto 0 9%;text-align:center;font:700 13cqw/1 Georgia,serif;letter-spacing:.06em;color:#f0c67a;text-shadow:0 2px 8px #000}
+#vMenu:not(.artReady) .hzArt{background:none;isolation:isolate}
+#vMenu:not(.artReady) .hzArt::before{content:'';position:absolute;z-index:-1;inset:7% 4%;border:1px solid #c1985e;border-radius:9px;background:linear-gradient(#183040,#091824)}
+#vMenu:not(.artReady) #mLocal::before{background:linear-gradient(#a3202f,#5b0f1a)}
 /* v80 • Profilin altında aynı gökyüzünün koyulaştırılmış bir parçası. */
 #vMenu .hzHead::before{
  content:"";position:absolute;left:14%;top:0;width:24%;height:19%;pointer-events:none;
- background:linear-gradient(#051321a8,#0715258c),url(assets/menu-78.webp?v=2) 0 8.6%/650% auto no-repeat
+ background:linear-gradient(#051321a8,#0715258c),var(--art-menu) 0 8.6%/650% auto no-repeat
 }
 #vMenu .hzHead>img{
  --sky:linear-gradient(90deg,#000 14.1%,transparent 16.1% 35.1%,#000 37.7%),
@@ -4431,6 +4439,22 @@ const menuArt=$('heroImg');
 const revealArt=()=>$('vMenu').classList.toggle('artReady',menuArt.naturalWidth>0);
 menuArt.addEventListener('load',revealArt);
 if(menuArt.complete)revealArt();
+// Resim yenilenince (?v= artınca) yavaş bağlantıda yenisi inene kadar telefondaki eski kopya görünür
+async function keepOldArt(url,show){
+  try{
+    const c=await caches.open('horizon-media');if(await c.match(url))return;
+    const path=new URL(url,location).pathname,old=(await c.keys()).filter(q=>new URL(q.url).pathname===path).pop();
+    if(!old)return;
+    const copy=URL.createObjectURL(await (await c.match(old)).blob()),img=new Image();
+    show(copy);img.onload=()=>show(url);img.src=url;
+  }catch(e){}
+}
+const cssArt=(name,url)=>document.documentElement.style.setProperty(name,`url("${new URL(url,location)}")`);
+if(window.caches){
+  const menuURL=menuArt.getAttribute('src');
+  if(!menuArt.complete)keepOldArt(menuURL,u=>{menuArt.src=u;cssArt('--art-menu',u)});
+  keepOldArt('assets/campaign/command.webp?v=2',u=>cssArt('--art-command',u));
+}
 function menuConnection(){
   const note=$('netNote'),sub=$('mAccSub'),ready=navigator.onLine&&note.textContent.startsWith('🟢');
   const offline=!navigator.onLine||note.textContent.startsWith('🔴');

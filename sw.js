@@ -1,7 +1,10 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v100',MEDIA='horizon-media',WAIT=1200;
+const C='horizon-v101',MEDIA='horizon-media',WAIT=1200;
+// Sayfanın onsuz bozuk göründüğü dosyalar: haritalar ve ana menü resmi. İnmeden yeni sayfaya geçilmez.
+const needs=html=>[/maps\.js\?v=\w+/,/assets\/menu-78\.webp\?v=\w+/].map(r=>html.match(r)?.[0]).filter(Boolean);
+const fetchNeeds=async html=>{const media=await caches.open(MEDIA);for(const f of needs(html))if(!await media.match(f))await media.add(f)};
 const fresh=u=>fetch(u,{cache:'no-cache'});
 // Sayfa kapansa ya da vazgeçse de indirme tamamlanıp saklanır. Aynı dosya iki kez istenmez.
 const FILM='assets/horizon-intro.mp4?v=1',loading=new Map();
@@ -15,9 +18,8 @@ function load(url){
 }
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
   const page=await fresh('./');if(!page.ok)throw Error('Sayfa indirilemedi');
-  const maps=(await page.clone().text()).match(/maps\.js\?v=\w+/)[0],media=await caches.open(MEDIA);
-  if(!await media.match(maps))await media.add(maps);
-  const c=await caches.open(C);await c.put('./',page);if(!await media.match('assets/menu-78.webp?v=2'))await media.add('assets/menu-78.webp?v=2');await c.addAll(['manifest.json','icon-192.png','icon-512.png']);
+  await fetchNeeds(await page.clone().text());
+  const c=await caches.open(C);await c.put('./',page);await c.addAll(['manifest.json','icon-192.png','icon-512.png']);
 })())});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   // Aynı adreste başka uygulamalar da olabilir: yalnız HORIZON'un eski sürümleri silinir
@@ -38,11 +40,7 @@ self.addEventListener('fetch',e=>{
     const res=await fresh(page?'./':r);
     if(res.status!==200)return res;
     const c=await caches.open(store),copy=res.clone();
-    // Sayfa ile harita dosyası birlikte yenilenir. Harita inmeden yeni sayfaya geçilmez.
-    if(page){
-      const m=(await res.clone().text()).match(/maps\.js\?v=\w+/),media=await caches.open(MEDIA);
-      if(m&&!await media.match(m[0]))await media.add(m[0]);
-    }
+    if(page)await fetchNeeds(await res.clone().text());
     await c.put(key,copy);
     return res;
   };
