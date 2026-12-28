@@ -281,7 +281,7 @@ input{background:#041417;border-color:#5c4a24}
 .route{animation:rdash .55s linear infinite}@keyframes rdash{to{stroke-dashoffset:-20}}
 @media(prefers-reduced-motion:reduce){.route{animation:none}}
 
-/* ---- Menü: kare karolar, devam şeridi, katlanır kurallar ---- */
+/* ---- Menü: kare karolar, devam şeridi ---- */
 #setup[data-v=vMenu] .logo{display:none}
 .resume[hidden]{display:none}
 .resWrap{position:relative}.resume[hidden]+.resX{display:none}
@@ -309,19 +309,6 @@ input{background:#041417;border-color:#5c4a24}
 .resume b{display:block;font:700 19px/1.1 var(--serif,serif)}.resume small{display:block;font:600 13px Barlow,sans-serif;opacity:.85}
 .resume>span:nth-child(2){flex:1}.resume .ra{font-size:30px;opacity:.7}
 .netnote{display:block;color:var(--dim);text-align:center;margin:10px 4px 0;font-size:12.5px}
-.rulesd{padding:0}.rulesd summary{list-style:none;cursor:pointer;padding:15px 16px;font:700 17px var(--serif,serif);color:var(--goldL,#f6d58c);display:flex;align-items:center;gap:8px}
-.rulesd summary::-webkit-details-marker{display:none}
-.rulesd summary span{margin-left:auto;font:600 12px Barlow,sans-serif;color:var(--dim)}
-.rulesd summary::after{content:'▾';font-size:18px;transition:transform .2s}.rulesd[open]>summary::after,.hzGuide details[open]>summary::after{transform:rotate(180deg)}
-.rulesd[open]>summary span{display:none}
-.rulesd .hzGuide{padding:0 16px 10px;color:#d8e6e5;font:400 15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
-.rulesd .hzGuide p{margin:0 0 12px}
-.rulesd .hzGuide b{color:#ffdf98;font-weight:650}
-.rulesd .hzGuide .hzTurn{background:#061c24;border:1px solid #ad915950;border-radius:10px;padding:10px 4px;text-align:center;font-size:clamp(11px,3.3vw,15px)}
-.rulesd .hzGuide details{border-top:1px solid #cda95b42}
-.rulesd .hzGuide summary{padding:12px 0;min-height:46px;gap:8px;font:600 15px/1.4 system-ui,sans-serif;color:#f7f2df}
-.rulesd .hzGuide summary::after{margin-left:auto;color:#dfba6e}
-.rulesd .hzGuide details[open]>summary{color:#ffda87}
 .svi{display:flex;gap:8px;align-items:stretch;margin-top:8px}
 .svgo{flex:1;text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:6px 12px;border-radius:14px}
 .svgo b{font:700 16px var(--serif,serif);color:#fff2c4}.svgo small{color:var(--dim);font:500 12.5px Barlow,sans-serif}
@@ -662,9 +649,8 @@ input{background:#041417;border-color:#5c4a24}
 #vMenu .hzArt:hover{filter:brightness(1.15)}
 #vMenu .hzArt:active,#vMenu .hzHead button:active{filter:brightness(1.34)}
 #vMenu .hzFoot{aspect-ratio:910/114}
-#vMenu .hzRules{margin:0 4% 20px}
 #vMenu #netNote{margin:0;padding:5px 10px}
-#vMenu #netNote:empty,#vMenu #netNote[hidden],#vMenu .hzRules:not([open]){display:none}
+#vMenu #netNote:empty,#vMenu #netNote[hidden]{display:none}
 #vMenu.artReady .hzArt span,#vMenu.artReady #mSet span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
 #vMenu.artReady :is(.hzArt,.hzFoot){background-image:url(assets/menu-78.webp);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
 @media (orientation:landscape) and (min-width:660px){
@@ -741,7 +727,7 @@ input{background:#041417;border-color:#5c4a24}
 .hzMast .back{position:absolute;left:0;top:4px;width:44px;min-height:44px;padding:0;color:var(--hzGold);font:40px/1 var(--hzFont);background:none;border:0;box-shadow:none}
 .hzMast:after,.hzOutcome:after,.ov .sheet>h2:after{content:'';display:block;width:72%;height:9px;margin:7px auto 0;background:linear-gradient(90deg,transparent,#f4c570 44%,transparent 46% 54%,#f4c570 56%,transparent) center/100% 1px no-repeat,conic-gradient(from 45deg,#ffeabc,#be8241,#ffeabc) center/9px 9px no-repeat;clip-path:polygon(0 45%,48% 45%,50% 0,52% 45%,100% 45%,100% 60%,52% 60%,50% 100%,48% 60%,0 60%)}
 .hzMast:after{position:absolute;bottom:0}
-#setup:not([data-v=vMenu]) .card,.ov .sheet,#hzRules[open],#ovBattle .sheet{background:var(--hzInk);border:1px solid var(--hzHair);box-shadow:var(--hzEdge);border-radius:10px;color:#f4eddf;--dim:#bcc8ce;--gold:#e9ba66}
+#setup:not([data-v=vMenu]) .card,.ov .sheet,#ovBattle .sheet{background:var(--hzInk);border:1px solid var(--hzHair);box-shadow:var(--hzEdge);border-radius:10px;color:#f4eddf;--dim:#bcc8ce;--gold:#e9ba66}
 #setup:not([data-v=vMenu]) .card{padding:14px;margin-top:12px}
 #setup .hzScene+.card{margin-top:-6%;position:relative}
 #setup:not([data-v=vMenu]) .card h2,#civPart h2,#colBox h2{font:700 18px/1.2 var(--hzFont);color:var(--hzGold)}
@@ -777,9 +763,6 @@ input{background:#041417;border-color:#5c4a24}
 #svList .svgo{position:relative;padding:12px 8px 12px 28%;min-height:84px;min-width:0;overflow-wrap:anywhere}
 .hzMini{position:absolute;left:3%;width:22%;top:12%;height:76%;pointer-events:none}
 .hzMini svg{width:100%;height:100%;fill:#eac176;stroke:#33230d}
-#hzRules .hzGuide{font:16px/1.5 system-ui;color:#f6ead6}
-#hzRules .hzGuide summary{font:700 18px var(--hzFont);color:var(--hzGold)}
-#hzRules .hzTurn{background:#eed5a8;color:#372410}
 /* Komutan, haberleşme ve emirler */
 .ov.center{background:#020810de}
 .ov .sheet{min-width:0;scrollbar-color:#b08b56 #09141b;scrollbar-width:thin}
@@ -900,7 +883,8 @@ input{background:#041417;border-color:#5c4a24}
 :root{--art-welcome:url(assets/campaign/welcome.webp)}
 .engrave.arrival{aspect-ratio:254/454;background-image:var(--art-welcome);background-size:100% 270.9251101321586%;background-position:0 0%}
 .engrave.gate{aspect-ratio:254/337;background-image:var(--art-welcome);background-size:100% 364.9851632047478%;background-position:0 50.83986562150056%}
-.engrave.book{aspect-ratio:254/439;background-image:var(--art-welcome);background-size:100% 280.18223234624145%;background-position:0 100%}
+/* Resmin kitap bölümü. Altındaki masa ve resme gömülü düğme kırpılır. */
+.engrave.book{aspect-ratio:254/308;background-image:var(--art-welcome);background-size:100% 399.35%;background-position:0 85.8%;-webkit-mask:linear-gradient(#000 95%,transparent);mask:linear-gradient(#000 95%,transparent)}
 :root{--art-infirmary:url(assets/campaign/infirmary.webp)}
 .engrave.portrait{aspect-ratio:254/205;background-image:var(--art-infirmary);background-size:100% 294.6341463414634%;background-position:0 0%}
 .engrave.clock{aspect-ratio:254/190;background-image:var(--art-infirmary);background-size:100% 317.89473684210526%;background-position:0 49.51690821256038%}
@@ -997,8 +981,7 @@ button.ruby>.castle{width:11%}
 .ov .sheet.folio,#ovEnd .sheet.folio,#ovInfo[data-scene=friends] .sheet{height:var(--appH,100dvh);max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
 #setup .parade>.card,.parade>.hzMast,.parade>.hzScene,.folio>.hzScene,.folio>h2,.folio .hzScene,.hzAtlas>.hzScene,#login .tag,#login #gNote:empty{display:none}
 .cover{width:100%;position:relative}
-body .returnHit,body .winHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:min(28%,70px);background:transparent;border:none;box-shadow:none}
-body .winHit{top:auto;bottom:0;width:100%;height:14%}
+body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:min(28%,70px);background:transparent;border:none;box-shadow:none}
 .rankBar{display:grid;grid-template-columns:1fr 36% 1fr;align-items:center;padding:0 3%;min-height:43px}
 .rankBar button{padding:0;min-height:40px;background:none;box-shadow:none;border:0;color:#ffdb8b;text-align:left}
 .rankBar .cog{text-align:right;font-size:24px}
@@ -1029,8 +1012,26 @@ body .winHit{top:auto;bottom:0;width:100%;height:14%}
  #splash .dawnPage{background:linear-gradient(#03101a66,#03101a99 75%,#03101a),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAkABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDh9Jiim0u7SO3gl1BWQxtLht0fO4BTwWzj3xUUqG1t0YzNHcbjvtnjyqjsQx6g+nUVo6nHaWENpC+l+QzEyO4JBdOR3zkc/pWxZ+BLm4DzW7yLap84R4wSwPp2xXJOahq2exTnGd9DlHlvpyHAaTgDcSB+HFFdBN4JuzJkDGezKRj8jRVqtpuS6NJvb+vuM28jvNW1Nftm6BVQbmJ3ALzg+gJxjFdJaa7exaKizalMFMSptiyeg4B5wO1ce1y8pSWaZA68BZATgZ78f5zVu11CLTkKW1zujk/1quQNx55XHQcDqKJRT0aOGM2tUzTOy5xNI14rPz84jJPvyQaKqSalpcsjObiYZPRY1x/KiulSdjBpX3Oejupmbc7bz/tc5pJL+4Qkqyj6IBRRTsRcgNxKed1FFFUQf//Z) center/cover}
  .dawnPage .arrival{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 }
-#ovGuide .hzGuide{background:#edd7ae;text-align:left;padding:14px 18px;color:#331f11;font:16px/1.5 var(--book)}
-#ovGuide .hzGuide summary{color:#482510;padding:9px}
+/* Kurallar: üstte kitap, altında aynı tipte açılır bölümler, en altta sabit düğme */
+#ovGuide .sheet{display:flex;flex-direction:column;overflow:hidden}
+#ovGuide .rulePage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:14px;scrollbar-width:none}
+#ovGuide .ruleLead{width:88%;margin:4px auto 16px;font:italic 16px/1.45 var(--book);color:#e8d9b6;text-wrap:balance}
+#ovGuide details{width:92%;margin:0 auto 9px;border:1px solid #c1985e;border-radius:9px;background:var(--plate);box-shadow:var(--navyRim),0 3px 7px #0005;overflow:hidden;text-align:left}
+#ovGuide summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:7px 14px 7px 11px;cursor:pointer;list-style:none;font:700 clamp(16px,4.7vw,20px)/1.2 var(--book);color:var(--cream);-webkit-tap-highlight-color:transparent}
+#ovGuide summary::-webkit-details-marker{display:none}
+#ovGuide summary:after{content:'';flex:none;width:9px;height:9px;margin:-5px 4px 0 auto;border:solid var(--gilt);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#ovGuide details[open]>summary:after{margin-top:5px;transform:rotate(225deg)}
+#ovGuide details[open]>summary{color:#ffda87}
+#ovGuide summary:focus-visible{outline:2px solid #ffda89;outline-offset:-4px;border-radius:9px}
+#ovGuide .ruleIcon{flex:none;width:42px;height:42px}
+#ovGuide details>div{margin:0 5px 5px;padding:14px 15px;border-radius:5px;background:radial-gradient(ellipse at 50% 40%,#f3e2bd,#e6cb99);box-shadow:inset 0 0 0 1px #8d6a35,inset 0 0 22px #a9773a55;color:#331f11;font:16px/1.5 var(--book);overflow-wrap:anywhere}
+#ovGuide details p{margin:0;padding:9px 0;border-top:1px solid #9a713a55}
+#ovGuide details p:first-child{padding-top:0;border:0}
+#ovGuide details p:last-child{padding-bottom:0}
+#ovGuide details b{color:#7a1420}
+#ovGuide .ruleFoot{flex:none;padding:8px 0 10px;border-top:1px solid #c1985e80;background:#07141d;box-shadow:0 -8px 16px #030c13b0}
+#ovGuide .ruleFoot .ruby{margin:0 auto;min-height:54px}
+@media (prefers-reduced-motion:reduce){#ovGuide summary:after{transition:none}}
 .detailsBox{width:92%;margin:8px auto}.detailsBox>summary{font:600 15px var(--book);padding:10px;color:#e4c691;cursor:pointer}
 .hzAtlas{margin:0 0 8px}
 #setup .options{padding:0 5%}
@@ -1607,6 +1608,81 @@ body:has(#ovMove.show) #app #zoom{top:41%}
   <div id="panel"><div id="msg" aria-live="polite"></div><div id="acts"></div></div>
 </div>
 
+<template id="hzRules">
+  <p class="ruleLead">Önce birliklerini yerleştir. Sonra istediğin kadar saldır veya doğrudan sevkiyata geç. Son toprağını kaybedersen elenirsin.</p>
+  <details data-icon="cup">
+    <summary>Zafer koşulları</summary>
+    <div>
+    <p><b>Haritanın tamamı</b> · Tüm rakiplerini ele. Başkentini kaybeden bir komutanın başka toprağı varsa oyun devam eder.</p>
+    <p><b>Hızlı</b> · Toprakların en az %62’sini ele geçir. Örneğin 20 topraklı VS haritasında 13 toprak yeter.</p>
+    <p><b>Turbo</b> · Ordular hazır başlar. Bölge bonusları dahil tur takviyesi iki katına çıkar. Son kalan komutan kazanır.</p>
+    </div>
+  </details>
+  <details data-icon="medal">
+    <summary>Takviye ve madalyalar</summary>
+    <div>
+    <p>Kendi toprağına dokunarak 1 asker yerleştir. Toplu yerleştirmek için önce miktarı ayarla veya Tümü’ne bas, sonra bölgeye dokun. Miktar her yerleştirmeden sonra 1’e döner. Geri al her seferinde bir askeri geri çeker.</p>
+    <p>Her 3 toprak için 1 birlik alırsın. En az 3 birlik gelir. Tamamını elinde tuttuğun bölgelerin bonusu buna eklenir.</p>
+    <p><b>Örnek</b> · 14 toprak ve +2 bonuslu bir bölge sana 4 + 2 = 6 birlik kazandırır. Turbo’da bu sayı 12 olur.</p>
+    <p>Bir turda kaç toprak alırsan al, en az bir fetih yaptıysan tur sonunda <b>1 madalya</b> kazanırsın. Elediğin rakibin madalyaları da sana geçer.</p>
+    <p>Takviye aşamasında <b>3 🏅 → +5 birlik</b> düğmesiyle 3 madalyayı 5 birliğe çevirebilirsin.</p>
+    <p>Zor seviyede botlar %25 fazla tur takviyesi alır. Kesirler yukarı yuvarlanır.</p>
+    </div>
+  </details>
+  <details data-icon="swords">
+    <summary>Saldırı ve zarlar</summary>
+    <div>
+    <p>En az <b>2 birlik</b> bulunan toprağına, ardından komşu düşman toprağına dokun. Deniz hattıyla bağlı topraklar da komşudur.</p>
+    <p>Geride 1 birlik kalır. Savaşa katılan her birlik 1 zar atar. Saldıran en çok 3, savunan en çok 2 zar atabilir.</p>
+    <p>En yüksek zarlar, ardından varsa ikinci en yüksekler karşılaştırılır. Her eşleşmede kaybeden 1 birlik yitirir. <b>Eşitlikte savunan kazanır.</b></p>
+    <p>Başkent veya askerî üs savunulurken en yüksek savunma zarına <b>+1</b> eklenir. İki özellik aynı yerdeyse bonus yine +1’dir.</p>
+    <p><b>Sonuna kadar</b> seçeneği, hedefi alana veya geride tek birliğin kalana kadar zar atar. Fethettiğin yere en az 1 birlik geçirirsin.</p>
+    </div>
+  </details>
+  <details data-icon="wheel">
+    <summary>Sevkiyat ve tur sonu</summary>
+    <div>
+    <p>Sevkiyata geçince o tur tekrar saldıramazsın. Yalnızca kendi topraklarından geçen bir yol varsa iki toprağın arasında <b>bir kez</b> birlik taşıyabilirsin.</p>
+    <p>Çıkış noktasında en az 1 birlik bırak. Taşımayı onaylayınca turun biter. Taşıma yapmayacaksan <b>Turu bitir</b> seçeneğine dokun.</p>
+    </div>
+  </details>
+  <details data-icon="castle">
+    <summary>Başkent ve ilk birlikler</summary>
+    <div>
+    <p><b>Başkent üretimi</b> · Her üçüncü turun sonunda (3, 6, 9, 12, 15…) tüm oyuncular hamlelerini tamamlayınca kendi başkentinde doğrudan <b>1 asker</b> üretilir.</p>
+    <p><b>İşgal ve geri alma</b> · Başkentini kaybedersen üretim durur. İşgal eden oyuncu da bu başkentten asker alamaz. Geri alırsan üretim sıradaki üçüncü tur sonunda yeniden başlar. Kaçırılan askerler sonradan eklenmez.</p>
+    <p><b>Örnek</b> · Başkentte 1 asker varsa 3. tur sonunda 2 olur. Kayıp veya başka takviye olmazsa 12. tur sonunda 5 askere ulaşır.</p>
+    <p><b>Başkent seç ve yayıl</b> · Sırayla birer başkent seçin. Sonra her sırada sınırındaki bir boş toprağı al. Sınırında yer kalmadıysa herhangi bir boş toprağı seçebilirsin.</p>
+    <p><b>Rastgele dağıt</b> · Oyun toprakları dağıtır ve başkentleri belirler. Başlangıç birliklerini sen yerleştirirsin. Turbo’da yerleşim de otomatiktir.</p>
+    <p>VS, TRİA ve TAÇ’ta başkentler sabittir. İlk tur doğrudan takviyeyle başlar.</p>
+    </div>
+  </details>
+  <details data-icon="crown">
+    <summary>VS, TRİA ve TAÇ haritaları</summary>
+    <div>
+    <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. İlk oynayan yalnızca ilk turda 2 eksik takviye alır.</p>
+    <p><b>TRİA · 3 kişi</b> · Her rakibine üç ayrı yoldan ulaşabilirsin. Uçlardaki tek birlikli topraklar da birbirine bağlı. Saldırmak için önce ikinci birliği yerleştir.</p>
+    <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Tur başında adayı tutan oyuncu 2 ek birlik alır. Turbo’da bu bonuslar da iki katına çıkar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
+    </div>
+  </details>
+  <details data-icon="clock">
+    <summary>Hamle süresi ve odadan çıkış</summary>
+    <div>
+    <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez. Oda sahibi kendi sırasında bağlantıyı kaybederse yaklaşık 2 dakika sonra menüden yönetimi devralabilirsin.</p>
+    <p>Süreli odalarda her hamle süreyi yeniler. Süre dolarsa sıran geçer. Bu durum üst üste üç kez yaşanırsa bot devralır.</p>
+    <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
+    <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
+    <p><b>Teslim ol</b> seçeneğiyle yenilgiyi kabul edersin. Kalan birliklerin topraklarını savunur.</p>
+    </div>
+  </details>
+  <details data-icon="star">
+    <summary>Oyun sonu puanı</summary>
+    <div>
+    <p>Elindeki her toprak <b>10</b>, kalan her birlik <b>1</b>, her fetih <b>5</b> ve yok ettiğin her düşman birliği <b>2</b> puan getirir.</p>
+    <p>Seçtiğin modun zafer koşulunu sağlayan komutan birinci olur ve <b>250 puan</b> kazanır.</p>
+    </div>
+  </details>
+</template>
 <div id="setup" class="camo">
   <div class="wrap">
     <div class="logo"><img id="logoImg" alt="HORIZON asker simgesi" src=""><div><h1>HORIZON</h1><small>12 harita · 2–6 komutan</small></div></div>
@@ -1627,74 +1703,11 @@ body:has(#ovMove.show) #app #zoom{top:41%}
         <button class="hzArt hzWide" id="mSaves" style="aspect-ratio:910/150;--size:100% 1151.3333333333333%;--pos:0% 85.859226%"><span>Kayıtlı Oyunlar</span><small id="mSavesN"></small></button>
         <div class="hzWide hzLinks">
         <button class="hzArt" id="mWa" aria-label="WhatsApp ile davet et" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:0% 92.954265%"><span>Davet Et</span></button>
-        <button class="hzArt" id="mRules" aria-controls="hzRules" aria-expanded="false" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:100% 92.954265%"><span>Kurallar</span></button>
+        <button class="hzArt" id="mRules" aria-haspopup="dialog" style="aspect-ratio:455/109;--size:200% 1584.4036697247707%;--pos:100% 92.954265%"><span>Kurallar</span></button>
         <div class="hzWide hzFoot" style="aspect-ratio:910/114;--size:100% 1514.9122807017543%;--pos:0% 100.000000%"></div>
         </div>
       </div>
       <small id="netNote" class="netnote" role="status"></small>
-      <details id="hzRules" class="card rulesd hzRules">
-        <summary>Kurallar <span>Nasıl oynanır?</span></summary>
-        <div class="hzGuide"><div aria-hidden="true" class="hzScene manual"></div>
-          <p class="hzTurn"><b>Takviye</b> → <b>Saldırı</b> → <b>Sevkiyat</b></p>
-          <p>Önce birliklerini yerleştir. Sonra istediğin kadar saldır veya doğrudan sevkiyata geç. Son toprağını kaybedersen elenirsin.</p>
-          <details open>
-            <summary>Nasıl kazanırım?</summary>
-            <p><b>Haritanın tamamı</b> · Tüm rakiplerini ele. Başkentini kaybeden bir komutanın başka toprağı varsa oyun devam eder.</p>
-            <p><b>Hızlı</b> · Toprakların en az %62’sini ele geçir. Örneğin 20 topraklı VS haritasında 13 toprak yeter.</p>
-            <p><b>Turbo</b> · Ordular hazır başlar. Bölge bonusları dahil tur takviyesi iki katına çıkar. Son kalan komutan kazanır.</p>
-          </details>
-          <details>
-            <summary>Başkent ve ilk birlikler</summary>
-            <p><b>Başkent üretimi</b> · Her üçüncü turun sonunda (3, 6, 9, 12, 15…) tüm oyuncular hamlelerini tamamlayınca kendi başkentinde doğrudan <b>1 asker</b> üretilir.</p>
-            <p><b>İşgal ve geri alma</b> · Başkentini kaybedersen üretim durur. İşgal eden oyuncu da bu başkentten asker alamaz. Geri alırsan üretim sıradaki üçüncü tur sonunda yeniden başlar. Kaçırılan askerler sonradan eklenmez.</p>
-            <p><b>Örnek</b> · Başkentte 1 asker varsa 3. tur sonunda 2 olur. Kayıp veya başka takviye olmazsa 12. tur sonunda 5 askere ulaşır.</p>
-            <p><b>Başkent seç ve yayıl</b> · Sırayla birer başkent seçin. Sonra her sırada sınırındaki bir boş toprağı al. Sınırında yer kalmadıysa herhangi bir boş toprağı seçebilirsin.</p>
-            <p><b>Rastgele dağıt</b> · Oyun toprakları dağıtır ve başkentleri belirler. Başlangıç birliklerini sen yerleştirirsin. Turbo’da yerleşim de otomatiktir.</p>
-            <p>VS, TRİA ve TAÇ’ta başkentler sabittir. İlk tur doğrudan takviyeyle başlar.</p>
-          </details>
-          <details>
-            <summary>VS, TRİA ve TAÇ</summary>
-            <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. İlk oynayan yalnızca ilk turda 2 eksik takviye alır.</p>
-            <p><b>TRİA · 3 kişi</b> · Her rakibine üç ayrı yoldan ulaşabilirsin. Uçlardaki tek birlikli topraklar da birbirine bağlı. Saldırmak için önce ikinci birliği yerleştir.</p>
-            <p><b>TAÇ · 4–6 kişi</b> · Merkez Adası sahipsiz başlar. Tur başında adayı tutan oyuncu 2 ek birlik alır. Turbo’da bu bonuslar da iki katına çıkar. Saldırı aşamasında iç kıyıdan adaya zar atmadan çıkabilirsin. Adadan her düşman toprağına saldırabilirsin. Adayı tek birlikle alırsan yeniden saldırmak için takviye gerekir.</p>
-          </details>
-          <details>
-            <summary>Takviye ve madalyalar</summary>
-            <p>Kendi toprağına dokunarak 1 asker yerleştir. Toplu yerleştirmek için önce miktarı ayarla veya Tümü’ne bas, sonra bölgeye dokun. Miktar her yerleştirmeden sonra 1’e döner. Geri al her seferinde bir askeri geri çeker.</p>
-            <p>Her 3 toprak için 1 birlik alırsın. En az 3 birlik gelir. Tamamını elinde tuttuğun bölgelerin bonusu buna eklenir.</p>
-            <p><b>Örnek</b> · 14 toprak ve +2 bonuslu bir bölge sana 4 + 2 = 6 birlik kazandırır. Turbo’da bu sayı 12 olur.</p>
-            <p>Bir turda kaç toprak alırsan al, en az bir fetih yaptıysan tur sonunda <b>1 madalya</b> kazanırsın. Elediğin rakibin madalyaları da sana geçer.</p>
-            <p>Takviye aşamasında <b>3 🏅 → +5 birlik</b> düğmesiyle 3 madalyayı 5 birliğe çevirebilirsin.</p>
-            <p>Zor seviyede botlar %25 fazla tur takviyesi alır. Kesirler yukarı yuvarlanır.</p>
-          </details>
-          <details>
-            <summary>Saldırı ve zarlar</summary>
-            <p>En az <b>2 birlik</b> bulunan toprağına, ardından komşu düşman toprağına dokun. Deniz hattıyla bağlı topraklar da komşudur.</p>
-            <p>Geride 1 birlik kalır. Savaşa katılan her birlik 1 zar atar. Saldıran en çok 3, savunan en çok 2 zar atabilir.</p>
-            <p>En yüksek zarlar, ardından varsa ikinci en yüksekler karşılaştırılır. Her eşleşmede kaybeden 1 birlik yitirir. <b>Eşitlikte savunan kazanır.</b></p>
-            <p>Başkent veya askerî üs savunulurken en yüksek savunma zarına <b>+1</b> eklenir. İki özellik aynı yerdeyse bonus yine +1’dir.</p>
-            <p><b>Sonuna kadar</b> seçeneği, hedefi alana veya geride tek birliğin kalana kadar zar atar. Fethettiğin yere en az 1 birlik geçirirsin.</p>
-          </details>
-          <details>
-            <summary>Sevkiyat ve tur sonu</summary>
-            <p>Sevkiyata geçince o tur tekrar saldıramazsın. Yalnızca kendi topraklarından geçen bir yol varsa iki toprağın arasında <b>bir kez</b> birlik taşıyabilirsin.</p>
-            <p>Çıkış noktasında en az 1 birlik bırak. Taşımayı onaylayınca turun biter. Taşıma yapmayacaksan <b>Turu bitir</b> seçeneğine dokun.</p>
-          </details>
-          <details>
-            <summary>Hamle süresi ve odadan ayrılma</summary>
-            <p>Oda sahibi <b>Süresiz</b>, 2, 5 veya 10 dakika seçebilir. Süresiz odalarda beklediğin için sıran geçmez. Oda sahibi kendi sırasında bağlantıyı kaybederse yaklaşık 2 dakika sonra menüden yönetimi devralabilirsin.</p>
-            <p>Süreli odalarda her hamle süreyi yeniler. Süre dolarsa sıran geçer. Bu durum üst üste üç kez yaşanırsa bot devralır.</p>
-            <p><b>Ana menü</b> ile odadan ayrılmadan menüye dönebilirsin. Oyun sürer. Geri gelmek için <b>Çevrimiçi oyuna dön</b> seçeneğini kullan.</p>
-            <p><b>Odadan tamamen çık</b> seçeneğiyle yerini bota bırakırsın ve o oyuna geri dönemezsin.</p>
-            <p><b>Teslim ol</b> seçeneğiyle yenilgiyi kabul edersin. Kalan birliklerin topraklarını savunur.</p>
-          </details>
-          <details>
-            <summary>Oyun sonu puanı</summary>
-            <p>Elindeki her toprak <b>10</b>, kalan her birlik <b>1</b>, her fetih <b>5</b> ve yok ettiğin her düşman birliği <b>2</b> puan getirir.</p>
-            <p>Seçtiğin modun zafer koşulunu sağlayan komutan birinci olur ve <b>250 puan</b> kazanır.</p>
-          </details>
-        </div>
-      </details>
       </div>
     </div>
     <div id="vSaves" hidden>
@@ -2753,21 +2766,42 @@ function hzPersonal(){
  }
  $('ovChat').querySelector('h2').textContent='Sohbet';
 }
+// Kural bölümlerinin simgeleri, kitaptaki sekizgen sayılarla aynı biçimde
+function hzRuleIcon(key){
+ const line={
+  cup:'<path d="M17 14h14v7a7 7 0 0 1-14 0zM17 16h-4c0 5 2 7 5 7m13-7h4c0 5-2 7-5 7M24 28v5m-6 1h12"/>',
+  medal:'<path d="M18 12l4 9m8-9-4 9"/><circle cx="24" cy="28" r="7"/><path d="M24 25v6m-3-3h6"/>',
+  swords:'<path d="M13 13l19 19m3-19L16 32M14 28l6 6m14-6-6 6M17 31l-4 4m18-4 4 4"/>',
+  wheel:'<circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="3"/><path d="M24 13v8m0 6v8M13 24h8m6 0h8M16 16l6 6m4 4 6 6m0-16-6 6m-4 4-6 6"/>',
+  castle:'<path d="M14 34V14h4v3h4v-3h4v3h4v-3h4v20zM21 34v-6a3 3 0 0 1 6 0v6M14 22h20"/>',
+  crown:'<path d="M14 31l-2-14 7 6 5-9 5 9 7-6-2 14zM14 35h20"/>',
+  clock:'<path d="M16 13h16M16 35h16M18 13c0 6 4 8 6 11 2-3 6-5 6-11M18 35c0-6 4-8 6-11 2 3 6 5 6 11"/>',
+  star:'<path d="M24 12l3.5 8 8.5.8-6.5 5.7 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.7 8.5-.8z"/>'
+ }[key];
+ return '<svg class="ruleIcon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path fill="#1d1510" stroke="#c89a55" stroke-width="2.5" d="M15 2h18l13 13v18L33 46H15L2 33V15z"/><g stroke="#f4d596" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+line+'</g></svg>';
+}
 function hzEntry(){
  const arrival=hzNode('div','dawnPage',hzArt('arrival')+'<progress max="1" value="0"></progress><em>by GÜNEY</em>');
  $('splash').prepend(arrival);
  $('hzFilm').addEventListener('timeupdate',()=>{arrival.querySelector('progress').value=$('hzFilm').currentTime/($('hzFilm').duration||1)});
  const welcome=hzNode('div','welcome',hzArt('gate'));$('login').prepend(welcome);
  welcome.append($('login').querySelector('.bx'));$('bGuest').textContent='Misafir olarak oyna';$('bGuest').classList.add('ruby');$('bGoogle').classList.add('navy');welcome.insertAdjacentHTML('beforeend',hzArt('starLine'));
- const guideView=hzNode('div','ov center');guideView.id='ovGuide';const paper=hzNode('div','sheet folio');
- document.body.append(guideView);guideView.append(paper);
- const exit=()=>{guideView.classList.remove('show');$('mRules').setAttribute('aria-expanded','false');if(guideView.dataset.menu==='1')$('bMenu').click()};
- hzCover(paper,'book',exit);
- const more=hzNode('details','detailsBox','<summary>Oyun kuralları</summary>');const text=$('hzRules').querySelector('.hzGuide').cloneNode(true);
- text.querySelector('.hzScene')?.remove();more.append(text);paper.append(hzButton('Anladım',exit,'ruby'),more);
- paper.querySelector('.cover').append(hzButton('',()=>{more.open=true;more.scrollIntoView()},'winHit'));
- paper.querySelector('.winHit').setAttribute('aria-label','Zafer koşulları');
- window.hzRulesOpen=(menu=false)=>{guideView.dataset.menu=menu?'1':'0';guideView.classList.add('show');paper.scrollTop=0;more.open=false;$('mRules').setAttribute('aria-expanded','true')};
+ const guideView=hzNode('div','ov center');guideView.id='ovGuide';const paper=hzNode('div','sheet folio'),page=hzNode('div','rulePage'),foot=hzNode('div','ruleFoot');
+ guideView.setAttribute('role','dialog');guideView.setAttribute('aria-label','Kurallar');
+ document.body.append(guideView);guideView.append(paper);paper.append(page,foot);
+ const exit=()=>{guideView.classList.remove('show');if(guideView.dataset.menu==='1')$('bMenu').click()};
+ hzCover(page,'book',exit);page.append($('hzRules').content.cloneNode(true));foot.append(hzButton('Anladım',exit,'ruby'));
+ const rules=[...page.querySelectorAll('details')];
+ for(const rule of rules){
+  const head=rule.querySelector('summary');head.insertAdjacentHTML('afterbegin',hzRuleIcon(rule.dataset.icon));
+  // Tek bölüm açık kalır. Üstteki bölüm kapanınca açılan başlık ekranın dışına kaymasın.
+  head.onclick=e=>{
+   e.preventDefault();const open=!rule.open;
+   for(const other of rules)other.open=open&&other===rule;
+   if(open){const y=head.getBoundingClientRect().top-page.getBoundingClientRect().top;if(y<0||rule.getBoundingClientRect().bottom>page.getBoundingClientRect().bottom)page.scrollTop+=y-8}
+  };
+ }
+ window.hzRulesOpen=(menu=false)=>{guideView.dataset.menu=menu?'1':'0';for(const rule of rules)rule.open=false;guideView.classList.add('show');page.scrollTop=0};
  $('mRules').onclick=()=>window.hzRulesOpen();
 }
 function hzInfo(scene,title){
