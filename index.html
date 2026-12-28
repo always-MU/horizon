@@ -898,7 +898,8 @@ input{background:#041417;border-color:#5c4a24}
 .engrave.clock{aspect-ratio:254/190;background-image:var(--art-infirmary);background-size:100% 317.89473684210526%;background-position:0 49.51690821256038%}
 .engrave.chest{aspect-ratio:254/209;background-image:var(--art-infirmary);background-size:100% 288.99521531100476%;background-position:0 100%}
 :root{--art-command:url(assets/campaign/command.webp?v=2)}
-.engrave.campaign{aspect-ratio:254/109;background-image:var(--art-command);background-size:100% 844.9541284403671%;background-position:0 0%}
+/* Yeni resim inene kadar altta eski başlık görünür, ekran boş kalmaz */
+.engrave.campaign{aspect-ratio:254/109;background-image:url(assets/campaign/sefer.webp?v=1),var(--art-command);background-size:100% 100%,100% 844.9541284403671%;background-position:0 0}
 .engrave.atlasHead{aspect-ratio:254/106;background-image:var(--art-command);background-size:100% 868.867924528302%;background-position:0 13.374233128834357%}
 .engrave.nation{aspect-ratio:254/148;background-image:var(--art-command);background-size:100% 622.2972972972973%;background-position:0 27.8137128072445%}
 .engrave.create{aspect-ratio:254/188;background-image:var(--art-command);background-size:100% 489.89361702127655%;background-position:0 49.5225102319236%}
@@ -5272,7 +5273,7 @@ new MutationObserver(hzFlags).observe($('plist'),{childList:true});hzFlags();
 
 // Oynarken yeni arayüz resimleri indirmek gerekmesin. Film ve açılış bunları beklemez.
 if(!navigator.connection?.saveData){
-  for(const scene of ['campaign/welcome','campaign/command.webp?v=2','campaign/tiles','campaign/regions','campaign/infirmary','campaign/honours','campaign/letters','campaign/ruby','studio/seals','tank.webp?v=1']){
+  for(const scene of ['campaign/welcome','campaign/sefer.webp?v=1','campaign/command.webp?v=2','campaign/tiles','campaign/regions','campaign/infirmary','campaign/honours','campaign/letters','campaign/ruby','studio/seals','tank.webp?v=1']){
     const img=new Image();img.fetchPriority='low';img.src='assets/'+scene+(scene.includes('?')?'':'.webp');
   }
 }

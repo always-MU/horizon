@@ -1,9 +1,9 @@
 // Yavaş bağlantı açılışı bekletmesin: resim, film ve haritalar telefondaki kopyadan verilir, yenisi arkada iner.
 // Sayfanın yenisi en çok WAIT kadar beklenir. Yetişmezse eldeki açılır, yeni sürüm sonraki açılışa kalır.
 // Her yayında C sürümünü artır: yeni sayfa ve harita dosyası önceden iner.
-const C='horizon-v102',MEDIA='horizon-media',WAIT=1200;
-// Sayfanın onsuz bozuk göründüğü dosyalar: haritalar ve ana menü resmi. İnmeden yeni sayfaya geçilmez.
-const needs=html=>[/maps\.js\?v=\w+/,/assets\/menu-78\.webp\?v=\w+/].map(r=>html.match(r)?.[0]).filter(Boolean);
+const C='horizon-v103',MEDIA='horizon-media',WAIT=1200;
+// Sayfanın onsuz bozuk göründüğü dosyalar: haritalar, ana menü ve Sefere Çık resmi. İnmeden yeni sayfaya geçilmez.
+const needs=html=>[/maps\.js\?v=\w+/,/assets\/menu-78\.webp\?v=\w+/,/assets\/campaign\/sefer\.webp\?v=\w+/].map(r=>html.match(r)?.[0]).filter(Boolean);
 const fetchNeeds=async html=>{const media=await caches.open(MEDIA);for(const f of needs(html))if(!await media.match(f))await media.add(f)};
 // Her yayında GitHub bütün dosyaları yeni sayar. Değişmeyen resim yeniden inmesin diye:
 // adresinde ?v= olan dosya hiç sorulmaz (değişince sayısını artır), öbürlerinin yalnız boyutuna bakılır.
