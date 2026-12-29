@@ -976,7 +976,7 @@ input{background:#041417;border-color:#5c4a24}
 body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) button{touch-action:manipulation}
 body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) :is(.ruby,.navy),#app #acts button,#ovInfo #iBtns button,#ovBattle .btns button,#ovMove .btns button,#ovEnd .btns button,#ovProf .btns button,#ovSet .btns button,#ovCiv .btns button,#setup .mapShelf .szseg,#setup .parade :is(.pl,.slot),#setup #lobby .split button,.svi{
  color:var(--cream);font:700 clamp(16px,4.6vw,23px)/1.12 var(--book);text-shadow:0 2px 3px black;letter-spacing:0;border:1px solid #caa05e;border-radius:8px;background:var(--plate);clip-path:none;box-shadow:var(--navyRim)}
-body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) .ruby,#app #acts button:is(.pri,[data-a=auto]:only-child),#ovInfo #iBtns button.pri,#ovBattle #bRoll,#ovMove #mOk,#ovProf #pfOk,#ovEnd .btns button.pri,#ovSet #sOk{
+body :is(.parade,.folio,.welcome,.ov,.mapShelf,#app) .ruby,#app #acts button:is(.pri,[data-a^=auto]:only-child),#ovInfo #iBtns button.pri,#ovBattle #bRoll,#ovMove #mOk,#ovProf #pfOk,#ovEnd .btns button.pri,#ovSet #sOk{
  border:1px solid #ffd48b;border-radius:9px;background:var(--rubyFace);color:#fff0cf;box-shadow:var(--rubyRim);min-height:48px;padding:3px 5px;clip-path:none;font:700 clamp(19px,5.4vw,26px)/1.12 var(--book)}
 body :is(.folio,.parade,.welcome,.mapShelf) .ruby{display:flex;align-items:center;justify-content:center;gap:4%;width:90%;min-height:clamp(50px,16vw,76px);margin:9px auto 0}
 body :is(.folio,.parade,.welcome,.mapShelf) .ruby[hidden],.folio [hidden],#setup .parade[hidden],#setup .parade [hidden]{display:none!important}
@@ -1193,7 +1193,7 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 #app #msg .engrave,#app #acts .engrave{width:32px;display:inline-block;vertical-align:middle;margin-right:8px}
 #app #acts{margin:5px 0 0;gap:5px}
 #app #acts button{min-height:42px;padding:3px;font-size:17px}
-#app #acts button.pri,#app #acts button[data-a=auto]:only-child{min-height:48px;font-size:20px}
+#app #acts button.pri,#app #acts button[data-a^=auto]:only-child{min-height:48px;font-size:20px}
 #app #acts .quantity{flex-basis:100%;display:flex;align-items:center;gap:8px;text-align:center}
 #app #acts .quantity strong{width:15%;font:700 20px var(--book);color:var(--gilt)}
 #app #acts .quantity button{min-height:35px;min-width:0;font-size:15px}
@@ -2883,9 +2883,9 @@ function hzFront(){
  slider.firstElementChild.setAttribute('aria-label','Asker azalt');slider.lastElementChild.setAttribute('aria-label','Asker artır');
 }
 function hzStage(p){
- const mine=myTurn()&&!p.ai;
+ const auto=autoView(),mine=auto||myTurn()&&!p.ai;
  const phase={capital:'Başkent Seç',claim:'Toprak Seç',reinforce:'Takviye',attack:'Saldırı',fortify:'Sevkiyat'}[st.phase]||'';
- const text='<span>'+esc(p.name)+'　·　'+st.turn+'. tur</span><strong>'+(mine?phase:esc(p.name)+(st.phase==='attack'?' saldırıyor':' oynuyor'))+'</strong>';
+ const text=auto?'<span>'+esc([...autoOn].map(i=>st.players[i].name).join(', '))+'</span><strong>Otomatik seçim</strong>':'<span>'+esc(p.name)+'　·　'+st.turn+'. tur</span><strong>'+(mine?phase:esc(p.name)+(st.phase==='attack'?' saldırıyor':' oynuyor'))+'</strong>';
  const el=$('commandRibbon');if(el.dataset.text!==text){el.innerHTML=text;el.dataset.text=text}
  $('app').classList.toggle('opponent',!mine);
 }

@@ -169,8 +169,24 @@ function setupTurn(){
   if(st.phase==='reinforce'&&st.reserve<=0)return endDeploy();
   save();render();
   if(P().ai){if(!NET.on||NET.host)runAI()}
-  else if(myTurn()){const o=owned(st.cur);const f=st.phase==='claim'?freeAdj(st.cur):[];if(f.length)setTimeout(()=>camTo(f.slice(0,8),{force:true}),60);else if(o.length&&st.phase==='reinforce')setTimeout(()=>focusOn(o[0]),60)}
+  else if(myTurn()){const o=owned(st.cur);if(autoView())return;const f=st.phase==='claim'?freeAdj(st.cur):[];if(f.length)setTimeout(()=>camTo(f.slice(0,8),{force:true}),60);else if(o.length&&st.phase==='reinforce')setTimeout(()=>focusOn(o[0]),60)}
 }
+// ---------- Otomatik toprak seçimi: oyuncu durdurana ya da topraklar bitene kadar sırası her gelişte onun yerine seçer ----------
+const autoOn=new Set();let autoGame='',autoT=null; // autoOn: otomatik seçimi açık koltuklar
+function autoActive(){if(autoOn.size&&(!st||st.gid!==autoGame||st.phase!=='claim'||st.winner!=null))autoOff();
+  for(const i of autoOn)if(st.players[i].ai)autoOn.delete(i);return autoOn.size>0}
+function autoOff(){autoOn.clear();clearTimeout(autoT);autoT=null}
+// Aynı telefonda elle seçen başka oyuncunun sırası değilse ekran sabit durur, yalnız DURDUR görünür
+const autoView=()=>autoActive()&&(autoOn.has(st.cur)||P().ai||!myTurn());
+const autoBtns=()=>[...autoOn].map(i=>`<button class="pri" data-a="autostop" data-p="${i}">⏸ ${shared()?esc(st.players[i].name)+': ':''}DURDUR</button>`).join('');
+function autoAsk(){const g=st.gid,i=st.cur;
+  info('⚡ Otomatik Seç',`Siz durdurana kadar ben komşu topraklardan seçim yapmaya devam edeceğim.<br><b>Kabul ediyor musunuz?</b>`,[['Vazgeç','',null],['✔ Kabul ediyorum','pri',()=>{
+    if(!st||st.gid!==g||st.phase!=='claim'||st.winner!=null||st.players[i].ai)return;
+    if(autoGame!==g)autoOff();autoGame=g;autoOn.add(i);render()}]])}
+function autoStop(i){autoOn.delete(i);clearTimeout(autoT);autoT=null;toast('⏸ Otomatik seçim durdu, komuta sende 🫡',1800);render();
+  if(st.phase==='claim'&&st.cur===i&&myTurn()){const f=freeAdj(i);if(f.length)camTo(f.slice(0,8),{force:true})}}
+function autoTick(){if(autoT||!autoOn.has(st.cur)||!myTurn())return;
+  autoT=setTimeout(()=>{autoT=null;if(autoActive()&&autoOn.has(st.cur)&&myTurn()&&st.ready)claim(aiPick(st.cur))},220)}
 function claim(i){st.pre=null;const p=st.cur;st.owner[i]=p;st.armies[i]=1;
   if(st.phase==='capital'){st.caps[p]=i;log(`${P().name} başkentini ${REG[i][0]} seçti ⭐`)}
   const n=st.players.length;
@@ -288,7 +304,7 @@ function showEnd(sub,label,cb){if(!st||st.winner==null)return;endCb={label,cb};$
 $('endLook').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=false;try{zoom=1;fit()}catch(e){}};
 $('endBtn').onclick=()=>{if(st&&st.winner!=null)showEnd($('endBody').dataset.sub||'',endCb&&endCb.label,endCb&&endCb.cb)};
 $('endNew').onclick=()=>{$('ovEnd').classList.remove('show');$('endBtn').hidden=true;const f=endCb&&endCb.cb;endCb=null;(f||toSetup)()};
-function toSetup(){$('endBtn').hidden=true;$('ovEnd').classList.remove('show');const was=NET.on;if(NET.on)NET.leave();token++;closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
+function toSetup(){$('endBtn').hidden=true;$('ovEnd').classList.remove('show');const was=NET.on;if(NET.on)NET.leave();token++;autoOff();closeOv();st=null;if(!was)save();checkSave();$('setup').style.display='block';drawSetup();showView('vMenu')}
 
 // ---------- Kurallar: savaş ----------
 function battleFaces(a,d){
@@ -318,7 +334,7 @@ function conquer(a,d,move){
 // ---------- Çizim ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function targets(){
-  if(st&&st.phase==='claim'&&!P().ai&&myTurn())return freeAdj(st.cur);
+  if(st&&st.phase==='claim'&&!P().ai&&myTurn())return autoView()?[]:freeAdj(st.cur);
   if(!st||st.sel==null)return[];
   const s=st.sel;
   if(st.phase==='attack')return ADJA[s].filter(j=>st.owner[j]!==st.cur);
@@ -338,10 +354,12 @@ function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidd
   else{T={reinforce:'🛡 BİRLİK TAKVİYESİ',attack:'⚔️ SALDIRI ZAMANI',fortify:'🚚 SEVKİYAT'}[ph];
     S=ph==='reinforce'&&!st.reserve?'Madalya boz ya da saldırıya geç':ph==='reinforce'?`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`:ph==='attack'?(st.sel==null?`Saldıracağın ${wA} seç (en az 2 birlik)`:`Saldıracağın komşu düşman ${tr?'iline':'bölgeye'} dokun`):(st.sel==null?`Birlik kaydıracağın ${wA} seç ya da turu bitir`:`Birliklerin gideceği ${tr?'ile':'bölgeye'} dokun`);
     const O=['reinforce','attack','fortify'],k=O.indexOf(ph);steps='<div class="steps">'+['🛡 Takviye','⚔️ Saldırı','🚚 Sevkiyat'].map((t,j)=>`<span class="${j===k?'on':j<k?'done':''}">${t}</span>`).join('<i>›</i>')+'</div>'}
-  if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
+  const au=autoView();
+  if(au){T='⚡ OTOMATİK SEÇİM';S='Durdurmak için <b>DURDUR</b> düğmesine bas'}
+  else if(!mine){S=T.replace(/^\S+\s/,'');T=(p.ai?'🤖 ':'⏳ ')+esc(p.name)+' oynuyor'}
   else if(shared()&&st.setup)T=T.split(' ')[0]+' '+esc(p.name)+' · '+T.replace(/^\S+\s/,'');
-  const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine);
-  if(E.dataset.h!==h){const key=ph+'|'+st.cur;if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=withTank(h);E.dataset.h=h}}
+  const h=steps+`<span class="t">${T}</span><span class="s">${S}</span>`;E.hidden=false;E.classList.toggle('wait',!mine&&!au);
+  if(E.dataset.h!==h){const key=ph+'|'+(au?'oto':st.cur);if(E.dataset.k!==key){E.classList.remove('new','mini');void E.offsetWidth;E.classList.add('new');E.dataset.k=key;clearTimeout(E._mt);E._mt=setTimeout(()=>E.classList.add('mini'),2600)}E.innerHTML=withTank(h);E.dataset.h=h}}
 // sabit başkentli arenalarda herkes kendi diyarını ekranın altında görür
 let rotAnim=0,rotSeat=null;
 function viewSeat(){if(NET.on){const k=st.players.findIndex(q=>q.uid===NET.id);return k>=0?k:null}
@@ -354,7 +372,7 @@ function arenaRot(){if(!MD.caps||!st)return;const p=viewSeat();if(p==null||p===r
 // Sıra bu telefondaki oyuncuya geçince bir kez titret ve bildirim sesini çal. Arka plandayken ya da ilk dokunuştan önce telefon izin vermez: sonra yeniden denenir.
 const TURN_VIB=[250,100,250];let buzzed='',rung='';
 function turnBuzz(){
-  if(!st||st.winner!=null||P().ai||!P().alive||!myTurn()||document.hidden)return;
+  if(!st||st.winner!=null||P().ai||!P().alive||!myTurn()||document.hidden||autoView())return;
   const k=[st.gid,st.cur,st.setup?'h'+st.owner.filter(o=>o>=0).length:st.turn].join('/');
   if(k!==buzzed&&HZA.vib(st.phase==='claim'?70:TURN_VIB)!==false)buzzed=k;
   // tek telefonda bölge seçimi botlarla saniyede bir döner: orada ses yok
@@ -402,11 +420,16 @@ function render(){
   }
   const msg=$('msg'),acts=$('acts');
   if(st.winner!=null){msg.innerHTML=`👑 <b>${esc(st.players[st.winner].name)}</b> kazandı!`;acts.innerHTML='<button class="pri" data-a="new">Yeni oyun</button>';return}
+  if(autoView()){msg.innerHTML=`⚡ <b>Otomatik seçiliyor…</b>　${freeAll().length} kaldı`;
+    // düğme her hamlede yeniden çizilirse dokunuş boşa gider
+    const h=autoBtns();if(acts._auto!==h||!acts.querySelector('[data-a=autostop]')){acts.innerHTML=h;acts._auto=h}
+    return autoTick()}
+  acts._auto='';
   if(p.ai){msg.innerHTML=`🤖 <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${withTank(esc(st.log[0]||''))}</span>`;acts.innerHTML=!NET.on||NET.host?`<button data-a="fast">${st.fast?'Normal hız':'Hızlandır'}</button>`:'';return}
   if(!myTurn()){msg.innerHTML=`⏳ <b>${esc(p.name)}</b> hamlesini yapıyor…<span class="sm">${withTank(esc(st.log[0]||''))}</span>`;acts.innerHTML='';return}
   let m='',a='';
   if(st.phase==='capital'){if(st.pre!=null&&st.owner[st.pre]<0){m=`<div class="pv">${CASTLE_BIG}<div><big>${esc(REG[st.pre][0])}</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button class="pri" data-a="cap">✔ Başkent yap</button><button data-a="auto">'+diceIcon+' Benim için seç</button>'}else{m=`<div class="pv">${CASTLE_BIG}<div><big>Başkent avantajı</big>En yüksek savunma zarına +1 eklenir.</div></div>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}}
-  else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir ${WU('il','bölge')} seç.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`:`🗺 Komşunda boş ${WU('il','bölge')} kalmadı: <b>istediğin boş ${WU('ili','bölgeyi')}</b> seçebilirsin.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`;a='<button data-a="auto">'+diceIcon+' Benim için seç</button>'}
+  else if(st.phase==='claim'){const fa=freeAdj(st.cur).length;m=fa?`🗺 Sınırına komşu, yanıp sönen boş bir ${WU('il','bölge')} seç.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`:`🗺 Komşunda boş ${WU('il','bölge')} kalmadı: <b>istediğin boş ${WU('ili','bölgeyi')}</b> seçebilirsin.<span class="sm">Kalan boş ${WU('il','bölge')}: ${freeAll().length}</span>`;a='<button data-a="autoask">'+diceIcon+' OTOMATİK SEÇ</button>'+(autoActive()?autoBtns():'')}
   else if(st.phase==='reinforce'&&st.setup){m=`🛡 <b>Başlangıç birliklerin:</b> ${st.reserve} birlik yerleştir.<span class="sm">${st.sel!=null?'Seçili: '+esc(REG[st.sel][0]):WU('İline','Bölgene')+' dokun, her dokunuş +1.'}</span>`;
     a=`<button data-a="undo" ${st.placed.length?'':'disabled'}>↩ Geri al</button><button data-a="all" ${st.sel!=null&&st.reserve?'':'disabled'}>Kalanı buraya</button>`}
   else if(st.phase==='reinforce'){
@@ -428,6 +451,7 @@ function render(){
 }
 $('acts').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!st)return;
   if(a==='new')return toSetup();
+  if(a==='autostop')return autoStop(+e.target.closest('[data-p]').dataset.p);
   if(a==='fast'){st.fast=!st.fast;render();return}
   if(busy||P().ai||!myTurn()||!st.ready||!P().alive)return;
   if(hzAction(a))return;
@@ -435,7 +459,8 @@ $('acts').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!st
   if(a==='loot'){if(st.phase!=='reinforce'||st.setup||P().loot<3)return;P().loot-=3;st.reserve+=5;log(`${P().name} madalya bozdu: +5 birlik 🎖`);toast('🎖 +5 birlik!')}
   if(a==='undo'){const r=st.placed.pop();st.armies[r]--;st.reserve++}
   if(a==='cap'&&st.phase==='capital'&&st.pre!=null&&st.owner[st.pre]<0){const i=st.pre;st.pre=null;return claim(i)}
-  if(a==='auto'&&(st.phase==='capital'||st.phase==='claim')){st.pre=null;return claim(aiPick(st.cur))}
+  if(a==='autoask'){if(st.phase==='claim')autoAsk();return}
+  if(a==='auto'&&st.phase==='capital'){st.pre=null;return claim(aiPick(st.cur))}
   if(a==='all'&&st.sel!=null){for(let q=0;q<Math.min(4,st.reserve);q++)setTimeout(()=>fxPara(st.sel??0),q*140);while(st.reserve>0){st.armies[st.sel]++;st.placed.push(st.sel);st.reserve--}if(st.setup)return endDeploy();afterPlace()}
   if(a==='toFort'){hzTarget=null;fxArrow(null);return info('⚔ Saldırı aşaması bitsin mi?','Evet dersen <b>sevkiyat</b> aşamasına geçilir, bu tur bir daha saldıramazsın.',[['Hayır, saldırıya devam','',null],['✔ Evet, bitir','pri',()=>{if(!st||st.phase!=='attack'||!myTurn())return;st.phase='fortify';st.sel=null;fxArrow(null);save();render();phaseBan('SEVKİYAT','#e7bd61')}]])}
   if(a==='end'){st.sel=null;save();render();busy=true;const tk=token;setTimeout(()=>{busy=false;if(tk===token&&st)nextPlayer()},1300);return}
@@ -452,7 +477,7 @@ svg.addEventListener('click',e=>{
   const p=P();if(p.ai||!myTurn())return;
   const i=+t.dataset.i,mine=st.owner[i]===st.cur;
   if(st.phase==='capital'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);st.pre=i;render();return}
-  if(st.phase==='claim'){if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast(`Sınırına komşu bir ${WU('il','bölge')} seçmelisin`);return claim(i)}
+  if(st.phase==='claim'){if(autoView())return toast('Kendin seçmek için önce ⏸ DURDUR');if(st.owner[i]!==-1)return toast(`${REG[i][0]} dolu`);if(!canClaim(i))return toast(`Sınırına komşu bir ${WU('il','bölge')} seçmelisin`);return claim(i)}
   if(st.phase==='reinforce'){
     if(!mine)return toast(`${REG[i][0]} senin değil`);
     st.sel=i;
@@ -829,7 +854,7 @@ async function runAI(){
   const my=++token,p=st.cur,diff=st.diff;
   const wait=ms=>sleep(st.fast?Math.min(ms,40):ms);
   const alive=()=>my===token&&st&&st.cur===p&&st.winner==null&&(!NET.on||NET.host);
-  await wait(st.setup?250:500);if(!alive())return;
+  await wait(st.setup?(!NET.on&&autoActive()?70:250):500);if(!alive())return;
   if(st.phase==='capital'||st.phase==='claim')return claim(aiPick(p));
   if(!st.setup&&P().loot>=3&&diff!=='easy'||P().loot>=5){P().loot-=3;st.reserve+=5;log(`${P().name} madalya bozdu: +5 birlik 🎖`)}
   // takviye

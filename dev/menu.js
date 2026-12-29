@@ -123,7 +123,7 @@ function doSave(menu){const name=($('svName')?.value||'').trim()||'Kayıt';if(!s
   if(!st.saveId||st.saveName!==name)st.saveId='s'+Date.now().toString(36);st.saveName=name;
   const l=getSaves().filter(x=>x.id!==st.saveId);l.unshift({id:st.saveId,name,t:Date.now(),st:JSON.parse(JSON.stringify(st))});if(l.length>30)l.length=30;
   if(!putSaves(l))return;save();cloudPut('saves/'+st.saveId,{id:st.saveId,name,t:Date.now(),s:JSON.stringify(st)});toast(`💾 “${name}” kaydedildi`,2000);HZA.vib(30);if(menu)localToMenu()}
-function localToMenu(){if(st&&!NET.on)save();token++;closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
+function localToMenu(){if(st&&!NET.on)save();token++;autoOff();closeOv();fxRoute(null);st=null;$('setup').style.display='block';showView('vMenu')}
 // ayarlar
 function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',$(id).parentElement.querySelector('span').textContent.trim())}$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
