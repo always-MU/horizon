@@ -436,7 +436,9 @@ function render(){
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
     if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv;centerCount(i)}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
-  tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
+  // hedefler tek parça çizilir ve toprağın tamamı yanıp söner: yalnız çizgi, altın bölge sınırının üstünde görünmüyordu
+  const aim=[...tg].map(i=>MAP[i].d).join('');
+  if(tgtG.dataset.d!==aim){tgtG.dataset.d=aim;tgtG.innerHTML=aim?`<path d="${aim}" fill="#fff" fill-opacity=".42" fill-rule="evenodd" stroke="#fff" stroke-width="2.8" class="tline"/>`:''}
   // saldırabilecek iller kendiliğinden parlar; tek ve hareketsiz çizim, haritayı yormaz
   const glow=st.phase==='attack'&&st.sel==null&&!p.ai&&myTurn()&&st.winner==null?MAP.map((q,i)=>canStrike(i)?q.d:'').join(''):'';
   if(canP.getAttribute('d')!==glow)canP.setAttribute('d',glow);
@@ -491,6 +493,9 @@ function render(){
   }
   hzOrders(m,a);
 }
+// "Hedef seç" kutusundaki ✕: seçim hiç yapılmamış gibi olur
+$('msg').onclick=e=>{if(!e.target.closest('[data-a=unsel]')||!st||busy||P().ai||!myTurn()||st.sel==null||!['attack','fortify'].includes(st.phase))return;
+  st.sel=null;hzTarget=null;fxArrow(null);save();render()};
 $('acts').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!st)return;
   if(a==='new')return toSetup();
   if(a==='autostop')return autoStop(+e.target.closest('[data-p]').dataset.p);

@@ -101,7 +101,7 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .arrow{stroke-dasharray:10 7;animation:dash .5s linear infinite}@keyframes dash{to{stroke-dashoffset:-17}}
 .ffloat{animation:fup 1.3s ease-out forwards}@keyframes fup{to{transform:translateY(-22px);opacity:0}}
 .hitP{fill:#ff4a30;fill-opacity:.3;stroke:#ff4a30;stroke-width:3px;vector-effect:non-scaling-stroke;animation:hitP .5s ease-in-out 3}@keyframes hitP{50%{fill-opacity:.05;stroke-width:6px}}
-.tline{animation:tp 1.1s ease-in-out infinite}@keyframes tp{50%{stroke-opacity:.25}}
+.tline{animation:tp 1.1s ease-in-out infinite}@keyframes tp{50%{opacity:.12}}
 @media(prefers-reduced-motion:reduce){.arrow,.ffloat,.tline,.hitP{animation:none}}
 #zoom{display:flex;order:2;align-self:center;margin:6px 0 28px}
 #zoom button{width:40px;min-height:40px;padding:0;font-size:20px;background:#151913e6}
@@ -594,6 +594,10 @@ input{background:#041417;border-color:#5c4a24}
 #lReady{min-height:52px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#7a5a1d,#4c360d);border-color:#e0b45c}
 #lReady.on{background:linear-gradient(#2fa046,#14692a);border-color:#8bf097;box-shadow:0 0 14px #4fd06077}
 #ovBattle .vsMid{font:600 13px Barlow,sans-serif;color:var(--dim);min-width:42px;display:grid;gap:3px;justify-items:center}#ovBattle .vsMid b{font:700 16px Barlow,sans-serif;color:#ffe08a}#ovBattle .vsMid b:not(:empty)::after{content:'şans';display:block;font:500 11px Barlow,sans-serif;color:var(--dim)}
+#app #msg.canUndo{position:relative;padding-inline:40px}
+#app #msg .unsel{position:absolute;top:-1px;right:-1px;width:44px;height:44px;padding:0;margin:0;min-width:0;min-height:0;background:none;border:0;box-shadow:none;display:grid;place-items:start end}
+#app #msg .unsel span{display:grid;place-items:center;width:28px;height:28px;border:1px solid #bb9458;border-radius:0 7px 0 9px;background:#5f1420;color:#ffe6bd;font:700 14px/1 Barlow,sans-serif}
+#app #msg .unsel:active span{background:#8c1d2f}
 #app #msg .gain,#app #msg .odds{flex-basis:100%}#app[data-phase=attack] #msg{min-height:58px;row-gap:3px}#app #msg :is(.gain,.odds) i{font-style:normal;font-weight:700;color:#ffe08a}
 .kplate.mine .kring{stroke:#8df08a}
 .tiltBox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}.tiltBox canvas{position:absolute;will-change:transform,opacity;backface-visibility:hidden}
@@ -3508,7 +3512,9 @@ function render(){
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
     if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv;centerCount(i)}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
-  tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
+  // hedefler tek parça çizilir ve toprağın tamamı yanıp söner: yalnız çizgi, altın bölge sınırının üstünde görünmüyordu
+  const aim=[...tg].map(i=>MAP[i].d).join('');
+  if(tgtG.dataset.d!==aim){tgtG.dataset.d=aim;tgtG.innerHTML=aim?`<path d="${aim}" fill="#fff" fill-opacity=".42" fill-rule="evenodd" stroke="#fff" stroke-width="2.8" class="tline"/>`:''}
   // saldırabilecek iller kendiliğinden parlar; tek ve hareketsiz çizim, haritayı yormaz
   const glow=st.phase==='attack'&&st.sel==null&&!p.ai&&myTurn()&&st.winner==null?MAP.map((q,i)=>canStrike(i)?q.d:'').join(''):'';
   if(canP.getAttribute('d')!==glow)canP.setAttribute('d',glow);
@@ -3563,6 +3569,9 @@ function render(){
   }
   hzOrders(m,a);
 }
+// "Hedef seç" kutusundaki ✕: seçim hiç yapılmamış gibi olur
+$('msg').onclick=e=>{if(!e.target.closest('[data-a=unsel]')||!st||busy||P().ai||!myTurn()||st.sel==null||!['attack','fortify'].includes(st.phase))return;
+  st.sel=null;hzTarget=null;fxArrow(null);save();render()};
 $('acts').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!st)return;
   if(a==='new')return toSetup();
   if(a==='autostop')return autoStop(+e.target.closest('[data-p]').dataset.p);
@@ -5431,7 +5440,9 @@ function hzOrders(m,a){
   a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+insignia('tank')+'Saldır</button>'
  }
  if(p==='fortify')m=sel==null?'Birlik göndereceğin bölgeyi seç':'<b>'+esc(REG[sel][0])+'</b>　Varış noktasını seç';
- $('msg').innerHTML=m;$('acts').innerHTML=a
+ const undo=sel!=null&&(p==='attack'||p==='fortify');
+ $('msg').classList.toggle('canUndo',undo);
+ $('msg').innerHTML=m+(undo?'<button class="unsel" data-a="unsel" type="button" aria-label="Seçimi kaldır"><span aria-hidden="true">✕</span></button>':'');$('acts').innerHTML=a
 }
 function hzAction(a){
  if(st.phase==='attack'&&a==='strike'){
