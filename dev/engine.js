@@ -20,11 +20,22 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const P=()=>st.players[st.cur];
 const owned=p=>st.owner.reduce((a,o,i)=>(o===p&&a.push(i),a),[]);
 const kingdomsOf=p=>KING.map((k,ki)=>REG.every((g,i)=>g[1]!==ki||st.owner[i]===p)?ki:-1).filter(k=>k>=0);
-const income=p=>{let b=Math.max(3,Math.floor(owned(p).length/3))+kingdomsOf(p).reduce((s,k)=>s+KING[k].bonus,0);if(st.balance===2){
-    if(st.map==='vsv2'&&st.turn===1&&p===0)b=Math.max(1,b-2);
-    if(MD.hub!=null&&st.owner[MD.hub]===p)b+=2;
+// Tur başı birliğin kalemleri: [açıklama, sayı]. Toplamı da ekrandaki döküm de buradan çıkar.
+function incomeParts(p){
+  const n=owned(p).length,t=Math.floor(n/3),L=[t<3?['En az',3]:[`${n} ${WU('il','bölge')}`,t]];
+  for(const k of kingdomsOf(p))L.push([KING[k].ad,KING[k].bonus]);
+  const sum=()=>L.reduce((a,x)=>a+x[1],0);
+  if(st.balance===2){
+    if(st.map==='vsv2'&&st.turn===1&&p===0)L.push(['İlk tur dengesi',Math.max(1,sum()-2)-sum()]);
+    if(MD.hub!=null&&st.owner[MD.hub]===p)L.push(['Merkez Adası',2]);
   }
-  if(st.mode==='turbo')b*=2;return st.players[p].ai&&st.diff==='hard'?Math.ceil(b*1.25):b};
+  if(st.mode==='turbo')L.push(['Turbo',sum()]);
+  if(st.players[p].ai&&st.diff==='hard')L.push(['Zor',Math.ceil(sum()*1.25)-sum()]);
+  return L}
+const income=p=>incomeParts(p).reduce((a,x)=>a+x[1],0);
+// Madalya bozulunca eldeki sayı dökümle tutmaz, o zaman gösterilmez
+function incomeNote(){const L=incomeParts(st.cur);if(L.reduce((a,x)=>a+x[1],0)!==st.reserve+st.placed.length)return'';
+  return '<span class="sm gain">'+L.map(([t,n])=>`${esc(t)} <i>${n<0?'−'+-n:'+'+n}</i>`).join(' · ')+'</span>'}
 const quickN=()=>Math.ceil(REG.length*.62);
 
 // Biten ya da silinen oyunun saati: buluttaki eski kopya sonraki eşitlemede geri gelmesin
@@ -331,8 +342,35 @@ function conquer(a,d,move){
   return checkWin();
 }
 
+// Kazanma şansı: "Sonuna Kadar" gidilirse ilin alınma olasılığı. Zar kuralı battleFaces ile aynı, sonuç tahmin değil hesaptır.
+const oddsRoll={};
+function rollOdds(na,nd,fort){const key=na+'/'+nd+(fort?'+':'');if(oddsRoll[key])return oddsRoll[key];
+  const n=Math.min(na,nd),out=Array(n+1).fill(0),all=6**(na+nd);
+  for(let c=0;c<all;c++){let x=c;const f=[];for(let i=0;i<na+nd;i++){f.push(x%6+1);x=Math.floor(x/6)}
+    const A=f.slice(0,na).sort((p,q)=>q-p),D=f.slice(na).sort((p,q)=>q-p);if(fort)D[0]++;
+    let ld=0;for(let i=0;i<n;i++)if(A[i]>D[i])ld++;out[ld]+=1/all}
+  return oddsRoll[key]=out}
+let oddsTab={};
+function winOdds(a,d,fort){ // a: saldıran ildeki birlik, d: savunan birlik
+  if(a>400||d>400){const k=400/Math.max(a,d);a=Math.max(1,Math.round(a*k));d=Math.max(1,Math.round(d*k))}
+  const key=fort?1:0,T=oddsTab[key]||(oddsTab[key]=[]);
+  for(let y=0;y<=d;y++){const R=T[y]||(T[y]=[]);
+    for(let x=R.length;x<=a;x++){
+      if(!y)R[x]=1;else if(x<2)R[x]=0;
+      else{const na=Math.min(3,x-1),nd=Math.min(2,y),o=rollOdds(na,nd,fort),n=Math.min(na,nd);let s=0;for(let k=0;k<=n;k++)s+=o[k]*T[y-k][x-(n-k)];R[x]=s}}}
+  return T[d][a]}
+function oddsText(a,d){const p=winOdds(st.armies[a],st.armies[d],!!(REG[d][4]||(st.caps||[]).includes(d)));
+  return '%'+(p<=0?0:p>=1?100:Math.min(99,Math.max(1,Math.round(p*100))))}
+const canStrike=i=>st.owner[i]===st.cur&&st.armies[i]>1&&ADJA[i].some(j=>st.owner[j]!==st.cur);
+
 // ---------- Çizim ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Bölge halkası: bakan oyuncunun bölgede kaç toprağı var, bonusa kaç kaldı
+function drawRings(){const seat=viewSeat();LABS.forEach((L,k)=>{
+  let n=0,all=0;REG.forEach((g,i)=>{if(g[1]===k){all++;if(seat!=null&&st.owner[i]===seat)n++}});
+  const key=n+'/'+all;if(L.key===key)return;L.key=key;L.count.textContent=key;
+  for(const r of L.rings){r.setAttribute('stroke-dasharray',`${n/all} 2`);r.style.display=n?'':'none'}
+  L.g.classList.toggle('mine',n===all)})}
 function targets(){
   if(st&&st.phase==='claim'&&!P().ai&&myTurn())return autoView()?[]:freeAdj(st.cur);
   if(!st||st.sel==null)return[];
@@ -399,6 +437,10 @@ function render(){
     if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv;centerCount(i)}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   tgtG.innerHTML=[...tg].map(i=>`<path d="${MAP[i].d}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.4" class="tline"/>`).join('');
+  // saldırabilecek iller kendiliğinden parlar; tek ve hareketsiz çizim, haritayı yormaz
+  const glow=st.phase==='attack'&&st.sel==null&&!p.ai&&myTurn()&&st.winner==null?MAP.map((q,i)=>canStrike(i)?q.d:'').join(''):'';
+  if(canP.getAttribute('d')!==glow)canP.setAttribute('d',glow);
+  drawRings();
   svg.classList.toggle('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
   svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
@@ -745,6 +787,7 @@ function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.play
   if(!bat.named){bat.named=true;$('bAName').innerHTML=`<span style="color:color-mix(in srgb,${pa.color} 60%,#fff)">${esc(pa.name)}</span>`;$('bDName').innerHTML=`<span style="color:color-mix(in srgb,${pd.color} 60%,#fff)">${esc(pd.name)}</span>`;}
   $('bAN').textContent=st.armies[a];$('bDN').textContent=st.armies[d];
   frontDice.labels();
+  $('bOdds').textContent=st.armies[d]>0&&st.owner[a]!==st.owner[d]?oddsText(a,d):'';
   const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
 function showRoll(r,quick){
   if(bat.animated&&frontDice.active()){
