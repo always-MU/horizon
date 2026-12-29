@@ -5,7 +5,7 @@
 {const q=new URLSearchParams(location.search).get('3b');if(q==='1'||q==='0'){SET.tilt=q==='1';saveSet()}}
 let terrainCv=null;
 const tilt=(()=>{
- const A=40*Math.PI/180,C=Math.cos(A),S=Math.sin(A),LIFT=17,MAXPX=1900000;
+ const A=40*Math.PI/180,C=Math.cos(A),S=Math.sin(A),LIFT=22,MAXPX=1900000;
  let v=null,wrap=null,cv=null,gone=0,lands={m:null,p:[]};
  const shapes=()=>{if(lands.m!==CUR)lands={m:CUR,p:MAP.map(m=>new Path2D(m.d))};return lands.p};
  // Düz ekran noktasının eğik masadaki yeri
@@ -44,7 +44,7 @@ const tilt=(()=>{
   world();c.shadowColor='#000c';c.shadowBlur=20*r;c.shadowOffsetY=9*r;c.fillStyle='#06131b';for(const i of ids)c.fill(P[i],'evenodd');c.shadowColor='transparent';
   for(const i of ids){
    const won=i===v.ids[1]&&v.taken,civ=won&&civOf(won.civ),art=civ&&loadArt(won.civ),col=won?won.color:st.players[st.owner[i]]?.color||'#b8c6c9',step=1/r;
-   for(let h=0;h<LIFT;h+=step){world(h);const f=.3+.22*h/LIFT;c.fillStyle=c.strokeStyle=shade(col,f);c.lineWidth=1/k;c.fill(P[i],'evenodd');c.stroke(P[i])}
+   for(let h=0;h<LIFT;h+=step){world(h);const f=.3+.22*h/LIFT;c.fillStyle=shade(col,f);c.fill(P[i],'evenodd')}
    world(LIFT);c.save();c.clip(P[i],'evenodd');
    c.fillStyle=col;c.fill(P[i],'evenodd');if(terrainCv){c.globalAlpha=.8;c.drawImage(terrainCv,0,0,W,H);c.globalAlpha=1}
    if(civ){ // fethedilen ilin üstüne kazananın bayrağı serilir
