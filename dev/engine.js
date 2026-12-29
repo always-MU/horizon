@@ -649,8 +649,9 @@ const frontDice=(()=>{
    tag.insertBefore(pulse,tag.lastElementChild);
    setTimeout(()=>pulse.remove(),quick?410:1050);
  }
- // Zar tepsisi: hiçbir figürün, adın ya da asker sayısının üstüne gelmeyen, savaşın ortasına en yakın boş yer
- function tray(s,result){
+ // Zarların duracağı yer: hiçbir figürün, adın ya da asker sayısının üstüne gelmeyen, savaşın ortasına en yakın boşluk.
+ // Kutu çizilmez (UFUK istemedi); zarlar haritanın üstünde serbest yuvarlanır.
+ function room(s,result){
    const n=Math.max(result.A.length,result.D.length),[p,q]=s.ids.map(spot),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
    const full=crew.rects();
    for(const id of ['frontA','frontD']){
@@ -660,7 +661,7 @@ const frontDice=(()=>{
    let best=null;
    for(let size=Math.min(38,s.w*.095,s.h*.1);size>=15;size-=2){
      for(const tall of [true,false]){
-       const long=(n-1)*size*1.26+size*1.9,wide=size*3.2,w=tall?wide:long,h=tall?long:wide;
+       const long=(n-1)*size*1.26+size*1.9,wide=size*3.4,w=tall?wide:long,h=tall?long:wide;
        if(w>s.w-8||h>s.h-8)continue;
        for(let y=h/2+4;y<=s.h-h/2-4;y+=7)for(let x=w/2+4;x<=s.w-w/2-4;x+=7){
          let hit=0;for(const [l,t,r,b] of full)hit+=Math.max(0,Math.min(x+w/2+5,r)-Math.max(x-w/2-5,l))*Math.max(0,Math.min(y+h/2+5,b)-Math.max(y-h/2-5,t));
@@ -675,24 +676,22 @@ const frontDice=(()=>{
  function paint(s,result,t,flag=false){
    const c=ctx,w=s.w,h=s.h;
    c.clearRect(0,0,w,s.canvasH);
-   const [[x,y],[X,Y]]=s.ids.map(spot),T=s.tray||(s.tray=tray(s,result)),size=T.size;
-   // Zarlar haritadan koyu bir tepsiyle ayrılır
-   c.save();c.globalAlpha=Math.min(1,t*7);
-   c.fillStyle='#050d15';c.shadowColor='#000c';c.shadowBlur=14;c.beginPath();
-   if(c.roundRect)c.roundRect(T.x-T.w/2,T.y-T.h/2,T.w,T.h,size*.36);else c.rect(T.x-T.w/2,T.y-T.h/2,T.w,T.h);
-   c.globalAlpha*=.86;c.fill();c.shadowColor='transparent';c.globalAlpha=Math.min(1,t*7);c.lineWidth=1.6;c.strokeStyle='#d9b566';c.stroke();c.restore();
+   const [[x,y],[X,Y]]=s.ids.map(spot),T=s.room||(s.room=room(s,result)),size=T.size;
    for(let j=0;j<2;j++){
      const dir=j?1:-1,group=j?result.D:result.A;
      group.forEach((value,i)=>{
        const p=Math.min(1,Math.max(0,(t-i*.035)/.93));
        const run=Math.min(1,p/.73),hit=Math.max(0,(p-.73)/.27);
-       const across=dir*size*(.64+.3*(1-run)**1.45+.05*Math.sin(hit*Math.PI)),along=(i-(T.n-1)/2)*size*1.26;
-       const lift=size*(run*(1-run)*.5+hit*(1-hit)*.2);
+       const across=dir*size*(.66+.4*(1-run)**1.45+.05*Math.sin(hit*Math.PI)),along=(i-(T.n-1)/2)*size*1.26;
+       const lift=size*(run*(1-run)+hit*(1-hit)*.3);
        const xx=T.x+(T.tall?across:along),yy=T.y+(T.tall?along:across);
        const won=result.win[i]===(j?'d':'a');
        c.globalAlpha=Math.min(1,p*6);
+       // yere düşen gölge: zar kalktıkça yumuşar, haritadan ayrılır
+       const g=c.createRadialGradient(xx+2,yy+size*.2,size*.35,xx+2,yy+size*.2,size*.98);g.addColorStop(0,'#01060bd0');g.addColorStop(1,'#01060b00');
+       c.fillStyle=g;c.fillRect(xx-size,yy-size*.8,size*2.1,size*2);
        const turn=(1-run)**1.35,settle=Math.sin(hit*Math.PI);
-       if(p>.93&&result.win[i]&&!won)c.globalAlpha=.5;
+       if(p>.93&&result.win[i]&&!won)c.globalAlpha=.68;
        cube(c,xx,yy-lift,size,value,s.colors[j],.16+dir*(turn*7.6+.21*settle),
          -.17+dir*(turn*5.5+.14*settle),(T.tall?0:Math.PI/2)+dir*(turn*2+.03+i*.024),p>.92&&won);
        c.globalAlpha=1;
@@ -708,7 +707,7 @@ const frontDice=(()=>{
  function play(result,quick){
    const s=session;
    if(!s||!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   clearTimeout(s.fade);s.tray=null;crew.order(Math.max(0,s.ready-performance.now()),quick);
+   clearTimeout(s.fade);s.room=null;crew.order(Math.max(0,s.ready-performance.now()),quick);
    return new Promise(resolve=>{
      const delay=Math.max(0,s.ready-performance.now()),start=performance.now()+delay,duration=quick?260:1350;
      let raf,done=false,elapsed=0,prev=0;
@@ -750,7 +749,7 @@ const frontDice=(()=>{
      tag.lastElementChild.style.transform='translateX('+Math.max(-15,Math.min(15,Math.max(0,55-x)-Math.max(0,x+55-session.w)))+'px)';
    });
  }
- return {open,close,play,labels,impact,cube,frameView,tray:()=>session?.tray,active:()=>!!session,stale:()=>session?.game!==st};
+ return {open,close,play,labels,impact,cube,frameView,room:()=>session?.room,active:()=>!!session,stale:()=>session?.game!==st};
 })();
 
 // Bir atışın sonucu yalnızca hamleyi yapan cihazda hesaplanır.
