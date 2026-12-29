@@ -99,5 +99,5 @@ const tilt=(()=>{
   }else drop();
   v=null;
  }
- return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>SET.tilt!==false};
+ return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,live:()=>!!cv,wanted:()=>SET.tilt!==false};
 })();

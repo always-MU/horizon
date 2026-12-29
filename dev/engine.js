@@ -425,7 +425,7 @@ function render(){
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
   // çok sayı birden değişince hepsini zıplatma: her zıplama ekran belleğinde ayrı katman açar
-  const pop=!st.fast&&badges.filter((b,i)=>b.t.textContent!==''&&b.t.textContent!==String(st.armies[i])).length<7;
+  const pop=!st.fast&&!frontDice.active()&&!tilt.live()&&badges.filter((b,i)=>b.t.textContent!==''&&b.t.textContent!==String(st.armies[i])).length<7;
   const hint=$('mhead').querySelector('p'),copy=onTR()?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
   REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};const neutral=i===MD.hub&&st.owner[i]<0;
@@ -434,7 +434,7 @@ function render(){
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv;centerCount(i)}});
+    if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'));setTimeout(()=>G.classList.remove('pop'),520)}badges[i].t.textContent=nv;centerCount(i)}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   // hedefler tek parça çizilir ve toprağın tamamı yanıp söner: yalnız çizgi, altın bölge sınırının üstünde görünmüyordu
   const aim=[...tg].map(i=>MAP[i].d).join('');
