@@ -3011,7 +3011,7 @@ const tilt=(()=>{
   c.save();c.translate(0,6);c.fillStyle='#2b2114';c.fill(all);c.restore();
   P.forEach((p,i)=>{const o=st.owner[i];c.fillStyle=o<0?'#b8c6c9':st.players[o]?.color||'#8e7140';c.fill(p,'evenodd')});
   if(terrainCv)c.drawImage(terrainCv,0,0,W,H);
-  c.fillStyle='#04121b';c.globalAlpha=.44;c.fill(all);c.globalAlpha=1;
+  c.fillStyle='#04121b';c.globalAlpha=.6;c.fill(all);c.globalAlpha=1;
   c.strokeStyle='#e9c67a';c.globalAlpha=.6;c.lineWidth=1.5/k;c.stroke(all);c.globalAlpha=1;
   c.strokeStyle='#f6d67a';c.lineWidth=2.6/k;KING.forEach(q=>q.o&&c.stroke(new Path2D(q.o)));
   // yükselen iki il: arkadaki önce çizilir, öndekinin yanağı onun üstüne gelir
@@ -3022,6 +3022,7 @@ const tilt=(()=>{
    for(let h=0;h<LIFT;h+=step){world(h);const f=.3+.22*h/LIFT;c.fillStyle=shade(col,f);c.fill(P[i],'evenodd')}
    world(LIFT);c.save();c.clip(P[i],'evenodd');
    c.fillStyle=col;c.fill(P[i],'evenodd');if(terrainCv){c.globalAlpha=.8;c.drawImage(terrainCv,0,0,W,H);c.globalAlpha=1}
+   if(!won){c.globalAlpha=.3;c.fillStyle='#0b1a26';c.fill(P[i],'evenodd');c.globalAlpha=1}
    if(civ){ // fethedilen ilin üstüne kazananın bayrağı serilir
     const b=regEl[i].getBBox(),low=Math.min(b.width,b.height),z=Math.min(low,Math.max(low*.5,(MAP[i].r||0)*2.1)),[x,y]=MAP[i].c;
     c.fillStyle=civ.bg;c.fillRect(b.x,b.y,b.width,b.height);
@@ -3038,7 +3039,7 @@ const tilt=(()=>{
  }
  function arrow(c,r){
   const [[x,y],[X,Y]]=v.ids.map(i=>{const [a,b]=rotp(...MAP[i].c);return [(a-v.x)*v.k,(b-v.y)*v.k-LIFT]});
-  const L=Math.hypot(X-x,Y-y)||1,ux=(X-x)/L,uy=(Y-y)/L,mx=(x+X)/2-uy*L*.2,my=(y+Y)/2+ux*L*.2,gap=Math.min(25,L*.28);
+  const L=Math.hypot(X-x,Y-y)||1,ux=(X-x)/L,uy=(Y-y)/L,mx=(x+X)/2-uy*L*.2,my=(y+Y)/2+ux*L*.2,gap=Math.min(40,L*.28);
   const ax=x+ux*gap,ay=y+uy*gap,bx=X-ux*gap,by=Y-uy*gap,t=Math.atan2(by-my,bx-mx),hx=bx-Math.cos(t)*12,hy=by-Math.sin(t)*12;
   c.setTransform(r,0,0,r,-v.L*r,-v.T*r);c.lineCap='round';
   const line=()=>{c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(mx,my,hx,hy);c.stroke()};
@@ -3088,11 +3089,13 @@ const crew=(()=>{
  let art=null,state=0,cv=null,c=null,s=null,raf=0,timers=[];
  const tinted=new Map();
  function load(){if(state)return;state=1;const im=new Image();const ok=a=>{art=a;state=2;if(s&&!cv)build(true)};im.onload=()=>window.createImageBitmap?createImageBitmap(im).then(ok,()=>ok(im)):ok(im);im.onerror=()=>{state=0};im.src=SRC}
+ // Üniforma oyuncu renginin koyusu: aynı renkteki toprağın üstünde kaybolmasın
+ const cloth=c=>'rgb('+[1,3,5].map((i,n)=>Math.round(parseInt(c.slice(i,i+2),16)*.5+[24,27,31][n])).join()+')';
  function sprite(row,col,color){
   const key=row+'/'+col+color;let q=tinted.get(key);if(q)return q;
   if(tinted.size>60)tinted.clear();
   q=document.createElement('canvas');q.width=CW;q.height=CH;const g=q.getContext('2d'),m=document.createElement('canvas');m.width=CW;m.height=CH;const h=m.getContext('2d');
-  h.drawImage(art,col*CW,(7+row)*CH,CW,CH,0,0,CW,CH);h.globalCompositeOperation='source-in';h.fillStyle=color;h.fillRect(0,0,CW,CH);
+  h.drawImage(art,col*CW,(7+row)*CH,CW,CH,0,0,CW,CH);h.globalCompositeOperation='source-in';h.fillStyle=cloth(color);h.fillRect(0,0,CW,CH);
   g.drawImage(art,col*CW,row*CH,CW,CH,0,0,CW,CH);g.globalCompositeOperation='multiply';g.drawImage(m,0,0);
   tinted.set(key,q);return q;
  }
@@ -3164,7 +3167,13 @@ const crew=(()=>{
    for(const u of live.slice(0,n))if(u.slot||!want(side))u.fall=now});
   run();later(()=>sync(),quick?200:620);
  }
- return {load,open,close,order,hit,on:()=>!!cv,// dizilişin en alttaki figürünün ayağından biraz aşağısı: etiket oraya oturur
+ // Figürlerin kapladığı yerler (kalabalıktan seyreğe bütün dizilişler): zar tepsisi buralara konmaz
+ function rects(){
+  if(!s||!cv)return [];const out=[],z=.58*s.k;
+  for(let side=0;side<2;side++)for(let n=want(side);n>0;n--)for(let k=0;k<n;k++){s.slot=k;const [x,y]=place(side,n);out.push([x-46*z*1.25,y-152*z,x+46*z*1.25,y+30*z])}
+  return out;
+ }
+ return {load,open,rects,close,order,hit,on:()=>!!cv,// dizilişin en alttaki figürünün ayağından biraz aşağısı: etiket oraya oturur
   drop(side){const n=side?2:3;let y=0;for(let k=0;k<n;k++){s.slot=k;y=Math.max(y,place(side,n)[1]-s.pts[side][1])}return y+13*s.k}};
 })();
 
@@ -3819,29 +3828,52 @@ const frontDice=(()=>{
    tag.insertBefore(pulse,tag.lastElementChild);
    setTimeout(()=>pulse.remove(),quick?410:1050);
  }
+ // Zar tepsisi: hiçbir figürün, adın ya da asker sayısının üstüne gelmeyen, savaşın ortasına en yakın boş yer
+ function tray(s,result){
+   const n=Math.max(result.A.length,result.D.length),[p,q]=s.ids.map(spot),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+   const full=crew.rects();
+   for(const id of ['frontA','frontD']){
+     const o=box.getBoundingClientRect();
+     for(const part of $(id).children){if(part.classList.contains('impact'))continue;const r=part.getBoundingClientRect();if(r.width)full.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])}
+   }
+   let best=null;
+   for(let size=Math.min(38,s.w*.095,s.h*.1);size>=15;size-=2){
+     for(const tall of [true,false]){
+       const long=(n-1)*size*1.26+size*1.9,wide=size*3.2,w=tall?wide:long,h=tall?long:wide;
+       if(w>s.w-8||h>s.h-8)continue;
+       for(let y=h/2+4;y<=s.h-h/2-4;y+=7)for(let x=w/2+4;x<=s.w-w/2-4;x+=7){
+         let hit=0;for(const [l,t,r,b] of full)hit+=Math.max(0,Math.min(x+w/2+5,r)-Math.max(x-w/2-5,l))*Math.max(0,Math.min(y+h/2+5,b)-Math.max(y-h/2-5,t));
+         // önce üst üste binmeme, sonra büyük zar, sonra ortaya yakınlık
+         const cost=hit*50+(38-size)*16+Math.hypot(x-mx,y-my);
+         if(!best||cost<best.cost)best={x,y,w,h,size,tall,n,cost,hit};
+       }
+     }
+   }
+   return best||{x:mx,y:my,w:0,h:0,size:20,tall:true,n,hit:0};
+ }
  function paint(s,result,t,flag=false){
    const c=ctx,w=s.w,h=s.h;
    c.clearRect(0,0,w,s.canvasH);
-   const pts=s.ids.map(spot);
-   const [[x,y],[X,Y]]=pts,dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-   const size=Math.max(10,Math.min(38,w*.095,h*.1,L*.193)),midX=(x+X)/2,midY=(y+Y)/2;
+   const [[x,y],[X,Y]]=s.ids.map(spot),T=s.tray||(s.tray=tray(s,result)),size=T.size;
+   // Zarlar haritadan koyu bir tepsiyle ayrılır
+   c.save();c.globalAlpha=Math.min(1,t*7);
+   c.fillStyle='#050d15';c.shadowColor='#000c';c.shadowBlur=14;c.beginPath();
+   if(c.roundRect)c.roundRect(T.x-T.w/2,T.y-T.h/2,T.w,T.h,size*.36);else c.rect(T.x-T.w/2,T.y-T.h/2,T.w,T.h);
+   c.globalAlpha*=.86;c.fill();c.shadowColor='transparent';c.globalAlpha=Math.min(1,t*7);c.lineWidth=1.6;c.strokeStyle='#d9b566';c.stroke();c.restore();
    for(let j=0;j<2;j++){
-     const [px,py]=pts[j],dir=j?1:-1;
-     const group=j?result.D:result.A;
+     const dir=j?1:-1,group=j?result.D:result.A;
      group.forEach((value,i)=>{
        const p=Math.min(1,Math.max(0,(t-i*.035)/.93));
        const run=Math.min(1,p/.73),hit=Math.max(0,(p-.73)/.27);
-       const gap=size*(.61+.14*Math.sin(hit*Math.PI)),lane=(i-(group.length-1)/2)*size*1.36;
-       const travel=gap+(L/2-gap)*(1-run)**1.45;
-       const lift=size*(run*(1-run)*1.38+hit*(1-hit)*.42);
-       const xx=midX+ux*dir*travel-uy*lane,yy=midY+uy*dir*travel+ux*lane;
+       const across=dir*size*(.64+.3*(1-run)**1.45+.05*Math.sin(hit*Math.PI)),along=(i-(T.n-1)/2)*size*1.26;
+       const lift=size*(run*(1-run)*.5+hit*(1-hit)*.2);
+       const xx=T.x+(T.tall?across:along),yy=T.y+(T.tall?along:across);
        const won=result.win[i]===(j?'d':'a');
-       c.beginPath();c.ellipse(xx+2,yy+size*.24,size*.65,size*.44,0,0,Math.PI*2);
-       c.fillStyle='#02091177';c.fill();
+       c.globalAlpha=Math.min(1,p*6);
        const turn=(1-run)**1.35,settle=Math.sin(hit*Math.PI);
-       c.globalAlpha=(p>.93&&result.win[i]&&!won) ? .65 : 1;
+       if(p>.93&&result.win[i]&&!won)c.globalAlpha=.5;
        cube(c,xx,yy-lift,size,value,s.colors[j],.16+dir*(turn*7.6+.21*settle),
-         -.17+dir*(turn*5.5+.14*settle),Math.atan2(uy,ux)+dir*(turn*2+.03+i*.024),p>.92&&won);
+         -.17+dir*(turn*5.5+.14*settle),(T.tall?0:Math.PI/2)+dir*(turn*2+.03+i*.024),p>.92&&won);
        c.globalAlpha=1;
      });
    }
@@ -3855,7 +3887,7 @@ const frontDice=(()=>{
  function play(result,quick){
    const s=session;
    if(!s||!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   clearTimeout(s.fade);crew.order(Math.max(0,s.ready-performance.now()),quick);
+   clearTimeout(s.fade);s.tray=null;crew.order(Math.max(0,s.ready-performance.now()),quick);
    return new Promise(resolve=>{
      const delay=Math.max(0,s.ready-performance.now()),start=performance.now()+delay,duration=quick?260:1350;
      let raf,done=false,elapsed=0,prev=0;
@@ -3897,7 +3929,7 @@ const frontDice=(()=>{
      tag.lastElementChild.style.transform='translateX('+Math.max(-15,Math.min(15,Math.max(0,55-x)-Math.max(0,x+55-session.w)))+'px)';
    });
  }
- return {open,close,play,labels,impact,cube,frameView,active:()=>!!session,stale:()=>session?.game!==st};
+ return {open,close,play,labels,impact,cube,frameView,tray:()=>session?.tray,active:()=>!!session,stale:()=>session?.game!==st};
 })();
 
 // Bir atışın sonucu yalnızca hamleyi yapan cihazda hesaplanır.
