@@ -128,7 +128,7 @@ function localToMenu(){if(st&&!NET.on)save();token++;autoOff();closeOv();fxRoute
 function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',$(id).parentElement.querySelector('span').textContent.trim())}$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
-  $('tiltRow').hidden=!('tilt' in SET);tg('sTilt',!!SET.tilt);
+  tg('sTilt',SET.tilt!==false);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
   $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%'}
 function openSet(){drawSet();$('ovSet').querySelector('.sheet').scrollTop=0;$('ovSet').classList.add('show')}
@@ -143,7 +143,7 @@ $('sCv').oninput=e=>{SET.cv=e.target.value/100;soundOn('voice');$('sCvN').textCo
 $('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sDice').onclick=()=>{SET.diceAnim=SET.diceAnim===false;saveSet();drawSet()};
-$('sTilt').onclick=()=>{SET.tilt=!SET.tilt;saveSet();drawSet()};
+$('sTilt').onclick=()=>{SET.tilt=SET.tilt===false;saveSet();drawSet()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(TURN_VIB)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;soundOn('mus');$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;soundOn('sfx');$('sSvN').textContent=e.target.value+'%';HZA.vol()};

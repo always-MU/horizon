@@ -593,7 +593,6 @@ input{background:#041417;border-color:#5c4a24}
 #lSlots .lst{display:block;font-size:12px;color:#e9c37a}#lSlots .ready .lst{color:#9df0a2}
 #lReady{min-height:52px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#7a5a1d,#4c360d);border-color:#e0b45c}
 #lReady.on{background:linear-gradient(#2fa046,#14692a);border-color:#8bf097;box-shadow:0 0 14px #4fd06077}
-#tiltRow[hidden]{display:none}
 .tiltBox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}.tiltBox canvas{position:absolute;will-change:transform,opacity;backface-visibility:hidden}
 .tilt .frontTag{animation:tagIn .22s .4s both}@keyframes tagIn{from{opacity:0}}.tilt #flagLayer{visibility:hidden}
 #frontDice,.frontTag{display:none;position:absolute;pointer-events:none}
@@ -1855,7 +1854,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
 <div class="ov center" id="ovSet"><div class="sheet">
   <h2>Ayarlar</h2><div aria-hidden="true" class="hzScene settings"></div>
   <div class="setrow"><span>Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
-  <div class="setrow" id="tiltRow" hidden><span>3B savaş (deneme)</span><button class="tg" id="sTilt" type="button"></button></div>
+  <div class="setrow" id="tiltRow"><span>3B savaş</span><button class="tg" id="sTilt" type="button"></button></div>
   <div class="setrow"><span>Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>♪</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
   <div class="setrow"><span>Tuş sesleri</span><button class="tg" id="sTap"></button></div>
@@ -2962,11 +2961,11 @@ async function fxFlag(i,id){
   a.onfinish=()=>dropFlag(f);
 }
 
-// ---------- Üç boyutlu savaş (deneme) ----------
+// ---------- Üç boyutlu savaş ----------
 // Savaş açılınca haritanın o bölümü tek bir resme çizilir ve masa gibi yatırılır; savaşan iki il tabladan yükselir.
 // Asıl SVG harita hiç eğilmez ve büyütülmez: eğilen yalnızca bu resimdir, telefonu yormaz.
-// Şimdilik yalnız ?3b=1 adresiyle açılır (sonra Ayarlar'da da görünür), ?3b=0 izini siler.
-{const q=new URLSearchParams(location.search).get('3b');if(q==='1'){SET.tilt=true;saveSet()}else if(q==='0'){delete SET.tilt;saveSet()}}
+// Herkeste açık gelir; Ayarlar'dan ya da ?3b=0 adresiyle kapatılır, ?3b=1 yeniden açar.
+{const q=new URLSearchParams(location.search).get('3b');if(q==='1'||q==='0'){SET.tilt=q==='1';saveSet()}}
 let terrainCv=null;
 const tilt=(()=>{
  const A=40*Math.PI/180,C=Math.cos(A),S=Math.sin(A),LIFT=17,MAXPX=1900000;
@@ -3063,7 +3062,7 @@ const tilt=(()=>{
   }else drop();
   v=null;
  }
- return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>!!SET.tilt};
+ return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>SET.tilt!==false};
 })();
 
 // Eski yerel kayıtlar bu cihazın misafir bölümünde kalır. Otomatik içe aktarılmaz.
@@ -4709,7 +4708,7 @@ function localToMenu(){if(st&&!NET.on)save();token++;autoOff();closeOv();fxRoute
 function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',$(id).parentElement.querySelector('span').textContent.trim())}$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
-  $('tiltRow').hidden=!('tilt' in SET);tg('sTilt',!!SET.tilt);
+  tg('sTilt',SET.tilt!==false);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
   $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%'}
 function openSet(){drawSet();$('ovSet').querySelector('.sheet').scrollTop=0;$('ovSet').classList.add('show')}
@@ -4724,7 +4723,7 @@ $('sCv').oninput=e=>{SET.cv=e.target.value/100;soundOn('voice');$('sCvN').textCo
 $('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sDice').onclick=()=>{SET.diceAnim=SET.diceAnim===false;saveSet();drawSet()};
-$('sTilt').onclick=()=>{SET.tilt=!SET.tilt;saveSet();drawSet()};
+$('sTilt').onclick=()=>{SET.tilt=SET.tilt===false;saveSet();drawSet()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(TURN_VIB)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;soundOn('mus');$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;soundOn('sfx');$('sSvN').textContent=e.target.value+'%';HZA.vol()};

@@ -1,8 +1,8 @@
-// ---------- Üç boyutlu savaş (deneme) ----------
+// ---------- Üç boyutlu savaş ----------
 // Savaş açılınca haritanın o bölümü tek bir resme çizilir ve masa gibi yatırılır; savaşan iki il tabladan yükselir.
 // Asıl SVG harita hiç eğilmez ve büyütülmez: eğilen yalnızca bu resimdir, telefonu yormaz.
-// Şimdilik yalnız ?3b=1 adresiyle açılır (sonra Ayarlar'da da görünür), ?3b=0 izini siler.
-{const q=new URLSearchParams(location.search).get('3b');if(q==='1'){SET.tilt=true;saveSet()}else if(q==='0'){delete SET.tilt;saveSet()}}
+// Herkeste açık gelir; Ayarlar'dan ya da ?3b=0 adresiyle kapatılır, ?3b=1 yeniden açar.
+{const q=new URLSearchParams(location.search).get('3b');if(q==='1'||q==='0'){SET.tilt=q==='1';saveSet()}}
 let terrainCv=null;
 const tilt=(()=>{
  const A=40*Math.PI/180,C=Math.cos(A),S=Math.sin(A),LIFT=17,MAXPX=1900000;
@@ -99,5 +99,5 @@ const tilt=(()=>{
   }else drop();
   v=null;
  }
- return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>!!SET.tilt};
+ return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>SET.tilt!==false};
 })();
