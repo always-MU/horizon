@@ -593,6 +593,9 @@ input{background:#041417;border-color:#5c4a24}
 #lSlots .lst{display:block;font-size:12px;color:#e9c37a}#lSlots .ready .lst{color:#9df0a2}
 #lReady{min-height:52px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#7a5a1d,#4c360d);border-color:#e0b45c}
 #lReady.on{background:linear-gradient(#2fa046,#14692a);border-color:#8bf097;box-shadow:0 0 14px #4fd06077}
+#tiltRow[hidden]{display:none}
+.tiltBox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}.tiltBox canvas{position:absolute;will-change:transform,opacity;backface-visibility:hidden}
+.tilt .frontTag{animation:tagIn .22s .4s both}@keyframes tagIn{from{opacity:0}}.tilt #flagLayer{visibility:hidden}
 #frontDice,.frontTag{display:none;position:absolute;pointer-events:none}
 .duel #frontDice{display:block;inset:0;width:100%;height:100%;z-index:7}
 .duel .frontTag{display:flex;flex-direction:column;align-items:center;z-index:6;transform:translate(-50%,-17px);color:#fff;font:700 13px/1.15 system-ui;gap:3px}
@@ -1852,6 +1855,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
 <div class="ov center" id="ovSet"><div class="sheet">
   <h2>Ayarlar</h2><div aria-hidden="true" class="hzScene settings"></div>
   <div class="setrow"><span>Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
+  <div class="setrow" id="tiltRow" hidden><span>3B savaş (deneme)</span><button class="tg" id="sTilt" type="button"></button></div>
   <div class="setrow"><span>Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>♪</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
   <div class="setrow"><span>Tuş sesleri</span><button class="tg" id="sTap"></button></div>
@@ -2456,6 +2460,7 @@ async function terrainTex(id,layer){
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
   cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  if(layer.parentNode)terrainCv=cv;
   cv.toBlob(blob=>{
     if(!blob||!layer.parentNode)return;
     terrainURL=URL.createObjectURL(blob);
@@ -2471,6 +2476,7 @@ function loadMap(id){
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
   ADJA=MAP.map(m=>m.a.slice());
   if(terrainURL){URL.revokeObjectURL(terrainURL);terrainURL=null}
+  terrainCv=null;
   MG=null;ROT=0;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const ALLD=MAP.map(m=>m.d).join('');
   el('defs',{}).innerHTML=`
@@ -2955,6 +2961,110 @@ async function fxFlag(i,id){
   const a=cv.animate([{opacity:0},{opacity:1,offset:.05},{opacity:1,offset:.42,easing:'cubic-bezier(.4,0,.5,1)'},{opacity:0}],{duration:2100,fill:'forwards'});
   a.onfinish=()=>dropFlag(f);
 }
+
+// ---------- Üç boyutlu savaş (deneme) ----------
+// Savaş açılınca haritanın o bölümü tek bir resme çizilir ve masa gibi yatırılır; savaşan iki il tabladan yükselir.
+// Asıl SVG harita hiç eğilmez ve büyütülmez: eğilen yalnızca bu resimdir, telefonu yormaz.
+// Şimdilik yalnız ?3b=1 adresiyle açılır (sonra Ayarlar'da da görünür), ?3b=0 izini siler.
+{const q=new URLSearchParams(location.search).get('3b');if(q==='1'){SET.tilt=true;saveSet()}else if(q==='0'){delete SET.tilt;saveSet()}}
+let terrainCv=null;
+const tilt=(()=>{
+ const A=40*Math.PI/180,C=Math.cos(A),S=Math.sin(A),LIFT=17,MAXPX=1900000;
+ let v=null,wrap=null,cv=null,gone=0,lands={m:null,p:[]};
+ const shapes=()=>{if(lands.m!==CUR)lands={m:CUR,p:MAP.map(m=>new Path2D(m.d))};return lands.p};
+ // Düz ekran noktasının eğik masadaki yeri
+ function project(x,y){
+  const dx=x-v.ox,dy=y-v.oy,f=v.P/(v.P-dy*S);
+  return [v.ox+dx*f,v.oy+dy*C*f];
+ }
+ function flat(x,y){ // project'in tersi
+  const b=y-v.oy,dy=b*v.P/(C*v.P+b*S),f=v.P/(v.P-dy*S);
+  return [v.ox+(x-v.ox)/f,v.oy+dy];
+ }
+ const at=i=>{const [x,y]=rotp(...MAP[i].c);return project((x-v.x)*v.k,(y-v.y)*v.k-LIFT)};
+ function camera(ids,w,h){
+  const p=ids.map(i=>rotp(...MAP[i].c)),dx=Math.abs(p[0][0]-p[1][0]),dy=Math.abs(p[0][1]-p[1][1]);
+  const k=Math.min(36*base,Math.max(.35*base,Math.min((w-104)/Math.max(1,dx),(h-120)/Math.max(1,dy),Math.min(w,h)*.61/Math.max(1,Math.hypot(dx,dy)))));
+  Object.assign(v,{k,ox:w/2,oy:h*.52,P:Math.max(700,h*1.9)});
+  v.x=(p[0][0]+p[1][0])/2-v.ox/k;v.y=(p[0][1]+p[1][1])/2-v.oy/k;
+ }
+ const shade=(c,f)=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f)).join()+')';
+ function draw(){
+  const c=cv.getContext('2d'),P=shapes(),r=v.r,k=v.k,rot=ROT*Math.PI/180;
+  const world=(lift=0)=>{c.setTransform(r*k,0,0,r*k,(-v.x*k-v.L)*r,(-v.y*k-v.T-lift)*r);if(ROT){c.translate(W/2,H/2);c.rotate(rot);c.translate(-W/2,-H/2)}};
+  c.setTransform(1,0,0,1,0,0);c.fillStyle='rgb('+SEA_RGB.join()+')';c.fillRect(0,0,cv.width,cv.height);
+  world();c.lineJoin='round';
+  if(SEA&&SEA.m===CUR)c.drawImage(SEA.img,SEA.X0,SEA.Y0,SEA.SW,SEA.SH);
+  // kıyı kalınlığı ve iller
+  const all=new Path2D();P.forEach(p=>all.addPath(p));
+  c.save();c.translate(0,6);c.fillStyle='#2b2114';c.fill(all);c.restore();
+  P.forEach((p,i)=>{const o=st.owner[i];c.fillStyle=o<0?'#b8c6c9':st.players[o]?.color||'#8e7140';c.fill(p,'evenodd')});
+  if(terrainCv)c.drawImage(terrainCv,0,0,W,H);
+  c.fillStyle='#04121b';c.globalAlpha=.44;c.fill(all);c.globalAlpha=1;
+  c.strokeStyle='#e9c67a';c.globalAlpha=.6;c.lineWidth=1.5/k;c.stroke(all);c.globalAlpha=1;
+  c.strokeStyle='#f6d67a';c.lineWidth=2.6/k;KING.forEach(q=>q.o&&c.stroke(new Path2D(q.o)));
+  // yükselen iki il: arkadaki önce çizilir, öndekinin yanağı onun üstüne gelir
+  const ids=v.ids.slice().sort((a,b)=>rotp(...MAP[a].c)[1]-rotp(...MAP[b].c)[1]);
+  world();c.shadowColor='#000c';c.shadowBlur=20*r;c.shadowOffsetY=9*r;c.fillStyle='#06131b';for(const i of ids)c.fill(P[i],'evenodd');c.shadowColor='transparent';
+  for(const i of ids){
+   const won=i===v.ids[1]&&v.taken,civ=won&&civOf(won.civ),art=civ&&loadArt(won.civ),col=won?won.color:st.players[st.owner[i]]?.color||'#b8c6c9',step=1/r;
+   for(let h=0;h<LIFT;h+=step){world(h);const f=.3+.22*h/LIFT;c.fillStyle=c.strokeStyle=shade(col,f);c.lineWidth=1/k;c.fill(P[i],'evenodd');c.stroke(P[i])}
+   world(LIFT);c.save();c.clip(P[i],'evenodd');
+   c.fillStyle=col;c.fill(P[i],'evenodd');if(terrainCv){c.globalAlpha=.8;c.drawImage(terrainCv,0,0,W,H);c.globalAlpha=1}
+   if(civ){ // fethedilen ilin üstüne kazananın bayrağı serilir
+    const b=regEl[i].getBBox(),low=Math.min(b.width,b.height),z=Math.min(low,Math.max(low*.5,(MAP[i].r||0)*2.1)),[x,y]=MAP[i].c;
+    c.fillStyle=civ.bg;c.fillRect(b.x,b.y,b.width,b.height);
+    if(art.complete&&art.naturalWidth){c.save();c.translate(x,y);c.rotate(-rot);c.drawImage(art,-z/2,-z/2,z,z);c.restore()}
+    const g=c.createLinearGradient(b.x,b.y,b.x+b.width,b.y+b.height*.25);for(let q=0;q<7;q++)g.addColorStop(q/6,q%2?'rgba(0,0,0,.2)':'rgba(255,255,255,.16)');
+    c.fillStyle=g;c.fillRect(b.x,b.y,b.width,b.height);
+   }
+   c.restore();
+   c.lineWidth=5/k;c.strokeStyle='#1b1206';c.stroke(P[i]);c.lineWidth=2.8/k;c.strokeStyle='#ffe08a';c.stroke(P[i]);
+  }
+  if(!v.taken)arrow(c,r);
+  // ufka doğru hafif pus
+  c.setTransform(1,0,0,1,0,0);const top=(v.oy-v.T)*r,g=c.createLinearGradient(0,0,0,top);g.addColorStop(0,'#04121be0');g.addColorStop(.75,'#04121b00');c.fillStyle=g;c.fillRect(0,0,cv.width,top);
+ }
+ function arrow(c,r){
+  const [[x,y],[X,Y]]=v.ids.map(i=>{const [a,b]=rotp(...MAP[i].c);return [(a-v.x)*v.k,(b-v.y)*v.k-LIFT]});
+  const L=Math.hypot(X-x,Y-y)||1,ux=(X-x)/L,uy=(Y-y)/L,mx=(x+X)/2-uy*L*.2,my=(y+Y)/2+ux*L*.2,gap=Math.min(25,L*.28);
+  const ax=x+ux*gap,ay=y+uy*gap,bx=X-ux*gap,by=Y-uy*gap,t=Math.atan2(by-my,bx-mx),hx=bx-Math.cos(t)*12,hy=by-Math.sin(t)*12;
+  c.setTransform(r,0,0,r,-v.L*r,-v.T*r);c.lineCap='round';
+  const line=()=>{c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(mx,my,hx,hy);c.stroke()};
+  c.strokeStyle='#0009';c.lineWidth=11;line();c.strokeStyle='#ff5a3c';c.lineWidth=6.5;c.setLineDash([13,11]);line();c.setLineDash([]);
+  c.translate(bx,by);c.rotate(t);c.beginPath();c.moveTo(3,0);c.lineTo(-17,-11);c.lineTo(-17,11);c.closePath();c.fillStyle='#ff5a3c';c.strokeStyle='#0007';c.lineWidth=2;c.stroke();c.fill();
+ }
+ // Resmin düz haritayla üst üste geldiği duruş: açılış ve kapanış buradan geçer
+ const lying=()=>{const k0=base*zoom,s=k0/v.k;return `translate(${s*v.ox+(v.x-V.x)*k0-v.ox}px,${s*v.oy+(v.y-V.y)*k0-v.oy}px) rotateX(0deg) scale(${s})`};
+ const TABLE='translate(0px,0px) rotateX(40deg) scale(1)';
+ function drop(){clearTimeout(gone);if(wrap)wrap.remove();if(cv)cv.width=cv.height=1;wrap=cv=null}
+ function open(ids,w,h,full,instant){
+  drop();
+  try{
+   v={ids,taken:false};camera(ids,w,h);
+   const q=[[0,0],[w,0],[0,full],[w,full]].map(p=>flat(...p)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),m=14;
+   v.L=Math.min(...xs)-m;v.T=Math.min(...ys)-m;const cw=Math.max(...xs)+m-v.L,ch=Math.max(...ys)+m-v.T;
+   v.r=Math.min(2,window.devicePixelRatio||1,Math.sqrt(MAXPX/(cw*ch)));
+   cv=document.createElement('canvas');cv.width=Math.ceil(cw*v.r);cv.height=Math.ceil(ch*v.r);
+   cv.style.cssText=`left:${v.L}px;top:${v.T}px;width:${cw}px;height:${ch}px;transform-origin:${v.ox-v.L}px ${v.oy-v.T}px;transform:${instant?TABLE:lying()};opacity:${instant?1:0}`;
+   draw();
+   wrap=document.createElement('div');wrap.className='tiltBox';wrap.setAttribute('aria-hidden','true');
+   wrap.style.perspective=v.P+'px';wrap.style.perspectiveOrigin=`${v.ox}px ${v.oy}px`;
+   wrap.append(cv);box.append(wrap);box.classList.add('tilt');
+   if(!instant){void cv.offsetWidth;cv.style.transition='transform .56s cubic-bezier(.3,.05,.2,1),opacity .15s linear';cv.style.transform=TABLE;cv.style.opacity=1}
+   return true;
+  }catch(e){console.warn('3B savaş açılamadı',e);v=null;drop();box.classList.remove('tilt');return false}
+ }
+ function close(){
+  if(!v)return;
+  box.classList.remove('tilt');
+  if(cv&&!reduceM()){
+   cv.style.transition='transform .3s ease-in,opacity .2s .1s linear';cv.style.transform=lying();cv.style.opacity=0;gone=setTimeout(drop,330);
+  }else drop();
+  v=null;
+ }
+ return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>!!SET.tilt};
+})();
 
 // Eski yerel kayıtlar bu cihazın misafir bölümünde kalır. Otomatik içe aktarılmaz.
 let accountId='',accountEpoch=0;
@@ -3513,11 +3623,12 @@ const frontDice=(()=>{
    c.restore();
  }
  let session=null;
+ const spot=i=>{if(tilt.on())return tilt.at(i);const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]};
  function close(goingToMove=false){
    if(!session)return;
    const old=session;session=null;
    old.cancel?.();clearTimeout(old.fade);
-   box.classList.remove('duel');
+   box.classList.remove('duel');tilt.close();
    box.querySelectorAll('.frontTag .impact').forEach(n=>n.remove());
    for(const i of old.ids)regEl[i]?.classList.remove('duelLand');
    canvas.width=canvas.height=1;
@@ -3532,6 +3643,7 @@ const frontDice=(()=>{
    const ratio=Math.min(1.35,window.devicePixelRatio||1,Math.sqrt(650000/Math.max(1,bounds.width*bounds.height)));
    canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
    ctx?.setTransform(ratio,0,0,ratio,0,0);
+   if(tilt.wanted()&&tilt.open(session.ids,bounds.width,usable,bounds.height,instant||reduceM())){session.ready=Math.max(session.ready,performance.now()+(instant?0:600));labels();return}
    camTo(session.ids,{force:true,front:usable,instant});
  }
  function open(a,d){
@@ -3560,7 +3672,7 @@ const frontDice=(()=>{
  function paint(s,result,t,flag=false){
    const c=ctx,w=s.w,h=s.h;
    c.clearRect(0,0,w,s.canvasH);
-   const pts=s.ids.map(i=>{const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]});
+   const pts=s.ids.map(spot);
    const [[x,y],[X,Y]]=pts,dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
    const size=Math.max(10,Math.min(38,w*.095,h*.1,L*.193)),midX=(x+X)/2,midY=(y+Y)/2;
    for(let j=0;j<2;j++){
@@ -3620,7 +3732,7 @@ const frontDice=(()=>{
  function labels(){
    if(!session||!st||session.game!==st)return;
    const [a,d]=session.ids;
-   const points=[a,d].map(i=>{const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]});
+   const points=[a,d].map(spot);
    session.ids.forEach((i,j)=>{
      const tag=$(j?'frontD':'frontA'),[x,y]=points[j];
      tag.style.left=x+'px';tag.style.top=y+'px';
@@ -3743,6 +3855,7 @@ async function doRoll(blitz){
       // Keep the SVG map static while the captured flag fades in.
       $('frontD').style.setProperty('--team',P().color);
       $('frontD').firstElementChild.textContent='⚑';
+      tilt.taken(P().color,P().civ);
     }
     $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;if(bat.animated)frontDice.impact(1,'Fetih','#ffe09a');fxFlag(d,P().civ);await sleep(bat.animated?(blitz?500:850):160);if(game!==st||turn!==token)return;frontDice.close(st.armies[a]>2);$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
@@ -4596,6 +4709,7 @@ function localToMenu(){if(st&&!NET.on)save();token++;autoOff();closeOv();fxRoute
 function drawSet(){const tg=(id,on)=>{if(id!=='sDice'){$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-label',$(id).parentElement.querySelector('span').textContent.trim())}$(id).textContent=on?'Açık':'Kapalı';$(id).classList.toggle('on',on)};
   tg('sDice',SET.diceAnim!==false);$('sDice').setAttribute('aria-checked',String(SET.diceAnim!==false));
   tg('sMus',SET.mus);tg('sSfx',SET.sfx);tg('sTap',SET.tap);tg('sVib',SET.vib);tg('sVoice',SET.voice);tg('sChat',SET.chat);
+  $('tiltRow').hidden=!('tilt' in SET);tg('sTilt',!!SET.tilt);
   $('sMv').value=Math.round(SET.mv*100);$('sMvN').textContent=$('sMv').value+'%';$('sSv').value=Math.round(SET.sv*100);$('sSvN').textContent=$('sSv').value+'%';
   $('sTv').value=Math.round(SET.tv*100);$('sTvN').textContent=$('sTv').value+'%';$('sCv').value=Math.round(SET.cv*100);$('sCvN').textContent=$('sCv').value+'%'}
 function openSet(){drawSet();$('ovSet').querySelector('.sheet').scrollTop=0;$('ovSet').classList.add('show')}
@@ -4610,6 +4724,7 @@ $('sCv').oninput=e=>{SET.cv=e.target.value/100;soundOn('voice');$('sCvN').textCo
 $('sVoice').onclick=()=>{SET.voice=!SET.voice;saveSet();HZA.vol();drawSet();window.drawDock&&drawDock()};
 $('sChat').onclick=()=>{SET.chat=!SET.chat;saveSet();drawSet();window.drawDock&&drawDock()};
 $('sDice').onclick=()=>{SET.diceAnim=SET.diceAnim===false;saveSet();drawSet()};
+$('sTilt').onclick=()=>{SET.tilt=!SET.tilt;saveSet();drawSet()};
 $('sVib').onclick=()=>{SET.vib=!SET.vib;saveSet();drawSet();HZA.vib(TURN_VIB)};
 $('sMv').oninput=e=>{SET.mv=e.target.value/100;soundOn('mus');$('sMvN').textContent=e.target.value+'%';HZA.ctx();HZA.vol()};
 $('sSv').oninput=e=>{SET.sv=e.target.value/100;soundOn('sfx');$('sSvN').textContent=e.target.value+'%';HZA.vol()};
@@ -5118,6 +5233,7 @@ function hzPersonal(){
    vol.hidden=true;row.querySelector('span').onclick=()=>toggle.click()
   }else{row.insertAdjacentHTML('afterbegin',hzArt('toggle'+(j-4)));play.append(row)}
  }
+ $('tiltRow').insertAdjacentHTML('afterbegin',hzArt('toggle0'));play.append($('tiltRow'));
  settings.append(audio,hzNode('div','divider','Oyun'),play,$('sOk').parentElement);settings.insertAdjacentHTML('beforeend',hzArt('starLine'));
  hzCover(sheet('ovCiv'),'nation',()=>closePick(),true);
  const civOK=hzButton('Onayla',()=>{const pick=$('civGrid').querySelector('.on:not(:disabled)');if(pick){accept=true;pick.click();accept=false}else closePick()},'ruby');
