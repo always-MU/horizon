@@ -72,7 +72,7 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .pc i{width:10px;height:10px;border-radius:3px;display:block}
 #mapbox{flex:1;overflow:auto;position:relative;background:#090f12;touch-action:pan-x pan-y;scrollbar-width:thin}
 #map{display:block;margin:auto}
-.reg{cursor:pointer;transition:fill .55s ease,opacity .25s}
+.reg{cursor:pointer;transition:fill .55s ease}
 .badge circle{transition:stroke .5s}
 .badge.pop{animation:bpop .45s cubic-bezier(.3,1.8,.5,1)}@keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 .badge{transform-box:fill-box;transform-origin:center}
@@ -101,7 +101,8 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1
 .arrow{stroke-dasharray:10 7;animation:dash .5s linear infinite}@keyframes dash{to{stroke-dashoffset:-17}}
 .ffloat{animation:fup 1.3s ease-out forwards}@keyframes fup{to{transform:translateY(-22px);opacity:0}}
 .hitP{fill:#ff4a30;fill-opacity:.3;stroke:#ff4a30;stroke-width:3px;vector-effect:non-scaling-stroke;animation:hitP .5s ease-in-out 3}@keyframes hitP{50%{fill-opacity:.05;stroke-width:6px}}
-.tline{animation:tp 1.1s ease-in-out infinite}@keyframes tp{50%{opacity:.12}}
+/* opacity ile yanıp sönmez: ekran kartında harita boyunda katmanlar açıyor, telefonda görüntüyü dağıtıyordu (v112-v115) */
+.tline{animation:tp 1.2s steps(5) infinite}@keyframes tp{50%{fill-opacity:.05;stroke-opacity:.15}}
 @media(prefers-reduced-motion:reduce){.arrow,.ffloat,.tline,.hitP{animation:none}}
 #zoom{display:flex;order:2;align-self:center;margin:6px 0 28px}
 #zoom button{width:40px;min-height:40px;padding:0;font-size:20px;background:#151913e6}
@@ -1323,7 +1324,7 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 #app #mapbox #seaBox{opacity:.77}
 #app #mapbox:not(.duel) .kplate{opacity:.82}
 #app #mapbox .badge text{font-family:Georgia,serif}
-#app #mapbox .reg{transition:fill .22s,opacity .18s}
+#app #mapbox .reg{transition:fill .22s}
 #app #mapbox .tline{stroke:#ffe2a1}
 #setup #lSlots .slot{grid-template-columns:34px minmax(0,1fr) 48px 12px}
 #setup #lSlots .slot .lamp{margin:0}
@@ -3074,7 +3075,7 @@ const tilt=(()=>{
   }else drop();
   v=null;
  }
- return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,wanted:()=>SET.tilt!==false};
+ return {open,close,at,taken(color,civ){if(v&&cv){v.taken={color,civ};draw()}},on:()=>!!v,live:()=>!!cv,wanted:()=>SET.tilt!==false};
 })();
 
 // ---------- Savaş figürleri ----------
@@ -3603,7 +3604,7 @@ function render(){
   if((st.map||'tr')!==CUR)loadMap(st.map||'tr');arenaRot();
   const p=P(),tg=new Set(targets());
   // çok sayı birden değişince hepsini zıplatma: her zıplama ekran belleğinde ayrı katman açar
-  const pop=!st.fast&&badges.filter((b,i)=>b.t.textContent!==''&&b.t.textContent!==String(st.armies[i])).length<7;
+  const pop=!st.fast&&!frontDice.active()&&!tilt.live()&&badges.filter((b,i)=>b.t.textContent!==''&&b.t.textContent!==String(st.armies[i])).length<7;
   const hint=$('mhead').querySelector('p'),copy=onTR()?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
   REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};const neutral=i===MD.hub&&st.owner[i]<0;
@@ -3612,7 +3613,7 @@ function render(){
     badges[i].G.style.display=st.owner[i]<0&&!neutral?'none':'';badges[i].s.style.display=(st.caps||[]).includes(i)?'':'none';
 
     regEl[i].classList.toggle('dim',st.sel!=null&&i!==st.sel&&!tg.has(i)&&!p.ai);
-    if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'))}badges[i].t.textContent=nv;centerCount(i)}});
+    if(badges[i].c.getAttribute('stroke')!==pl.color)badges[i].c.setAttribute('stroke',pl.color);const nv=neutral?'✥':String(st.armies[i]);if(badges[i].t.textContent!==nv){if(badges[i].t.textContent!==''&&pop){const G=badges[i].G;G.classList.remove('pop');void G.getBBox;requestAnimationFrame(()=>G.classList.add('pop'));setTimeout(()=>G.classList.remove('pop'),520)}badges[i].t.textContent=nv;centerCount(i)}});
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   // hedefler tek parça çizilir ve toprağın tamamı yanıp söner: yalnız çizgi, altın bölge sınırının üstünde görünmüyordu
   const aim=[...tg].map(i=>MAP[i].d).join('');
