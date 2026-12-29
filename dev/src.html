@@ -593,6 +593,9 @@ input{background:#041417;border-color:#5c4a24}
 #lSlots .lst{display:block;font-size:12px;color:#e9c37a}#lSlots .ready .lst{color:#9df0a2}
 #lReady{min-height:52px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#7a5a1d,#4c360d);border-color:#e0b45c}
 #lReady.on{background:linear-gradient(#2fa046,#14692a);border-color:#8bf097;box-shadow:0 0 14px #4fd06077}
+#ovBattle .vsMid{font:600 13px Barlow,sans-serif;color:var(--dim);min-width:42px;display:grid;gap:3px;justify-items:center}#ovBattle .vsMid b{font:700 16px Barlow,sans-serif;color:#ffe08a}#ovBattle .vsMid b:not(:empty)::after{content:'şans';display:block;font:500 11px Barlow,sans-serif;color:var(--dim)}
+#app #msg .gain,#app #msg .odds{flex-basis:100%}#app[data-phase=attack] #msg{min-height:58px;row-gap:3px}#app #msg :is(.gain,.odds) i{font-style:normal;font-weight:700;color:#ffe08a}
+.kplate.mine .kring{stroke:#8df08a}
 .tiltBox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}.tiltBox canvas{position:absolute;will-change:transform,opacity;backface-visibility:hidden}
 .tilt .frontTag{animation:tagIn .22s .4s both}@keyframes tagIn{from{opacity:0}}.tilt #flagLayer{visibility:hidden}
 #frontDice,.frontTag{display:none;position:absolute;pointer-events:none}
@@ -600,7 +603,7 @@ input{background:#041417;border-color:#5c4a24}
 .duel .frontTag{display:flex;flex-direction:column;align-items:center;z-index:6;transform:translate(-50%,-17px);color:#fff;font:700 13px/1.15 system-ui;gap:3px}
 .frontTag strong{display:grid;place-items:center;width:34px;height:34px;font-size:17px;background:#081821;border:3px solid var(--team);border-radius:50%;box-shadow:0 0 0 1px #ffe2a0,0 2px 6px #000b}
 .frontTag span{max-width:min(110px,30vw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#04171cf2;padding:4px 7px;border-radius:6px;border:1px solid var(--team)}
-.duel #phStrip,.duel #chatDock,.duel .kplate,.duel .rtint,.duel .pnames,.duel .tip,.duel .badge,.duel #hiP,.duel .tline{visibility:hidden}
+.duel #phStrip,.duel #chatDock,.duel .kplate,.duel .rtint,.duel .pnames,.duel .tip,.duel .badge,.duel #hiP,.duel #canP,.duel .tline{visibility:hidden}
 .duel #map .reg{opacity:.32}
 .duel #map .reg.duelLand{opacity:1;fill:var(--team)!important;stroke:#ffdf87;stroke-width:3px;vector-effect:non-scaling-stroke}
 #app:has(.duel) :is(#zoom,#panel){visibility:hidden}
@@ -1816,7 +1819,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
   <div aria-hidden="true" class="hzScene battle"></div><h2 id="bTitle">Çatışma</h2>
   <div class="vs">
     <div class="side"><b id="bAName"></b><div class="n" id="bAN"></div><div class="dice" id="bAD"></div></div>
-    <div style="font:600 14px Barlow;color:var(--dim)">vs</div>
+    <div class="vsMid"><span>vs</span><b id="bOdds" aria-label="Kazanma şansı"></b></div>
     <div class="side"><b id="bDName"></b><div class="n" id="bDN"></div><div class="dice" id="bDD"></div></div>
   </div>
   <div class="res" id="bRes"></div>
@@ -2153,7 +2156,7 @@ function buildBoard(key,n){
 for(const [key,n] of [['vs',2],['tria',3],['tac4',4],['tac5',5],['tac6',6]]){
   MAPS[key+'v2']=buildBoard(key,n);
 }
-let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,hiPath,fxG,nameT,MD;
+let CUR=null,MAP,W,H,KING,KOF,REG,ADJA,regEl,badges,preview,tgtG,canP,hiPath,fxG,nameT,MD;
 const COLORS=[['#b3202f','Kızıl'],['#2a62d6','Mavi'],['#1f8a5b','Yeşil'],['#f0c93a','Sarı'],['#7a48b8','Mor'],['#f08a24','Turuncu']];
 // v62 ve öncesinin renkleri, aynı sırada: eski kayıtlar açılınca herkes kendi renginin yenisini alır
 const OLDCOLORS=['#c9553f','#3f7cc8','#4f9d5d','#d3a83c','#8b66c4','#d67b3b'];
@@ -2421,13 +2424,16 @@ function loadMap(id){
   const kG=el('g',{'pointer-events':'none'});
   KING.forEach(k=>k.o&&el('path',{d:k.o,fill:'none',stroke:'#0d1410','stroke-opacity':.85,'stroke-width':5.2,'stroke-linejoin':'round'},kG));
   KING.forEach(k=>k.o&&el('path',{d:k.o,fill:'none',stroke:'#f6d67a','stroke-width':2.2,'stroke-linejoin':'round'},kG));
-  LABS=KING.map((k,ki)=>{const g=el('g',{class:'kplate','pointer-events':'none'});const txt=`${k.ad}  +${k.bonus}`,w=txt.length*8.4+26;
+  LABS=KING.map((k,ki)=>{const g=el('g',{class:'kplate','pointer-events':'none'}),rings=[];let count;const txt=`${k.ad}  +${k.bonus}`,w=txt.length*8.4+70;
     // haritada yalnızca küçük bonus sayısı durur; tam ad ⬢ açıkken görünür
-    [['kfull',txt,w,26,13.5],['kmini','+'+k.bonus,38,20,12.5]].forEach(([cls,s,bw,bh,fs])=>{const q=el('g',{class:cls},g),full=cls==='kfull';
+    [['kfull',txt,w,26,13.5],['kmini','+'+k.bonus,42,22,12.5]].forEach(([cls,s,bw,bh,fs])=>{const q=el('g',{class:cls},g),full=cls==='kfull';
       el('rect',{x:-bw/2,y:-bh/2,width:bw,height:bh,rx:bh/2,fill:'#061a1e','fill-opacity':full?.88:.7,stroke:'#e8c46c','stroke-width':full?1.3:.9},q);
-      el('circle',{cx:-bw/2+(full?13:10),cy:0,r:full?5:4,fill:RCOL[ki%RCOL.length],stroke:'#000','stroke-width':.8},q);
-      el('text',{x:full?7:6,y:.5,'text-anchor':'middle','dominant-baseline':'central',fill:'#f6e3ad','font-family':full?'Libre Baskerville,Georgia,serif':'Barlow,sans-serif','font-weight':700,'font-size':fs},q).textContent=s});
-    const ax=k.la==='start'?k.l[0]+w/2:k.l[0];return{g,x:ax,y:k.l[1]}});
+      const cx=-bw/2+(full?14:12),r=full?7.5:6.5;el('circle',{cx,cy:0,r:full?3.6:3,fill:RCOL[ki%RCOL.length]},q);el('circle',{cx,cy:0,r,fill:'none',stroke:'#fff','stroke-opacity':.22,'stroke-width':2.6},q);
+      rings.push(el('circle',{class:'kring',cx,cy:0,r,fill:'none',pathLength:1,transform:`rotate(-90 ${cx} 0)`,stroke:'#ffd45e','stroke-width':2.8,style:'display:none'},q));
+      if(full)count=el('text',{x:bw/2-10,y:.5,'text-anchor':'end','dominant-baseline':'central',fill:'#fff','font-family':'Barlow,sans-serif','font-weight':700,'font-size':13},q);
+      el('text',{x:full?-10:8,y:.5,'text-anchor':'middle','dominant-baseline':'central',fill:'#f6e3ad','font-family':full?'Libre Baskerville,Georgia,serif':'Barlow,sans-serif','font-weight':700,'font-size':fs},q).textContent=s});
+    const ax=k.la==='start'?k.l[0]+w/2:k.l[0];return{g,x:ax,y:k.l[1],rings,count}});
+  canP=el('path',{id:'canP',d:'',fill:'#fff3cf','fill-opacity':.34,'fill-rule':'evenodd',stroke:'#fff2c4','stroke-width':3.6,'stroke-linejoin':'round','pointer-events':'none'});
   tgtG=el('g',{'pointer-events':'none'});
   hiPath=el('path',{id:'hiP',d:'',fill:'#ffd56a','fill-opacity':.35,'fill-rule':'evenodd',stroke:'#ffe08a','stroke-width':3,'pointer-events':'none'});
   fxG=el('g',{'pointer-events':'none'});
@@ -2905,14 +2911,14 @@ function hzOrders(m,a){
  if(p==='reinforce'){
   const canTrade=P().loot>=3&&!st.setup;
   hzAmount=Math.min(st.reserve,Math.max(1,hzAmount));
-  m=st.reserve?'<b>'+st.reserve+' birlik kaldı</b> · Bölgeye dokun (+'+hzAmount+')':'Madalya kullan veya saldırıya geç';
+  m=st.reserve?'<b>'+st.reserve+' birlik kaldı</b> · Bölgeye dokun (+'+hzAmount+')'+(st.setup?'':incomeNote()):'Madalya kullan veya saldırıya geç';
   a=st.reserve?'<div class="quantity"><button data-a="undo" '+(!st.placed.length?'disabled':'')+'>Geri al</button><button aria-label="Azalt" data-a="fewer">−</button><strong>'+hzAmount+'</strong><button aria-label="Artır" data-a="more">+</button><button data-a="max">Tümü</button></div>':'<button data-a="toAtt" class="pri">Saldırıya geç</button>';
   if(canTrade)a+='<button data-a="loot">3 🏅 → +5 birlik</button>';
   if(!st.reserve&&st.placed.length)a+='<button data-a="undo">Geri al</button>'
  }
  if(p==='attack'){
   const dest=hzTarget?.game===st&&hzTarget.turn===st.turn&&hzTarget.a===sel&&sel!=null&&ADJA[sel].includes(hzTarget.d)&&st.owner[hzTarget.d]!==st.cur?hzTarget.d:null;
-  m=sel==null?'En az 2 birliği olan bir bölge seç':dest==null?'<b>'+esc(REG[sel][0])+'</b>　Hedef seç':'<b>'+esc(REG[sel][0])+'　→　'+esc(REG[dest][0])+'</b>　'+st.armies[sel]+' / '+st.armies[dest];
+  m=sel==null?(canP.getAttribute('d')?'Parlayan bir '+WU('il','bölge')+' seç':'Saldırabilecek '+WU('ilin','bölgen')+' yok, sevkiyata geç'):dest==null?'<b>'+esc(REG[sel][0])+'</b>　Hedef seç':'<b>'+esc(REG[sel][0])+'　→　'+esc(REG[dest][0])+'</b><span class="sm odds">'+st.armies[sel]+' / '+st.armies[dest]+' · Kazanma şansı <i>'+oddsText(sel,dest)+'</i></span>';
   a='<button data-a="toFort" aria-label="Sevkiyata geç">Sevkiyat</button><button class="pri" data-a="strike" '+(dest==null?'disabled':'')+'>'+insignia('tank')+'Saldır</button>'
  }
  if(p==='fortify')m=sel==null?'Birlik göndereceğin bölgeyi seç':'<b>'+esc(REG[sel][0])+'</b>　Varış noktasını seç';
