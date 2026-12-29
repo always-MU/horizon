@@ -442,7 +442,7 @@ function render(){
   // saldırabilecek iller kendiliğinden parlar; tek ve hareketsiz çizim, haritayı yormaz
   const glow=st.phase==='attack'&&st.sel==null&&!p.ai&&myTurn()&&st.winner==null?MAP.map((q,i)=>canStrike(i)?q.d:'').join(''):'';
   if(canP.getAttribute('d')!==glow)canP.setAttribute('d',glow);
-  drawRings();
+  drawRings();if(st.phase==='attack'&&tilt.wanted()&&!p.ai)crew.load();
   svg.classList.toggle('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
   svg.classList.toggle('quiet',!st.setup&&(watching()||st.phase==='attack'));
@@ -607,7 +607,7 @@ const frontDice=(()=>{
    if(!session)return;
    const old=session;session=null;
    old.cancel?.();clearTimeout(old.fade);
-   box.classList.remove('duel');tilt.close();
+   box.classList.remove('duel');crew.close();tilt.close();
    box.querySelectorAll('.frontTag .impact').forEach(n=>n.remove());
    for(const i of old.ids)regEl[i]?.classList.remove('duelLand');
    canvas.width=canvas.height=1;
@@ -622,7 +622,8 @@ const frontDice=(()=>{
    const ratio=Math.min(1.35,window.devicePixelRatio||1,Math.sqrt(650000/Math.max(1,bounds.width*bounds.height)));
    canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
    ctx?.setTransform(ratio,0,0,ratio,0,0);
-   if(tilt.wanted()&&tilt.open(session.ids,bounds.width,usable,bounds.height,instant||reduceM())){session.ready=Math.max(session.ready,performance.now()+(instant?0:600));labels();return}
+   if(tilt.wanted()&&tilt.open(session.ids,bounds.width,usable,bounds.height,instant||reduceM())){session.ready=Math.max(session.ready,performance.now()+(instant?0:600));crew.open(session.ids,bounds.width,usable,session.colors,instant||reduceM());labels();return}
+   crew.close();
    camTo(session.ids,{force:true,front:usable,instant});
  }
  function open(a,d){
@@ -684,7 +685,7 @@ const frontDice=(()=>{
  function play(result,quick){
    const s=session;
    if(!s||!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   clearTimeout(s.fade);
+   clearTimeout(s.fade);crew.order(Math.max(0,s.ready-performance.now()),quick);
    return new Promise(resolve=>{
      const delay=Math.max(0,s.ready-performance.now()),start=performance.now()+delay,duration=quick?260:1350;
      let raf,done=false,elapsed=0,prev=0;
@@ -702,7 +703,7 @@ const frontDice=(()=>{
        prev=now;
        const t=Math.min(1,elapsed/duration);
        if(s!==session||document.hidden)return finish();
-       try{if(now>=start)paint(s,result,t,t===1&&result.conquered)}catch{finish();return}
+       try{if(now>=start)paint(s,result,t,t===1&&result.conquered&&!tilt.on())}catch{finish();return}
        if(t<1)raf=requestAnimationFrame(tick);else finish();
      }
      raf=requestAnimationFrame(tick);
@@ -714,11 +715,16 @@ const frontDice=(()=>{
    const points=[a,d].map(spot);
    session.ids.forEach((i,j)=>{
      const tag=$(j?'frontD':'frontA'),[x,y]=points[j];
+     tag.firstElementChild.textContent=st.armies[i];
+     if(crew.on()){ // figürler varken sayı ve ad ayaklarının altında yan yana durur
+       const half=tag.offsetWidth/2+4;
+       tag.style.left=Math.max(half,Math.min(session.w-half,x))+'px';tag.style.top=Math.min(session.h-38,y+crew.drop(j))+'px';
+       tag.style.flexDirection='row';tag.style.transform='translate(-50%,0)';tag.lastElementChild.style.transform='';return;
+     }
      tag.style.left=x+'px';tag.style.top=y+'px';
      tag.style.flexDirection=y<points[1-j][1]-38?'column-reverse':'column';
      tag.style.transform=y<points[1-j][1]-38?'translate(-50%,calc(-100% + 17px))':'translate(-50%,-17px)';
      tag.lastElementChild.style.transform='translateX('+Math.max(-15,Math.min(15,Math.max(0,55-x)-Math.max(0,x+55-session.w)))+'px)';
-     tag.firstElementChild.textContent=st.armies[i];
    });
  }
  return {open,close,play,labels,impact,cube,frameView,active:()=>!!session,stale:()=>session?.game!==st};
@@ -796,6 +802,7 @@ function drawBattle(){const{a,d}=bat;const pa=st.players[st.owner[a]],pd=st.play
   const can=st.armies[a]>1&&st.armies[d]>0;$('bRoll').disabled=!can;$('bBlitz').disabled=!can}
 function showRoll(r,quick){
   if(bat.animated&&frontDice.active()){
+    crew.hit(r.la,r.ld,quick);
     if(r.la)frontDice.impact(0,'−'+r.la,'#ff957b',quick);
     if(r.ld)frontDice.impact(1,'−'+r.ld,'#ffde86',quick);
   }
