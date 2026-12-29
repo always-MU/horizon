@@ -11,7 +11,7 @@ const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
  .replace("if(window.claude?.hot?.data?.st){splashState=2",`
 window.rings=[];window.ringOK=true;{const f=HZA.S.mine;HZA.S.mine=q=>{if(!ringOK)return false;rings.push(q?'q':'full');return f(q)}}
 window.testGame={
- host:async()=>{$('mOnline').click();hMap='vsv2';hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
+ host:async(map='vsv2')=>{$('mOnline').click();hMap=map;hN=2;drawHost();$('hName').value='A';await $('hCreate').onclick();return NET.code},
  join:async code=>{$('mJoin').click();$('jName').value='B';$('jCode').value=code;await $('jGo').onclick()},
  oldSave:()=>{const g=JSON.parse(vault.getItem('horizon1')),k=[2,0,1];g.players.forEach((p,i)=>p.color=OLDCOLORS[k[i]]);vault.setItem('horizon1',JSON.stringify(g));$('setup').style.display='none';resume();return st.players.map((p,i)=>p.color===COLORS[k[i]][0])},
  // Süren uzun bot savaşında oda 30 saniyeden önce haber alır, ad ve sayılar üst şeritte görünür
@@ -41,6 +41,9 @@ window.testGame={
   openBattle(a,d);await doRoll(true);return [st.owner[d]===st.cur,document.querySelectorAll('#flagLayer canvas').length]},
  // Son tek askere karşı kazanılan saldırı: birlik sayısı ekranı açık kalır
  take:async()=>{const a=owned(0).find(i=>enemyAdj(i).length),d=enemyAdj(a)[0];st.phase='attack';st.reserve=0;st.armies[a]=60;st.armies[d]=1;st.sel=a;render();openBattle(a,d);await doRoll(true);NET.push();return [a,d]},
+ draft:(humans=1)=>{closeOv();newGame({players:[0,1,2].map(i=>({name:'O'+i,ai:i>=humans,c:i})),mode:'full',diff:'normal',map:'tr',deal:'draft'});$('setup').style.display='none';for(let i=0;i<3&&$('ovInfo').classList.contains('show');i++)$('iBtns').firstChild.click()},
+ claimOne:()=>{const i=freeAdj(st.cur)[0]??freeAll()[0];regEl[i].dispatchEvent(new MouseEvent('click',{bubbles:true}))},
+ linked:()=>owned(0).some(i=>ADJA[i].some(j=>st.owner[j]===0)),leaveLocal:()=>localToMenu(),back:()=>{$('setup').style.display='none';resume();$('ovInfo').classList.remove('show');st.ready=true;render()},
  uid:()=>NET.id,menu:()=>netToMenu(),
  pass:()=>{st.won=false;nextPlayer()},redraw:()=>render(),
  // Tek kişi, iki bot: botlar oynayıp sıra oyuncuya dönünce titreşim
@@ -132,6 +135,30 @@ const server=http.createServer(async(req,res)=>{
  await a.locator('#iBtns button').first().click();await a.locator('#iTitle',{hasText:'Sıra sende'}).waitFor();
  await a.locator('#iBtns button').first().click();
  await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
+ // Otomatik Seç: onaysız başlamaz, DURDUR gerçek dokunuşla durdurur, elle seçimden sonra yeniden açılıp toprak seçimini bitirir
+ {const mineN=()=>a.evaluate(()=>testGame.game.owner.filter(o=>o===0).length),phase=()=>a.evaluate(()=>testGame.game.phase),still=async()=>{const n=await mineN();await new Promise(r=>setTimeout(r,900));assert.equal(await mineN(),n);return n};
+ const shot=async n=>process.env.SHOT&&a.screenshot({path:process.env.SHOT.replace('.',n+'.')}),ask=a.locator('#acts [data-a=autoask]'),stop=a.locator('#acts [data-a=autostop]');
+ await a.evaluate(()=>testGame.draft());await a.locator('#acts [data-a=auto]').click();
+ await ask.waitFor();assert.match(await ask.textContent(),/OTOMATİK SEÇ/);await shot('-oto1');
+ await ask.click();assert.match(await a.locator('#iBody').textContent(),/Siz durdurana kadar.*Kabul ediyor musunuz/);await shot('-oto2');
+ await a.locator('#iBtns button',{hasText:'Vazgeç'}).click();assert.equal(await still(),1);
+ await ask.click();await a.locator('#iBtns button',{hasText:'Kabul'}).click();
+ await a.waitForFunction(()=>testGame.game.owner.filter(o=>o===0).length>=5);await shot('-oto3');
+ await stop.tap();await ask.waitFor();const n=await still();assert(await stop.count()===0);
+ await a.evaluate(()=>testGame.claimOne());await ask.waitFor();assert.equal(await mineN(),n+1);
+ await ask.click();await a.locator('#iBtns button',{hasText:'Kabul'}).click();
+ await a.waitForFunction(()=>testGame.game.phase==='reinforce',null,{timeout:40000});assert.equal(await stop.count(),0);assert(await a.evaluate(()=>testGame.linked()));
+ // Ana menüye dönmek otomatik seçimi kapatır
+ await a.evaluate(()=>testGame.draft());await a.locator('#acts [data-a=auto]').click();await ask.click();await a.locator('#iBtns button',{hasText:'Kabul'}).click();await stop.waitFor();
+ await a.evaluate(()=>testGame.leaveLocal());await a.evaluate(()=>testGame.back());await ask.waitFor();await still();
+ // Aynı telefonda iki kişi: birininki otomatikken öbürü kendi seçer
+ await a.evaluate(()=>testGame.draft(2));await a.locator('#acts [data-a=auto]').click();await a.locator('#acts [data-a=auto]').click();
+ await ask.click();await a.locator('#iBtns button',{hasText:'Kabul'}).click();await a.waitForFunction(()=>testGame.game.cur===1);
+ const k=await still();assert.equal(k,2);assert(await stop.isVisible()&&await ask.isVisible());await shot('-oto4');
+ await stop.click();await a.evaluate(()=>testGame.claimOne());await ask.waitFor();assert.equal(await still(),2);
+ await a.evaluate(()=>testGame.endGame());await a.reload();
+ await a.locator('#mLocal').click();await a.locator('#segDeal [data-v="random"]').dispatchEvent('click');await a.locator('#bStart').click();await a.waitForFunction(()=>testGame.game);
+ await a.evaluate(()=>testGame.leaveLocal());assert.deepEqual(errors,[]);console.log('Automatic territory choice OK')}
  // Eski renklerle kayıtlı oyun açılınca herkes kendi renginin yenisini alır
  assert.deepEqual(await a.evaluate(()=>testGame.oldSave()),[true,true,true]);
  await a.goBack();await a.locator('#iBtns button',{hasText:'Ana menü'}).click();await a.locator('#vMenu').waitFor();
@@ -243,6 +270,24 @@ const server=http.createServer(async(req,res)=>{
  assert.deepEqual(await a.evaluate(()=>testGame.longBattle()),[true,true,true]);
  console.log('Player strip and long bot battle heartbeat OK');
  console.log('Offline retry, identical results and defender animation OK');
+ // Online: A otomatik, B elle; A'nın düğmesi B'nin sırasında da durur ve işler
+ for(const p of [a,b])await p.reload();
+ {const c=await a.evaluate(()=>testGame.host('tr_s'));await b.evaluate(c=>testGame.join(c),c);await slot(a,1,['name','B']);
+ await b.locator('#lReady').click();if(await b.locator('#ovCiv').isVisible()){await pick(b,'roma');await b.locator('#lReady').click()}
+ await slot(a,1,['rdy',true]);await a.locator('#lStart').click();if(await a.locator('#ovCiv').isVisible()){await pick(a,'osmanli');await a.locator('#lStart').click()}
+ for(const p of [a,b])await p.locator('#acts [data-a=auto]').click();
+ const ask=a.locator('#acts [data-a=autoask]'),stop=a.locator('#acts [data-a=autostop]'),count=(p,i)=>p.evaluate(i=>testGame.game.owner.filter(o=>o===i).length,i);
+ await ask.click();await a.locator('#iBtns button',{hasText:'Kabul'}).click();
+ for(let k=2;k<5;k++){await b.waitForFunction(k=>testGame.game.cur===1&&testGame.game.owner.filter(o=>o===0).length===k,k);await b.evaluate(()=>testGame.claimOne())}
+ await b.waitForFunction(()=>testGame.game.cur===1);assert.equal(await count(b,0),5);assert(await b.locator('#acts [data-a=autostop]').count()===0);
+ await stop.tap();await b.evaluate(()=>testGame.claimOne());await ask.waitFor();await new Promise(r=>setTimeout(r,900));
+ assert.equal(await count(a,0),5);assert.equal(await count(b,1),5);
+ await ask.click();await a.locator('#iBtns button',{hasText:'Kabul'}).click();await b.waitForFunction(()=>testGame.game.cur===1);
+ await b.locator('#acts [data-a=autoask]').click();await b.locator('#iBtns button',{hasText:'Kabul'}).click();
+ for(const p of [a,b])await p.waitForFunction(()=>testGame.game.phase==='reinforce',null,{timeout:60000});
+ assert.deepEqual(await summary(a),await summary(b));assert.deepEqual(errors,[]);
+ await a.evaluate(()=>testGame.menu());await b.evaluate(()=>testGame.menu());for(const p of [a,b]){await p.locator('#mBackX').click();await p.locator('#iBtns button',{hasText:'Evet'}).click();await p.locator('#mBack').waitFor({state:'hidden'})}
+ console.log('Automatic territory choice online OK')}
  // Ana ekrandaki şeridin çarpısı: vazgeçince kalır, onaylanınca silinir
  const close=async(p,id,yes)=>{await p.locator('#'+id+'X').click();await p.locator('#iBtns button',{hasText:yes?'Evet':'Vazgeç'}).click();await p.locator('#'+id).waitFor({state:yes?'hidden':'visible'})};
  const menu=p=>p.evaluate(()=>testGame.menu());

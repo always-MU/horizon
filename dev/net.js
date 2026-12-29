@@ -124,7 +124,7 @@ function enterRoom(code){
 function leaveSubs(){stopWatch();flushPush();chatOff();roomUnsub&&roomUnsub();plUnsub&&plUnsub();roomUnsub=plUnsub=null;room=null}
 function goMenu(){leaveSubs();NET.on=false;NET.code=null;try{vault.removeItem('horizon-v2-room')}catch(e){}
   token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu')}
-function netToMenu(){leaveSubs();NET.on=false;NET.code=null;token++;closeOv();st=null;$('setup').style.display='block';showView('vMenu');toast('⚔ Oyun sürüyor. Menüdeki kırmızı şeritten geri dönebilirsin.',2800)}
+function netToMenu(){leaveSubs();NET.on=false;NET.code=null;token++;autoOff();closeOv();st=null;$('setup').style.display='block';showView('vMenu');toast('⚔ Oyun sürüyor. Menüdeki kırmızı şeritten geri dönebilirsin.',2800)}
 NET.leave=()=>goMenu();
 // Oyundan temelli çıkış. Sıra bendeyse botu ben geçiririm; değilse haber bırakırım, hamleyi yapan telefon işler.
 function toBot(q){q.ai=true;q.dropped=true;q.left=true;q.av0=q.av||'';q.av='🤖';log(`🚪 ${q.name} oyundan ayrıldı, yerine 🤖 bot geçti.`)}
