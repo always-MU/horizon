@@ -1979,7 +1979,7 @@ window.__hzAuthRes(window.HZAuthClient={
 }catch(e){console.warn('Google girişi yüklenemedi',e);window.__hzAuthRes(null)}
 </script>
 
-<script src="maps.js?v=80c6d7eea9"></script>
+<script src="maps.js?v=ccd1fdf930"></script>
 <script>
 // Android'de tarayıcı/gezinme çubukları açılıp kapanınca 100dvh bazen eski kalıyor ve alt panel ekranın altına kayıyor.
 // Gerçek görünür yüksekliği canlı ölçüp oyuna veriyoruz.
@@ -3284,12 +3284,13 @@ function targets(){
   return[];
 }
 function connected(s){const seen=new Set([s]),q=[s];while(q.length){const x=q.pop();ADJA[x].forEach(j=>{if(!seen.has(j)&&st.owner[j]===st.owner[s]){seen.add(j);q.push(j)}})}return[...seen]}
-// Türkiye'de il, öbür haritalarda bölge
-const WU=(il,bolge)=>CUR==='tr'?il:bolge;
+// Türkiye'de (her boyda) il, öbür haritalarda bölge
+const onTR=()=>(MD.base||CUR)==='tr';
+const WU=(il,bolge)=>onTR()?il:bolge;
 // aynı telefonda birden çok kişi varken kimin sırası olduğu yazsın
 const shared=()=>!NET.on&&st.players.filter(q=>!q.ai).length>1;
 function phStrip(p){const E=$('phStrip');if(!E)return;if(st.winner!=null){E.hidden=true;return}
-  const mine=myTurn()&&!p.ai,w=CUR==='tr'?'il':'bölge',tr=CUR==='tr',wD=tr?'ile':'bölgeye',wA=tr?'ilini':'bölgeni',wP=tr?'iline':'bölgene',ph=st.phase;let T,S,steps='';
+  const mine=myTurn()&&!p.ai,w=onTR()?'il':'bölge',tr=onTR(),wD=tr?'ile':'bölgeye',wA=tr?'ilini':'bölgeni',wP=tr?'iline':'bölgene',ph=st.phase;let T,S,steps='';
   if(st.setup){T={capital:'🏰 BAŞKENT SEÇİMİ',claim:'🚩 TOPRAK SEÇİMİ',reinforce:'🛡 BİRLİK YERLEŞTİRME'}[ph];
     S={capital:`Haritada boş bir ${wD} dokun`,claim:`Sınırına komşu boş bir ${w} seç`,reinforce:`<b>${st.reserve}</b> birlik yerleştir · kendi ${wP} dokun`}[ph]}
   else{T={reinforce:'🛡 BİRLİK TAKVİYESİ',attack:'⚔️ SALDIRI ZAMANI',fortify:'🚚 SEVKİYAT'}[ph];
@@ -3327,7 +3328,7 @@ function render(){
   const p=P(),tg=new Set(targets());
   // çok sayı birden değişince hepsini zıplatma: her zıplama ekran belleğinde ayrı katman açar
   const pop=!st.fast&&badges.filter((b,i)=>b.t.textContent!==''&&b.t.textContent!==String(st.armies[i])).length<7;
-  const hint=$('mhead').querySelector('p'),copy=CUR==='tr'?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
+  const hint=$('mhead').querySelector('p'),copy=onTR()?'Haritada boş bir ile dokun.':'Haritada boş bir bölgeye dokun.';
   if(hint.textContent!==copy)hint.textContent=copy;
   REG.forEach((g,i)=>{const pl=st.players[st.owner[i]]||{color:'#fff'};const neutral=i===MD.hub&&st.owner[i]<0;
     const fill=neutral?'#b8c6c9':st.owner[i]<0?LANDC[Math.max(0,KOF[i]??i)%LANDC.length]:pl.color;

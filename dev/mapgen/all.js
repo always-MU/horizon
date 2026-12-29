@@ -1,4 +1,5 @@
 // Rusya'nın oyundaki haritası ru2.js ile üretilir: bu dosyadan sonra node dev/mapgen/ru2.js çalıştır.
+// Türkiye'nin küçük ve orta boyu tr.js ile üretilir: en son node dev/mapgen/tr.js çalıştır.
 const fs=require('fs');
 const tr=JSON.parse(fs.readFileSync('/home/user/build/tr-map.json'));
 const KING=[
