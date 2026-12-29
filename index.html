@@ -932,7 +932,6 @@ input{background:#041417;border-color:#5c4a24}
 .engrave.tilejp{aspect-ratio:101/36;background-image:var(--art-tiles);background-size:251.4851485148515% 3947.222222222222%;background-position:0 10.397111913357401%}
 .engrave.tilecn{aspect-ratio:101/36;background-image:var(--art-tiles);background-size:251.4851485148515% 3947.222222222222%;background-position:0 12.996389891696749%}
 .engrave.tilevsv2{aspect-ratio:101/36;background-image:var(--art-tiles);background-size:251.4851485148515% 3947.222222222222%;background-position:0 15.5956678700361%}
-.engrave.tiletac4v2{aspect-ratio:101/36;background-image:var(--art-tiles);background-size:251.4851485148515% 3947.222222222222%;background-position:0 18.19494584837545%}
 .engrave.silkosmanli{aspect-ratio:93/33;background-image:var(--art-tiles);background-size:273.1182795698925% 4306.060606060606%;background-position:0 20.7492795389049%}
 .engrave.silkgokturk{aspect-ratio:93/33;background-image:var(--art-tiles);background-size:273.1182795698925% 4306.060606060606%;background-position:0 23.12680115273775%}
 .engrave.silkhun{aspect-ratio:93/33;background-image:var(--art-tiles);background-size:273.1182795698925% 4306.060606060606%;background-position:0 25.504322766570603%}
@@ -1296,8 +1295,11 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 #setup .mapShelf .mapc[data-m=af]{order:-5}
 #setup .mapShelf .mapc[data-m=jp]{order:-4}
 #setup .mapShelf .mapc[data-m=cn]{order:-3}
-#setup .mapShelf .mapc[data-m=vsv2]{order:-2}
-#setup .mapShelf .mapc[data-m=tac4v2]{order:-1}
+#setup .mapShelf .mapc[data-m=us]{order:-2}
+#setup .mapShelf .mapc[data-m=ru2]{order:-1}
+#setup .mapShelf .mapc[data-m=vsv2]{order:1}
+#setup .mapShelf .mapc[data-m=tac4v2]{order:2}
+#setup .mapShelf .mapc[data-m=triav2]{order:3}
 #setup .mapShelf button.ruby{width:90%}
 #app #players .pc .pic>.animal{height:36px;border-radius:50%}
 #app #players .pc{border-radius:50%;overflow:hidden}
@@ -1414,6 +1416,7 @@ body .returnHit{position:absolute;top:0;left:0;width:19%;min-height:48px;height:
 .engrave.tileus{background-position:100% 0}
 .engrave.tileru2{background-position:0 100%}
 .engrave.tiletriav2{background-position:100% 100%}
+.engrave.tiletac4v2{background:url(assets/campaign/tac.webp?v=1) center/cover}
 #setup .hzAtlas summary .extraMap{width:21%;border-radius:4px}
 #setup .mapShelf .szseg{width:92%;margin-top:6px}
 #setup .mapShelf .szseg button small{font-size:clamp(9px,2.65vw,12px)}
@@ -1672,7 +1675,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
     <p>VS, TRİA ve TAÇ’ta başkentler sabittir. İlk tur doğrudan takviyeyle başlar.</p>
     </div>
   </details>
-  <details data-icon="crown">
+  <details data-icon="arena">
     <summary>VS, TRİA ve TAÇ haritaları</summary>
     <div>
     <p><b>VS · 2 kişi</b> · İki gölün çevresinde üç kara geçidi ve iki deniz yolu var. İlk oynayan yalnızca ilk turda 2 eksik takviye alır.</p>
@@ -2105,7 +2108,7 @@ function makeArena(id,ad,gen,fl,n,seed) {
 }
 MAPS.vs=makeArena('vs','VS',"VS’nin",'⚔',2,72);
 MAPS.tria=makeArena('tria','TRİA',"TRİA’nın",'△',3,135);
-for(const n of [4,5,6])MAPS['tac'+n]=makeArena('tac'+n,'TAÇ',"TAÇ’ın",'♛',n,187+n);
+for(const n of [4,5,6])MAPS['tac'+n]=makeArena('tac'+n,'TAÇ',"TAÇ’ın",'🏝️',n,187+n);
 // Eski anahtarlar kayıtlı oyunlar içindir. Yeni maçlar ayrı sürüm kullanır.
 for(const id of ['vs','tria','tac4','tac5','tac6'])MAPS[id].alt=1;
 function buildBoard(key,n){
@@ -4973,8 +4976,8 @@ function hzNames(){document.querySelectorAll('.rankBar .identity').forEach(n=>{
  new MutationObserver(hzNames).observe($('mAccIc'),{childList:true});
 function hzAtlasArt(id){
  const base=MAPS[id]?.base||id;
- if(['us','ru2','in','triav2'].includes(base))return hzArt('tile'+base+' extraMap');
- return ['tr','wd','eu','af','jp','cn','vsv2','tac4v2'].includes(base)?hzArt('tile'+base):arenaArt(MAPS[id]||MAPS.tr)
+ if(['us','ru2','in','triav2','tac4v2'].includes(base))return hzArt('tile'+base+' extraMap');
+ return ['tr','wd','eu','af','jp','cn','vsv2'].includes(base)?hzArt('tile'+base):arenaArt(MAPS[id]||MAPS.tr)
 }
 function hzSync(prefix){
  const host=prefix==='h',id=host?hMap:setupMap,n=host?hN:setupN;
@@ -5120,7 +5123,7 @@ function hzRuleIcon(key){
   tank:'<image href="'+TANKSRC+'" x="8" y="13.5" width="32" height="21"/>',
   wheel:'<circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="3"/><path d="M24 13v8m0 6v8M13 24h8m6 0h8M16 16l6 6m4 4 6 6m0-16-6 6m-4 4-6 6"/>',
   castle:'<path d="M14 34V14h4v3h4v-3h4v3h4v-3h4v20zM21 34v-6a3 3 0 0 1 6 0v6M14 22h20"/>',
-  crown:'<path d="M14 31l-2-14 7 6 5-9 5 9 7-6-2 14zM14 35h20"/>',
+  arena:'<circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="1.5"/><path d="M24 12v6m0 12v6M12 24h6m12 0h6"/>',
   clock:'<path d="M16 13h16M16 35h16M18 13c0 6 4 8 6 11 2-3 6-5 6-11M18 35c0-6 4-8 6-11 2 3 6 5 6 11"/>',
   star:'<path d="M24 12l3.5 8 8.5.8-6.5 5.7 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.7 8.5-.8z"/>'
  }[key];
