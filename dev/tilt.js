@@ -36,7 +36,7 @@ const tilt=(()=>{
   c.save();c.translate(0,6);c.fillStyle='#2b2114';c.fill(all);c.restore();
   P.forEach((p,i)=>{const o=st.owner[i];c.fillStyle=o<0?'#b8c6c9':st.players[o]?.color||'#8e7140';c.fill(p,'evenodd')});
   if(terrainCv)c.drawImage(terrainCv,0,0,W,H);
-  c.fillStyle='#04121b';c.globalAlpha=.44;c.fill(all);c.globalAlpha=1;
+  c.fillStyle='#04121b';c.globalAlpha=.6;c.fill(all);c.globalAlpha=1;
   c.strokeStyle='#e9c67a';c.globalAlpha=.6;c.lineWidth=1.5/k;c.stroke(all);c.globalAlpha=1;
   c.strokeStyle='#f6d67a';c.lineWidth=2.6/k;KING.forEach(q=>q.o&&c.stroke(new Path2D(q.o)));
   // yükselen iki il: arkadaki önce çizilir, öndekinin yanağı onun üstüne gelir
@@ -47,6 +47,7 @@ const tilt=(()=>{
    for(let h=0;h<LIFT;h+=step){world(h);const f=.3+.22*h/LIFT;c.fillStyle=shade(col,f);c.fill(P[i],'evenodd')}
    world(LIFT);c.save();c.clip(P[i],'evenodd');
    c.fillStyle=col;c.fill(P[i],'evenodd');if(terrainCv){c.globalAlpha=.8;c.drawImage(terrainCv,0,0,W,H);c.globalAlpha=1}
+   if(!won){c.globalAlpha=.3;c.fillStyle='#0b1a26';c.fill(P[i],'evenodd');c.globalAlpha=1}
    if(civ){ // fethedilen ilin üstüne kazananın bayrağı serilir
     const b=regEl[i].getBBox(),low=Math.min(b.width,b.height),z=Math.min(low,Math.max(low*.5,(MAP[i].r||0)*2.1)),[x,y]=MAP[i].c;
     c.fillStyle=civ.bg;c.fillRect(b.x,b.y,b.width,b.height);
@@ -63,7 +64,7 @@ const tilt=(()=>{
  }
  function arrow(c,r){
   const [[x,y],[X,Y]]=v.ids.map(i=>{const [a,b]=rotp(...MAP[i].c);return [(a-v.x)*v.k,(b-v.y)*v.k-LIFT]});
-  const L=Math.hypot(X-x,Y-y)||1,ux=(X-x)/L,uy=(Y-y)/L,mx=(x+X)/2-uy*L*.2,my=(y+Y)/2+ux*L*.2,gap=Math.min(25,L*.28);
+  const L=Math.hypot(X-x,Y-y)||1,ux=(X-x)/L,uy=(Y-y)/L,mx=(x+X)/2-uy*L*.2,my=(y+Y)/2+ux*L*.2,gap=Math.min(40,L*.28);
   const ax=x+ux*gap,ay=y+uy*gap,bx=X-ux*gap,by=Y-uy*gap,t=Math.atan2(by-my,bx-mx),hx=bx-Math.cos(t)*12,hy=by-Math.sin(t)*12;
   c.setTransform(r,0,0,r,-v.L*r,-v.T*r);c.lineCap='round';
   const line=()=>{c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(mx,my,hx,hy);c.stroke()};

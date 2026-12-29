@@ -9,11 +9,13 @@ const crew=(()=>{
  let art=null,state=0,cv=null,c=null,s=null,raf=0,timers=[];
  const tinted=new Map();
  function load(){if(state)return;state=1;const im=new Image();const ok=a=>{art=a;state=2;if(s&&!cv)build(true)};im.onload=()=>window.createImageBitmap?createImageBitmap(im).then(ok,()=>ok(im)):ok(im);im.onerror=()=>{state=0};im.src=SRC}
+ // Üniforma oyuncu renginin koyusu: aynı renkteki toprağın üstünde kaybolmasın
+ const cloth=c=>'rgb('+[1,3,5].map((i,n)=>Math.round(parseInt(c.slice(i,i+2),16)*.5+[24,27,31][n])).join()+')';
  function sprite(row,col,color){
   const key=row+'/'+col+color;let q=tinted.get(key);if(q)return q;
   if(tinted.size>60)tinted.clear();
   q=document.createElement('canvas');q.width=CW;q.height=CH;const g=q.getContext('2d'),m=document.createElement('canvas');m.width=CW;m.height=CH;const h=m.getContext('2d');
-  h.drawImage(art,col*CW,(7+row)*CH,CW,CH,0,0,CW,CH);h.globalCompositeOperation='source-in';h.fillStyle=color;h.fillRect(0,0,CW,CH);
+  h.drawImage(art,col*CW,(7+row)*CH,CW,CH,0,0,CW,CH);h.globalCompositeOperation='source-in';h.fillStyle=cloth(color);h.fillRect(0,0,CW,CH);
   g.drawImage(art,col*CW,row*CH,CW,CH,0,0,CW,CH);g.globalCompositeOperation='multiply';g.drawImage(m,0,0);
   tinted.set(key,q);return q;
  }
@@ -85,6 +87,12 @@ const crew=(()=>{
    for(const u of live.slice(0,n))if(u.slot||!want(side))u.fall=now});
   run();later(()=>sync(),quick?200:620);
  }
- return {load,open,close,order,hit,on:()=>!!cv,// dizilişin en alttaki figürünün ayağından biraz aşağısı: etiket oraya oturur
+ // Figürlerin kapladığı yerler (kalabalıktan seyreğe bütün dizilişler): zar tepsisi buralara konmaz
+ function rects(){
+  if(!s||!cv)return [];const out=[],z=.58*s.k;
+  for(let side=0;side<2;side++)for(let n=want(side);n>0;n--)for(let k=0;k<n;k++){s.slot=k;const [x,y]=place(side,n);out.push([x-46*z*1.25,y-152*z,x+46*z*1.25,y+30*z])}
+  return out;
+ }
+ return {load,open,rects,close,order,hit,on:()=>!!cv,// dizilişin en alttaki figürünün ayağından biraz aşağısı: etiket oraya oturur
   drop(side){const n=side?2:3;let y=0;for(let k=0;k<n;k++){s.slot=k;y=Math.max(y,place(side,n)[1]-s.pts[side][1])}return y+13*s.k}};
 })();
