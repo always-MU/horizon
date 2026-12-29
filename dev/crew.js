@@ -87,7 +87,7 @@ const crew=(()=>{
    for(const u of live.slice(0,n))if(u.slot||!want(side))u.fall=now});
   run();later(()=>sync(),quick?200:620);
  }
- // Figürlerin kapladığı yerler (kalabalıktan seyreğe bütün dizilişler): zar tepsisi buralara konmaz
+ // Figürlerin kapladığı yerler (kalabalıktan seyreğe bütün dizilişler): zarlar buralara düşmez
  function rects(){
   if(!s||!cv)return [];const out=[],z=.58*s.k;
   for(let side=0;side<2;side++)for(let n=want(side);n>0;n--)for(let k=0;k<n;k++){s.slot=k;const [x,y]=place(side,n);out.push([x-46*z*1.25,y-152*z,x+46*z*1.25,y+30*z])}
