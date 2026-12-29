@@ -593,6 +593,9 @@ input{background:#041417;border-color:#5c4a24}
 #lSlots .lst{display:block;font-size:12px;color:#e9c37a}#lSlots .ready .lst{color:#9df0a2}
 #lReady{min-height:52px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#7a5a1d,#4c360d);border-color:#e0b45c}
 #lReady.on{background:linear-gradient(#2fa046,#14692a);border-color:#8bf097;box-shadow:0 0 14px #4fd06077}
+#tiltRow[hidden]{display:none}
+.tiltBox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}.tiltBox canvas{position:absolute;will-change:transform,opacity;backface-visibility:hidden}
+.tilt .frontTag{animation:tagIn .22s .4s both}@keyframes tagIn{from{opacity:0}}.tilt #flagLayer{visibility:hidden}
 #frontDice,.frontTag{display:none;position:absolute;pointer-events:none}
 .duel #frontDice{display:block;inset:0;width:100%;height:100%;z-index:7}
 .duel .frontTag{display:flex;flex-direction:column;align-items:center;z-index:6;transform:translate(-50%,-17px);color:#fff;font:700 13px/1.15 system-ui;gap:3px}
@@ -1852,6 +1855,7 @@ body:has(#ovMove.show) #app #zoom{top:41%}
 <div class="ov center" id="ovSet"><div class="sheet">
   <h2>Ayarlar</h2><div aria-hidden="true" class="hzScene settings"></div>
   <div class="setrow"><span>Zar animasyonu<small id="sDiceHint">Kapalıyken kendi zarların altta, rakiplerin zarları üstte sayı olarak görünür.</small></span><button class="tg" id="sDice" type="button" role="switch" aria-label="Zar animasyonu" aria-describedby="sDiceHint"></button></div>
+  <div class="setrow" id="tiltRow" hidden><span>3B savaş (deneme)</span><button class="tg" id="sTilt" type="button"></button></div>
   <div class="setrow"><span>Müzik</span><button class="tg" id="sMus"></button></div>
   <div class="setrow vol"><span>♪</span><input type="range" id="sMv" min="0" max="100" aria-label="Müzik sesi"><b id="sMvN"></b></div>
   <div class="setrow"><span>Tuş sesleri</span><button class="tg" id="sTap"></button></div>
@@ -2368,6 +2372,7 @@ async function terrainTex(id,layer){
   cx.putImageData(im,0,0);
   cx.scale(w/W,h/H);cx.globalCompositeOperation='destination-in';
   cx.fill(new Path2D(MAP.map(m=>m.d).join('')),'evenodd');
+  if(layer.parentNode)terrainCv=cv;
   cv.toBlob(blob=>{
     if(!blob||!layer.parentNode)return;
     terrainURL=URL.createObjectURL(blob);
@@ -2383,6 +2388,7 @@ function loadMap(id){
   REG=MAP.map((m,i)=>[m.n,KOF[i],m.c[0],m.c[1],MD.bases.includes(i)?1:0]);
   ADJA=MAP.map(m=>m.a.slice());
   if(terrainURL){URL.revokeObjectURL(terrainURL);terrainURL=null}
+  terrainCv=null;
   MG=null;ROT=0;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const ALLD=MAP.map(m=>m.d).join('');
   el('defs',{}).innerHTML=`
@@ -2760,6 +2766,7 @@ function hzPersonal(){
    vol.hidden=true;row.querySelector('span').onclick=()=>toggle.click()
   }else{row.insertAdjacentHTML('afterbegin',hzArt('toggle'+(j-4)));play.append(row)}
  }
+ $('tiltRow').insertAdjacentHTML('afterbegin',hzArt('toggle0'));play.append($('tiltRow'));
  settings.append(audio,hzNode('div','divider','Oyun'),play,$('sOk').parentElement);settings.insertAdjacentHTML('beforeend',hzArt('starLine'));
  hzCover(sheet('ovCiv'),'nation',()=>closePick(),true);
  const civOK=hzButton('Onayla',()=>{const pick=$('civGrid').querySelector('.on:not(:disabled)');if(pick){accept=true;pick.click();accept=false}else closePick()},'ruby');

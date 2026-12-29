@@ -555,11 +555,12 @@ const frontDice=(()=>{
    c.restore();
  }
  let session=null;
+ const spot=i=>{if(tilt.on())return tilt.at(i);const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]};
  function close(goingToMove=false){
    if(!session)return;
    const old=session;session=null;
    old.cancel?.();clearTimeout(old.fade);
-   box.classList.remove('duel');
+   box.classList.remove('duel');tilt.close();
    box.querySelectorAll('.frontTag .impact').forEach(n=>n.remove());
    for(const i of old.ids)regEl[i]?.classList.remove('duelLand');
    canvas.width=canvas.height=1;
@@ -574,6 +575,7 @@ const frontDice=(()=>{
    const ratio=Math.min(1.35,window.devicePixelRatio||1,Math.sqrt(650000/Math.max(1,bounds.width*bounds.height)));
    canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
    ctx?.setTransform(ratio,0,0,ratio,0,0);
+   if(tilt.wanted()&&tilt.open(session.ids,bounds.width,usable,bounds.height,instant||reduceM())){session.ready=Math.max(session.ready,performance.now()+(instant?0:600));labels();return}
    camTo(session.ids,{force:true,front:usable,instant});
  }
  function open(a,d){
@@ -602,7 +604,7 @@ const frontDice=(()=>{
  function paint(s,result,t,flag=false){
    const c=ctx,w=s.w,h=s.h;
    c.clearRect(0,0,w,s.canvasH);
-   const pts=s.ids.map(i=>{const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]});
+   const pts=s.ids.map(spot);
    const [[x,y],[X,Y]]=pts,dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
    const size=Math.max(10,Math.min(38,w*.095,h*.1,L*.193)),midX=(x+X)/2,midY=(y+Y)/2;
    for(let j=0;j<2;j++){
@@ -662,7 +664,7 @@ const frontDice=(()=>{
  function labels(){
    if(!session||!st||session.game!==st)return;
    const [a,d]=session.ids;
-   const points=[a,d].map(i=>{const [x,y]=rotp(...MAP[i].c);return [(x-V.x)*base*zoom,(y-V.y)*base*zoom]});
+   const points=[a,d].map(spot);
    session.ids.forEach((i,j)=>{
      const tag=$(j?'frontD':'frontA'),[x,y]=points[j];
      tag.style.left=x+'px';tag.style.top=y+'px';
@@ -785,6 +787,7 @@ async function doRoll(blitz){
       // Keep the SVG map static while the captured flag fades in.
       $('frontD').style.setProperty('--team',P().color);
       $('frontD').firstElementChild.textContent='⚑';
+      tilt.taken(P().color,P().civ);
     }
     $('bRes').textContent=`🏳 ${REG[d][0]} düştü!`;if(bat.animated)frontDice.impact(1,'Fetih','#ffe09a');fxFlag(d,P().civ);await sleep(bat.animated?(blitz?500:850):160);if(game!==st||turn!==token)return;frontDice.close(st.armies[a]>2);$('ovBattle').classList.remove('show');fxArrow(null);
     // en az 1 birlik gider; kutu yine en çokla açılır
