@@ -438,7 +438,7 @@ function render(){
   const hs=st.sel!=null?st.sel:(st.pre!=null&&myTurn()&&st.owner[st.pre]<0?st.pre:null);hiPath.setAttribute('d',hs!=null?MAP[hs].d:'');
   // hedefler tek parça çizilir ve toprağın tamamı yanıp söner: yalnız çizgi, altın bölge sınırının üstünde görünmüyordu
   const aim=[...tg].map(i=>MAP[i].d).join('');
-  if(tgtG.dataset.d!==aim){tgtG.dataset.d=aim;tgtG.innerHTML=aim?`<path d="${aim}" fill="#fff" fill-opacity=".42" fill-rule="evenodd" stroke="#fff" stroke-width="2.8" class="tline"/>`:''}
+  if(tgtG.dataset.d!==aim){tgtG.dataset.d=aim;tgtG.innerHTML=aim?`<path d="${aim}" fill="#fff" fill-opacity=".26" fill-rule="evenodd" stroke="#fff" stroke-width="2.8" class="tline"/>`:''}
   // saldırabilecek iller kendiliğinden parlar; tek ve hareketsiz çizim, haritayı yormaz
   const glow=st.phase==='attack'&&st.sel==null&&!p.ai&&myTurn()&&st.winner==null?MAP.map((q,i)=>canStrike(i)?q.d:'').join(''):'';
   if(canP.getAttribute('d')!==glow)canP.setAttribute('d',glow);

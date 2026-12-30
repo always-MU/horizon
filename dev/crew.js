@@ -41,16 +41,42 @@ const crew=(()=>{
  function close(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv.width=cv.height=1}cv=c=s=null;box.classList.remove('crewOn')}
  const later=(f,ms)=>{const own=s;timers.push(setTimeout(()=>{if(own===s)f()},ms))};
  function run(){if(!raf&&cv)raf=requestAnimationFrame(frame)}
+ // Namlu konumundan karşı mevziye giden kısa iz ve zeminde dağılan toz.
+ function volley(u,age,size){
+  const [mx,my]=MUZZLE[u.kind][u.col], k=s.k;
+  const x=u.x+(u.flip?-mx:mx)*size,y=u.y+my*size;
+  const target=s.pts[1-u.side],dx=target[0]-x+(u.slot===1?-13:13)*k,dy=target[1]-y-5*k;
+  c.save();c.setTransform(s.r,0,0,s.r,0,0);
+  if(age<155){
+   const t=age/155,a=Math.max(0,t-.22);
+   c.globalAlpha=.78*(1-t*t);c.lineCap='round';
+   c.beginPath();c.moveTo(x+dx*a,y+dy*a);c.lineTo(x+dx*t,y+dy*t);
+   c.strokeStyle='#eb972e';c.lineWidth=2.6*k;c.stroke();
+   c.strokeStyle='#fff6c5';c.lineWidth=1.15*k;c.stroke();
+  }else{
+   const t=(age-155)/295;
+   c.translate(x+dx,y+dy);c.scale(k,k);
+   for(let j=-2;j<=2;j++){
+    c.globalAlpha=.52*(1-t)**2;c.fillStyle=j%2?'#ffe1ac':'#967252';
+    c.beginPath();c.arc(j*(1+6*t),-t*(14+j*j*3)+9*t*t,2+6*t,0,7);c.fill();
+   }
+  }
+  c.restore();
+ }
  function frame(now){
   raf=0;if(!s||!cv)return;let busyAnim=false;const still=reduceM();
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
   s.units=s.units.filter(u=>!u.fall||!still&&now-u.fall<460);
+  if(!still)for(const u of s.units){
+   const age=now-u.shot;
+   if(u.slot&&u.shot&&!u.fall&&age>=0&&age<450){volley(u,age,.408*s.k);busyAnim=true}
+  }
   for(const u of s.units.slice().sort((a,b)=>a.y-b.y)){
    let t=still?1:(now-u.in)/300;if(t<0){busyAnim=true;continue}if(t<1)busyAnim=true;t=Math.min(1,t);
    const e=1-(1-t)**3,pop=t<1?(1-e)*46:0,size=.408*s.k;let rot=0,al=Math.min(1,t*3),lunge=0,sink=0;
    if(u.fall){busyAnim=true;const q=Math.min(1,(now-u.fall)/460);rot=(u.flip?1:-1)*1.35*q*q;al=1-Math.max(0,q-.45)/.55;sink=3*q}
-   let order=u.act>now;if(order){busyAnim=true;const q=1-(u.act-now)/u.len;lunge=Math.sin(Math.min(1,q*3.2)*Math.PI)*4}
-   const elapsed=now-u.shot,shooting=u.shot&&elapsed>=0&&elapsed<135;
+   let order=!still&&u.act>now;if(order){busyAnim=true;const q=1-(u.act-now)/u.len;lunge=Math.sin(Math.min(1,q*3.2)*Math.PI)*4}
+   const elapsed=now-u.shot,shooting=!still&&u.shot&&elapsed>=0&&elapsed<135;
    const row=u.kind==='DS'?2:u.slot?1:0;
    const action=row===2||order||shooting?1:0;
    const img=infantry.frame(action,row,u.col,s.colors[u.side]);
@@ -73,8 +99,8 @@ const crew=(()=>{
  // Zar atılırken komutan emir verir, erler nişan alıp ateş eder
  function order(wait,quick){
   if(!s||!cv||reduceM())return;const now=performance.now()+wait;
-  later(()=>{const t=performance.now(),len=quick?420:1900;for(const u of s.units)if(!u.fall){if(u.act<=t){u.act=t+len;u.len=len}u.shot=t+(quick?70:380)+u.slot*120+u.side*170}
-   if(!quick)later(()=>{const t=performance.now();for(const u of s.units)if(!u.fall)u.shot=t+u.slot*90+u.side*130},760);run()},Math.max(0,now-performance.now()));
+  later(()=>{const t=performance.now(),len=quick?420:1900;for(const u of s.units)if(!u.fall){if(quick||u.act<=t){u.act=t+len;u.len=len}u.shot=t+(quick?40+u.slot*50+u.side*60:380+u.slot*120+u.side*170)}
+   if(!quick)later(()=>{const t=performance.now();for(const u of s.units)if(!u.fall)u.shot=t+u.slot*90+u.side*130;run()},960);run()},Math.max(0,now-performance.now()));
  }
  // Kaybedilen birlik kadar figür düşer (önce erler), sonra eldeki birliğe göre sıra tamamlanır
  function hit(la,ld,quick){
