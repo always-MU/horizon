@@ -442,6 +442,8 @@ function render(){
   // saldırabilecek iller kendiliğinden parlar; tek ve hareketsiz çizim, haritayı yormaz
   const glow=st.phase==='attack'&&st.sel==null&&!p.ai&&myTurn()&&st.winner==null?MAP.map((q,i)=>canStrike(i)?q.d:'').join(''):'';
   if(canP.getAttribute('d')!==glow)canP.setAttribute('d',glow);
+  // asker resimleri oyun açılışını bekletmesin: ilk maç ekranında iner
+  infantry.load();
   drawRings();if(st.phase==='attack'&&tilt.wanted()&&!p.ai)crew.load();
   svg.classList.toggle('capital',st.phase==='capital');
   // savaşta ve rakip oynarken bölge yazıları asker sayılarını kapatmasın
